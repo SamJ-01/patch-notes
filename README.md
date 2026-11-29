@@ -6,7 +6,7 @@
 
 ![Home page: the animated network hero, suggested learning path and daily challenge](docs/screenshots/today.png)
 
-Most security news is written for people already in the industry, and most courses aren't connected to what's happening this week. Patch Notes joins the two, and teaches by letting you poke at things: break a network cable and see who loses connection, drag a subnet mask and watch the bits move, run real Linux commands against a log file.
+Most security news is written for people already in the industry, and most courses aren't connected to what's happening this week. Patch Notes joins the two, and teaches by letting you poke at things: break a network cable and see who loses connection, drag a subnet mask and watch the bits move, watch a word cross a cable as ones and zeros, practise Linux commands in a simulated terminal against a log file.
 
 ## What's on it
 
@@ -14,10 +14,10 @@ Everything runs in the browser. Nothing is installed and no real network traffic
 
 | | What you do |
 |---|---|
-| **26 labs** | Networking: the OSI model, topologies, ports, subnetting, cabling, Wi-Fi surveys, VLANs and inter-VLAN routing on a simulated Cisco CLI, a network builder, a slow network (ping, tracert, `show interfaces`) and reading IPv6. Security: Linux terminal and permissions, hashing, log and email-header investigations, CVSS scoring. Penetration testing: rules of engagement, reading nmap, validating scanner findings. Evidence labs have "Show me where" to point at the line that answers each question |
+| **148 labs** | Networking: binary and hex on the wire, the OSI model (watch each header go on and come off), topologies, ports, subnetting, cabling, Wi-Fi surveys, VLANs and inter-VLAN routing on a simulated Cisco CLI, a network builder and a slow network (ping, tracert, `show interfaces`). Network security: ARP spoofing you can watch, a SYN flood filling a server's queue, a firewall to pass packets through. Web and API security: SQL injection on a working shop, an API to talk to in JSON (and two classic flaws to find and fix). Defensive and penetration testing work from the defender's side: Linux privilege escalation to close, an obfuscated payload to decode layer by layer, an attack path to place detections on, a scan sweeping its authorised range, and a pen test finding to write up and debrief. Plus IT support (inside a computer, start-up faults, printers and phones), cloud, governance, and 56 short command-line stops on the Linux, Windows (CMD and PowerShell) and Python paths. Evidence labs have "Show me where" to point at the line that answers each question |
 | **4 missions** | DHCP and DNS faults to diagnose and fix, an overnight SSH brute force to investigate in `auth.log`, and a phishing triage across raw email headers. Guided, Practice and Challenge modes |
-| **PATCH//AGENCY** | Simulated SOC shifts for two fictional clients: work an alert queue, search the logs and mailboxes behind each alert, ask other teams to act, close with evidence and write the handover. Shadow your shift lead first, then work it Guided (hints, suggested searches) or on your own |
-| **3 tools** | Bring your own evidence: an email header checker, a log search for `auth.log` and web server logs, and a CVSS vector decoder. All run in the browser only |
+| **PATCH//AGENCY** | Five simulated SOC shifts for four fictional clients (the first is open to everyone): work an alert queue, search the logs and mailboxes behind each alert, ask other teams to act, close with evidence and write the handover. Shadow your shift lead first, then work it Guided (hints, suggested searches) or on your own |
+| **3 evidence tools** | Bring your own evidence: an email header checker, a log search for `auth.log` and web server logs, and a CVSS vector decoder. All run in the browser only |
 
 <table>
 <tr>
@@ -40,14 +40,15 @@ Wrong answers never end a lab: every quiz offers a retry of the questions you mi
 
 | Section | What it does |
 |---|---|
-| **Home** | Four ways in (the basics, exam prep, a SOC shift, the news), your route, a daily challenge and the vulnerabilities to patch first |
-| **Learn** | 29 short lessons, each opening with three key ideas and a picture, a sourced real-world case and three checks; 4 learning paths and a glossary of 330+ terms |
+| **Home** | How it works, a route for the job you're aiming at, the exams, the tools to learn, this week in security and the vulnerabilities to patch first |
+| **Learn** | 33 short lessons, each opening with three key ideas and a picture, a sourced real-world case and checks; a basics route, routes for five jobs (IT support, SOC analyst, penetration tester, cloud security, GRC), five exams and three tools (Linux, Windows, Python); a glossary of 466 terms |
 | **Practise** | The labs, missions and tools above, grouped by track |
 | **Agency** | The SOC shifts: a staff badge, the rota and your best reports |
-| **Exams** | CompTIA Network+ (N10-009, 25 objectives), Security+ (SY0-701, 28) and PenTest+ (PT0-003, 26) mapped to what practises them, with honest coverage notes, 184 practice questions, timed mock exams and an "Am I ready?" check. Preparation, not a guarantee; no real exam questions |
+| **Build** | Hands-on building: inside a computer, a network builder, a system and a security builder, and a Python workshop that runs Python in the browser |
+| **Exams** | CompTIA A+ Core 1 (220-1201, 27 objectives) and Core 2 (220-1202, 36), Network+ (N10-009, 25), Security+ (SY0-701, 28) and PenTest+ (PT0-003, 26), each mapped to what practises it, with honest coverage notes, 539 practice questions, 20 performance-based questions, timed mock exams and an "Am I ready?" check. Preparation, not a guarantee; no real exam questions |
 | **News** | Headlines from 12 outlets, auto-tagged by topic, linked to lessons and CVEs, with "What this means" explanations (AI-written, fact-checked against each article and official records) |
 | **CVE Radar** | Every new CVE, enriched with CISA KEV and FIRST EPSS, prioritised by real-world risk, with trend charts; "Am I affected?" for the tech you use |
-| **You** | XP, access levels (guest to root), 17 badges, games ("Phish or Legit?", a quiz, a 3-flag CTF hidden in the site) and career paths |
+| **Your progress** | XP, access levels (guest to root), 17 badges, games ("Phish or Legit?", a quiz, a 3-flag CTF hidden in the site) and career paths |
 
 Everywhere: jargon has a dotted underline (hover or tap for an explanation), a command palette (`/` or `Ctrl+K`) lets you navigate like a terminal, and there's a light and a dark theme.
 
@@ -71,7 +72,8 @@ Progress is stored only in the visitor's browser (no accounts, no tracking). Fin
 news.py        12 RSS/Atom feeds ─► de-dupe ─► topic tagging ─► CVE ID extraction
 cve_watch.py   NVD API ─► CISA KEV ─► FIRST EPSS ─► risk priority ─► SQLite (what's new)
 content/       lessons, labs, missions, quiz, phishing emails, careers, glossary (plain JSON, easy to edit)
-static/js/     the Mission Engine and lab modules (OSI, topology, terminal, ports, subnetting), loaded on demand
+static/js/     the Mission Engine and lab modules (terminals, Cisco CLI, subnetting, the network and attack labs), loaded on demand
+static/js/wire.js  moves data along the wires in every animated diagram (reduced motion respected)
 static/js/hw.js  the device library: one drawing per device (PC, laptop, phone, server, database, switch, hub,
                router, firewall, access point, internet, attacker), used by every diagram on the site
 build.py       builds site/: the app, lazily loaded CVE data, a page per lesson, RSS feed and sitemap
@@ -79,7 +81,7 @@ tests/         Python unit tests + Node tests of the page logic, Mission Engine 
 .github/       GitHub Actions rebuilds and redeploys the site every morning
 ```
 
-Standard-library Python only, with no frameworks or packages to install. The page is static HTML with no backend, tracking or cookies. XP and progress are stored only in the visitor's own browser.
+Standard-library Python only, with no frameworks or packages to install. The page is static HTML with no backend, tracking or cookies. The Python workshop loads Pyodide (Python compiled to WebAssembly) and the CodeMirror editor from a pinned CDN version only when it is opened. The browser smoke and accessibility checks use Playwright and axe-core in CI only. XP and progress are stored only in the visitor's own browser.
 
 ## Run it locally
 
@@ -134,9 +136,10 @@ If the Mac is off, step 1 still runs: news and CVEs stay current, only new expla
 - Automation and CI/CD with GitHub Actions and Pages
 - Security awareness content design: phishing simulation, plain-language explanations
 - Networking: DHCP, the OSI model, topologies and failure analysis, ports and protocols, IPv4 subnetting maths
-- Linux: a simulated shell with pipes, permissions and log analysis
+- Linux: a simulated shell with pipes, permissions and log analysis, and a privilege escalation audit (SUID, cron, sudo)
 - Simulation design: a SOC shift engine (pure rules, tested so every shift can be finished from its own content, with a shadow mode generated from those rules) and a simulated Cisco IOS command line with VLANs, trunks, router-on-a-stick and extended ACLs
 - Hands-on training design: log analysis, email header forensics, CVSS 3.1 scoring (implemented from the FIRST spec and tested)
+- Attack and defence simulations, each with pure tested rules: ARP spoofing, SYN floods, broken API authorisation, payload obfuscation and an ATT&CK-mapped attack path
 - Automated testing in CI: a failing test blocks the deploy
 - Accessibility: keyboard support, screen-reader labels, reduced motion, contrast-checked light and dark themes (no axe-core violations across every view, in both themes)
 - Accessible, tested data visualisation (colour palette validated for colour-blind readers)
