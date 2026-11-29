@@ -1,0 +1,142 @@
+{
+ "cert": "a-plus-core-2",
+ "note": "Original performance-based questions written for Patch Notes, in the style of CompTIA's. They are not real exam questions.",
+ "pbqs": [
+  {
+   "id": "ac-pbq-malware",
+   "kind": "order",
+   "objectives": [
+    "2.6"
+   ],
+   "minutes": 5,
+   "title": "Remove malware in the right order",
+   "scenario": "A home user's Windows PC has pop-ups and a strange program at start-up. Put CompTIA's malware removal steps in order.",
+   "steps": [
+    {
+     "text": "Investigate and verify the malware symptoms",
+     "why": "Confirm it really is malware before acting."
+    },
+    {
+     "text": "Quarantine the infected system",
+     "why": "Take it off the network so it can't spread or send data."
+    },
+    {
+     "text": "Disable System Restore (Windows Home)",
+     "why": "Restore points made while infected could bring it back."
+    },
+    {
+     "text": "Remediate: update the anti-malware software",
+     "why": "Scan with up-to-date definitions so new malware is recognised."
+    },
+    {
+     "text": "Remediate: scan and remove, using safe mode or a preinstallation environment if needed",
+     "why": "Running outside normal Windows stops the malware defending itself."
+    },
+    {
+     "text": "Reimage or reinstall if removal fails",
+     "why": "A clean install is the fallback when malware can't be trusted gone."
+    },
+    {
+     "text": "Schedule scans and run updates",
+     "why": "Keep protection current so it doesn't happen again."
+    },
+    {
+     "text": "Enable System Restore and create a new restore point",
+     "why": "Now that the PC is clean, a restore point is a safe fallback."
+    },
+    {
+     "text": "Educate the end user",
+     "why": "Explain how it got in, so they avoid it next time."
+    }
+   ]
+  },
+  {
+   "id": "ac-pbq-commands",
+   "kind": "match",
+   "objectives": [
+    "1.5"
+   ],
+   "minutes": 5,
+   "title": "Pick the Windows command",
+   "scenario": "Eight support tasks on Windows PCs. Choose the command for each one.",
+   "prompt": "Choose the command for each task.",
+   "mono": true,
+   "choices": [
+    "ipconfig /all",
+    "ping",
+    "tracert",
+    "nslookup",
+    "chkdsk /f",
+    "sfc /scannow",
+    "gpupdate /force",
+    "gpresult /r",
+    "net use",
+    "robocopy",
+    "whoami",
+    "diskpart"
+   ],
+   "items": [
+    {
+     "id": "addr",
+     "text": "Show the PC's IP address, DNS servers and MAC address",
+     "answer": "ipconfig /all",
+     "why": "ipconfig /all lists every adapter's full settings."
+    },
+    {
+     "id": "reach",
+     "text": "Check whether the file server answers at all",
+     "answer": "ping",
+     "why": "ping sends echo requests and shows replies and times."
+    },
+    {
+     "id": "route",
+     "text": "Find where on the path to a website the delay starts",
+     "answer": "tracert",
+     "why": "tracert lists each router hop and its timing."
+    },
+    {
+     "id": "dns",
+     "text": "Check which address a name resolves to",
+     "answer": "nslookup",
+     "why": "nslookup asks DNS directly."
+    },
+    {
+     "id": "disk",
+     "text": "Find and fix filesystem errors on the D: drive",
+     "answer": "chkdsk /f",
+     "why": "chkdsk /f repairs filesystem errors."
+    },
+    {
+     "id": "sys",
+     "text": "Repair corrupted Windows system files",
+     "answer": "sfc /scannow",
+     "why": "System File Checker restores protected system files."
+    },
+    {
+     "id": "policy",
+     "text": "Apply new Group Policy settings now",
+     "answer": "gpupdate /force",
+     "why": "gpupdate /force reapplies all policy settings straight away."
+    },
+    {
+     "id": "which",
+     "text": "Show which Group Policies applied to this user",
+     "answer": "gpresult /r",
+     "why": "gpresult reports the resulting set of policy."
+    },
+    {
+     "id": "map",
+     "text": "Map drive F: to \\\\fs01\\finance",
+     "answer": "net use",
+     "why": "net use connects a drive letter to a share."
+    },
+    {
+     "id": "copy",
+     "text": "Copy a whole folder tree, retrying failed files, to a backup share",
+     "answer": "robocopy",
+     "why": "robocopy copies folder trees robustly, with retries and mirroring."
+    }
+   ]
+  }
+ ]
+}

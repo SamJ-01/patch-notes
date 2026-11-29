@@ -1,0 +1,464 @@
+{
+ "id": "a-plus-core-1",
+ "name": "CompTIA A+ Core 1",
+ "exam": "220-1201",
+ "format": {
+  "minutes": 90,
+  "maxQuestions": 90,
+  "source": "CompTIA exam objectives"
+ },
+ "card": "Start here if you're new to IT: hardware, networking basics and fixing faults.",
+ "source": {
+  "label": "CompTIA A+ 220-1201 exam objectives (PDF)",
+  "url": "https://comptiacdn.azureedge.net/webcontent/docs/default-source/exam-objectives/comptia-a-220-1201-exam-objectives.pdf"
+ },
+ "study": {
+  "label": "CompTIA's A+ Core 1 page, with the exam objectives",
+  "url": "https://www.comptia.org/en/certifications/a/core-1-v15/"
+ },
+ "reviewed": "2026-11-26",
+ "note": "CompTIA's 27 Core 1 (220-1201) objectives in five weighted domains, each with the lessons and labs that practise it, and honest gaps. Titles are short summaries. A+ needs Core 1 and Core 2; Core 2 has its own page. It's preparation, not a guarantee of passing, and the practice questions are original, not real exam questions.",
+ "domains": [
+  {
+   "id": "1.0",
+   "name": "Mobile devices",
+   "weight": 13,
+   "objectives": [
+    {
+     "id": "1.1",
+     "title": "Mobile device hardware and replacement",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mobile-faults"
+      }
+     ],
+     "gap": "A swollen battery, laptop memory (SODIMM) and a damaged digitizer are diagnosed in the device lab; replacing keyboards, cameras and wireless cards is only in questions."
+    },
+    {
+     "id": "1.2",
+     "title": "Mobile accessories and connectivity options",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "kit-the-office"
+      }
+     ],
+     "gap": "USB-C docks, NFC and tethering are in the office kit lab; Lightning, micro and mini USB, port replicators and accessories such as a stylus are only in questions."
+    },
+    {
+     "id": "1.3",
+     "title": "Mobile network connectivity and app support",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mobile-faults"
+      }
+     ],
+     "gap": "MDM for BYOD, data caps and Bluetooth pairing are in the device lab; SIM and eSIM set-up, location services and mail sync are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "2.0",
+   "name": "Networking",
+   "weight": 23,
+   "objectives": [
+    {
+     "id": "2.1",
+     "title": "TCP and UDP ports, protocols and their purposes",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "ports-protocols"
+      },
+      {
+       "type": "lab",
+       "id": "port-corridor"
+      },
+      {
+       "type": "lab",
+       "id": "telnet-ssh"
+      },
+      {
+       "type": "lab",
+       "id": "tcp-handshake"
+      }
+     ]
+    },
+    {
+     "id": "2.2",
+     "title": "Wireless networking technologies",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "wifi-survey"
+      }
+     ],
+     "gap": "Bands, channels and 802.11 standards are read in the Wi-Fi survey; Bluetooth, NFC and RFID are only in questions."
+    },
+    {
+     "id": "2.3",
+     "title": "Services provided by networked hosts",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "mission",
+       "id": "dhcp"
+      },
+      {
+       "type": "mission",
+       "id": "dns"
+      },
+      {
+       "type": "lab",
+       "id": "one-request"
+      },
+      {
+       "type": "lab",
+       "id": "factory-scan"
+      }
+     ],
+     "gap": "DHCP, DNS, web, load balancers, proxies and SCADA are practised; syslog, AAA, NTP, print and mail servers are only in questions."
+    },
+    {
+     "id": "2.4",
+     "title": "Common network configuration concepts",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "mission",
+       "id": "dns"
+      },
+      {
+       "type": "mission",
+       "id": "dhcp"
+      },
+      {
+       "type": "lab",
+       "id": "vlans"
+      },
+      {
+       "type": "lab",
+       "id": "header-inspector"
+      }
+     ],
+     "gap": "DNS records, DHCP, VLANs and SPF/DKIM/DMARC are practised; VPNs are only in questions."
+    },
+    {
+     "id": "2.5",
+     "title": "Common networking hardware devices",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "network-builder"
+      },
+      {
+       "type": "lab",
+       "id": "topologies"
+      }
+     ],
+     "gap": "Routers, switches and NICs are in the builders; PoE, ONTs, cable and DSL modems and patch panels are only in questions."
+    },
+    {
+     "id": "2.6",
+     "title": "Configure basic wired and wireless SOHO networks",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "subnetting"
+      },
+      {
+       "type": "lab",
+       "id": "ipv6-read"
+      },
+      {
+       "type": "lab",
+       "id": "net-detective"
+      }
+     ],
+     "gap": "IP addressing, masks, gateways and IPv6 are practised; APIPA and setting up a SOHO router are only in questions."
+    },
+    {
+     "id": "2.7",
+     "title": "Internet connection types and network types",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "kit-the-office"
+      }
+     ],
+     "gap": "WISP, satellite, WAN, SAN and PAN are in the office kit lab; fibre, cable, DSL and cellular as choices, and MAN and WLAN, are mostly in questions."
+    },
+    {
+     "id": "2.8",
+     "title": "Networking tools and their purposes",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "cable-wiring"
+      }
+     ],
+     "gap": "Wiring an RJ45 plug to T568A/B is practised; crimpers, toner probes, punchdown tools, loopback plugs and Wi-Fi analysers are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "3.0",
+   "name": "Hardware",
+   "weight": 25,
+   "objectives": [
+    {
+     "id": "3.1",
+     "title": "Display components and attributes",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "kit-the-office"
+      }
+     ],
+     "gap": "IPS, refresh rate and OLED are in the office kit lab; TN and VA panels, Mini-LED, resolution, pixel density, colour gamut, touch digitizers and inverters are only in questions."
+    },
+    {
+     "id": "3.2",
+     "title": "Cable types, connectors, features and purposes",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "cable-wiring"
+      }
+     ],
+     "gap": "Twisted pair and RJ45 are practised; fibre, coax, video, drive and peripheral cables are only in questions."
+    },
+    {
+     "id": "3.3",
+     "title": "RAM characteristics",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "computer-anatomy"
+      },
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "What RAM does and a missing stick are practised; DIMM vs SODIMM, DDR generations, ECC and channels are only in questions."
+    },
+    {
+     "id": "3.4",
+     "title": "Storage devices",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "computer-anatomy"
+      },
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "RAM vs storage and a missing boot drive are practised; NVMe, M.2, SATA, spindle speeds and RAID levels are only in questions."
+    },
+    {
+     "id": "3.5",
+     "title": "Install and configure motherboards, CPUs and add-on cards",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "computer-anatomy"
+      },
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "The board, CPU, cooling and expansion cards are explored on a real photograph; firmware settings (UEFI, Secure Boot, TPM) and socket types are only in questions."
+    },
+    {
+     "id": "3.6",
+     "title": "Install the appropriate power supply",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "computer-anatomy"
+      },
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "The PSU's main and CPU power cables are practised; input voltage, wattage, modular and redundant supplies are only in questions."
+    },
+    {
+     "id": "3.7",
+     "title": "Deploy and configure multifunction devices and printers",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "printer-faults"
+      }
+     ],
+     "gap": "Drivers (PCL vs PostScript) and secure printing are in the printer lab; unboxing, sharing, scan to email and tray settings are only in questions."
+    },
+    {
+     "id": "3.8",
+     "title": "Printer maintenance",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "printer-faults"
+      }
+     ],
+     "gap": "Laser maintenance kits, toner and inkjet head cleaning are in the printer lab; thermal and impact printer maintenance are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "4.0",
+   "name": "Virtualization and cloud computing",
+   "weight": 11,
+   "objectives": [
+    {
+     "id": "4.1",
+     "title": "Virtualization concepts",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "vm-or-cloud"
+      }
+     ],
+     "gap": "Legacy and sandbox VMs, Type 1 vs Type 2, containers and enabling VT-x are in the VM and cloud lab; VDI and VM network and storage requirements are only in questions."
+    },
+    {
+     "id": "4.2",
+     "title": "Cloud computing concepts",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "vm-or-cloud"
+      }
+     ],
+     "gap": "Service and deployment models, elasticity and egress charges are in the VM and cloud lab; multitenancy and availability are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "5.0",
+   "name": "Hardware and network troubleshooting",
+   "weight": 28,
+   "objectives": [
+    {
+     "id": "5.1",
+     "title": "Troubleshoot motherboards, RAM, CPUs and power",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "no-picture"
+      },
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "No power, no picture and diagnostic lights are practised; beep codes, overheating, swollen capacitors and a wrong system clock are only in questions."
+    },
+    {
+     "id": "5.2",
+     "title": "Troubleshoot drive and RAID issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "A missing boot drive is practised; S.M.A.R.T. warnings, clicking drives and failed arrays are only in questions."
+    },
+    {
+     "id": "5.3",
+     "title": "Troubleshoot video, projector and display issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "No signal from a loose monitor cable is practised; wrong input source, dead pixels, burn-in and projector faults are only in questions."
+    },
+    {
+     "id": "5.4",
+     "title": "Troubleshoot common mobile device issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mobile-faults"
+      }
+     ],
+     "gap": "Battery, charging port, digitizer and malware faults are in the device lab; liquid damage, overheating and stylus faults are only in questions."
+    },
+    {
+     "id": "5.5",
+     "title": "Troubleshoot network issues",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "net-detective"
+      },
+      {
+       "type": "lab",
+       "id": "slow-network"
+      },
+      {
+       "type": "lab",
+       "id": "wifi-survey"
+      },
+      {
+       "type": "mission",
+       "id": "dns"
+      },
+      {
+       "type": "mission",
+       "id": "dhcp"
+      }
+     ]
+    },
+    {
+     "id": "5.6",
+     "title": "Troubleshoot printer issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "printer-faults"
+      }
+     ],
+     "gap": "Lines, smudging, garbled output, faded pages, a stuck queue and inkjet gaps are in the printer lab; jams, feeding and finishing faults are only in questions."
+    }
+   ]
+  }
+ ]
+}

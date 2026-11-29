@@ -1,0 +1,301 @@
+{
+ "cert": "a-plus-core-1",
+ "note": "Original performance-based questions written for Patch Notes, in the style of CompTIA's. They are not real exam questions.",
+ "pbqs": [
+  {
+   "id": "ap-pbq-printer",
+   "kind": "match",
+   "objectives": [
+    "5.6",
+    "3.8"
+   ],
+   "minutes": 5,
+   "title": "Printer symptom to cause",
+   "scenario": "Seven printer tickets came in this morning. For each symptom, choose the most likely cause.",
+   "prompt": "Choose the cause of each symptom.",
+   "choices": [
+    "Scratched or dirty imaging drum",
+    "Failing fuser",
+    "Low toner",
+    "Wrong driver or print language",
+    "Stuck job in the print spooler",
+    "Clogged inkjet nozzles",
+    "Worn pickup roller",
+    "Secure printing turned off"
+   ],
+   "items": [
+    {
+     "id": "line",
+     "text": "Laser: the same thin black line on every page, in the same place",
+     "answer": "Scratched or dirty imaging drum",
+     "why": "A mark on the drum prints in the same place every time it turns."
+    },
+    {
+     "id": "smudge",
+     "text": "Laser: toner smudges off the page when touched",
+     "answer": "Failing fuser",
+     "why": "The fuser melts toner into the paper; when it fails, toner sits loose."
+    },
+    {
+     "id": "pale",
+     "text": "Laser: every page evenly pale",
+     "answer": "Low toner",
+     "why": "Even fading across the whole page points to an almost empty cartridge."
+    },
+    {
+     "id": "garbled",
+     "text": "Pages full of code like %!PS-Adobe-3.0 after the printer was re-added",
+     "answer": "Wrong driver or print language",
+     "why": "PostScript sent to a printer that only reads PCL prints as text."
+    },
+    {
+     "id": "queue",
+     "text": "Nothing prints; the top job in the server queue says Error",
+     "answer": "Stuck job in the print spooler",
+     "why": "One stuck job blocks the queue; clear it and restart the spooler."
+    },
+    {
+     "id": "gaps",
+     "text": "Inkjet: thin white gaps through the text",
+     "answer": "Clogged inkjet nozzles",
+     "why": "Dried ink blocks nozzles; run head cleaning and a nozzle check."
+    },
+    {
+     "id": "feed",
+     "text": "Paper doesn't feed from the tray, or several sheets go through at once",
+     "answer": "Worn pickup roller",
+     "why": "A worn roller can't grip one sheet at a time; the maintenance kit replaces it."
+    }
+   ]
+  },
+  {
+   "id": "ap-pbq-cables",
+   "kind": "match",
+   "objectives": [
+    "3.2",
+    "1.2"
+   ],
+   "minutes": 5,
+   "title": "Pick the cable or connector",
+   "scenario": "You're kitting out a small office. For each job, choose the cable or connector to use.",
+   "prompt": "Choose the cable or connector for each job.",
+   "choices": [
+    "Cat 6 with RJ45",
+    "Single-mode fibre",
+    "Coaxial with F-type",
+    "HDMI",
+    "SATA",
+    "USB-C",
+    "Plenum-rated cable",
+    "RJ11"
+   ],
+   "items": [
+    {
+     "id": "desk",
+     "text": "Wired network from the wall port to a desk PC",
+     "answer": "Cat 6 with RJ45",
+     "why": "Twisted-pair copper with RJ45 plugs is standard office Ethernet."
+    },
+    {
+     "id": "campus",
+     "text": "A link to another building 3 km away, immune to electrical interference",
+     "answer": "Single-mode fibre",
+     "why": "Single-mode fibre carries light over long distances without interference."
+    },
+    {
+     "id": "modem",
+     "text": "The cable broadband provider's line into the modem",
+     "answer": "Coaxial with F-type",
+     "why": "Cable broadband arrives on coax, which uses screw-on F-type connectors."
+    },
+    {
+     "id": "tv",
+     "text": "Video and sound from a PC to a meeting-room TV",
+     "answer": "HDMI",
+     "why": "HDMI carries digital video and audio in one cable."
+    },
+    {
+     "id": "ssd",
+     "text": "A 2.5-inch SSD inside a desktop, to the motherboard",
+     "answer": "SATA",
+     "why": "Internal 2.5-inch drives connect with SATA data cables."
+    },
+    {
+     "id": "dock",
+     "text": "A laptop to a dock that charges it and drives two screens",
+     "answer": "USB-C",
+     "why": "One USB-C cable can carry power, video and data to a dock."
+    },
+    {
+     "id": "ceiling",
+     "text": "Network cable through the air space above a suspended ceiling",
+     "answer": "Plenum-rated cable",
+     "why": "Fire codes need plenum-rated cable in air-handling spaces: less smoke if it burns."
+    },
+    {
+     "id": "phone",
+     "text": "A landline phone or DSL filter to the wall socket",
+     "answer": "RJ11",
+     "why": "RJ11 is the smaller telephone connector."
+    }
+   ]
+  },
+  {
+   "id": "ap-pbq-raid",
+   "kind": "match",
+   "objectives": [
+    "3.4",
+    "5.2"
+   ],
+   "minutes": 4,
+   "title": "Choose the RAID level",
+   "scenario": "Four servers, four requests. Choose the RAID level each one describes.",
+   "prompt": "Choose the RAID level for each request.",
+   "choices": [
+    "RAID 0",
+    "RAID 1",
+    "RAID 5",
+    "RAID 6",
+    "RAID 10"
+   ],
+   "items": [
+    {
+     "id": "speed",
+     "text": "Two drives, fastest possible scratch space, losing it all is acceptable",
+     "answer": "RAID 0",
+     "why": "Striping with no redundancy: fast, but one failed drive loses everything."
+    },
+    {
+     "id": "mirror",
+     "text": "Two drives, either can fail without losing data",
+     "answer": "RAID 1",
+     "why": "A mirror writes the same data to both drives."
+    },
+    {
+     "id": "parity",
+     "text": "Three or more drives, the most usable space while surviving one failure",
+     "answer": "RAID 5",
+     "why": "Single parity spread across the drives survives one failure."
+    },
+    {
+     "id": "two",
+     "text": "The array must survive two drives failing at the same time",
+     "answer": "RAID 6",
+     "why": "Two sets of parity let any two drives fail."
+    },
+    {
+     "id": "both",
+     "text": "Four drives, mirrored pairs striped together for speed and redundancy",
+     "answer": "RAID 10",
+     "why": "Mirrors that are then striped: fast and resilient, at half the raw space."
+    }
+   ]
+  },
+  {
+   "id": "ap-pbq-startup",
+   "kind": "order",
+   "objectives": [
+    "5.1",
+    "3.5"
+   ],
+   "minutes": 4,
+   "title": "Put start-up in order",
+   "scenario": "Put what a PC does after the power button is pressed in order, from the first check to the sign-in screen.",
+   "steps": [
+    {
+     "text": "The power supply starts and reports good power to the motherboard",
+     "why": "Nothing else can happen without stable power."
+    },
+    {
+     "text": "The firmware checks the CPU",
+     "why": "Firmware runs on the CPU, so it must work first."
+    },
+    {
+     "text": "The firmware checks the memory",
+     "why": "Next it needs working RAM; a fault here lights the DRAM light or beeps."
+    },
+    {
+     "text": "The firmware finds the graphics and shows a picture",
+     "why": "Only then can it show its screen or an error."
+    },
+    {
+     "text": "The firmware looks for a boot device in the boot order",
+     "why": "A missing drive shows 'no bootable device' at this point."
+    },
+    {
+     "text": "The operating system loads and shows the sign-in screen",
+     "why": "The boot loader on the drive starts the operating system."
+    }
+   ]
+  },
+  {
+   "id": "ap-pbq-addresses",
+   "kind": "match",
+   "objectives": [
+    "2.6"
+   ],
+   "minutes": 4,
+   "title": "What kind of address is it?",
+   "scenario": "You're reading ipconfig output from a dozen PCs. Say what kind of address each one is.",
+   "prompt": "Choose the kind of each address.",
+   "mono": true,
+   "choices": [
+    "Private IPv4",
+    "Public IPv4",
+    "APIPA (self-assigned)",
+    "Loopback",
+    "IPv6 link-local"
+   ],
+   "items": [
+    {
+     "id": "ten",
+     "text": "10.20.30.40",
+     "answer": "Private IPv4",
+     "why": "10.0.0.0/8 is a private range."
+    },
+    {
+     "id": "oneseven",
+     "text": "172.20.1.5",
+     "answer": "Private IPv4",
+     "why": "172.16.0.0 to 172.31.255.255 is private."
+    },
+    {
+     "id": "onesevenout",
+     "text": "172.32.1.5",
+     "answer": "Public IPv4",
+     "why": "172.32 is just outside the private 172.16/12 range, so it's public."
+    },
+    {
+     "id": "home",
+     "text": "192.168.1.20",
+     "answer": "Private IPv4",
+     "why": "192.168.0.0/16 is private, the usual home router range."
+    },
+    {
+     "id": "apipa",
+     "text": "169.254.12.7",
+     "answer": "APIPA (self-assigned)",
+     "why": "Windows gives itself a 169.254 address when no DHCP server answers."
+    },
+    {
+     "id": "loop",
+     "text": "127.0.0.1",
+     "answer": "Loopback",
+     "why": "127.0.0.1 is the machine talking to itself."
+    },
+    {
+     "id": "pub",
+     "text": "203.0.113.25",
+     "answer": "Public IPv4",
+     "why": "A routable internet address (this block is reserved for documentation)."
+    },
+    {
+     "id": "ll",
+     "text": "fe80::1c2b:3aff:fe4d:5e6f%12",
+     "answer": "IPv6 link-local",
+     "why": "fe80:: addresses work only on the local link; %12 is the zone ID."
+    }
+   ]
+  }
+ ]
+}

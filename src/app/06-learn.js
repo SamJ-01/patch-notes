@@ -18,34 +18,46 @@ document.addEventListener("click", e => {
   setViewMode(b.dataset.view); const r = parseRoute(); if (r && r.draw) r.draw();
 });
 
+// Learn's map (26 Nov, the owner: the pages felt listy next to the home page): one stop per topic area with a dot per
+// lesson, and the next lesson to do. Pure and tested (page.test): done comes from P.done, order from LESSON_TRACKS.
+function learnMap(lessons, done, tracks) {
+  const stops = tracks.map(t => { const ls = lessons.filter(l => l.track === t);
+    return { track: t, total: ls.length, done: ls.filter(l => done[l.id]).length, dots: ls.map(l => ({ id: l.id, title: l.title, done: !!done[l.id] })), next: ls.find(l => !done[l.id])?.id || null }; })
+    .filter(x => x.total);
+  const next = stops.find(x => x.next)?.next || null;
+  return { stops, next, done: stops.reduce((n, x) => n + x.done, 0), total: stops.reduce((n, x) => n + x.total, 0) };
+}
 VIEWS.learn = () => {
-  const tracks = ["All", ...LESSON_TRACKS.filter(t => DATA.lessons.some(l => l.track === t))];
   const LEVEL_ORDER = ["Beginner", "Intermediate", "Advanced"];
   const levels = ["All", ...LEVEL_ORDER.filter(lv => DATA.lessons.some(l => l.level === lv))];
-  const doneCount = DATA.lessons.filter(l => P.done[l.id]).length;
   const compact = viewMode() === "compact";
+  const map = learnMap(DATA.lessons, P.done, LESSON_TRACKS), nextL = map.next && DATA.lessons.find(l => l.id === map.next);
+  const mapHtml = () => `<section class="lmap" aria-labelledby="lmap-h">
+      <div class="lmap-head"><div><h2 id="lmap-h">Your map</h2><p class="muted">${map.done} of ${map.total} lessons done${LS.track === "All" ? "" : ` · showing ${esc(LS.track)}`}</p></div>
+        ${nextL ? `<a class="btn brand" href="#lesson-${esc(nextL.id)}">${map.done ? "Next" : "Start"}: ${esc(nextL.title)} →</a>` : `<a class="btn brand" href="#missions">Every lesson done: practise →</a>`}</div>
+      <ol class="lmap-route" id="ltracks" aria-label="Topic areas: choose one to show only its lessons">${map.stops.map(x => `<li><button type="button" class="lmap-stop${x.done === x.total ? " full" : ""}" data-t="${esc(x.track)}" aria-pressed="${LS.track === x.track}">
+        <b>${esc(x.track)}</b><span class="lmap-n">${x.done} of ${x.total}</span>
+        <span class="lmap-dots" aria-hidden="true">${x.dots.map(d => `<i class="${d.done ? "on" : d.id === map.next ? "next" : ""}" title="${esc(d.title)}"></i>`).join("")}</span></button></li>`).join("")}</ol>
+    </section>`;
   const pathRow = p => { const steps = pathSteps(p), done = steps.filter(s => s.done).length;
     return listRow("#path-" + esc(p.id), p.title.replace(/^Path to /, ""), `${done} of ${steps.length}`, P.paths[p.id]); };
   main.innerHTML = `<div class="view">
     <div class="view-head"><h1>The concepts behind the headlines</h1>
-      <p>Build your understanding through visual lessons, guided learning paths and practical examples.</p>
       <p class="muted learn-start">New? <a href="#path-awareness" data-trail="awareness">Start with the basics</a>. Not sure which job? <a href="#careers">Compare the five jobs</a>.</p>
     </div>
-    <div class="row" style="justify-content:space-between;align-items:center">
-      <div class="row" id="ltracks" role="group" aria-label="Filter lessons by track">${tracks.map(t => `<button class="chip" data-t="${esc(t)}" aria-pressed="${LS.track === t}">${esc(t)}</button>`).join("")}</div>
-      <div class="row" style="gap:12px;align-items:center">${viewToggle()}<div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(doneCount / Math.max(1, DATA.lessons.length) * 100)}%"></i></span><span>${doneCount} of ${DATA.lessons.length} done</span></div></div>
-    </div>
-    ${levels.length > 2 ? `<div class="row level-filter" id="llevels" role="group" aria-label="Filter lessons by level"><span class="eyebrow level-lead">Level</span>${levels.map(lv => `<button class="chip chip-sm" data-l="${esc(lv)}" aria-pressed="${LS.level === lv}">${esc(lv)}</button>`).join("")}</div>` : ""}
+    ${mapHtml()}
     <section class="stack" style="gap:12px"><div class="panel-title"><h2 class="eyebrow" style="font-size:0.8rem">Learning paths</h2><span class="muted" style="font-size:0.85rem">Finish a path for +${PATH_XP} XP and a badge</span></div>
-      ${(ps => compact ? `<div class="learn-list">${ps.map(pathRow).join("")}</div>` : `<div class="paths-grid">${ps.map(pathCard).join("")}</div>`)(DATA.paths.filter(p => !p.exam))}</section>
+      ${(ps => compact ? `<div class="learn-list">${ps.map(pathRow).join("")}</div>` : `<div class="roles"><div class="start-grid">${ps.map(p => { const r = ROLES.find(x => x.id === p.id); return r ? roleCard(r) : pathCard(p); }).join("")}</div></div>`)(DATA.paths.filter(p => !p.exam && !p.tool))}</section>
+    ${toolCards()}
+    <div class="row lessons-bar" id="lessons-top"><h2 class="cat-h" id="lessons-h">${LS.track === "All" ? "All lessons" : esc(LS.track)}</h2><button type="button" class="link-btn" id="lessons-all"${LS.track === "All" ? " hidden" : ""}>Show all topics</button>${levels.length > 2 ? `<div class="row level-filter" id="llevels" role="group" aria-label="Filter lessons by level"><span class="eyebrow level-lead">Level</span>${levels.map(lv => `<button class="chip chip-sm" data-l="${esc(lv)}" aria-pressed="${LS.level === lv}">${esc(lv)}</button>`).join("")}</div>` : ""}${viewToggle()}</div>
     <div class="stack" id="lgrid" style="gap:30px"></div>
     <section class="panel" style="grid-template-columns:minmax(0,1fr) auto;align-items:center">
       <div class="stack" style="gap:6px"><h2>Glossary</h2><p class="muted">${DATA.glossary.length + Object.keys(DATA.cwe).length} terms in plain English. Dotted words anywhere on the site open them.</p></div>
       <a class="btn brand" href="#glossary">Open glossary</a>
     </section>
   </div>`;
-  const card = l => `
-    <a class="lcard art-card" href="#lesson-${esc(l.id)}">${cardArt(l.id)}${P.done[l.id] ? '<span class="done">DONE</span>' : ""}
+  const card = (l, feature) => `
+    <a class="lcard art-card${feature ? " feature" : ""}" href="#lesson-${esc(l.id)}">${feature ? '<span class="lfeat">Up next</span>' : ""}${cardArt(l.id)}${P.done[l.id] ? '<span class="done">DONE</span>' : ""}
       <h3>${esc(l.title)}</h3><p>${esc(l.hook)}</p>
       <span class="lmeta"><span>${l.minutes} min</span><span>${esc(l.level)}</span></span></a>`;
   const row = l => listRow("#lesson-" + esc(l.id), l.title, `${l.minutes} min · ${esc(l.level)}`, P.done[l.id]);
@@ -55,46 +67,73 @@ VIEWS.learn = () => {
     const shown = LESSON_TRACKS.filter(t => (LS.track === "All" || LS.track === t) && DATA.lessons.some(l => l.track === t && lvOK(l)));
     $("lgrid").innerHTML = shown.length
       ? shown.map(t => { const items = DATA.lessons.filter(l => l.track === t && lvOK(l));
-          return `<section class="stack" style="gap:${compact ? 0 : 12}px">${LS.track === "All" ? `<h2 class="cat-h">${esc(t)}</h2>` : ""}${compact ? `<div class="learn-list">${items.map(row).join("")}</div>` : `<div class="lessons">${items.map(card).join("")}</div>`}</section>`; }).join("")
+          return `<section class="stack" style="gap:${compact ? 0 : 12}px">${LS.track === "All" ? `<h2 class="cat-h">${esc(t)}</h2>` : ""}${compact ? `<div class="learn-list">${items.map(row).join("")}</div>` : `<div class="lessons">${(f => items.map(l => card(l, l === f)).join(""))(items.find(l => !P.done[l.id]))}</div>`}</section>`; }).join("")
       : `<p class="muted" style="padding:6px 0">No ${LS.level === "All" ? "" : esc(LS.level.toLowerCase()) + " "}lessons in this track yet. Try another level or track.</p>`;
   };
   const wire = (id, key) => { const el = $(id); if (!el) return; el.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; LS[key] = b.dataset[key === "track" ? "t" : "l"];
     el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); drawGrid(); }); };
-  wire("ltracks", "track"); wire("llevels", "level");
+  wire("llevels", "level");
+  // A map stop shows only that topic area; pressing it again shows every area.
+  const pickTrack = t => {
+    LS.track = t;
+    $("ltracks").querySelectorAll(".lmap-stop").forEach(x => x.setAttribute("aria-pressed", x.dataset.t === LS.track));
+    main.querySelector(".lmap-head .muted").textContent = `${map.done} of ${map.total} lessons done${LS.track === "All" ? "" : ` · showing ${LS.track}`}`;
+    $("lessons-h").textContent = LS.track === "All" ? "All lessons" : LS.track; $("lessons-all").hidden = LS.track === "All";
+    drawGrid(); };
+  $("lessons-all").addEventListener("click", () => pickTrack("All"));
+  $("ltracks").addEventListener("click", e => { const b = e.target.closest(".lmap-stop"); if (!b) return;
+    pickTrack(LS.track === b.dataset.t ? "All" : b.dataset.t); $("lessons-top").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
   drawGrid();
 };
 function pathCard(p) {
   const steps = pathSteps(p), done = steps.filter(s => s.done).length;
-  return `<a class="lcard" href="#path-${esc(p.id)}">${P.paths[p.id] ? '<span class="done">DONE</span>' : ""}<span class="eyebrow">${steps.length} steps</span><h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p>
+  return `<a class="lcard path-card" href="#path-${esc(p.id)}">${P.paths[p.id] ? '<span class="done">DONE</span>' : ""}<h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p>
     <div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(done / steps.length * 100)}%"></i></span><span>${done}/${steps.length}</span></div></a>`;
 }
 // Every stop says which step of the site's rhythm it is, in the words the home page's "How Patch Notes works" strip uses
 // (20 Nov): Learn (a lesson), Practise (a lab, the game, the flag hunt), Investigate (a mission or an Agency shift).
-const STAGE_OF = { lesson: "learn", lab: "practise", game: "practise", ctf: "practise", mission: "investigate", agency: "investigate" };
+const STAGE_OF = { lesson: "learn", lab: "practise", game: "practise", ctf: "practise", path: "practise", mission: "investigate", agency: "investigate" };
 const STAGE_NAME = { learn: "Learn", practise: "Practise", investigate: "Investigate" };
-const KIND_NAME = { lesson: "lesson", lab: "lab", game: "game", ctf: "flag hunt", mission: "mission", agency: "Agency shift" };
+const KIND_NAME = { lesson: "lesson", lab: "lab", game: "game", ctf: "flag hunt", path: "tool path", mission: "mission", agency: "Agency shift" };
 // Where a path leads (20 Nov): the job it's for, in a line, and the next step: the exam route that fits it and, for
 // the beginner and IT Support paths, the job path to take next. Every career path has `leadsTo` (tested).
+// A path can lead to one exam (`exam`) or several in order (`exams`: IT Support leads to A+ Core 1, then Network+).
+const leadExams = lt => (lt && (lt.exams || (lt.exam ? [lt.exam] : []))) || [];
 function leadsToHtml(p, career) {
-  const lt = p.leadsTo || {}, route = lt.exam && DATA.paths.find(x => x.exam === lt.exam), cert = lt.exam && DATA.certs.find(c => c.id === lt.exam);
+  const lt = p.leadsTo || {}, routes = leadExams(lt).map(ex => ({ route: DATA.paths.find(x => x.exam === ex), cert: DATA.certs.find(c => c.id === ex) })).filter(r => r.route);
   const next = (lt.paths || []).map(id => DATA.paths.find(x => x.id === id)).filter(Boolean);
-  if (!career && !route && !next.length) return "";
+  if (!career && !routes.length && !next.length) return "";
   return `<section class="leads panel" aria-labelledby="leads-h"><h2 id="leads-h">Where this leads</h2>
     ${career ? `<p><b>${esc(career.name)}.</b> ${esc(career.tagline)} Job titles: ${career.titles.map(esc).join(", ")}. <a href="#careers">Read the career guide</a>.</p>` : ""}
-    <div class="row leads-next">${route ? `<a class="btn brand" href="#path-${esc(route.id)}">Next: the ${esc(cert ? cert.name : route.title)} exam route →</a>` : ""}
-      ${next.map(n => `<a class="btn ${route ? "ghost" : "brand"}" href="#path-${esc(n.id)}">Next: ${esc(n.title)} →</a>`).join("")}</div></section>`;
+    <div class="row leads-next">${routes.map(({ route, cert }, i) => `<a class="btn ${i ? "ghost" : "brand"}" href="#path-${esc(route.id)}">${i ? "Then" : "Next"}: the ${esc(cert ? cert.name : route.title)} exam route →</a>`).join("")}
+      ${next.map(n => `<a class="btn ${routes.length ? "ghost" : "brand"}" href="#path-${esc(n.id)}">Next: ${esc(n.title)} →</a>`).join("")}</div></section>`;
 }
 function pathView(id) {
   const p = DATA.paths.find(x => x.id === id); if (!p) return notFound(VIEWS.learn);
   const steps = pathSteps(p), done = steps.filter(s => s.done).length;
   const career = p.career && DATA.careers.paths.find(c => c.id === p.career);
+  const locked = p.after && !P.paths[p.after];
+  const need = locked && DATA.paths.find(x => x.id === p.after);
+  const shiftShut = st => st.kind === "agency" && !shiftUnlocked(st.id);
+  const held = steps.some(shiftShut);
+  const openAt = i => toolStopOpen(steps.map(s => !!s.done), i, !!p.tool, !locked);
+  const nextI = steps.findIndex((st, i) => !st.done && openAt(i) && !shiftShut(st));
+  const keepOn = steps.some(s => s.done);
   main.innerHTML = `<div class="view"><article class="article">
     <a class="link-btn" href="#learn">← Learn</a>
     <div class="stack" style="gap:8px"><div class="eyebrow">Learning path · ${done}/${steps.length} done</div><h1>${esc(p.title)}</h1><p class="hook">${esc(p.blurb)}</p></div>
+    ${locked ? `<p class="muted">This path stays shut until you finish <a href="#path-${esc(need.id)}">${esc(need.title)}</a>. The stops are listed so you can see what is coming.</p>` : ""}
+    ${!locked && held ? `<p class="muted">The Agency shifts stay shut until you finish <a href="#path-linux">Linux</a>.</p>` : ""}
+    ${p.tool && !locked && nextI >= 0 ? `<p class="muted">One stop at a time. The next one opens when this one is done.</p><p><a class="btn brand" href="${steps[nextI].href}">${keepOn ? "Continue" : "Start"}: ${esc(steps[nextI].label)} →</a></p>` : ""}
     <div class="progress"><span class="trk" aria-hidden="true" style="flex-basis:100%"><i style="width:${Math.round(done / steps.length * 100)}%"></i></span></div>
-    <ol class="steps" data-trail="${esc(p.id)}">${steps.map((st, i) => `<li class="${st.done ? "got" : ""}"><span class="st">${i + 1}${st.done ? '<span class="st-tick" aria-hidden="true">✓</span><span class="sr-only"> (done)</span>' : ""}</span><span class="stack" style="gap:2px"><span class="eyebrow st-stage st-${STAGE_OF[st.kind] || "learn"}">${esc((STAGE_NAME[STAGE_OF[st.kind]] || "Learn") + " · " + (KIND_NAME[st.kind] || st.kind))}</span><a href="${st.href}"${st.flags ? ' data-play-mode="flags"' : st.kind === "game" ? ' data-play-mode="phish"' : ""}>${esc(st.label)}</a></span></li>`).join("")}</ol>
+    <ol class="steps" data-trail="${esc(p.id)}">${steps.map((st, i) => {
+      const shut = locked || shiftShut(st) || !openAt(i);
+      const now = i === nextI;
+      return `<li class="${st.done ? "got" : ""}${now ? " now" : ""}"><span class="st">${i + 1}${st.done ? '<span class="st-tick" aria-hidden="true">✓</span><span class="sr-only"> (done)</span>' : now ? '<span class="sr-only"> (now)</span>' : ""}</span><span class="stack" style="gap:2px"><span class="eyebrow st-stage st-${STAGE_OF[st.kind] || "learn"}">${esc((STAGE_NAME[STAGE_OF[st.kind]] || "Learn") + " · " + (KIND_NAME[st.kind] || st.kind))}</span>${shut ? `<span>${esc(st.label)}</span>` : `<a href="${st.href}"${st.flags ? ' data-play-mode="flags"' : st.kind === "game" ? ' data-play-mode="phish"' : ""}>${esc(st.label)}</a>`}</span></li>`;
+    }).join("")}</ol>
     ${leadsToHtml(p, career)}
     <p class="muted">${P.paths[p.id] ? `Completed on ${esc(P.paths[p.id])}. Nice work.` : `Finish every step to earn <strong>+${PATH_XP} XP</strong> and the Pathfinder badge.`}${career ? ` See the <a href="#careers">${esc(career.name || career.role)}</a> career guide.` : ""}</p>
+    ${(() => { const d = p.drill && DATA.labs.find(l => l.id === p.drill); if (!d || !P.paths[p.id]) return ""; const done = !!(P.labs || {})[d.id]; return `<p><a class="btn ${done ? "ghost" : "brand"}" href="#lab-${esc(d.id)}">${done ? "Drill done" : "One more"}: ${esc(d.title)} →</a></p>`; })()}
     ${P.paths[p.id] ? pathRecordHtml(p, steps) : ""}
   </article></div>`;
   if (P.paths[p.id]) wirePathRecord();
@@ -113,6 +152,41 @@ function pathRecordHtml(p, steps) {
       <p class="path-rec-date">Completed on ${esc(P.paths[p.id])} · patchnoteslab.com</p>
       <p class="path-rec-note">A record of practice on a free learning site. It is not a qualification or a certification.</p>
     </div></section>`;
+}
+function toolLabOpen(id) {
+  const p = (DATA.paths || []).find(x => x.tool && (x.steps || []).some(s => s.type === "lab" && s.id === id));
+  if (!p) return { open: true };
+  const steps = pathSteps(p);
+  const i = steps.findIndex(s => s.type === "lab" && s.id === id);
+  if (i < 0 || steps[i].done) return { open: true, path: p };
+  const afterDone = !(p.after && !P.paths[p.after]);
+  if (toolStopOpen(steps.map(s => !!s.done), i, true, afterDone)) return { open: true, path: p };
+  if (!afterDone) {
+    const need = DATA.paths.find(x => x.id === p.after);
+    return { open: false, path: p, reason: "path", needId: p.after, needTitle: need ? need.title : p.after };
+  }
+  const earlier = steps.findIndex(s => !s.done);
+  return { open: false, path: p, reason: "stop", need: steps[earlier] };
+}
+function drillOpen(id) {
+  const p = (DATA.paths || []).find(x => x.drill === id);
+  if (!p) return { open: true };
+  if ((P.labs || {})[id] || P.paths[p.id]) return { open: true, path: p };
+  return { open: false, path: p, reason: "drill" };
+}
+function toolLabShut(lab, gate) {
+  const back = gate.path;
+  const href = gate.reason === "stop" ? gate.need.href : "#path-" + (gate.needId || back.id);
+  const label = gate.reason === "stop" ? gate.need.label : (gate.needTitle || back.title);
+  const hook = gate.reason === "drill" ? "This extra task opens once the path is finished." : gate.reason === "path" ? "This path stays shut until the one before it is finished." : "This stop stays shut until the one before it is done.";
+  const line = gate.reason === "stop" ? `Next up is <a href="${esc(href)}">${esc(label)}</a>.` : `Finish <a href="${esc(href)}">${esc(gate.reason === "drill" ? back.title : label)}</a> first.`;
+  main.innerHTML = `<div class="view"><article class="article">
+    <a class="link-btn" href="#path-${esc(back.id)}">← ${esc(back.title)}</a>
+    <h1>${esc(lab.title)}</h1>
+    <p class="hook">${hook}</p>
+    <p>${line}</p>
+    <a class="btn brand" href="${esc(href)}">${gate.reason === "stop" ? "Continue" : gate.reason === "drill" ? "Back to the path" : "Go to that path"} →</a>
+  </article></div>`;
 }
 function wirePathRecord() {
   const inp = $("path-rec-input"), who = $("path-rec-who");
@@ -149,6 +223,12 @@ const certObjectives = c => c.domains.flatMap(d => d.objectives.map(o => ({ ...o
 const PBQ = id => { for (const c of DATA.certs) { const q = (c.pbqs || []).find(x => x.id === id); if (q) return { q, c }; } return null; };
 const PBQ_PASS = 70;  // a best score at or above this counts the PBQ as practised
 // Exam prep has its own tab, so certification material doesn't crowd the lessons.
+// Exams' live top (27 Nov): a dial per exam, filled by the share of its practice questions answered right last time.
+// Pure and tested (page.test): stats is P.exam { questionId: { r, w, last } }.
+function examDial(questions, stats) {
+  const right = questions.filter(q => stats[q.id] && stats[q.id].last === 1).length, tried = questions.filter(q => stats[q.id]).length;
+  return { right, tried, total: questions.length, pct: questions.length ? Math.round(right / questions.length * 100) : 0 };
+}
 VIEWS.exams = () => {
   const compact = viewMode() === "compact";
   const certRow = c => { const objs = certObjectives(c), practised = objs.filter(o => { const p = objectiveProgress(o); return p.total && p.done === p.total; }).length;
@@ -157,6 +237,12 @@ VIEWS.exams = () => {
     <div class="view-head"><h1>Exam prep</h1>
       <p>CompTIA objectives mapped to what you can practise here, with practice questions, mock exams and an honest "Am I ready?" check.</p></div>
     <div class="row" style="justify-content:flex-end">${viewToggle()}</div>
+    <section class="xdials" aria-labelledby="xdials-h"><h2 id="xdials-h">How ready you are</h2>
+      <div class="xdials-row">${DATA.certs.map(c => { const d = examDial(c.questions, P.exam), objs = certObjectives(c),
+        practised = objs.filter(o => { const p = objectiveProgress(o); return p.total && p.done === p.total; }).length, R = 30, L = 2 * Math.PI * R;
+        return `<a class="xdial" href="#cert-${esc(c.id)}"><svg viewBox="0 0 72 72" role="img" aria-label="${esc(c.name)}: ${d.right} of ${d.total} questions right"><circle class="xd-trk" cx="36" cy="36" r="${R}"/>${d.pct ? `<circle class="xd-val" cx="36" cy="36" r="${R}" stroke-dasharray="${(L * d.pct / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 36 36)"/>` : ""}<text x="36" y="41" text-anchor="middle">${d.pct}%</text></svg>
+          <b>${esc(c.name.replace(/^CompTIA /, ""))}</b><span>${d.tried ? `${d.right} of ${d.total} questions right` : "Not started"}</span><span class="xd-objs">${practised} of ${objs.length} objectives practised</span></a>`; }).join("")}</div>
+    </section>
     <h2 class="sr-only">Certifications</h2>
     ${compact ? `<div class="learn-list">${DATA.certs.map(certRow).join("")}</div>` : `<div class="paths exam-cards">${DATA.certs.map(certCard).join("")}</div>`}
     <p class="muted cert-note">The questions are original, not real exam questions. It's preparation, not a guarantee of passing.</p>
@@ -354,11 +440,10 @@ function certView(id) {
   const reviewed = new Date(c.reviewed + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   main.innerHTML = `<div class="view"><article class="article lesson">
     <a class="link-btn" href="#exams">← Exam prep</a>
-    <div class="stack" style="gap:8px"><div class="eyebrow">Exam prep · ${esc(c.exam)}</div><h1>${esc(c.name)}</h1>
-      <p class="hook">Every exam objective, mapped to what you can practise here, with honest gaps.</p></div>
+    <div class="stack" style="gap:8px"><div class="eyebrow">Exam prep · ${esc(c.exam)}</div><h1>${esc(c.name)}</h1></div>
     ${c.versionNote ? `<aside class="cert-version" role="note"><b>Which version?</b> ${esc(c.versionNote.text)} <a href="${esc(c.versionNote.url)}" target="_blank" rel="noopener">${esc(c.versionNote.label)} ↗</a></aside>` : ""}
     <p class="muted cert-note">${esc(c.note)} Objectives last checked ${esc(reviewed)} against <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.label)} ↗</a>.</p>
-    ${(jobs => jobs.length ? `<p class="cert-jobs"><span class="eyebrow">Jobs this exam supports</span> ${jobs.map(p => `<a class="chip" href="#path-${esc(p.id)}">${esc(p.title.replace(/^Path to /, ""))} →</a>`).join(" ")}</p>` : "")(DATA.paths.filter(p => p.career && p.leadsTo?.exam === c.id))}
+    ${(jobs => jobs.length ? `<p class="cert-jobs"><span class="eyebrow">Jobs this exam supports</span> ${jobs.map(p => `<a class="chip" href="#path-${esc(p.id)}">${esc(p.title.replace(/^Path to /, ""))} →</a>`).join(" ")}</p>` : "")(DATA.paths.filter(p => p.career && leadExams(p.leadsTo).includes(c.id)))}
     ${(r => r ? `<a class="btn brand" href="#path-${esc(r.id)}" style="justify-self:start">Follow the ${esc(r.title.replace(/^Path to /, ""))} route: ${r.steps.length} stops →</a>` : "")(DATA.paths.find(p => p.exam === c.id))}
     <section class="panel wide"><div class="panel-title"><h2>Your progress</h2><span class="eyebrow">${practised} of ${objs.length} objectives practised</span></div>
       <div class="progress"><span class="trk" aria-hidden="true" style="flex:1 1 auto"><i style="width:${Math.round(practised / objs.length * 100)}%"></i></span></div>
@@ -366,14 +451,14 @@ function certView(id) {
     </section>
     ${c.questions.length ? `<section class="panel wide"><div class="panel-title"><h2>Practice questions</h2><span class="eyebrow">${c.questions.length} original questions · not real exam questions</span></div>
       <p class="muted" style="margin:0">Every answer explains why it's right or wrong. Your results mark each objective below as started, to revise, or all correct.</p>
-      <div class="row"><button class="btn brand" type="button" data-practice="weak">Revise weak spots</button></div>
+      <div class="row"><button class="btn brand" type="button" data-practice="weak">${c.questions.some(q => P.exam[q.id]) ? "Revise weak spots" : "Start practising"}</button></div>
       ${mockOptions(c)}</section>` : ""}
     ${pbqPanel(c)}
     <section class="panel wide ready" id="cert-ready" aria-labelledby="ready-h"><div class="panel-title"><h2 id="ready-h">Am I ready?</h2></div><p class="muted" style="margin:0">Working it out…</p></section>
     ${c.domains.map(d => `<section class="panel wide cert-domain"><div class="panel-title"><h2>${esc(d.id)} ${esc(d.name)}</h2><span class="eyebrow">${d.weight}% of the exam</span></div>
       <ul class="cert-list">${d.objectives.map(o => { const p = progress.get(o.id), [label, tone] = COVERAGE[o.coverage];
         return `<li class="cert-obj"><div class="cert-top"><b class="mono">${esc(o.id)}</b><span class="cert-title">${esc(o.title)}</span><span class="cert-badge ${tone}">${label}</span>${p.total ? `<span class="cert-done${p.done === p.total ? " ok" : ""}">${p.done}/${p.total} done</span>` : ""}${qCount(o.id) ? (() => { const m = objMastery(o.id), [ml, mt] = MASTERY_LABEL[m.level]; return `<span class="cert-badge ${mt}" title="${m.right} of ${m.total} questions right last time">Questions: ${ml}${m.answered ? ` ${m.right}/${m.total}` : ""}</span><button class="link-btn" type="button" data-practice-obj="${esc(o.id)}">Practise ${qCount(o.id)} ›</button>`; })() : ""}</div>
-          ${p.acts.length ? `<div class="row cert-acts">${p.acts.map(a => `<a class="topic" href="${a.href}">${a.done ? "✓ " : ""}${esc(a.label)}</a>`).join("")}</div>` : ""}
+          ${(chips => p.acts.length > 3 ? `<details class="cert-fold"><summary>${p.acts.length} activities to practise this${p.done ? `, ${p.done} done` : ""}</summary>${chips}</details>` : p.acts.length ? chips : "")(`<div class="row cert-acts">${p.acts.map(a => `<a class="topic" href="${a.href}">${a.done ? "✓ " : ""}${esc(a.label)}</a>`).join("")}</div>`)}
           ${o.gap ? `<p class="muted cert-gap">${esc(o.gap)}</p>` : ""}</li>`; }).join("")}</ul></section>`).join("")}
     ${c.study ? `<p class="muted cert-note">For the parts not covered here, <a href="${esc(c.study.url)}" target="_blank" rel="noopener">${esc(c.study.label)} ↗</a> follows the same objective numbers.</p>` : ""}
   </article></div>`;
@@ -388,7 +473,7 @@ function certView(id) {
     const weight = q => (c.domains.find(d => d.id[0] === q.objective[0]) || {}).weight || 0;
     const rank = q => (P.exam[q.id] ? (P.exam[q.id].last ? 2 : 0) : 1);
     const qs = c.questions.slice().sort((a, b) => rank(a) - rank(b) || weight(b) - weight(a)).slice(0, 10);
-    startPractice(c, "drill", qs, "Weak spots");
+    startPractice(c, "drill", qs, c.questions.some(q => P.exam[q.id]) ? "Weak spots" : "Practice questions");  // a new learner has no weak spots yet
   });
   // Arrived from a lesson's "Prove it": jump straight into that topic's objective questions.
   if (pendingProve && pendingProve.certId === c.id) {
@@ -453,7 +538,7 @@ function loopStrip(lessonId, current, label = "This topic's steps") {
     return here ? `<span class="loop-node ${s.status} here" aria-current="step">${inner}<span class="sr-only">(you're here)</span></span>`
       : `<a class="loop-node ${s.status}" href="${s.href}"${s.prove ? ` data-prove='${esc(JSON.stringify(s.prove))}'` : ""}>${inner}</a>`; };
   const onRoute = trailStop(trailSteps(), "#lesson-" + lessonId);
-  return `<div class="loopwrap"><p class="eyebrow loop-eyebrow">${onRoute ? "Go deeper on this topic (optional)" : "This topic, step by step"}</p>
+  return `<div class="loopwrap"><p class="${onRoute ? "eyebrow loop-eyebrow" : "sr-only"}">${onRoute ? "Go deeper on this topic (optional)" : "This topic, step by step"}</p>
     <nav class="looptrack" aria-label="${esc(label)}">${stages.map(node).join('<span class="loop-arr" aria-hidden="true">→</span>')}</nav>
     ${loopItems(stages.find(s => s.key === current), location.hash, label)}</div>`;
 }

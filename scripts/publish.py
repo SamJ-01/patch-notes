@@ -14,7 +14,8 @@ What it does, in order (it stops at the first failure and leaves production unto
   5. Commits in production with a message naming the dev commit.
 
 It never pushes. Pushing production's main deploys the public site and needs the owner's approval each time
-(AI_CONTEXT.md). CLAUDE.md is left out of the diff: production's copy is edited by hand.
+(AI_CONTEXT.md). CLAUDE.md and README.md are left out of the diff: production's copies are edited by hand (the dev README
+describes the private development copy).
 """
 import argparse
 import re
@@ -24,7 +25,7 @@ from pathlib import Path
 
 DEV = Path(__file__).resolve().parent.parent
 # Files that are meant to differ between dev and production: never copied across.
-KEEP_APART = ["CLAUDE.md", "docs/claude-handover.md", "AI_CONTEXT.md", "AGENTS.md", "GEMINI.md", "GROK.md",
+KEEP_APART = ["CLAUDE.md", "README.md", "docs/claude-handover.md", "docs/course-plan.md", "AI_CONTEXT.md", "AGENTS.md", "GEMINI.md", "GROK.md",
               "wrangler.jsonc", ".github/workflows/draft-preview.yml"]
 GATE = [["python3", "-m", "unittest", "discover", "-s", "tests", "-q"],
         ["bash", "-c", "node --test tests/*.test.mjs"],

@@ -88,7 +88,7 @@ test("the study plan mixes hands-on steps in, even with many wrong answers", () 
 });
 
 test("every cert: each domain has twice its share of a mock (so a second mock isn't mostly repeats), and a mock follows the weights", () => {
-  for (const id of ["network-plus", "security-plus", "pentest-plus"]) {
+  for (const id of ["a-plus-core-1", "a-plus-core-2", "network-plus", "security-plus", "pentest-plus"]) {
     const c = read(`../content/certs/${id}.json`), bank = read(`../content/certs/${id}-questions.json`).questions;
     for (const d of c.domains) {
       const have = bank.filter(q => q.objective.split(".")[0] === d.id.split(".")[0]).length, share = Math.ceil((d.weight / 100) * ex.MOCK_SIZE);
@@ -101,7 +101,7 @@ test("every cert: each domain has twice its share of a mock (so a second mock is
 });
 
 test("mock options: lengths the bank can fill, safe settings, and only exam conditions count as real", () => {
-  for (const id of ["network-plus", "security-plus", "pentest-plus"]) {
+  for (const id of ["a-plus-core-1", "a-plus-core-2", "network-plus", "security-plus", "pentest-plus"]) {
     const c = read(`../content/certs/${id}.json`), bank = read(`../content/certs/${id}-questions.json`).questions;
     const lengths = ex.mockLengths(bank, c.domains);
     assert.ok(lengths.includes(ex.MOCK_SIZE), `${id}: the usual 20-question mock is always on offer`);

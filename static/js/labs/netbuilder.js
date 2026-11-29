@@ -76,7 +76,7 @@ export const GOALS = {
   route: (topo, pings) => pings.some(p => p.result === "ok" && p.routed && topo.devices[p.to]?.kind === "pc"),
 };
 
-export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {} } = {}) {
+export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
   const KEY = "pn-netbuilder";
   const ac = new AbortController(), alive = () => root.isConnected || (ac.abort(), false);  // window listeners end with the page
   const done = new Set(solved);
@@ -108,7 +108,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
 
   // ---------- layout of the page
   root.innerHTML = `<div class="nb-lab stack">
-    <div class="view-head"><a class="link-btn" href="#missions">← Practise</a>
+    <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · sandbox</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     <div class="nb-toolbar row" role="toolbar" aria-label="Network builder tools">
       <button class="btn" type="button" data-add="pc">+ PC</button><button class="btn" type="button" data-add="switch">+ Switch</button><button class="btn" type="button" data-add="router">+ Router</button>

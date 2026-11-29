@@ -26,17 +26,27 @@ const exe = ["/opt/pw-browsers/chromium/chrome-linux/chrome", "/opt/pw-browsers/
 const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
 const problems = [];
+// Tool paths open one stop at a time and a first shift waits for the Linux path (25 Nov). Pages behind those gates are
+// checked as a learner who has finished the tool paths; "tool paths and shifts start shut" checks the gates themselves.
+const PATHS = (j => Array.isArray(j) ? j : j.paths)(JSON.parse(readFileSync(new URL("../content/paths.json", import.meta.url), "utf8")));
+const PROGRESSED = (() => {
+  const day = "2026-11-01", tool = PATHS.filter(p => p.tool);
+  return { xp: 0, done: {}, missions: {}, agency: {},
+    paths: Object.fromEntries(tool.map(p => [p.id, day])),
+    labs: Object.fromEntries(tool.flatMap(p => (p.steps || []).filter(s => s.type === "lab").map(s => [s.id, day]))) };
+})();
+const GATED = r => /^#(lab-(tool|win)-|agency-)/.test(r);
 // A journey that throws (a selector that never appears, say) is recorded as a problem and the rest still run.
 const journey = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); } };
 
-async function open(route, width, theme) {
+async function open(route, width, theme, progress = GATED(route) ? PROGRESSED : null) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
   page.setDefaultTimeout(15000);
   const where = `${route} @${width}`;
   page.on("pageerror", e => problems.push(`${where}: page error: ${e.message}`));
   page.on("response", r => { if (r.url().startsWith(base) && r.status() >= 400) problems.push(`${where}: ${r.status()} ${r.url().slice(base.length)}`); });
   page.on("requestfailed", r => { if (r.url().startsWith(base)) problems.push(`${where}: failed ${r.url().slice(base.length)}`); });
-  await page.addInitScript(t => { try { localStorage.setItem("pn-theme", t); } catch (e) {} }, theme);
+  await page.addInitScript(([t, pr]) => { try { localStorage.setItem("pn-theme", t); if (pr) localStorage.setItem("patch-notes-progress", JSON.stringify(pr)); } catch (e) {} }, [theme, progress]);
   await page.goto(base + route);
   await page.waitForTimeout(400);
   return page;
@@ -47,8 +57,8 @@ const overflow = async (page, where) => {
 };
 
 // 1. Key routes: every tab, a cert page, and one of each kind of activity.
-const ROUTES = ["#today", "#learn", "#missions", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus",
-  "#feedback", "#path-soc", "#lesson-phishing", "#lab-slow-network", "#lab-vlans", "#lab-network-builder", "#mission-dhcp", "#agency-shift-01", "#subnet-calc", "#lab-port-corridor", "#lab-firewall-packet", "#lab-vishing-call"];
+const ROUTES = ["#today", "#learn", "#missions", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
+  "#feedback", "#path-soc", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lesson-phishing", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#lab-vlans", "#lab-network-builder", "#mission-dhcp", "#agency-shift-01", "#subnet-calc", "#lab-port-corridor", "#lab-firewall-packet", "#lab-vishing-call"];
 for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, "light"]]) {
   const page = await open(route, width, theme);
   if (!(await page.evaluate(() => (document.querySelector("main")?.innerText || "").trim().length > 40))) problems.push(`${route} @${width}: the page is empty`);
@@ -60,10 +70,19 @@ for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, 
 // dropped the VLAN lab's live colour-coded diagram and addressing table (10 Nov) and nothing noticed until the owner
 // did (19 Nov); if one of these goes missing, the build fails instead.
 const SIGNATURE = {
+  "#lab-attack-path": ["#ap-n-fs", "[data-def=\"tasks\"]", "#ap-stages li"],
+  "#lab-write-the-finding": [".fd-gauge", "#fd-steps [data-down]", "#fd-chat [data-reply]"],
+  "#lab-peel-the-payload": ["#pl-onion circle", "[data-op=\"utf16\"]", "#pl-val"],
+  "#lab-three-ways-to-root": ["#pe-suid", "#pe-cmd", "#pe-legend li"],
+  "#lab-talk-to-the-api": ["#api-go", "#api-form select", ".api-fix"],
+  "#lab-syn-flood": ["#sf-p2", "#sf-cells i", "[data-set=\"cookies\"]"],
+  "#lab-man-in-the-middle": ["#mm-sw-att", "#mm-tables table", "[data-act=\"dai\"]"],
+  "#lab-bits-on-the-wire": ["#bw-path", ".bw-switches .bw-sw", "#bw-read .bw-nib"],
   "#agency": [".ag-badge > img", ".ag-b-name", ".ag-b-stamps .ag-bstamp"],
   "#lab-vlans": ["#v-diagram svg", "#v-diagram [data-seg]", ".vl-table table", "#v-now", "#v-tasks li", "#v-panel .sw-panel", "#v-now [data-nowhint]"],
   "#lab-intervlan": ["#v-diagram svg", ".vl-table table", "#v-now", "#v-now [data-nowhint]"],
   "#lab-linux-terminal": ["#t-pr .pm-seg", "#t-cmd .ln-p", "#t-now", "#t-now [data-nowhint]", "#t-tasks li", "#t-in"],
+  "#lab-tool-head": ["#t-now", "#t-tasks li", "#t-in"],
   "#lab-net-detective": ["#t-now", "#t-now [data-nowhint]", "#t-tasks li", "#nd-links .nd-link"],
   "#lab-recon-basics": ["#t-now", ".scope-note", "#t-tasks li"],
   "#lab-sqli-log": [".ln-anat .ln-p"],
@@ -77,6 +96,16 @@ const SIGNATURE = {
   "#lesson-zero-day": [".zd-svg", "#zd-n"],
   "#lesson-attack-models": [".kc-chain", "[data-run]"],
   "#lesson-ransomware": ["main .xpl"],
+  "#lesson-computer-anatomy": [".pc-shot img", ".pc-pin", ".pc-detail", ".pc-part-list"],
+  "#missions": [".pr-feature .lcard", ".pr-feature .pr-feature-go"],
+  "#exams": [".xdials .xdial svg"],
+  "#learn": [".lmap .lmap-stop", ".lmap-head .btn", "#lessons-top", "#lgrid .lcard"],
+  "#build": [".build-grid .build-card", ".build-card .btn.brand"],
+  "#python": [".py-editor-panel", "#py-code", "#py-run", "#py-topic-list"],
+  "#build-system-builder": [".sb-machine", "#sb-check-list", "#sb-test"],
+  "#build-security-builder": [".secb-machine", "#secb-check-list", "#secb-test"],
+  "#lab-win-ps-pipeline": ["#t-pr .pm-seg", "#t-now", "#t-tasks li", "#t-in"],
+  "#lab-win-compare": ["#t-pr .pm-seg", "#t-now", "#t-tasks li", "#t-in"],
   "#today": [".home-hero .hh-screen", ".home-hero .hm-frame .hm-glass"],
 };
 await journey("signature features", async () => {
@@ -88,6 +117,116 @@ await journey("signature features", async () => {
     }
     await page.close();
   }
+});
+
+await journey("tool paths and shifts start shut", async () => {
+  for (const [route, text] of [["#lab-tool-head", "stays shut until the one before it is done"], ["#agency-shift-02", "opens once you have worked your first shift"]]) {
+    const page = await open(route, 1280, "dark", null);
+    if (!(await page.locator("main").innerText()).includes(text)) problems.push(`${route}: a new learner should find it shut`);
+    await page.close();
+  }
+});
+
+await journey("a new visitor can clock in to the first shift", async () => {
+  const page = await open("#agency", 1280, "dark", null);
+  if (!/Clock in/i.test(await page.locator(".ag-clockin").innerText())) problems.push("#agency: a new visitor can't clock in to shift 1");
+  await page.close();
+  const shift = await open("#agency-shift-01", 1280, "dark", null);
+  if ((await shift.locator("main").innerText()).includes("opens once")) problems.push("#agency-shift-01: shut for a new visitor");
+  await shift.close();
+});
+
+// New workshop regression journeys: persistence, path-aware back navigation and real Python execution.
+await journey("System Builder restores saved controls and enforces read-only access", async () => {
+  const page = await open("#build-system-builder", 1280, "dark");
+  await page.locator('input[data-user="guest"]').uncheck();
+  await page.locator('input[data-service="firewall"]').check();
+  await page.locator('select[data-file="incident"][data-user="analyst"]').selectOption("read");
+  await page.locator("#sb-test-user").selectOption("analyst");
+  await page.locator("#sb-test-file").selectOption("incident");
+  await page.locator("#sb-test-action").selectOption("write");
+  await page.locator("#sb-test").click();
+  if (!(await page.locator("#sb-access-result").innerText()).includes("cannot write")) problems.push("System Builder: read-only access allowed a write or gave no denial");
+  await page.goto(base + "#build");
+  await page.goto(base + "#build-system-builder");
+  if (await page.locator('input[data-user="guest"]').isChecked()) problems.push("System Builder: Guest toggle did not restore saved disabled state");
+  if (!(await page.locator('input[data-service="firewall"]').isChecked())) problems.push("System Builder: Firewall toggle did not restore saved enabled state");
+  if (await page.locator('select[data-file="incident"][data-user="analyst"]').inputValue() !== "read") problems.push("System Builder: file permission did not restore saved read-only state");
+  await page.close();
+});
+await journey("Security Builder restores saved controls and blocks RDP", async () => {
+  const page = await open("#build-security-builder", 1280, "dark");
+  await page.locator('input[data-control="firewall"]').check();
+  await page.locator('select[data-rule="rdp"]').selectOption("block");
+  await page.locator("#secb-test-service").selectOption("rdp");
+  await page.locator("#secb-test").click();
+  if (!(await page.locator("#secb-traffic-result").innerText()).includes("blocked")) problems.push("Security Builder: RDP was not blocked by the enabled firewall");
+  await page.goto(base + "#build");
+  await page.goto(base + "#build-security-builder");
+  if (!(await page.locator('input[data-control="firewall"]').isChecked())) problems.push("Security Builder: firewall toggle did not restore saved state");
+  if (await page.locator('select[data-rule="rdp"]').inputValue() !== "block") problems.push("Security Builder: RDP rule did not restore saved state");
+  await page.close();
+});
+await journey("Linux terminal returns to its learning path", async () => {
+  const page = await open("#path-linux", 1280, "dark");
+  await page.locator('a[href="#lab-tool-move"]').first().click();
+  await page.waitForSelector("#t-in");
+  const back = page.locator("#lab-root .view-head a.link-btn");
+  if (!(await back.innerText()).includes("Linux")) problems.push("Linux terminal: back link does not name the Linux path");
+  await back.click();
+  await page.waitForFunction(() => location.hash === "#path-linux");
+  await page.close();
+});
+await journey("Windows terminal returns to its learning path", async () => {
+  const page = await open("#path-windows", 1280, "dark");
+  await page.locator('a[href="#lab-win-where"]').first().click();
+  await page.waitForSelector("#t-in");
+  const back = page.locator("#lab-root .view-head a.link-btn");
+  if (!(await back.innerText()).includes("Windows")) problems.push("Windows terminal: back link does not name the Windows path");
+  await back.click();
+  await page.waitForFunction(() => location.hash === "#path-windows");
+  await page.close();
+});
+await journey("Python tool path returns from its first terminal stop", async () => {
+  const page = await open("#path-python", 1280, "dark");
+  await page.locator('a[href="#lab-tool-py-run"]').first().click();
+  await page.waitForSelector("#t-in");
+  const back = page.locator("#lab-root .view-head a.link-btn");
+  if (!(await back.innerText()).includes("Python")) problems.push("Python terminal: back link does not name the Python path");
+  await back.click();
+  await page.waitForFunction(() => location.hash === "#path-python");
+  await page.close();
+});
+await journey("Python workshop runs learner code, input and debugging", async () => {
+  const page = await open("#python", 1280, "dark");
+  const setCode = async code => page.evaluate(value => {
+    // CodeMirror 5 keeps its instance on the wrapper it puts after the textarea, not on the textarea it hides.
+    const textarea = document.querySelector("#py-code"), cm = textarea?.nextElementSibling?.CodeMirror;
+    if (cm) cm.setValue(value);
+    else { textarea.value = value; textarea.dispatchEvent(new Event("input", { bubbles: true })); }
+  }, code);
+  await page.waitForFunction(() => {
+    const textarea = document.querySelector("#py-code");
+    return textarea && (textarea.nextElementSibling?.CodeMirror || getComputedStyle(textarea).display !== "none");
+  }, null, { timeout: 20000 });
+  await setCode('print("Hello, world!")');
+  await page.locator("#py-run").click();
+  await page.waitForFunction(() => document.querySelector("#py-output")?.textContent.includes("Hello, world!"), null, { timeout: 60000 });
+  page.on("dialog", dialog => dialog.accept("Ada"));
+  await page.locator('[data-topic="input"]').click();
+  await setCode('name = input("Name? ")\nprint("Hello", name)');
+  await page.locator("#py-run").click();
+  await page.waitForFunction(() => document.querySelector("#py-output")?.textContent.includes("Ada"), null, { timeout: 30000 });
+  await page.locator('[data-topic="errors"]').click();
+  await setCode('number = 10\ntext = "5"\nprint(number + text)');
+  await page.locator("#py-run").click();
+  await page.waitForFunction(() => document.querySelector("#py-output")?.textContent.includes("TypeError"), null, { timeout: 30000 });
+  await setCode('number = 10\ntext = "5"\nprint(number + int(text))');
+  await page.locator("#py-run").click();
+  await page.waitForFunction(() => document.querySelector("#py-output")?.textContent.includes("15"), null, { timeout: 30000 });
+  await page.locator("#py-check").click();
+  if (!(await page.locator("#py-feedback").innerText()).includes("Step complete")) problems.push("Python debugging: corrected code did not complete the exercise");
+  await page.close();
 });
 
 // Keyboard accessibility: the first Tab reveals the skip link and Enter moves focus to main.

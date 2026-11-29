@@ -30,6 +30,19 @@ const MAN = {
 };
 const WELL_KNOWN = { 22: "ssh", 25: "smtp", 53: "domain", 80: "http", 443: "https", 445: "microsoft-ds", 3389: "ms-wbt-server" };  // Nmap's service names
 
+// The scan picture (29 Nov): which addresses of a /24 scope a discover run covered, in order, and which answered.
+// cells: last numbers swept; up: hosts that answered (with ports). Pure, tested in tests/scanmap.test.mjs.
+export function sweepPlan(net, target, refused) {
+  if (!net.scope || refused) return { cells: [], up: [], refused: !!refused };
+  const [ip, pre] = String(target).split("/"), p = pre === undefined ? 32 : Number(pre);
+  const base = ipToInt(ip) & maskOf(p), size = 2 ** (32 - p);
+  const cells = [];
+  for (let k = 0; k < size && k < 256; k++) { const a = (base + k) >>> 0; if (inCidr(intToIp(a), net.scope)) cells.push(a & 255); }
+  const up = net.hosts.filter(h => h.up && inCidr(h.ip, net.scope) && cells.includes(ipToInt(h.ip) & 255))
+    .map(h => ({ last: ipToInt(h.ip) & 255, ip: h.ip, name: h.name || "", ports: [...(h.ports || [])].sort((x, y) => x - y) }));
+  return { cells, up, refused: false };
+}
+
 export function createNetShell(lab) {
   const net = lab.net, me = net.me;
   const state = { history: [], events: [] };
@@ -300,6 +313,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     <div class="view-head"><a class="link-btn" href="#missions">← Missions</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     ${lab.net.scope ? `<p class="scope-note"><b>Authorised scope:</b> you may only scan <span class="mono">${esc(lab.net.scope)}</span> in this lab. In real life, written permission comes first, every time.</p>` : ""}
+    ${lab.net.scope && lab.net.scope.endsWith("/24") ? `<section class="scan-map" aria-hidden="true"><div class="scan-head"><b>${esc(lab.net.scope)}</b><span>256 addresses. Run discover to sweep them.</span></div>
+      <div class="scan-wrap"><div class="scan-grid" id="scan-grid">${Array.from({ length: 256 }, (_, k) => `<i data-k="${k}" class="${k === 0 || k === 255 ? "edge" : ""}${k === (ipToInt(lab.net.me.ip) & 255) ? " me" : ""}"></i>`).join("")}</div>
+      <div class="scan-fence" id="scan-fence"><span>Out of scope</span>${lab.net.hosts.filter(h => !inCidr(h.ip, lab.net.scope)).map(h => `<em class="mono">${esc(h.ip)}</em>`).join("")}</div></div>
+      <ul class="scan-hosts" id="scan-hosts"></ul></section>` : ""}
     ${lab.ladder ? `<section class="nd-chain" aria-labelledby="nd-title"><h2 class="eyebrow" id="nd-title">${esc(lab.ladder.title)}</h2><ol class="nd-links" id="nd-links"></ol><p class="nd-verdict" id="nd-verdict" aria-live="polite" hidden></p></section>` : ""}
     <div class="term-grid">
       <section class="term-shell t-guided" aria-label="Simulated terminal">
@@ -353,7 +370,20 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const tip = sh.explain(line, res);  // the tool says what failed; this says what that tells you
     if (tip) print(`<div class="t-tip">[Tip: ${esc(tip)}]</div>`);
     input.value = ""; histI = null; ps(); renderTasks(); g.after(line, res, pre); g.draw();
+    const ev = sh.state.events[sh.state.events.length - 1];
+    if (ev && ev.cmd === "discover" && $("scan-grid") && ev !== lastScan) { lastScan = ev; sweep(sweepPlan(lab.net, ev.target, ev.refused)); }
   });
+  // The sweep: a beam crosses the scanned addresses in order; hosts that answered light up with their ports.
+  let lastScan = null;
+  function sweep(plan) {
+    const cells = root.querySelectorAll("#scan-grid i"), fence = $("scan-fence"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cells.forEach(c => { c.classList.remove("swept", "up"); c.style.transitionDelay = ""; });
+    fence.classList.remove("hit"); void fence.offsetWidth;
+    if (plan.refused) { fence.classList.add("hit"); return; }
+    plan.cells.forEach((k, i) => { const c = cells[k]; c.style.transitionDelay = still ? "0ms" : `${i * 5}ms`; c.classList.add("swept"); });
+    plan.up.forEach(h => { const i = plan.cells.indexOf(h.last); cells[h.last].style.transitionDelay = still ? "0ms" : `${i * 5 + 120}ms`; cells[h.last].classList.add("up"); });
+    $("scan-hosts").innerHTML = plan.up.map((h, n) => `<li style="animation-delay:${still ? 0 : plan.cells.indexOf(h.last) * 5 + 200}ms"><b class="mono">.${h.last}</b> ${esc(h.name)}<span>${h.ports.length ? h.ports.map(p => `<em class="mono">${p}</em>`).join("") : "no open well-known ports"}</span></li>`).join("");
+  }
   input.addEventListener("keydown", e => {
     const h = sh.state.history;
     if (e.key === "ArrowUp" && h.length) { e.preventDefault(); histI = histI == null ? h.length - 1 : Math.max(0, histI - 1); input.value = h[histI]; }

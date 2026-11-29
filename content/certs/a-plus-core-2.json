@@ -1,0 +1,634 @@
+{
+ "id": "a-plus-core-2",
+ "name": "CompTIA A+ Core 2",
+ "exam": "220-1202",
+ "format": {
+  "minutes": 90,
+  "maxQuestions": 90,
+  "source": "CompTIA exam objectives"
+ },
+ "card": "Windows, Linux, security and the day job of IT support. Take it with Core 1.",
+ "source": {
+  "label": "CompTIA A+ 220-1202 exam objectives (PDF)",
+  "url": "https://comptiacdn.azureedge.net/webcontent/docs/default-source/exam-objectives/comptia-a-220-1202-exam-objectives.pdf"
+ },
+ "study": {
+  "label": "CompTIA's A+ Core 2 page, with the exam objectives",
+  "url": "https://www.comptia.org/en/certifications/a/core-2-v15/"
+ },
+ "reviewed": "2026-11-26",
+ "note": "CompTIA's 36 Core 2 (220-1202) objectives in four weighted domains, each with the labs, missions and shifts that practise it, and honest gaps. Titles are short summaries. macOS, Windows installation and settings, safety and customer service are questions only. It's preparation, not a guarantee of passing, and the practice questions are original, not real exam questions.",
+ "domains": [
+  {
+   "id": "1.0",
+   "name": "Operating systems",
+   "weight": 28,
+   "objectives": [
+    {
+     "id": "1.1",
+     "title": "Common OS types, filesystems and life cycles",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Windows, macOS, Linux, ChromeOS and mobile OSs, NTFS, FAT32, exFAT, ext4 and APFS, and end of life are only in questions."
+    },
+    {
+     "id": "1.2",
+     "title": "OS installations and upgrades",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Boot methods, clean install vs upgrade, GPT vs MBR and image deployment are only in questions."
+    },
+    {
+     "id": "1.3",
+     "title": "Windows editions",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Home, Pro and Enterprise features (BitLocker, domain join, gpedit, RDP host) and upgrade paths are only in questions."
+    },
+    {
+     "id": "1.4",
+     "title": "Windows features and tools",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "win-ps-process"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-services"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-events"
+      }
+     ],
+     "gap": "Processes, services and event logs are practised at the PowerShell prompt; Task Manager, Device Manager, Disk Management and the other consoles are only in questions."
+    },
+    {
+     "id": "1.5",
+     "title": "Windows command-line tools",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "win-where"
+      },
+      {
+       "type": "lab",
+       "id": "win-read"
+      },
+      {
+       "type": "lab",
+       "id": "win-make"
+      },
+      {
+       "type": "lab",
+       "id": "win-del"
+      },
+      {
+       "type": "lab",
+       "id": "win-ip"
+      },
+      {
+       "type": "lab",
+       "id": "win-find"
+      },
+      {
+       "type": "lab",
+       "id": "win-copy"
+      },
+      {
+       "type": "lab",
+       "id": "win-who"
+      },
+      {
+       "type": "lab",
+       "id": "win-host"
+      },
+      {
+       "type": "lab",
+       "id": "win-move"
+      }
+     ]
+    },
+    {
+     "id": "1.6",
+     "title": "Windows settings",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Control Panel and Settings (power, File Explorer options, Windows Update, privacy) are only in questions."
+    },
+    {
+     "id": "1.7",
+     "title": "Windows networking on a client",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "win-ip"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-network"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-firewall"
+      },
+      {
+       "type": "lab",
+       "id": "net-detective"
+      }
+     ],
+     "gap": "IP settings, DNS and the firewall are practised; domain join, mapped drives, VPN, proxy and metered connections are only in questions."
+    },
+    {
+     "id": "1.8",
+     "title": "macOS features and tools",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Finder, Time Machine, FileVault, Keychain and .dmg/.pkg installs are only in questions."
+    },
+    {
+     "id": "1.9",
+     "title": "Linux client tools",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "linux-terminal"
+      },
+      {
+       "type": "lab",
+       "id": "tool-move"
+      },
+      {
+       "type": "lab",
+       "id": "tool-grep"
+      },
+      {
+       "type": "lab",
+       "id": "tool-find"
+      },
+      {
+       "type": "lab",
+       "id": "tool-perms"
+      },
+      {
+       "type": "lab",
+       "id": "tool-ps"
+      },
+      {
+       "type": "lab",
+       "id": "permissions"
+      }
+     ]
+    },
+    {
+     "id": "1.10",
+     "title": "Installing applications",
+     "coverage": "none",
+     "activities": [],
+     "gap": "32-bit vs 64-bit, hardware requirements and distribution methods are only in questions."
+    },
+    {
+     "id": "1.11",
+     "title": "Cloud productivity tools",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Email, storage sync, collaboration tools, identity sync and licence assignment are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "2.0",
+   "name": "Security",
+   "weight": 28,
+   "objectives": [
+    {
+     "id": "2.1",
+     "title": "Security measures and their purposes",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "physical-test"
+      },
+      {
+       "type": "lab",
+       "id": "name-the-control"
+      },
+      {
+       "type": "lab",
+       "id": "signin-spray"
+      },
+      {
+       "type": "lab",
+       "id": "zero-trust-decision"
+      }
+     ],
+     "gap": "Physical controls, MFA and zero trust are practised; biometrics, SSO/SAML, PAM, DLP and directory services are mostly in questions."
+    },
+    {
+     "id": "2.2",
+     "title": "Windows security settings",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "win-ps-users"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-defender"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-firewall"
+      }
+     ],
+     "gap": "Local accounts, Defender and the firewall are practised at the prompt; BitLocker, NTFS vs share permissions, UAC and Active Directory tasks are only in questions."
+    },
+    {
+     "id": "2.3",
+     "title": "Wireless security protocols and authentication",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "wifi-survey"
+      },
+      {
+       "type": "lab",
+       "id": "rogue-or-misconfig"
+      }
+     ],
+     "gap": "WEP, WPA2 and WPA3 are read in a survey; RADIUS, TACACS+ and Kerberos are only in questions."
+    },
+    {
+     "id": "2.4",
+     "title": "Malware types and removal tools",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "malware-tree"
+      },
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      },
+      {
+       "type": "agency",
+       "id": "shift-03"
+      }
+     ],
+     "gap": "Trojans, infostealers and ransomware are investigated with EDR evidence; rootkits, boot sector viruses, cryptominers and recovery environments are only in questions."
+    },
+    {
+     "id": "2.5",
+     "title": "Social engineering, threats and vulnerabilities",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "mission",
+       "id": "phish-triage"
+      },
+      {
+       "type": "lab",
+       "id": "vishing-call"
+      },
+      {
+       "type": "lab",
+       "id": "header-inspector"
+      },
+      {
+       "type": "lab",
+       "id": "sqli-log"
+      },
+      {
+       "type": "lab",
+       "id": "xss-review"
+      },
+      {
+       "type": "lab",
+       "id": "ddos-or-busy"
+      },
+      {
+       "type": "lab",
+       "id": "physical-test"
+      }
+     ]
+    },
+    {
+     "id": "2.6",
+     "title": "SOHO malware removal steps",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "malware-tree"
+      }
+     ],
+     "gap": "Finding what ran is practised; the removal steps in order (quarantine, System Restore, remediate, educate) are in questions and a PBQ."
+    },
+    {
+     "id": "2.7",
+     "title": "Workstation hardening",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "cyber-essentials-check"
+      },
+      {
+       "type": "lab",
+       "id": "permissions"
+      }
+     ],
+     "gap": "Default passwords, least privilege and patching are checked against Cyber Essentials; BIOS passwords, AutoRun and lockout policy are only in questions."
+    },
+    {
+     "id": "2.8",
+     "title": "Securing mobile devices",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mobile-faults"
+      }
+     ],
+     "gap": "MDM for BYOD and a malicious app are in the device lab; screen locks, remote wipe and locator apps are only in questions."
+    },
+    {
+     "id": "2.9",
+     "title": "Data destruction and disposal",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "asset-register"
+      }
+     ],
+     "gap": "Wiping before resale (NIST SP 800-88) is in the asset register lab; shredding, degaussing and certificates of destruction are only in questions."
+    },
+    {
+     "id": "2.10",
+     "title": "SOHO network security settings",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "wifi-survey"
+      },
+      {
+       "type": "lab",
+       "id": "firewall-packet"
+      },
+      {
+       "type": "lab",
+       "id": "cyber-essentials-check"
+      }
+     ],
+     "gap": "Encryption, firewall rules and default passwords are practised; UPnP, port forwarding and guest networks are only in questions."
+    },
+    {
+     "id": "2.11",
+     "title": "Browser security settings",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "cert-check"
+      },
+      {
+       "type": "lab",
+       "id": "why-untrusted"
+      }
+     ],
+     "gap": "Certificate warnings are read and explained; extensions, pop-up blockers, private browsing and secure DNS are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "3.0",
+   "name": "Software troubleshooting",
+   "weight": 23,
+   "objectives": [
+    {
+     "id": "3.1",
+     "title": "Windows OS issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "power-on"
+      }
+     ],
+     "gap": "No bootable device is practised; BSODs, slow profiles, services not starting and time drift are only in questions."
+    },
+    {
+     "id": "3.2",
+     "title": "Mobile OS and app issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mobile-faults"
+      }
+     ],
+     "gap": "Battery drain and Bluetooth pairing are in the device lab; apps that won't install, update or launch are only in questions."
+    },
+    {
+     "id": "3.3",
+     "title": "Mobile security issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mobile-faults"
+      }
+     ],
+     "gap": "A malicious app from a link and its symptoms are in the device lab; jailbreaking, developer mode and leaked data are only in questions."
+    },
+    {
+     "id": "3.4",
+     "title": "PC security issues",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "malware-tree"
+      },
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      },
+      {
+       "type": "lab",
+       "id": "cert-check"
+      }
+     ],
+     "gap": "Malware, renamed files and certificate warnings are investigated; redirection and fake antivirus alerts are only in questions."
+    }
+   ]
+  },
+  {
+   "id": "4.0",
+   "name": "Operational procedures",
+   "weight": 21,
+   "objectives": [
+    {
+     "id": "4.1",
+     "title": "Documentation and ticketing",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "asset-register"
+      },
+      {
+       "type": "lab",
+       "id": "printer-faults"
+      },
+      {
+       "type": "agency",
+       "id": "shift-01"
+      }
+     ],
+     "gap": "Tickets, an asset register and a shift handover are practised; SLAs, knowledge bases and on/off-boarding checklists are only in questions."
+    },
+    {
+     "id": "4.2",
+     "title": "Change management",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "change-broke-it"
+      }
+     ],
+     "gap": "An unapproved change that broke things is investigated; change types, freezes and change boards are mostly in questions."
+    },
+    {
+     "id": "4.3",
+     "title": "Backup and recovery",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      },
+      {
+       "type": "agency",
+       "id": "shift-03"
+      }
+     ],
+     "gap": "Backups targeted before ransomware are seen in evidence; full, incremental and differential backups, GFS and 3-2-1 are only in questions."
+    },
+    {
+     "id": "4.4",
+     "title": "Safety procedures",
+     "coverage": "none",
+     "activities": [],
+     "gap": "ESD, electrical and personal safety are only in questions."
+    },
+    {
+     "id": "4.5",
+     "title": "Environmental impacts and controls",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Safety data sheets, disposal, UPS, surge protection, temperature and humidity are only in questions."
+    },
+    {
+     "id": "4.6",
+     "title": "Incident response, licensing and regulated data",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "breach-clock"
+      },
+      {
+       "type": "lab",
+       "id": "which-law-applies"
+      },
+      {
+       "type": "lab",
+       "id": "what-did-we-leak"
+      }
+     ],
+     "gap": "Breach reporting, regulated data and what counts as personal data are practised; chain of custody, licences and EULAs are only in questions."
+    },
+    {
+     "id": "4.7",
+     "title": "Communication and professionalism",
+     "coverage": "none",
+     "activities": [],
+     "gap": "Customer service and professionalism are only in questions."
+    },
+    {
+     "id": "4.8",
+     "title": "Scripting basics",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "tool-py-run"
+      },
+      {
+       "type": "lab",
+       "id": "tool-py-write"
+      },
+      {
+       "type": "lab",
+       "id": "win-ps-pipeline"
+      },
+      {
+       "type": "lab",
+       "id": "recon-script"
+      },
+      {
+       "type": "lab",
+       "id": "automation-script"
+      }
+     ],
+     "gap": "Python, PowerShell and Bash scripts are read and run; .bat and .vbs and script risks are mostly in questions."
+    },
+    {
+     "id": "4.9",
+     "title": "Remote access technologies",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "telnet-ssh"
+      },
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      }
+     ],
+     "gap": "SSH vs Telnet and RDP abuse are practised; VPN, VNC, RMM and screen-sharing security are mostly in questions."
+    },
+    {
+     "id": "4.10",
+     "title": "AI basics",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "prompt-injection"
+      },
+      {
+       "type": "lab",
+       "id": "trust-the-ai-output"
+      }
+     ],
+     "gap": "Prompt injection and checking AI output are practised; AI policy, bias and private vs public models are mostly in questions."
+    }
+   ]
+  }
+ ]
+}

@@ -16,7 +16,7 @@ import { extname, join, normalize } from "node:path";
 const require = createRequire(import.meta.url);
 const ROOT = new URL("../site/", import.meta.url).pathname;
 const OUT = process.env.OUT || join(ROOT, "_checks");
-const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["#today", "#learn", "#missions", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#lesson-phishing", "#lab-slow-network", "#subnet-calc", "#lab-vlans", "#lesson-web-access", "#lesson-phishing|text=Sign in to keep your mail", "#lesson-certificates|text=Self-signed"];
+const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["#today", "#learn", "#missions", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#lesson-phishing", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#subnet-calc", "#lab-vlans", "#lesson-web-access", "#lesson-phishing|text=Sign in to keep your mail", "#lesson-certificates|text=Self-signed"];
 const axePath = process.env.AXE || new URL("../node_modules/axe-core/axe.min.js", import.meta.url).pathname;
 const axe = existsSync(axePath) ? readFileSync(axePath, "utf8") : null;
 const progress = process.env.PROGRESS ? readFileSync(process.env.PROGRESS, "utf8") : null;
@@ -70,6 +70,9 @@ for (const id of ["01", "02", "03", "04"]) {
   page.on("pageerror", e => errs.push(`page error: ${e.message}`));
   page.on("response", r => r.status() >= 400 && !r.url().endsWith("favicon.ico") && errs.push(`${r.status()} ${r.url()}`));
   try {
+    // A first shift waits for the Linux tool path (25 Nov): check it as a learner who has finished that path. Seeded before
+    // the app reads storage; the app keeps it in memory after the clear below, which only resets the theme.
+    await page.addInitScript(() => { try { if (!localStorage.getItem("patch-notes-progress")) localStorage.setItem("patch-notes-progress", JSON.stringify({ xp: 0, paths: { linux: "2026-11-01" } })); } catch (e) {} });
     await page.goto(base);
     await page.evaluate(() => { localStorage.clear(); localStorage.setItem("pn-theme", "dark"); });
     await page.goto(base + `#agency-shift-${id}`);
@@ -153,6 +156,9 @@ for (const theme of ["dark", "light"]) for (const [vw, width] of [["desktop", 12
     await page.screenshot({ path: join(OUT, `agency-${state}-${theme}-${vw}.png`), fullPage: true });
   };
   try {
+    // A first shift waits for the Linux tool path (25 Nov): check it as a learner who has finished that path. Seeded before
+    // the app reads storage; the app keeps it in memory after the clear below, which only resets the theme.
+    await page.addInitScript(() => { try { if (!localStorage.getItem("patch-notes-progress")) localStorage.setItem("patch-notes-progress", JSON.stringify({ xp: 0, paths: { linux: "2026-11-01" } })); } catch (e) {} });
     await page.goto(base);
     await page.evaluate(t => { localStorage.clear(); localStorage.setItem("pn-theme", t); }, theme);
     await page.goto(base + "#agency-shift-01");

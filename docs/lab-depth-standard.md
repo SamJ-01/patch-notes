@@ -30,14 +30,15 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
   explanation still comes from choosing it). A miss teaches instead of saying "Look at the evidence again".
 - **Interactive labs** (the rest): reviewed one by one against the list above; each gets its own guided route.
 
-## Where each lab stands (19 Nov)
+## Where each lab stands (24 Nov)
 - Done: `vlans`, `intervlan`, `linux-terminal` (19 Nov: walk with paths that work from any folder, Guided strip, `explain()`
   tips for Windows commands, capitals, case-sensitive names, a file in another folder, running a script without ./, missing x,
   unquoted phrases, sudo, rm on a folder, mkdir before touch, typos; rescue after two errors).
 - Done: `net-detective`, `recon-basics` (19 Nov: walks where some steps are meant to fail, a dead DNS server and an
   out-of-scope target; `explain()` reads what a timeout or refusal tells you; nslookup, dig and host all count as a lookup).
   The strip is now shared: `static/js/labs/guide.js` (Linux and network tools labs).
-- Done: `permissions` (19 Nov). Every console lab now meets the standard, with three-step hints.
+- Done: `permissions` (19 Nov). Existing Linux and network console labs meet the standard, with three-step hints.
+- First pass: Windows CMD path (`win-*`, 12 stops) and PowerShell path (17 stops, including a direct CMD-versus-PowerShell comparison). The PowerShell simulator is deliberately limited and labelled as a simulation; its hints and outputs need a full lab-depth and browser review before calling it complete.
 - Question labs (56 labs, 294 steps): wrong-answer notes on every multiple-choice question in every lab (19 Nov; the 10 exam-route labs first, 41
   questions, then the other 46, 209 questions; `WrongAnswerNotes` requires them everywhere).
 - Interactive labs (reviewed 19 Nov, one by one):

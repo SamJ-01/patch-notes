@@ -7,7 +7,7 @@
   "maxQuestions": 90,
   "source": "CompTIA exam objectives"
  },
- "card": "Start here: how networks work and how to fix them. Suits IT support roles.",
+ "card": "How networks work and how to fix them. The usual next step after A+.",
  "source": {
   "label": "CompTIA: Network+ certification",
   "url": "https://www.comptia.org/en-us/certifications/network/"
@@ -142,6 +142,10 @@
       {
        "type": "lab",
        "id": "subnetting"
+      },
+      {
+       "type": "lab",
+       "id": "bits-on-the-wire"
       },
       {
        "type": "tool",
@@ -470,6 +474,14 @@
       {
        "type": "lab",
        "id": "ddos-who-stops-it"
+      },
+      {
+       "type": "lab",
+       "id": "man-in-the-middle"
+      },
+      {
+       "type": "lab",
+       "id": "syn-flood"
       }
      ],
      "gap": "SYN floods, phishing triage, an evil twin in a Wi-Fi scan, a reflection DDoS and a malware process tree are hands-on; VLAN hopping, MAC flooding, ARP and DNS poisoning are explained only in the glossary and practice questions."

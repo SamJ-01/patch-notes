@@ -54,7 +54,7 @@ try {
 /* ---------- command palette ---------- */
 const cmdk = $("cmdk"), cmdIn = $("cmdk-input"), cmdOut = $("cmdk-out");
 let cmdLog = [], cmdSel = 0, cmdItems = [], sudoTried = false;
-const SECTIONS = [["today", "Daily briefing"], ["news", "Security news, explained"], ["cves", "CVE Radar"], ["learn", "Lessons & paths"], ["exams", "Exam prep: Network+, Security+ and PenTest+"], ["glossary", "Glossary A–Z"], ["missions", "Practise: missions & labs"], ["agency", "PATCH//AGENCY: SOC shifts"], ["play", "Games & flag hunt"], ["careers", "Career paths & resources"], ["progress", "Your XP, badges & level"], ["review", "Review: spaced repetition"], ["stack", "Am I affected? (your tech)"]];
+const SECTIONS = [["today", "Daily briefing"], ["news", "Security news, explained"], ["cves", "CVE Radar"], ["build", "Build: interactive workspaces"], ["learn", "Lessons & paths"], ["exams", "Exam prep: Network+, Security+ and PenTest+"], ["glossary", "Glossary A–Z"], ["missions", "Practise: missions & labs"], ["agency", "PATCH//AGENCY: SOC shifts"], ["play", "Games & flag hunt"], ["careers", "Career paths & resources"], ["progress", "Your XP, badges & level"], ["review", "Review: spaced repetition"], ["stack", "Am I affected? (your tech)"]];
 const HELP = [
   ["help", "show this list"], ["ls", "list sections"], ["cd <section>", "go to a section, e.g. cd news"],
   ["open <lesson>", "open a lesson, e.g. open ransomware"], ["define <term>", "explain a term, e.g. define rce"],
@@ -206,8 +206,8 @@ document.addEventListener("keydown", e => {
   if (typing || !cmdk.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); openCmd(); }
   else if (e.key === "?") { e.preventDefault(); openCmd("help", true); }
-  // Number keys follow the tabs left to right (1 Learn ... 6 CVE Radar), then 7 your progress, 8 feedback, 0 home.
-  else if (/^[0-8]$/.test(e.key)) location.hash = ["today", "learn", "missions", "agency", "exams", "news", "cves", "progress", "feedback"][Number(e.key)];
+  // Number keys follow the tabs left to right (1 Learn ... 7 Build), then 8 your progress, 9 feedback, 0 home.
+  else if (/^[0-9]$/.test(e.key)) location.hash = ["today", "learn", "missions", "agency", "exams", "news", "cves", "build", "progress", "feedback"][Number(e.key)];
 });
 
 /* ---------- router ---------- */
@@ -217,10 +217,14 @@ const CVE_VIEWS = ["cves", "today/stack"];
 const NAV_PARENT = { play: "missions", careers: "progress", review: "progress" };
 function parseRoute() {
   const h = (location.hash || "#today").slice(1);
+  if (h === "python") return { tab: "learn", path: "learn/python", draw: VIEWS.python };
   if (h.startsWith("lesson-")) return { tab: "learn", path: "learn/" + h.slice(7), draw: () => lessonView(h.slice(7)) };
   if (h.startsWith("path-")) return { tab: "learn", path: "learn/paths/" + h.slice(5), draw: () => pathView(h.slice(5)) };
   if (h.startsWith("pbq-")) return { tab: "exams", path: "exams/pbq/" + h.slice(4), draw: () => pbqView(h.slice(4)) };
   if (h.startsWith("cert-")) return { tab: "exams", path: "exams/" + h.slice(5), draw: () => certView(h.slice(5)) };
+  if (h === "build-network-builder") return { tab: "build", path: "missions/network-builder", draw: () => labView("network-builder") };
+  if (h === "build-system-builder") return { tab: "build", path: "build/system-builder", draw: VIEWS.systemBuilder };
+  if (h === "build-security-builder") return { tab: "build", path: "build/security-builder", draw: VIEWS.securityBuilder };
   if (h.startsWith("lab-")) return { tab: "missions", path: "missions/" + h.slice(4), draw: () => labView(h.slice(4)) };
   if (h.startsWith("agency-")) return { tab: "agency", path: "agency/" + h.slice(7), draw: () => agencyView(h.slice(7)) };
   if (h.startsWith("mission-")) return { tab: "missions", path: "missions/" + h.slice(8), draw: () => missionView(h.slice(8)) };
@@ -242,15 +246,18 @@ document.querySelector(".skip-link")?.addEventListener("click", e => { e.prevent
 let lastHash = location.hash;
 function pageName(h) {
   const k = h.slice(1), id = k.slice(k.indexOf("-") + 1);
+  if (k === "build-network-builder") return DATA.labs.find(x => x.id === "network-builder")?.title;
+  if (k === "build-system-builder") return "System Builder";
+  if (k === "build-security-builder") return "Security Builder";
   if (k.startsWith("lesson-")) return LESSON[id]?.title;
   if (k.startsWith("lab-")) return DATA.labs.find(x => x.id === id)?.title;
   if (k.startsWith("mission-")) return MISSION(id)?.title;
   if (k.startsWith("path-")) return DATA.paths.find(x => x.id === id)?.title;
   if (k.startsWith("agency-")) return SHIFT(id)?.title;
-  return { today: "Home", learn: "Learn", missions: "Practise", agency: "The Agency", exams: "Exam prep", feedback: "Feedback" }[k];
+  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", exams: "Exam prep", feedback: "Feedback" }[k];
 }
 // A "← Section" link becomes "← The page you came from" (modules render theirs later, so this watches the page).
-const SECTION_BACK = new Set(["#today", "#learn", "#missions", "#agency", "#exams"]);
+const SECTION_BACK = new Set(["#today", "#learn", "#build", "#missions", "#agency", "#exams"]);
 function relabelBack() {
   const prev = crumbs.at(-2), name = prev && pageName(prev);
   if (!name) return;
@@ -288,6 +295,10 @@ function route() {
   noteLastActivity(location.hash);
   const r = parseRoute();
   document.querySelectorAll("nav.tabs a, #xp").forEach(a => a.dataset.tab === r.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  // On narrow screens the tab row scrolls sideways: keep the current tab in view and show which edge has more (26 Nov).
+  { const row = document.querySelector(".mast-inner .tabs-inner"), cur = row?.querySelector("a[aria-current]");
+    if (row && cur && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2);
+    tabEdges(); }
   closePop();
   main.onclick = null;
   if ($("cwd")) $("cwd").textContent = "~/" + r.path;
@@ -561,10 +572,37 @@ function mountCompanion() {
   });
   patchEl.addEventListener("keydown", e => { if (e.key === "Escape" && patchEl.classList.contains("open")) { helpClose(); patchEl.querySelector(".pn-co-figure").focus(); } });
   // Wave hello once a session, shortly after you arrive.
-  if (!patchHeloed()) setTimeout(() => { if (patchEl && !document.hidden) { patchSay({ text: "Hey, I'm Patch. Stuck on something? Tap me for a hand." }, 7000); try { sessionStorage.setItem("pn-hello", "1"); } catch (e) {} } }, prefersReduced() ? 1500 : 6000);
+  // On a phone the bubble covers most of the width, so it waits until the home page's hero has scrolled away (26 Nov:
+  // it sat on the hero's terminal); it checks again every few seconds, still once a session.
+  const greet = () => {
+    if (!patchEl || document.hidden || patchHeloed()) return;
+    const hero = document.querySelector(".home-hero");
+    if (innerWidth <= 600 && hero && hero.getBoundingClientRect().bottom > 0) { setTimeout(greet, 4000); return; }
+    patchSay({ text: "Hey, I'm Patch. Stuck on something? Tap me for a hand." }, 7000); try { sessionStorage.setItem("pn-hello", "1"); } catch (e) {}
+  };
+  if (!patchHeloed()) setTimeout(greet, prefersReduced() ? 1500 : 6000);
   if (!patchListening) { patchListening = true; ["pointerdown", "keydown", "scroll"].forEach(ev => addEventListener(ev, patchBump, { passive: true })); document.addEventListener("visibilitychange", () => { if (!document.hidden) patchBump(); }); }
   patchIdleTimer = setInterval(patchTick, 5000);
 }
+// The tab row's fades: "more-right" / "more-left" while there are tabs out of view on that side (narrow screens only).
+function tabEdges() {
+  const row = document.querySelector(".mast-inner .tabs-inner"); if (!row) return;
+  const over = row.scrollWidth - row.clientWidth > 2;
+  row.classList.toggle("more-left", over && row.scrollLeft > 2);
+  row.classList.toggle("more-right", over && row.scrollLeft < row.scrollWidth - row.clientWidth - 2);
+  if (!row.dataset.edges) { row.dataset.edges = "1"; row.addEventListener("scroll", tabEdges, { passive: true }); addEventListener("resize", tabEdges, { passive: true }); }
+}
+// On phones Patch would sit over the text being read, so he slides away while the page scrolls down and comes back on any
+// scroll up or at the very end of the page (26 Nov). Never while his help menu is open.
+let patchLastY = 0;
+addEventListener("scroll", () => {
+  const y = scrollY, el = document.querySelector(".pn-companion"); if (!el) { patchLastY = y; return; }
+  const phone = innerWidth <= 600, atEnd = innerHeight + y >= document.documentElement.scrollHeight - 4;
+  if (!phone || el.classList.contains("open") || atEnd || y < 80) el.classList.remove("pn-tucked");
+  else if (y > patchLastY + 6) el.classList.add("pn-tucked");
+  else if (y < patchLastY - 6) el.classList.remove("pn-tucked");
+  patchLastY = y;
+}, { passive: true });
 function unmountCompanion() { clearInterval(patchIdleTimer); clearTimeout(patchBubbleTimer); patchEl?.remove(); patchEl = null; }
 
 renderXP();

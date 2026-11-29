@@ -1,6 +1,7 @@
 // OSI model lab: watch encapsulation step by step, browse the layers, then sort real things into them.
 // Content lives in content/labs.json (kind "osi"); the pure helpers below are tested in tests/labs.test.mjs.
 import { hw } from "../hw.js";
+import { stream } from "../wire.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -14,6 +15,9 @@ const RECEIVE = {
   6: "The request is decrypted back into readable text.",
   7: "The web server reads GET /index.html and sends the page back (going down its own stack).",
 };
+
+// The bits of some ASCII text, most significant bit first (what crosses the wire for "GE" of GET). Pure, tested.
+export const bitsOf = text => [...text].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join("");
 
 // The 15 steps: down the sender's stack, across the wire, up the receiver's.
 // A wrong pick: what the layer you picked does, so the miss teaches. Pure, tested.
@@ -121,9 +125,19 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       if (st.side === "recv") root.querySelectorAll(`.osi-layer[data-side="send"]`).forEach(el => el.classList.add("past"));
     } else root.querySelectorAll(`.osi-layer[data-side="send"]`).forEach(el => el.classList.add("past"));
     const w = wrapping(lab, st);
-    $("osi-pdu").innerHTML = w.bits
-      ? `<div class="pdu-bits">0110100001010100 0101010001010000 …</div><span class="pdu-name">${esc(st.pdu)}</span>`
-      : `<div class="pdu-row">${w.parts.map(p => `<span class="pdu-h" style="--c:${p.color}"><b>${esc(p.label)}</b><i>${esc(p.text)}</i></span>`).join("")}<span class="pdu-data" style="--c:${byN[7].color}">GET /index.html</span>${w.trailer ? `<span class="pdu-h" style="--c:${w.trailer.color}"><b>${esc(w.trailer.label)}</b></span>` : ""}</div><span class="pdu-name">${esc(st.pdu)}</span>`;
+    const fresh = st.side === "send" && byN[st.layer].header ? st.layer : null;
+    const gone = st.side === "recv" && byN[st.layer].header ? byN[st.layer] : null;
+    $("osi-pdu").innerHTML = st.side === "wire"
+      ? `<svg class="osi-cable" viewBox="0 0 600 64" aria-hidden="true"><path class="osi-cable-line" id="osi-cable" d="M70 34H530"/><text x="36" y="38">PC</text><text x="566" y="38">Server</text><g id="osi-fly"></g></svg><span class="pdu-name">${esc(st.pdu)}: G and E of GET, as ${bitsOf("GE").length} ones and zeros</span>`
+      : w.bits
+      ? `<div class="pdu-bits">${bitsOf("GE").replace(/(.{8})/g, "$1 ")}…</div><span class="pdu-name">${esc(st.pdu)}</span>`
+      : `<div class="pdu-row">${w.parts.map(p => `<span class="pdu-h${p.n === fresh ? " new" : ""}" style="--c:${p.color}"><b>${esc(p.label)}</b><i>${esc(p.text)}</i></span>`).join("")}<span class="pdu-data" style="--c:${byN[7].color}">GET /index.html</span>${w.trailer ? `<span class="pdu-h" style="--c:${w.trailer.color}"><b>${esc(w.trailer.label)}</b></span>` : ""}</div><span class="pdu-name">${esc(st.pdu)}</span>`;
+    if (gone) $("osi-pdu").querySelector(".pdu-row")?.insertAdjacentHTML("afterbegin", `<span class="pdu-h going" style="--c:${gone.color}" aria-hidden="true"><b>${esc(gone.header)}</b><i>removed</i></span>`);
+    if (st.side === "wire") {
+      const fly = $("osi-fly"), NS = "http://www.w3.org/2000/svg";
+      const els = [...bitsOf("GE")].map(b => { const g = document.createElementNS(NS, "g"); g.setAttribute("class", `osi-bit ${b === "1" ? "one" : "zero"}`); g.innerHTML = `<rect x="-9" y="-9" width="18" height="18" rx="4"/><text y="4">${b}</text>`; fly.append(g); return g; });
+      stream($("osi-cable"), els, { ms: 1100, gap: 120 });
+    }
     const where = st.side === "wire" ? "On the wire" : `${st.side === "send" ? "Sending" : "Receiving"} · Layer ${st.layer} ${byN[st.layer].name}`;
     $("osi-say").innerHTML = `<b>${esc(where)}.</b> ${esc(st.text)}`;
     $("osi-back").disabled = false;

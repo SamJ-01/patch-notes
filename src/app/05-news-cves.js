@@ -39,7 +39,7 @@ VIEWS.news = () => {
 /* CVE RADAR */
 const PRIO = {
   1: { label: "Exploited", tile: "being exploited", why: "On CISA's KEV list. Attackers are using these now." },
-  2: { label: "Likely", tile: "likely to be exploited", why: "EPSS 10%+ chance of attack in 30 days." },
+  2: { label: "Likely", tile: "likely to be exploited", why: "EPSS 10%+ chance of attack in 30 days, not already being exploited." },  // tiers are exclusive (26 Nov: "0 likely" beside red dots above 10% read as a contradiction)
   3: { label: "Critical", tile: "critical, not yet attacked", why: "CVSS 9.0+ but no attacks seen." },
   4: { label: "High", tile: "high severity", why: "CVSS 7.0–8.9." },
   5: { label: "Other", tile: "other", why: "Lower or no score yet." },

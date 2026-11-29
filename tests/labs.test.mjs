@@ -400,8 +400,40 @@ test("Linux terminal: the shorthand people really type", () => {
   assert.match(run(`awk '{x++} END {print x}' /var/log/auth.log`).out, /^\[Simulator: this terminal's awk only prints fields/);
   assert.equal(run("less /etc/passwd").out, run("cat /etc/passwd").out);
   assert.match(run("ls --help").out, /^Usage: ls/);
-  assert.match(run("ps aux").out, /^\[Simulator: ps is a real Linux command/);
+  assert.match(run("ps aux").out, /sshd/);
+  assert.match(run("top").out, /^\[Simulator: top is a real Linux command/);
   assert.match(run("frobnicate").out, /^frobnicate: command not found/);
+});
+
+// The new tool stops have no "practise this for real" links. mount() used to call lab.next.map
+// and the page showed "Couldn't load this lab" (23 Nov).
+test("terminal: a lab with no follow-on links still opens, including when it is already finished", () => {
+  globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+  const kid = () => ({
+    innerHTML: "", textContent: "", hidden: true, dataset: {}, value: "", scrollTop: 0, parentElement: null,
+    classList: { toggle() {} },
+    addEventListener() {}, insertAdjacentHTML() {}, focus() {}, querySelector() { return null; },
+    prepend(n) { n.parentElement = this; }, append(n) { n.parentElement = this; },
+  });
+  const rootFor = () => {
+    const kids = new Map();
+    return {
+      innerHTML: "",
+      querySelector(sel) {
+        if (!sel.startsWith("#")) return kid();
+        const id = sel.slice(1);
+        if (!this.innerHTML.includes(`id="${id}"`)) return null;
+        if (!kids.has(id)) kids.set(id, kid());
+        return kids.get(id);
+      },
+    };
+  };
+  for (const id of labs.filter(l => l.kind === "terminal").map(l => l.id)) {
+    const L = lab(id);
+    assert.doesNotThrow(() => term.mount(rootFor(), L, {}), `${id} should open`);
+    const solved = L.tasks.map(t => t.id);
+    assert.doesNotThrow(() => term.mount(rootFor(), L, { solved }), `${id} should open when already done`);
+  }
 });
 
 test("nettools: option values, dig, host, ip and honest notes", () => {

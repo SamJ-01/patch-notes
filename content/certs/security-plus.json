@@ -275,6 +275,10 @@
       {
        "type": "lab",
        "id": "trust-the-ai-output"
+      },
+      {
+       "type": "lab",
+       "id": "talk-to-the-api"
       }
      ],
      "gap": "Web, zero-day and AI-related flaws are taught, and three labs read the evidence SQL injection, XSS and IDOR leave behind; memory-safety bugs and hardware flaws aren't covered, and there's no hands-on exploitation (deliberately)."
@@ -335,6 +339,18 @@
       {
        "type": "lab",
        "id": "advisory-hunt"
+      },
+      {
+       "type": "lab",
+       "id": "man-in-the-middle"
+      },
+      {
+       "type": "lab",
+       "id": "syn-flood"
+      },
+      {
+       "type": "lab",
+       "id": "peel-the-payload"
       }
      ]
     },
@@ -530,6 +546,10 @@
       {
        "type": "lab",
        "id": "who-touched-the-file"
+      },
+      {
+       "type": "lab",
+       "id": "three-ways-to-root"
       }
      ]
     },
@@ -573,6 +593,10 @@
       {
        "type": "lab",
        "id": "patch-first"
+      },
+      {
+       "type": "lab",
+       "id": "write-the-finding"
       }
      ]
     },
@@ -604,6 +628,10 @@
       {
        "type": "lab",
        "id": "signin-spray"
+      },
+      {
+       "type": "lab",
+       "id": "attack-path"
       }
      ]
     },
@@ -725,6 +753,10 @@
       {
        "type": "agency",
        "id": "shift-05"
+      },
+      {
+       "type": "lab",
+       "id": "attack-path"
       }
      ]
     },
@@ -796,6 +828,10 @@
       {
        "type": "lab",
        "id": "advisory-hunt"
+      },
+      {
+       "type": "lab",
+       "id": "peel-the-payload"
       }
      ]
     }

@@ -2,6 +2,8 @@
 // createShell() is pure logic (tested in tests/labs.test.mjs); mount() is the on-page terminal.
 
 import { guide, dock } from "./guide.js";
+import { createCmd, readCmdPrompt } from "./cmd.js";
+import { createPowerShell, readPowerShellPrompt } from "./powershell.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -32,12 +34,16 @@ const MAN = {
   awk: "awk '{print $N}' [file]: print field N of each line (split on spaces). $NF is the last field, $(NF-1) the one before",
   less: "less file: read a file a screen at a time (here it prints the whole file, like cat)",
   id: "id: show your user ID and groups",
+  ps: "ps: list the processes running now. ps aux is the usual form. Pipe it into grep to keep one line",
+  sed: "sed -i 's/old/new/' file: replace the first old with new, in that file. This terminal only does that one form",
+  cp: "cp source dest: copy a file. The original stays. cp file folder puts the copy inside that folder. This terminal does not copy a folder.",
+  mv: "mv source dest: move or rename a file. The original name is gone. This terminal does not move a folder.",
 };
 // Ubuntu's default ~/.bashrc defines these shortcuts.
 const ALIASES = { ll: "ls -alF", la: "ls -A", l: "ls -CF" };
 // Real commands this terminal doesn't model: say so, rather than "command not found", which suggests they don't exist.
-const REAL = ["cp", "mv", "nano", "vi", "vim", "ps", "top", "htop", "kill", "uname", "df", "du", "free", "ip", "ifconfig", "ping", "ssh", "scp", "curl", "wget",
-  "apt", "apt-get", "systemctl", "journalctl", "chown", "chgrp", "tar", "zip", "unzip", "who", "w", "last", "which", "file", "stat", "diff", "sed", "tr", "tee",
+const REAL = ["nano", "vi", "vim", "top", "htop", "kill", "uname", "df", "du", "free", "ip", "ifconfig", "ping", "ssh", "scp", "curl", "wget",
+  "apt", "apt-get", "systemctl", "journalctl", "chown", "chgrp", "tar", "zip", "unzip", "who", "w", "last", "which", "file", "stat", "diff", "tr", "tee",
   "xargs", "su", "passwd", "useradd", "crontab", "netstat", "ss", "lsof", "dig", "nslookup", "more", "tree", "ln"];
 
 export const normalize = parts => {
@@ -88,6 +94,89 @@ function applyMode(mode, spec) {
     for (const p of m[3]) { const i = off + "rwx".indexOf(p); chars[i] = m[2] === "+" ? p : "-"; }
   }
   return chars.join("");
+}
+
+// A teaching subset: names, text, numbers, print, one for-loop that reads a file,
+// if "text" in name:, if name == "text":, if name != "text":, and else: under that if.
+// No elif and no and. Anything else is refused.
+function runPy(src, readFile) {
+  const lines = src.replace(/\r/g, "").split("\n");
+  const env = {};
+  const out = [];
+  const indentOf = s => (s.match(/^[ ]*/) || [""])[0].length;
+  const atom = s => {
+    s = s.trim();
+    if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
+    if (/^-?\d+$/.test(s)) return Number(s);
+    if (Object.prototype.hasOwnProperty.call(env, s)) return env[s];
+    throw new Error(`NameError: name '${s}' is not defined`);
+  };
+  function block(from, min, until) {
+    let i = from;
+    while (i < until) {
+      const line = lines[i];
+      if (!line.trim() || /^\s*#/.test(line)) { i++; continue; }
+      const at = indentOf(line);
+      if (at < min) break;
+      if (at !== min) throw new Error("IndentationError");
+      const t = line.trim();
+      i++;
+      let m;
+      if ((m = t.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/))) {
+        const rhs = m[2].trim();
+        const inc = rhs.match(/^([A-Za-z_]\w*)\s*\+\s*1$/);
+        env[m[1]] = inc ? Number(atom(inc[1])) + 1 : atom(rhs);
+      } else if ((m = t.match(/^print\((.*)\)$/))) {
+        out.push(String(atom(m[1])));
+      } else if ((m = t.match(/^for\s+([A-Za-z_]\w*)\s+in\s+open\((.+)\)\s*:$/))) {
+        const v = m[1], path = String(atom(m[2]));
+        const text = readFile(path);
+        if (text == null) throw new Error(`FileNotFoundError: ${path}`);
+        const body = i;
+        let end = i;
+        while (end < until) {
+          const next = lines[end];
+          if (!next.trim()) { end++; continue; }
+          if (indentOf(next) <= at) break;
+          end++;
+        }
+        for (const row of text.split("\n")) { env[v] = row; block(body, at + 4, end); }
+        i = end;
+      } else if ((m = t.match(/^if\s+([A-Za-z_]\w*)\s*!=\s*(.+)\s*:$/)) || (m = t.match(/^if\s+([A-Za-z_]\w*)\s*==(?!=)\s*(.+)\s*:$/)) || (m = t.match(/^if\s+(.+)\s+in\s+([A-Za-z_]\w*)\s*:$/))) {
+        const ne = /^if\s+[A-Za-z_]\w*\s*!=/.test(t);
+        const eq = !ne && /^if\s+[A-Za-z_]\w*\s*==(?!=)/.test(t);
+        const left = eq || ne ? atom(m[1]) : String(atom(m[1]));
+        const matched = ne ? left !== atom(m[2]) : eq ? left === atom(m[2]) : String(env[m[2]] ?? "").includes(left);
+        const body = i;
+        let end = i;
+        while (end < until) {
+          const next = lines[end];
+          if (!next.trim()) { end++; continue; }
+          if (indentOf(next) <= at) break;
+          end++;
+        }
+        if (matched) block(body, at + 4, end);
+        i = end;
+        if (i < until && indentOf(lines[i]) === at && lines[i].trim() === "else:") {
+          i++;
+          const ebody = i;
+          let eend = i;
+          while (eend < until) {
+            const next = lines[eend];
+            if (!next.trim()) { eend++; continue; }
+            if (indentOf(next) <= at) break;
+            eend++;
+          }
+          if (!matched) block(ebody, at + 4, eend);
+          i = eend;
+        }
+      } else if (t === "else:") {
+        throw new Error("else has to follow an if, on the same indent");
+      } else throw new Error(`This terminal's Python doesn't know this line yet: ${t}`);
+    }
+  }
+  try { block(0, 0, lines.length); return { out: out.join("\n") }; }
+  catch (e) { return { error: e.message }; }
 }
 
 export function createShell(lab) {
@@ -291,6 +380,32 @@ export function createShell(lab) {
         }
         return { out: "" };
       }
+      case "cp": {
+        if (words.length < 2) return err("cp: missing file operand");
+        const src = resolve(words[0]), n = node(src);
+        if (!n || n.type !== "file") return err(`cp: cannot stat '${words[0]}': No such file or directory`);
+        if (!may(n, "r")) return err(`cp: cannot open '${words[0]}' for reading: Permission denied`);
+        let dest = resolve(words[1]);
+        if (node(dest)?.type === "dir") dest = (dest === "/" ? "" : dest) + "/" + base(src);
+        if (!node(parent(dest)) || !canWrite(parent(dest))) return err(`cp: cannot create regular file '${words[1]}': Permission denied`);
+        state.fs[dest] = { type: "file", owner: user, mode: n.mode, content: n.content || "" };
+        log({ cmd, path: dest, from: src });
+        return { out: "" };
+      }
+      case "mv": {
+        if (words.length < 2) return err("mv: missing file operand");
+        const src = resolve(words[0]), n = node(src);
+        if (!n || n.type !== "file") return err(`mv: cannot stat '${words[0]}': No such file or directory`);
+        if (!canWrite(parent(src))) return err(`mv: cannot move '${words[0]}': Permission denied`);
+        let dest = resolve(words[1]);
+        if (node(dest)?.type === "dir") dest = (dest === "/" ? "" : dest) + "/" + base(src);
+        if (node(dest)) return err(`mv: cannot overwrite '${words[1]}'`);
+        if (!node(parent(dest)) || !canWrite(parent(dest))) return err(`mv: cannot move '${words[0]}': No such file or directory`);
+        state.fs[dest] = n;
+        delete state.fs[src];
+        log({ cmd, path: dest, from: src });
+        return { out: "" };
+      }
       case "chmod": {
         if (words.length < 2) return err("Usage: chmod mode file (e.g. chmod +x script.sh)");
         const [spec, file] = words;
@@ -302,17 +417,43 @@ export function createShell(lab) {
         n.mode = mode; log({ cmd, path: p, mode });
         return { out: "" };
       }
+      case "ps": {
+        const rows = lab.procs || [
+          "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND",
+          "root           1  0.0  0.1  16840  2048 ?        Ss   Oct14   0:01 /sbin/init",
+          "root         640  0.0  0.1  12300  1800 ?        Ss   Oct14   0:00 /usr/sbin/sshd",
+          "analyst     1450  0.0  0.1  14820  3200 pts/0    Ss   08:47   0:00 -bash",
+        ];
+        log({ cmd: "ps" });
+        return { out: rows.join("\n") };
+      }
+      case "sed": {
+        // One form only: sed -i 's/old/new/' file. Anything else is refused rather than half-done.
+        const spec = words.find(w => w.startsWith("s/"));
+        const file = words.find(w => w !== spec);
+        const m = spec && spec.match(/^s\/([^/]*)\/([^/]*)\/$/);
+        if (!flags.includes("i") || !m || !file) return err("[Simulator: this terminal's sed only changes one value: sed -i 's/old/new/' file]");
+        const p = resolve(file), n = node(p);
+        if (!n || n.type !== "file") return err(`sed: can't read ${file}: No such file or directory`);
+        if (n.owner !== user || !may(n, "w")) return err(`sed: ${file}: Permission denied`);
+        if (!(n.content || "").includes(m[1])) return err(`sed: ${file}: that text is not in the file`);
+        n.content = (n.content || "").replace(m[1], m[2]);
+        log({ cmd: "sed", path: p });
+        return { out: "" };
+      }
       case "head": case "tail": {
         const { n, rest } = count(args, 10);
         if (!Number.isInteger(n) || n < 0) return err(`${cmd}: invalid number of lines`);
         const inp = input(cmd, rest, stdin); if (inp.error) return inp;
-        const ls = lines(inp.text); log({ cmd, n });
+        const ls = lines(inp.text);
+        log({ cmd, n, path: rest[0] ? resolve(rest[0]) : null });
         return { out: (cmd === "head" ? ls.slice(0, n) : ls.slice(Math.max(0, ls.length - n))).join("\n") };
       }
       case "wc": {
         const inp = input(cmd, words, stdin); if (inp.error) return inp;
-        const ls = lines(inp.text); log({ cmd });
+        const ls = lines(inp.text);
         const w = inp.text.split(/\s+/).filter(Boolean).length, c = inp.text.length;
+        log({ cmd, path: words[0] ? resolve(words[0]) : null, n: ls.length });
         return { out: flags.includes("l") ? String(ls.length) : `${ls.length} ${w} ${c}` };
       }
       case "sort": {
@@ -320,7 +461,8 @@ export function createShell(lab) {
         let ls = lines(inp.text).slice();
         ls.sort(flags.includes("n") ? (a, b) => parseFloat(a) - parseFloat(b) : (a, b) => (a < b ? -1 : a > b ? 1 : 0));
         if (flags.includes("r")) ls.reverse();
-        log({ cmd }); return { out: ls.join("\n") };
+        const out = ls.join("\n");
+        log({ cmd, out }); return { out };
       }
       case "uniq": {
         const inp = input(cmd, words, stdin); if (inp.error) return inp;
@@ -334,7 +476,8 @@ export function createShell(lab) {
         const delim = di >= 0 ? (args[di + 1] ?? "\t") : "\t", f = Number(args[fi + 1]);
         const files = args.filter((_, j) => ![di, di + 1, fi, fi + 1].includes(j));
         const inp = input(cmd, files, stdin); if (inp.error) return inp;
-        log({ cmd }); return { out: lines(inp.text).map(l => l.split(delim)[f - 1] ?? "").join("\n") };
+        const out = lines(inp.text).map(l => l.split(delim)[f - 1] ?? "").join("\n");
+        log({ cmd, out }); return { out };
       }
       case "less": {
         if (!words.length) return err("Missing filename (\"less --help\" for help)");
@@ -354,9 +497,20 @@ export function createShell(lab) {
         log({ cmd });
         return { out: lines(inp.text).map(l => { const f = sep == null ? l.trim().split(/\s+/) : l.split(sep); return items.map(x => field(f, x)).join(" "); }).join("\n") };
       }
-      default:
+      default: {
+        if (cmd === "python3") {
+          if (!words.length) return err("Usage: python3 script.py");
+          const p = resolve(words[0]), n = node(p);
+          if (!n || n.type !== "file") return err(`python3: can't open file '${words[0]}'`);
+          if (!may(n, "r")) return err(`python3: ${words[0]}: Permission denied`);
+          const result = runPy(n.content || "", file => { const f = state.fs[file]; return f && f.type === "file" && may(f, "r") ? (f.content || "") : null; });
+          log({ cmd: "python3", path: p, ok: !result.error, out: result.out || "", src: n.content || "" });
+          if (result.error) return err(result.error);
+          return { out: result.out };
+        }
         if (REAL.includes(cmd)) return err(`[Simulator: ${cmd} is a real Linux command, but this terminal doesn't model it. Type help to see the ones it does.]`);
         return err(`${cmd}: command not found. Type help to see the commands this terminal supports.`);
+      }
     }
   }
 
@@ -372,6 +526,26 @@ export function createShell(lab) {
     if (check.found) return ev.some(e => e.cmd === "find" && e.found.includes(check.found));
     if (check.tried) return ev.some(e => e.cmd === "exec" && e.path === check.tried);
     if (check.executed) return ev.some(e => e.cmd === "exec" && e.path === check.executed && e.ok);
+    if (check.pyOut) return ev.some(e => e.cmd === "python3" && e.path === check.pyOut.path && e.ok && e.out === check.pyOut.out);
+    if (check.py) return ev.some(e => e.cmd === "python3" && e.path === check.py && e.ok);
+    // The file they typed, as it is now, and a run of that exact text. Editing after a good run means running it again.
+    if (check.wrote) {
+      const spec = check.wrote, n = state.fs[spec.path];
+      if (!n || n.type !== "file") return false;
+      const src = n.content || "";
+      if ((spec.has || []).some(s => !src.includes(s))) return false;
+      return ev.some(e => e.cmd === "python3" && e.path === spec.path && e.ok && e.out === spec.out && e.src === src);
+    }
+    if (check.ps) return ev.some(e => e.cmd === "pipe" && e.cmds[0] === "ps" && e.cmds[1] === "grep") && ev.some(e => e.cmd === "grep" && e.pattern === check.ps && e.matched > 0);
+    if (check.tail) return ev.some(e => e.cmd === "tail" && e.path === check.tail.file && e.n === check.tail.n);
+    if (check.head) return ev.some(e => e.cmd === "head" && e.path === check.head.file && e.n === check.head.n);
+    if (check.wc) return ev.some(e => e.cmd === "wc" && e.path === check.wc.file && e.n === check.wc.n);
+    if (check.sorted) return ev.some(e => e.cmd === "sort" && e.out === check.sorted);
+    if (check.fields) return ev.some(e => e.cmd === "cut" && e.out === check.fields);
+    if (check.copied) { const a = state.fs[check.copied.from], b = state.fs[check.copied.to]; return !!a && !!b && a.content === b.content; }
+    if (check.moved) return !!state.fs[check.moved.to] && !state.fs[check.moved.from];
+    if (check.mode) { const n = state.fs[check.mode.path]; return !!n && n.mode === check.mode.mode; }
+    if (check.contains) return (state.fs[check.contains.path]?.content || "").includes(check.contains.text);
     if (check.exists) return !!state.fs[check.exists];
     if (check.missing) return !state.fs[check.missing] && (!check.keep || !!state.fs[check.keep]);
     return false;
@@ -440,7 +614,20 @@ export function createShell(lab) {
     return null;
   }
 
-  return { state, run, isDone, complete, same, canon, explain, prompt: () => `${user}@${lab.host}:${short(state.cwd)}$` };
+  // The script box writes one file. Not a command: the learner types, then runs python3 themselves.
+  function writeFile(abs, content) {
+    const p = resolve(abs);
+    const dir = node(parent(p));
+    if (!dir || dir.type !== "dir") return err(`${abs}: No such file or directory`);
+    const n = node(p);
+    if (n && n.type !== "file") return err(`${abs}: Is a directory`);
+    if (n && n.owner !== user) return err(`${abs}: Permission denied`);
+    if (!n) state.fs[p] = { type: "file", owner: user, mode: "rw-r--r--", content: "" };
+    state.fs[p].content = String(content ?? "");
+    return { out: "" };
+  }
+
+  return { state, run, isDone, complete, same, canon, explain, writeFile, prompt: () => `${user}@${lab.host}:${short(state.cwd)}$` };
 }
 
 // "Read the prompt" and "Read a command" (20 Nov, the owner: the idea at a glance before the terminal). Pure, tested.
@@ -450,12 +637,12 @@ export function readPrompt(user, host, cwd, home) {
   return [[user, "who you are"], ["@", null], [host, "which machine"], [":", null],
     [where, "where you are"], [root ? "#" : "$", root ? "ready (as root)" : "ready"]];
 }
-const CMD_WORDS = { ls: "list files", cd: "change folder", pwd: "print where you are", whoami: "print who you are", cat: "show a file",
+const CMD_WORDS = { "Get-Location": "show the current location", "Get-ChildItem": "list files and folders", "Get-Content": "read a file", "New-Item": "create a file or folder", "Get-NetIPConfiguration": "inspect network adapters", "Select-String": "search text in a file", "Get-Process": "list running processes", "Get-Service": "list Windows services", "Get-ComputerInfo": "show operating-system and device details", "Get-LocalUser": "list local Windows accounts", "Get-WinEvent": "read Windows event logs", "Get-MpComputerStatus": "check Microsoft Defender protection", "Get-NetFirewallProfile": "inspect Windows Firewall profiles", "Copy-Item": "copy a file or folder", "Rename-Item": "rename an item", "Where-Object": "filter objects by their properties", ls: "list files", cd: "change folder", pwd: "print where you are", whoami: "print who you are", cat: "show a file",
   less: "read a long file", grep: "find lines containing", wc: "count lines, words or bytes", find: "search for files", chmod: "change permissions",
   chown: "change owner", mkdir: "make a folder", touch: "make an empty file", rm: "delete", cp: "copy", mv: "move or rename", head: "show the first lines",
-  tail: "show the last lines", echo: "print text", id: "show your user and groups", sort: "sort lines", uniq: "drop repeated lines", awk: "pick out columns", sudo: "run as root" };
+  tail: "show the last lines", echo: "print text", id: "show your user and groups", sort: "sort lines", uniq: "drop repeated lines", awk: "pick out columns", sudo: "run as root", ps: "list running processes", sed: "change text in a file", python3: "run a Python script" };
 // What an option means depends on its command (ls -l is long format, wc -l counts lines).
-const OPT_WORDS = { "ls -a": "include hidden files", "ls -l": "long format, one per line", "ls -la": "long format, hidden files too", "ls -al": "long format, hidden files too",
+const OPT_WORDS = { "Get-Content -Path": "choose the file to read", "New-Item -ItemType": "choose the kind of item to create", "New-Item -Name": "name the new item", "Select-String -Path": "choose the file to search", "Select-String -Pattern": "text to look for", "Copy-Item -Path": "choose the source item", "Copy-Item -Destination": "choose where the copy goes", "Rename-Item -Path": "choose the existing item", "Rename-Item -NewName": "give it its new name", "ls -a": "include hidden files", "ls -l": "long format, one per line", "ls -la": "long format, hidden files too", "ls -al": "long format, hidden files too",
   "ls -lh": "long format, human sizes", "grep -c": "count matching lines", "grep -i": "ignore upper and lower case", "grep -r": "every file in every folder inside",
   "grep -v": "lines that don't match", "grep -n": "show line numbers", "wc -l": "count lines", "wc -w": "count words", "find -name": "match a file name",
   "mkdir -p": "make parent folders too", "rm -r": "a folder and everything in it", "rm -f": "no questions asked", "rm -rf": "a folder and everything in it, no questions",
@@ -470,24 +657,52 @@ export function readCommand(line) {
     if (!cmd) { cmd = t; return [t, CMD_WORDS[t] ? `command: ${CMD_WORDS[t]}` : "command"]; }
     if (/^[-+]/.test(t) && !/^-?\d/.test(t)) { const w = OPT_WORDS[`${cmd} ${t}`]; return [t, w ? `option: ${w}` : "option: changes how it works"]; }
     if (/^["']/.test(t) || (cmd === "grep" && !pattern)) { pattern = true; return [t, /^["']/.test(t) ? "what to look for (quoted)" : "what to look for"]; }
-    if (t.includes("/") || /\.\w+$/.test(t) || t === "~" || t === ".." || t === ".") return [t, "which file or folder"];
+    if (t.includes("/") || t.includes("\\") || /\.\w+$/.test(t) || t === "~" || t === ".." || t === ".") return [t, "which file or folder"];
     return [t, "what it works on"];
   });
 }
 
-export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, onReset = () => {} } = {}) {
-  const sh = createShell(lab);
+
+function toolDiagram(lab) {
+  const diagrams = {
+    "tool-perms": { title: "Who can read this file?", caption: "The nine permission bits show what you, your group and everyone else can do.", kind: "perms" },
+    "tool-pipe": { title: "Follow the output", caption: "grep keeps the failed lines, then wc -l counts them.", kind: "pipe" },
+    "win-ip": { title: "Where is this PC on the network?", caption: "ipconfig shows this PC's address and the gateway it uses.", kind: "ip" },
+  };
+  return diagrams[lab.id] || null;
+}
+
+function diagramPanel(lab) {
+  const d = toolDiagram(lab);
+  if (!d) return "";
+  return '<section class="panel term-diagram" aria-label="' + esc(d.title) + '">' +
+    '<div class="panel-title"><h2>' + esc(d.title) + '</h2></div>' +
+    '<div id="t-diagram-art"></div><p class="muted">' + esc(d.caption) + '</p></section>';
+}
+
+export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, onReset = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
+  const isCmd = lab.shell === "cmd" || (lab.kind === "cmd" && lab.shell !== "powershell");
+  const isPowerShell = lab.shell === "powershell" || lab.kind === "powershell";
+  const sh = isCmd ? createCmd(lab) : isPowerShell ? createPowerShell(lab) : createShell(lab);
   const done = new Set(solved);
   let histI = null;
   let finished = lab.tasks.every(t => done.has(t.id));  // celebrate only when the last objective is met, not on every visit
 
   root.innerHTML = `<div class="term-lab">
-    <div class="view-head"><a class="link-btn" href="#missions">← Missions</a>
+    <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     <section class="panel t-read" aria-label="How to read the terminal">
       <div><h2>Read the prompt</h2><div class="pm-big t-prompt" id="t-pr"></div><p class="muted t-cmd-note" id="t-pr-note"></p></div>
       <div><h2>Read a command</h2><p class="muted t-cmd-note" id="t-cmd-note"></p><div class="ln-parts" id="t-cmd"></div></div>
     </section>
+    ${diagramPanel(lab)}
+    ${lab.editor && lab.editor.path ? `<section class="panel term-editor" aria-label="Write the script">
+      <div class="panel-title"><h2>Write the script</h2><span class="mono" id="ed-path">${esc(lab.editor.path)}</span></div>
+      <p class="muted">${esc(lab.editor.note || "")}</p>
+      <label class="sr" for="ed-src">Script</label>
+      <textarea id="ed-src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="row"><button type="button" class="btn" id="ed-save">Save</button><span class="muted" id="ed-note"></span></div>
+    </section>` : ""}
     <div class="term-grid">
       <section class="term-shell t-guided" aria-label="Simulated terminal">
         <div class="vl-now" id="t-now" aria-live="polite"></div>
@@ -500,11 +715,62 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         <div class="row"><button class="btn ghost" id="t-reset">↺ Reset lab</button></div></aside>
     </div>
     ${lab.simplification ? `<details class="simplification"><summary>How this simulation differs from the real thing</summary><p>${esc(lab.simplification)}</p></details>` : ""}
-    <section class="panel" id="t-next" hidden><h2>Ready for a real terminal?</h2><p class="muted">This one only knows a handful of commands. Practise on the real thing:</p>
-      <ul>${lab.next.map(n => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.label)} ↗</a></li>`).join("")}</ul></section>
+    ${Array.isArray(lab.next) && lab.next.length ? `<section class="panel" id="t-next" hidden><h2>Ready for a real terminal?</h2><p class="muted">This one only knows a handful of commands. Practise on the real thing:</p>
+      <ul>${lab.next.map(n => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.label)} ↗</a></li>`).join("")}</ul></section>` : ""}
   </div>`;
   const $ = id => root.querySelector("#" + id);
   const out = $("t-out"), input = $("t-in");
+  const diagram = toolDiagram(lab);
+
+  function drawToolDiagram() {
+    if (!diagram) return;
+    const host = $("t-diagram-art");
+    if (!host) return;
+    if (diagram.kind === "perms") {
+      const file = sh.state.fs["/home/analyst/secret.txt"];
+      const mode = String(file && file.mode || "rw-r--r--").replace(/[^rwx-]/g, "-").padEnd(9, "-").slice(0, 9);
+      const labels = ["YOU", "GROUP", "EVERYONE"];
+      const centres = [260, 420, 580];
+      const cells = [...mode].map((bit, i) => {
+        const x = 220 + (i % 3) * 40 + Math.floor(i / 3) * 160;
+        const problem = i === 8 && bit === "r";
+        const colour = problem ? "var(--bad)" : bit === "-" ? "var(--line)" : "var(--brand)";
+        const ink = bit === "-" ? "var(--muted)" : "var(--ink)";
+        return '<rect x="' + (x - 16) + '" y="57" width="32" height="42" rx="7" fill="' + colour + '" opacity="' + (bit === "-" ? ".38" : "1") + '"/>' +
+          '<text x="' + x + '" y="85" text-anchor="middle" font-size="20" font-weight="700" fill="' + ink + '">' + esc(bit) + '</text>';
+      }).join("");
+      const status = mode[8] === "r" ? ["Everyone else can still read it", "var(--bad)"] : ["Everyone else's read permission is removed", "var(--good)"];
+      host.innerHTML = '<svg viewBox="0 0 680 142" role="img" aria-label="File permissions: ' + esc(mode.slice(0,3)) + ' for you, ' + esc(mode.slice(3,6)) + ' for the group, and ' + esc(mode.slice(6,9)) + ' for everyone else" width="100%" height="auto">' +
+        '<g font-family="inherit" font-size="12" font-weight="700" fill="var(--muted)" text-anchor="middle">' +
+        labels.map((label, i) => '<text x="' + centres[i] + '" y="35">' + label + '</text>').join("") + '</g>' + cells +
+        '<text x="340" y="127" text-anchor="middle" font-size="13" font-weight="600" fill="' + status[1] + '">' + status[0] + '</text></svg>';
+    } else if (diagram.kind === "pipe") {
+      const counted = sh.state.events.some(e => e.cmd === "pipe" && e.cmds && e.cmds[0] === "grep" && e.cmds[1] === "wc");
+      host.innerHTML = '<svg viewBox="0 0 640 156" role="img" aria-label="A pipe sends grep failed lines into wc minus l, which counts them" width="100%" height="auto">' +
+        '<rect x="24" y="22" width="220" height="108" rx="12" fill="none" stroke="var(--brand)" stroke-width="2"/>' +
+        '<text x="134" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">grep</text>' +
+        '<text x="134" y="88" text-anchor="middle" font-size="13" fill="var(--muted)">the Failed lines</text>' +
+        '<path d="M258 76 H372 M356 62 L372 76 L356 90" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="396" y="22" width="220" height="108" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>' +
+        '<text x="506" y="56" text-anchor="middle" font-size="21" font-weight="700" fill="var(--ink)">wc -l</text>' +
+        '<text x="506" y="80" text-anchor="middle" font-size="12" fill="var(--muted)">a number</text>' +
+        '<text x="506" y="111" text-anchor="middle" font-size="22" font-weight="700" fill="' + (counted ? "var(--good)" : "var(--muted)") + '">' + (counted ? "4" : "") + '</text></svg>';
+    } else if (diagram.kind === "ip") {
+      const shown = sh.state.events.some(e => e.cmd === "ipconfig");
+      const nodes = [
+        { x: 12, title: "THIS PC", name: "PC-04", address: shown ? "192.168.1.50" : "?", colour: "var(--brand)" },
+        { x: 230, title: "GATEWAY", name: "Default route", address: shown ? "192.168.1.1" : "?", colour: "var(--brand)" },
+        { x: 448, title: "PRINTER", name: "Network device", address: "No address", colour: "var(--muted)" },
+      ];
+      host.innerHTML = '<svg viewBox="0 0 648 142" role="img" aria-label="PC-04 ' + (shown ? "192.168.1.50" : "address unknown") + ', gateway ' + (shown ? "192.168.1.1" : "address unknown") + ', printer has no address shown" width="100%" height="auto">' +
+        '<path d="M198 66 H224 M214 57 L224 66 L214 75 M416 66 H442 M432 57 L442 66 L432 75" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        nodes.map(n => '<rect x="' + n.x + '" y="12" width="188" height="108" rx="11" fill="none" stroke="' + n.colour + '" stroke-width="2"/>' +
+          '<text x="' + (n.x + 94) + '" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">' + n.title + '</text>' +
+          '<text x="' + (n.x + 94) + '" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">' + n.name + '</text>' +
+          '<text x="' + (n.x + 94) + '" y="91" text-anchor="middle" font-size="' + (n.address.length > 12 ? "12" : "19") + '" font-weight="700" fill="' + (n.address === "?" ? "var(--sun)" : n.colour) + '">' + n.address + '</text>').join("") +
+        '</svg>';
+    }
+  }
 
   function print(html) { out.insertAdjacentHTML("beforeend", html); out.scrollTop = out.scrollHeight; }
   function format(res) {
@@ -520,18 +786,31 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const next = lab.tasks.find(t => !done.has(t.id));
     $("t-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === next ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}</li>`).join("");
     $("t-count").textContent = `${done.size}/${lab.tasks.length}`;
-    if (!next) { $("t-next").hidden = false; if (!finished) { finished = true; onComplete(); } }
+    if (!next) { const more = $("t-next"); if (more) more.hidden = false; if (!finished) { finished = true; onComplete(); } }
   }
   const ps = () => { $("t-ps").textContent = sh.prompt(); drawPrompt(); };
   // "Read the prompt" follows the folder you're in; "Read a command" takes apart the last command you ran (an example first).
-  const drawPrompt = () => { $("t-pr").innerHTML = readPrompt(lab.user, lab.host, sh.state.cwd, lab.home).map(([t, l]) => l
+  const drawPrompt = () => {
+    if (isPowerShell) {
+      $("t-pr").innerHTML = readPowerShellPrompt(sh.state.cwd).map(([t, l]) => l
+        ? `<span class="pm-seg"><b>${esc(t)}</b><i>${esc(l)}</i></span>` : `<span class="pm-seg t-sep" aria-hidden="true"><b>${esc(t)}</b></span>`).join("");
+      $("t-pr-note").textContent = "PS marks a PowerShell prompt; the path shows your current location.";
+      return;
+    }
+    if (isCmd) {
+      $("t-pr").innerHTML = readCmdPrompt(sh.prompt().slice(0, -1)).map(([t, l]) => l
+        ? `<span class="pm-seg"><b>${esc(t)}</b><i>${esc(l)}</i></span>` : `<span class="pm-seg t-sep" aria-hidden="true"><b>${esc(t)}</b></span>`).join("");
+      $("t-pr-note").textContent = "The prompt is the folder you are in, then >.";
+      return;
+    }
+    $("t-pr").innerHTML = readPrompt(lab.user, lab.host, sh.state.cwd, lab.home).map(([t, l]) => l
     ? `<span class="pm-seg"><b>${esc(t)}</b><i>${esc(l)}</i></span>` : `<span class="pm-seg t-sep" aria-hidden="true"><b>${esc(t)}</b></span>`).join("");
     $("t-pr-note").textContent = `~ means your home folder (${lab.home}). $ turns into # when you're root.`; };
   const drawCmd = (line, example) => {
     $("t-cmd-note").textContent = example ? "An example. Run a command and yours is taken apart here." : "Your last command:";
     $("t-cmd").innerHTML = readCommand(line).map(([t, l]) => `<span class="ln-p"><code title="${esc(t)}">${esc(t)}</code><small>${esc(l)}</small></span>`).join("");
   };
-  drawCmd('grep "Failed password" /var/log/auth.log', true);
+  drawCmd(isCmd ? "type ticket.txt" : isPowerShell ? "Get-Location" : 'grep "Failed password" /var/log/auth.log', true);
 
   // Objective strip, on-demand hints with Run it, tips and the rescue: static/js/labs/guide.js (shared with the network tools labs).
   const g = guide($("t-now"), lab, { done, input, form: $("t-form"), same: sh.same });
@@ -547,7 +826,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (tip) print(`<div class="t-tip">[Tip: ${esc(tip)}]</div>`);
     input.value = ""; histI = null;
     if (line.trim()) drawCmd(line, false);
-    ps(); renderTasks(); g.after(line, res, pre); g.draw();
+    ps(); renderTasks(); g.after(line, res, pre); g.draw(); drawToolDiagram();
   });
   input.addEventListener("keydown", e => {
     const h = sh.state.history;
@@ -564,7 +843,23 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   out.addEventListener("click", () => input.focus());
   dock($("t-now"), $("t-hintslot"), root.querySelector(".term-shell"));  // one hint area: the panel, or above the terminal on a phone
   $("t-reset").addEventListener("click", onReset);
+  if (lab.editor && lab.editor.path) {
+    const area = $("ed-src");
+    area.value = sh.state.fs[lab.editor.path]?.content || "";
+    area.addEventListener("keydown", e => {
+      if (e.key !== "Tab") return;
+      e.preventDefault();
+      const start = area.selectionStart ?? area.value.length;
+      area.value = area.value.slice(0, start) + "    " + area.value.slice(area.selectionEnd ?? start);
+      area.selectionStart = area.selectionEnd = start + 4;
+    });
+    $("ed-save").addEventListener("click", () => {
+      const saved = sh.writeFile(lab.editor.path, area.value);
+      $("ed-note").textContent = saved.error ? saved.out : "Saved. Run it at the prompt.";
+      renderTasks();
+    });
+  }
 
   print(`<div class="muted">Welcome to ${esc(lab.host)}. Type <b>help</b> to list commands. ↑/↓ for history, Tab to complete names.</div>`);
-  ps(); renderTasks(); g.draw();
+  ps(); renderTasks(); g.draw(); drawToolDiagram();
 }

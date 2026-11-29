@@ -18,7 +18,7 @@ const cliAnswer = (q, cmds = q.model) => { const net = cliNet(q, labs.find(l => 
 const modelOf = q => (q.kind === "cli" ? cliAnswer(q) : modelAnswer(q));
 
 test("every exam's PBQs are well formed and mapped to real objectives", () => {
-  assert.deepEqual(files.sort(), ["network-plus.json", "pentest-plus.json", "security-plus.json"]);
+  assert.deepEqual(files.sort(), ["a-plus-core-1.json", "a-plus-core-2.json", "network-plus.json", "pentest-plus.json", "security-plus.json"]);
   const ids = all.map(q => q.id);
   assert.equal(ids.length, new Set(ids).size, "PBQ ids are unique");
   for (const s of sets) assert.match(s.note, /not real exam questions/, s.file);

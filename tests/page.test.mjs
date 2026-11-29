@@ -220,6 +220,19 @@ test("streak: counts consecutive days, survives today until midnight, breaks on 
   assert.deepEqual(plain(streakInfo({}, today)), { streak: 0, todayDone: false, alive: false });
 });
 
+test("tool paths open one stop at a time, and a finished stop stays open", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(extract("function toolStopOpen(done, i, tool, afterDone)") + "\nthis.f = toolStopOpen;", c);
+  const open = c.f, done = [true, false, false];
+  assert.equal(open(done, 2, false), true, "job paths are not gated");
+  assert.equal(open(done, 0, true), true);
+  assert.equal(open(done, 1, true), true, "the next undone stop is open");
+  assert.equal(open(done, 2, true), false);
+  assert.equal(open([true, true, true], 2, true), true, "a finished stop can be revised");
+  assert.equal(open([false, false], 0, true, false), false, "a tool path that waits on another path stays shut");
+  assert.equal(open([true, false], 0, true, false), true, "a stop already done stays open");
+});
+
 // Patch the companion only speaks when there's a reason: cards due, or a gentle home nudge; otherwise silence.
 const pcx = {};
 vm.createContext(pcx);
@@ -440,4 +453,72 @@ test("the CVSS builder's three plain questions cover all eight metrics once, and
   assert.match(mild.reach, /hands on the device, with an admin account, but a victim has to click/);
   assert.equal(mild.damage, "They can read some data.");
   assert.equal(cvssPlain({ AV: "N", AC: "L", PR: "N", UI: "N", S: "U", C: "N", I: "N", A: "N" }).damage, "Nothing is read, changed or taken down.");
+});
+
+test("Python workshop help: every answer passes its own check, no shape does, and nudges hold no code", () => {
+  const ctx = {};
+  // Sliced by markers, not extract(): the help strings and the check's regexes contain braces.
+  const from = template.indexOf("const PY_HELP = {"), to = template.indexOf("VIEWS.python = () => {");
+  assert.ok(from > 0 && to > from, "PY_HELP and pyCheck sit together before VIEWS.python");
+  vm.runInNewContext(template.slice(from, to) + "\nthis.PY_HELP = PY_HELP; this.pyCheck = pyCheck;", ctx);
+  const { PY_HELP, pyCheck } = ctx;
+  // What real Python prints for each answer (checked by running them in the workshop; "Ada" typed at the input prompt).
+  const OUT = { hello: "Hello, world!", variables: "London", input: "Hello Ada", conditions: "Pass", loops: "1\n2\n3\n4\n5",
+    functions: "12", lists: "laptop\nrouter\nserver", dictionaries: "WEB-01", errors: "15" };
+  assert.deepEqual(Object.keys(PY_HELP).sort(), Object.keys(OUT).sort(), "help for every exercise");
+  for (const [id, h] of Object.entries(PY_HELP)) {
+    const state = { code: h.answer, output: OUT[id], ran: true, inputValue: "Ada", debugSeen: true };
+    assert.equal(pyCheck(id, state), true, `${id}: the answer shown must complete the exercise`);
+    assert.equal(pyCheck(id, { ...state, code: h.shape }), false, `${id}: the shape alone must not`);
+    assert.match(h.shape, /____/, `${id}: the shape has blanks`);
+    assert.equal(pyCheck(id, { ...state, ran: false }), false, `${id}: code that wasn't run doesn't count`);
+    for (const line of h.answer.split("\n").filter(l => l.trim().length > 6)) assert.ok(!h.nudge.includes(line.trim()), `${id}: hint 1 gives away "${line.trim()}"`);
+    assert.ok(!/—/.test(h.nudge), `${id}: no em dash`);
+  }
+  assert.equal(pyCheck("errors", { code: PY_HELP.errors.answer, output: "15", ran: true, debugSeen: false }), false, "Debugging still needs the error seen first");
+});
+
+test("Learn's map: one stop per topic area with a dot per lesson, and the next lesson to do", () => {
+  const ctx = {}; vm.runInNewContext(extract("function learnMap(") + "\nthis.f = learnMap;", ctx);
+  const lessons = [{ id: "a", track: "T1", title: "A" }, { id: "b", track: "T1", title: "B" }, { id: "c", track: "T2", title: "C" }, { id: "d", track: "T3", title: "D" }];
+  const m = ctx.f(lessons, { a: "2026-11-01", c: "2026-11-02" }, ["T1", "T2", "T3", "Empty"]);
+  assert.deepEqual(m.stops.map(s => [s.track, s.done, s.total]), [["T1", 1, 2], ["T2", 1, 1], ["T3", 0, 1]], "an area with no lessons has no stop");
+  assert.equal(m.next, "b", "the first lesson not done, in topic order");
+  assert.deepEqual(m.stops[0].dots.map(d => d.done), [true, false]);
+  assert.equal(m.stops[1].next, null, "a finished area has nothing next");
+  assert.deepEqual([m.done, m.total], [2, 4]);
+  assert.equal(ctx.f(lessons, { a: 1, b: 1, c: 1, d: 1 }, ["T1", "T2", "T3"]).next, null, "everything done: no next lesson");
+});
+
+test("Practise's featured activity: carry on first, then a starter pick, then the next in topic order", () => {
+  const ctx = {}; vm.runInNewContext(extract("function practiseFeature(") + "\nthis.f = practiseFeature;", ctx);
+  const items = [{ key: "lab:a", cat: "One", done: true, min: 5 }, { key: "lab:b", cat: "One", done: false, min: 5 },
+    { key: "lab:c", cat: "Two", done: false, min: 8 }, { key: "tool:x", cat: "One", done: false }];
+  assert.deepEqual({ ...ctx.f("lab:c", items, ["lab:a"], ["One", "Two"]) }, { key: "lab:c", why: "Pick up where you left off", cta: "Continue" });
+  assert.equal(ctx.f("lab:a", items, ["lab:a", "lab:c"], ["One", "Two"]).key, "lab:c", "a finished last activity isn't offered; the first unfinished pick is");
+  assert.equal(ctx.f(null, items, ["lab:a"], ["One", "Two"]).key, "lab:b", "picks all done: the next unfinished activity with a length, in topic order");
+  assert.equal(ctx.f(null, items.map(i => ({ ...i, done: true })), ["lab:a"], ["One", "Two"]), null, "nothing left: no feature");
+});
+
+test("Exams' dials: the share of an exam's questions answered right last time", () => {
+  const ctx = {}; vm.runInNewContext(extract("function examDial(") + "\nthis.f = examDial;", ctx);
+  const qs = [{ id: "q1" }, { id: "q2" }, { id: "q3" }, { id: "q4" }];
+  assert.deepEqual({ ...ctx.f(qs, {}) }, { right: 0, tried: 0, total: 4, pct: 0 });
+  assert.deepEqual({ ...ctx.f(qs, { q1: { last: 1 }, q2: { last: 0 }, q3: { last: 1 } }) }, { right: 2, tried: 3, total: 4, pct: 50 });
+  assert.equal(ctx.f([], {}).pct, 0, "an exam with no questions doesn't divide by zero");
+});
+
+test("the first shift on a gated path is open from the start; the rest open after it or after the path", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(extract("function shiftUnlocked(id)") + "\n" + extract("function firstShiftOf(id)") + "\nthis.u = shiftUnlocked; this.f = firstShiftOf;", c);
+  c.DATA = { paths: [{ id: "soc", shiftsAfter: "linux", steps: [{ type: "lesson", id: "x" }, { type: "agency", id: "s1" }, { type: "agency", id: "s2" }] }] };
+  c.P = { agency: {}, paths: {} };
+  assert.equal(c.u("s1"), true, "shift 1 is open for a new visitor");
+  assert.equal(c.u("s2"), false, "shift 2 waits");
+  assert.equal(c.u("s9"), true, "a shift on no gated path is open");
+  assert.equal(c.f("s2"), "s1");
+  c.P = { agency: { s1: { best: 3 } }, paths: {} };
+  assert.equal(c.u("s2"), true, "working shift 1 opens the rest");
+  c.P = { agency: {}, paths: { linux: "2026-11-29" } };
+  assert.equal(c.u("s2"), true, "finishing Linux opens them too");
 });

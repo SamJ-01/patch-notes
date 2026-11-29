@@ -140,8 +140,32 @@ function pathSteps(p) {
     if (st.type === "agency") { const sh = SHIFT(st.id); return { ...st, label: sh ? `PATCH//AGENCY: ${sh.title}` : st.id, href: "#agency-" + st.id, done: !!(P.agency || {})[st.id], kind: "agency" }; }
     if (st.type === "game") return { ...st, label: `Score ${st.min}+ in Phish or Legit`, href: "#play", done: (P.best.phish || 0) >= st.min, kind: "game" };
     if (st.type === "flags") return { ...st, label: `Capture ${st.min} hidden flag${st.min > 1 ? "s" : ""}`, href: "#play", done: count(P.flags) >= st.min, kind: "ctf", flags: true };
+    if (st.type === "path") { const q = DATA.paths.find(x => x.id === st.id); return { ...st, label: q ? q.title : st.id, href: "#path-" + st.id, done: !!P.paths[st.id], kind: "path" }; }
     return { ...st, label: st.type, href: "#learn", done: false, kind: st.type };
   });
+}
+// A SOC shift stays shut until the Linux tool path is finished. Anyone who already worked a shift is let through:
+// the gate is for a first shift, not a lock on progress saved before this path existed.
+// Tool paths run in order. A stop opens when every stop before it is done. A finished stop stays open
+// so it can be revised. A path that waits on another path stays shut until that one is finished. Python does not.
+function toolStopOpen(done, i, tool, afterDone) {
+  if (!tool) return true;
+  if (done[i]) return true;
+  if (afterDone === false) return false;
+  return done.slice(0, i).every(Boolean);
+}
+function shiftUnlocked(id) {
+  if ((P.agency || {})[id]) return true;
+  if (Object.keys(P.agency || {}).length) return true;
+  const host = DATA.paths.find(p => p.shiftsAfter && (p.steps || []).some(s => s.type === "agency" && s.id === id));
+  // The first shift on a gated path is always open (29 Nov, the owner): new visitors can try the desk straight away.
+  // Working it opens the rest (the line above), as does finishing the path the others wait for.
+  return !host || (host.steps || []).find(s => s.type === "agency").id === id || !!P.paths[host.shiftsAfter];
+}
+// The always-open first shift on the path that holds this one (or the shift itself).
+function firstShiftOf(id) {
+  const host = DATA.paths.find(p => p.shiftsAfter && (p.steps || []).some(s => s.type === "agency" && s.id === id));
+  return host ? host.steps.find(s => s.type === "agency").id : id;
 }
 function checkProgress() {
   DATA.paths.forEach(p => {

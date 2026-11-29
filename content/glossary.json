@@ -6188,5 +6188,191 @@
    "performance-based questions"
   ],
   "short": "A hands-on exam task, such as configuring a firewall or matching logs to attacks, marked part by part. CompTIA exams usually open with a few."
+ },
+ {
+  "id": "cpu",
+  "term": "CPU",
+  "kind": "Hardware",
+  "aliases": [
+   "cpu",
+   "central processing unit"
+  ],
+  "short": "The main processor. It carries out program instructions and coordinates much of the computer's work.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "ram",
+  "term": "RAM",
+  "kind": "Hardware",
+  "aliases": [
+   "ram",
+   "random access memory"
+  ],
+  "short": "Temporary working memory holding the data and instructions the CPU is using. Its contents are lost when power is removed.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "gpu",
+  "term": "GPU",
+  "kind": "Hardware",
+  "aliases": [
+   "gpu",
+   "graphics processing unit"
+  ],
+  "short": "A processor designed to calculate and render images, video and 3D scenes.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "motherboard",
+  "term": "Motherboard",
+  "kind": "Hardware",
+  "aliases": [
+   "motherboard",
+   "mainboard"
+  ],
+  "short": "The main circuit board that connects the processor, memory, storage, expansion cards and other components.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "psu",
+  "term": "Power supply unit",
+  "kind": "Hardware",
+  "aliases": [
+   "psu",
+   "power supply unit"
+  ],
+  "short": "Converts mains electricity into the regulated power a computer's components need.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "ssd",
+  "term": "Solid-state drive",
+  "kind": "Hardware",
+  "aliases": [
+   "ssd",
+   "solid-state drive"
+  ],
+  "short": "A storage device that keeps files without power and uses flash memory rather than spinning disks.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "hdd",
+  "term": "Hard disk drive",
+  "kind": "Hardware",
+  "aliases": [
+   "hdd",
+   "hard disk drive"
+  ],
+  "short": "A storage device that keeps files on spinning magnetic disks.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "nic",
+  "term": "Network interface controller",
+  "kind": "Hardware",
+  "aliases": [
+   "nic",
+   "network interface controller",
+   "network adapter"
+  ],
+  "short": "Hardware that lets a computer send and receive data over Ethernet or Wi-Fi.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "firmware",
+  "term": "Firmware",
+  "kind": "Hardware",
+  "aliases": [
+   "firmware"
+  ],
+  "short": "Software stored on a device that helps its hardware operate. A motherboard's start-up firmware runs before the operating system.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "post",
+  "term": "Power-On Self-Test",
+  "kind": "Hardware",
+  "aliases": [
+   "power-on self-test"
+  ],
+  "short": "The checks a computer performs during start-up to initialise and test essential hardware.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "dimm",
+  "term": "DIMM",
+  "kind": "Hardware",
+  "aliases": [
+   "dimm",
+   "dual inline memory module"
+  ],
+  "short": "The physical memory module format used in many desktop computers. It fits into a DIMM slot on the motherboard.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "pcie",
+  "term": "PCI Express",
+  "kind": "Hardware",
+  "aliases": [
+   "pcie",
+   "pci express"
+  ],
+  "short": "A high-speed connection standard used by expansion cards such as dedicated graphics and network cards.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "nvme",
+  "term": "NVMe",
+  "kind": "Hardware",
+  "aliases": [
+   "nvme",
+   "non-volatile memory express"
+  ],
+  "short": "A protocol for fast storage devices, commonly used by M.2 solid-state drives.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "sata",
+  "term": "SATA",
+  "kind": "Hardware",
+  "aliases": [
+   "sata",
+   "serial ata"
+  ],
+  "short": "A connection standard commonly used by 2.5-inch SSDs and hard disk drives.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "hdmi",
+  "term": "HDMI",
+  "kind": "Hardware",
+  "aliases": [
+   "hdmi",
+   "high-definition multimedia interface"
+  ],
+  "short": "A digital connection commonly used to carry video and audio from a computer to a display.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "device-driver",
+  "term": "Device driver",
+  "kind": "Software",
+  "aliases": [
+   "device driver",
+   "driver"
+  ],
+  "short": "Software that lets an operating system communicate with a particular hardware device.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "process",
+  "term": "Process",
+  "kind": "Software",
+  "aliases": [
+   "process",
+   "processes"
+  ],
+  "short": "A running instance of a program, managed by the operating system.",
+  "lesson": "computer-anatomy"
  }
 ]

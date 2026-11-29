@@ -27,8 +27,9 @@ export const probe = route => {
   }
   // 2. A way forward: any link or button to another page that isn't "back".
   const forward = [...main.querySelectorAll("a[href^='#'], a[href^='http'], [data-go]")].filter(a => visible(a) && !/^←|back to/i.test(txt(a)) && a.getAttribute("href") !== "#" + route);
-  // An Agency shift or the feedback form is itself the activity: its first screen is the way forward.
-  if (!forward.length && !/^(agency-|feedback$)/.test(route)) out.push("no way forward: no link to another page");
+  // An Agency shift or the feedback form is itself the activity: its first screen is the way forward. So is a tool-path
+  // stop (lab-tool-*, lab-win-*): the next stop stays shut until this one is done, and finishing it offers "Next" (26 Nov).
+  if (!forward.length && !/^(agency-|feedback$|lab-(tool|win)-)/.test(route)) out.push("no way forward: no link to another page");
   // 3. Machine text a learner would see.
   const body = txt(main);
   for (const bad of [/\bundefined\b/, /\[object /, /\bTODO\b/, /\blorem\b/i]) if (bad.test(body)) out.push(`machine text on the page: ${bad}`);

@@ -5,6 +5,19 @@ stays the source of truth for what exists; this is what's next and why. Two deta
 specs sit beside it: `docs/vlan-terminal-plan.md` and `docs/agency-workplace-learning-plan.md`
 (both GPT-authored handoffs, their claims verified against the repo on 2026-10-28).
 
+## Current development handoff — 25 November 2026
+
+The active development branch is `audit/module-1-computer-anatomy` in the private `SamJ-01/patch-notes-dev` repository, tracked by [PR #6](https://github.com/SamJ-01/patch-notes-dev/pull/6). Read [AI_CONTEXT.md](../AI_CONTEXT.md) for the canonical status and release boundaries.
+
+- BUILD has four available entries: Inside a Computer (the first IT Foundations module), the existing interactive Network Builder (opened under the BUILD tab through a BUILD-native route, reusing its existing module and content), and System Builder (a fictional workstation hardening simulator covering accounts, services, file permissions and access checks), plus Security Builder (a firewall/endpoint-hardening simulator with fictional connection tests). The computer module has an interactive cutaway, component explanations, peripherals/ports, a start-up sequence and an assembly challenge.
+- The beginner Tools paths are Linux, Windows and Python. Windows is a 29-stop path: 12 existing CMD stops plus 17 PowerShell stops. Windows Terminal is the application; CMD and PowerShell are shells.
+- PowerShell exercises use a deterministic simulator, not real PowerShell or the learner's computer. Its supported command set and object-pipeline example are intentionally limited.
+- Python is a nine-topic workshop with a blank editor, browser-side Pyodide execution, output/tracebacks, run-before-complete exercise checks and persisted progress. `input()` currently uses the browser-native prompt.
+- JavaScript syntax checks pass for the changed app and simulator modules. A direct simulator run passed all 31 objectives across the 29-stop Windows path. Nine Python-workshop, seven BUILD/keyboard, three Windows-path, seven PowerShell, five System Builder and six Security Builder regression test cases (37 total) passed in an isolated JS harness; the full Node test runner remains outstanding. Full test suites, offline build and real-browser checks remain outstanding. Last checked at 02:44 UTC on 25 Nov: GitHub Actions run 45535061936 failed before steps were created. No automated test/build result is available.
+- Do not merge PR #6, publish to the public repository, or change production/Cloudflare settings without explicit owner approval.
+
+---
+
 ## Repo and publish flow
 - Work happens in the private `patch-notes-dev` repo. Publishing to the public
   `patch-notes` repo is what rebuilds patchnoteslab.com (dev's own deploy is disabled,

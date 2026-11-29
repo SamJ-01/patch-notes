@@ -7,7 +7,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The explainers this module can draw. Keep in step with mount()'s switch and the shift JSON `seeItAtWork.kind`.
-export const KINDS = ["vpn", "idor", "cloud", "inbox-rule", "spray", "mfa-fatigue", "ddos", "cert", "chain", "zero-trust", "sqli", "xss", "hashing", "ransomware", "zeroday", "killchain"];
+export const KINDS = ["vpn", "idor", "cloud", "inbox-rule", "spray", "mfa-fatigue", "ddos", "cert", "chain", "zero-trust", "sqli", "xss", "hashing", "ransomware", "zeroday", "killchain", "computer-anatomy", "shared"];
 
 // VPN full tunnel: the same employee, physically in the London office the whole time. With the VPN off the
 // website sees her real public address; with it on, all her traffic leaves through the company's VPN exit, so
@@ -40,6 +40,8 @@ export function mount(el, kind, opts = {}) {
   if (kind === "ransomware") return import("./ransomware.js").then(m => m.mount(el, opts));  // its own module: it draws devices
   if (kind === "zeroday") return import("./zeroday.js").then(m => m.mount(el, opts));
   if (kind === "killchain") return import("./killchain.js").then(m => m.mount(el, opts));
+  if (kind === "computer-anatomy") return import("./computer.js").then(m => m.mount(el, opts));
+  if (kind === "shared") return import("./shared.js").then(m => m.mount(el, opts));  // shared responsibility (cloud)
   el.innerHTML = `<p class="muted">No explainer for "${esc(kind)}".</p>`;
   return null;
 }

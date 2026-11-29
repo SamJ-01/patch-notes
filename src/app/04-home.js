@@ -118,9 +118,13 @@ function howItWorks() {
   return `<section class="how" aria-labelledby="how-h"><h2 id="how-h" class="eyebrow how-label">How it works</h2>
     <ol class="how-steps">${HOW.map(([k, t, d, h, ic]) => `<li class="how-${k}"><a href="${h}"><span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${t}</b><span class="how-d">${d}</span><span class="how-go" aria-hidden="true">Open →</span></a></li>`).join("")}</ol></section>`;
 }
-// Exam prep as three cards, each with its own drawn emblem (20 Nov). Not CompTIA's logos: their certification marks are
-// for certified people, and a learning site showing them could look endorsed. Network+ cyan, Security+ green, PenTest+ red.
+// Exam prep as five cards, each with its own drawn emblem (20 Nov; A+ Core 1 and Core 2 added 26 Nov). Not CompTIA's logos: their certification marks are
+// for certified people, and a learning site showing them could look endorsed. A+ violet, Network+ cyan, Security+ green, PenTest+ red.
 const EXAMS = {
+  "a-plus-core-1": { mono: "A+", tone: "ap", line: "Hardware, networking basics and fixing faults: where IT support starts.",
+    art: '<g class="xa-pat"><rect x="30" y="40" width="56" height="56" rx="6"/><path d="M42 40v-14M58 40v-14M74 40v-14M42 96v14M58 96v14M74 96v14M30 56h-14M30 80h-14M86 56h14M86 80h14"/><path d="M300 150h40v-30h40M300 170h60M320 40h-40v30h-30M360 60v40"/><circle cx="380" cy="120" r="4"/><circle cx="250" cy="70" r="4"/><circle cx="360" cy="170" r="4"/></g>' },
+  "a-plus-core-2": { mono: "A+", tone: "ap", line: "Windows, Linux, security and the day job. Take it with Core 1.",
+    art: '<g class="xa-pat"><rect x="26" y="34" width="84" height="58" rx="6"/><path d="M26 48h84M36 41h4M46 41h4M56 41h4"/><path d="M40 66l10 8-10 8M58 82h22"/><path d="M300 40h70v50h-70zM300 56h70M318 120l17-10 17 10v18c0 12-8 20-17 24-9-4-17-12-17-24z"/></g>' },
   "network-plus": { mono: "N+", tone: "net", line: "How networks work, and how to fix them when they don't.",
     art: '<g class="xa-pat"><path d="M40 40L110 70L70 140L150 160M110 70L190 40M300 50L350 110L330 170L250 150M350 110L380 60"/><circle cx="40" cy="40" r="4"/><circle cx="110" cy="70" r="4"/><circle cx="70" cy="140" r="4"/><circle cx="150" cy="160" r="4"/><circle cx="190" cy="40" r="4"/><circle cx="300" cy="50" r="4"/><circle cx="350" cy="110" r="4"/><circle cx="330" cy="170" r="4"/><circle cx="250" cy="150" r="4"/><circle cx="380" cy="60" r="4"/></g>' },
   "security-plus": { mono: "S+", tone: "sec", line: "The core security exam, and a common bar for a first security job.",
@@ -137,20 +141,45 @@ function examCards() {
       <span class="xc-code">${esc(c.exam)}</span><h3>${esc(c.name.replace(/^CompTIA /, ""))}</h3><p>${esc(x.line)}</p>
       <span class="xc-meta">${objs} objectives · ${(c.questions || []).length} questions${(c.pbqs || []).length ? ` · ${c.pbqs.length} PBQs` : ""}</span><span class="xc-go">Start prep →</span></a>`;
   };
-  return `<section class="how exams-home" aria-labelledby="xh-h"><p class="eyebrow">Exam prep</p><h2 id="xh-h" class="how-title">Going for a certificate?</h2>
+  return `<section class="how exams-home" aria-labelledby="xh-h"><h2 id="xh-h" class="how-title">Going for a certificate?</h2>
     <div class="xgrid">${DATA.certs.map(card).join("")}</div></section>`;
 }
+// One card for a job path, on the home page and on Learn (26 Nov: Learn had its own plainer card for the same paths).
+function roleCard(r) {
+  const p = DATA.paths.find(x => x.id === r.id);
+  if (!p) return "";
+  const steps = pathSteps(p), done = P.paths[r.id], n = steps.filter(s => s.done).length;
+  const cta = done ? "Look again" : n ? "Continue" : r.cta || "Start the path";
+  return `<a class="lcard art-card start-card role-card" href="#path-${esc(r.id)}" data-trail="${esc(r.id)}">${cardArt(r.img)}
+      ${done ? '<span class="done">DONE</span>' : ""}<span class="eyebrow">${esc(r.eyebrow)}</span><h3>${esc(r.title || jobName(r.id) || p.title)}</h3><p>${esc(r.text)}</p>
+      <span class="role-meta">${done ? steps.length + " stops, finished" : n ? n + " of " + steps.length + " stops" : steps.length + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
+}
 function roleCards() {
+  return `<section class="start roles" aria-labelledby="roles-h"><h2 id="roles-h" class="how-title">Where are you headed?</h2>
+    <div class="start-grid">${ROLES.map(roleCard).join("")}</div></section>`;
+}
+// The tools are not jobs, and the cards are not job cards: a prompt, not a photograph.
+const TOOLS = [
+  { id: "linux", title: "Linux", text: "Sit at a prompt and finish the task. No list of commands to copy.", prompt: "analyst@web-01:~$ " },
+  { id: "windows", title: "Windows", text: "Open Windows Terminal, then practise CMD and PowerShell for files, system checks and troubleshooting.", prompt: "C:\\Users\\analyst> ", host: "PC-04" },
+  { id: "python", title: "Python", text: "Read a script, change an if, then type one of your own. You can start here without Linux.", prompt: "analyst@web-01:~$ python3 " },
+];
+function toolCards() {
   const card = r => {
     const p = DATA.paths.find(x => x.id === r.id);
     if (!p) return "";
     const steps = (p.steps || []).length, done = P.paths[r.id];
-    return `<a class="lcard art-card start-card role-card" href="#path-${esc(r.id)}" data-trail="${esc(r.id)}">${cardArt(r.img)}
-      ${done ? '<span class="done">DONE</span>' : ""}<span class="eyebrow">${esc(r.eyebrow)}</span><h3>${esc(r.title || jobName(r.id) || p.title)}</h3><p>${esc(r.text)}</p>
-      <span class="role-meta">${steps} stops</span><span class="start-cta">${esc(r.cta || "Start the path")} →</span></a>`;
+    const nDone = (p.steps || []).filter(s => s.type === "lab" && (P.labs || {})[s.id]).length;
+    const locked = p.after && !P.paths[p.after];
+    const drillLeft = p.drill && done && !(P.labs || {})[p.drill];
+    const cta = locked ? "See what it is" : drillLeft ? "One more" : done ? "Look again" : nDone ? "Continue" : "Start the path";
+    return `<a class="tool-card${locked ? " locked" : ""}" href="${drillLeft ? "#lab-" + esc(p.drill) : "#path-" + esc(r.id)}" data-trail="${esc(r.id)}">
+      <span class="tool-screen" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(r.host || "web-01")}</span></span><span class="tool-line"><span class="ps">${esc(r.prompt)}</span><span class="cur"></span></span>${locked ? '<span class="tool-lock">Finish Linux first</span>' : ""}</span>
+      ${done ? '<span class="done">DONE</span>' : ""}<h3>${esc(r.title)}</h3><p>${esc(r.text)}</p>
+      <span class="role-meta">${locked ? "Locked until Linux is finished" : done ? steps + " stops, finished" : nDone ? nDone + " of " + steps + " stops" : steps + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
   };
-  return `<section class="start roles" aria-labelledby="roles-h"><p class="eyebrow">Choose a path</p><h2 id="roles-h" class="how-title">Where are you headed?</h2>
-    <div class="start-grid">${ROLES.map(card).join("")}</div></section>`;
+  return `<section class="start tools-home" aria-labelledby="tools-h"><h2 id="tools-h" class="how-title">The tools</h2>
+    <div class="start-grid">${TOOLS.map(card).join("")}</div></section>`;
 }
 VIEWS.today = () => {
   const news = DATA.news, m = DATA.meta;
@@ -190,8 +219,8 @@ VIEWS.today = () => {
       ${hero}
       ${howItWorks()}
       ${roleCards()}
+    ${toolCards()}
     ${examCards()}
-      ${examCards()}
       <div class="split"><section class="panel" id="daily"></section>
         <aside class="panel news-line"><div class="eyebrow">This week</div><p><b>${news.length} stories</b> from ${sources} outlets, each linked to a lesson that explains it.</p><a class="btn ghost" href="#news">Read the news →</a></aside></div>
     </div>`;
@@ -202,6 +231,7 @@ VIEWS.today = () => {
     ${hero}
     ${howItWorks()}
     ${roleCards()}
+    ${toolCards()}
     ${examCards()}
     <div class="split">
       <div class="stack" style="gap:18px">
@@ -236,6 +266,25 @@ VIEWS.today = () => {
   renderDaily();
   drawRoute();
   animateBriefing(); liveHero();
+};
+
+// BUILD: a dedicated home for interactive construction and configuration experiences.
+VIEWS.build = () => {
+  const cards = [
+    {n:"01",title:"Inside a computer",kind:"PC BUILDER · IT FOUNDATIONS",desc:"Explore the parts inside a desktop computer, understand how they connect, follow the start-up sequence and test your assembly knowledge.",meta:"Interactive component cutaway · Assembly challenge",href:"#lesson-computer-anatomy",cta:"Open experience",state:"AVAILABLE",image:"img/cards/computer-anatomy.webp",alt:"An open desktop PC case: motherboard, cooler, memory and graphics card"},
+    {n:"02",title:"Network builder",kind:"NETWORKING",desc:"Build a network from PCs, switches and routers. Configure IP addresses, split broadcast domains with VLANs, create trunks and route between networks.",meta:"Live topology · VLANs · Trunks · Inter-VLAN routing",href:"#build-network-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/network-builder.webp",alt:"Network building equipment"},
+    {n:"03",title:"System builder",kind:"OPERATING SYSTEMS",desc:"Secure a fictional workstation. Disable unused accounts, configure core services, set file permissions and test what each user can access.",meta:"Accounts · Services · File permissions · Access tests",href:"#build-system-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/linux-terminal.webp",alt:"A Linux terminal"},
+    {n:"04",title:"Security builder",kind:"DEFENSIVE CONFIGURATION",desc:"Harden a fictional internet-facing workstation. Configure security controls, tune firewall rules and test which network connections are allowed.",meta:"Firewall rules · Endpoint protection · MFA · Attack surface",href:"#build-security-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/firewall-packet.webp",alt:"Network firewall concept"},
+    {n:"05",title:"Python workshop",kind:"PROGRAMMING",desc:"Write real Python from a blank file and run it in your browser. Nine short lessons, from print() to reading a traceback, with hints when you're stuck.",meta:"Real Python · Your own code · Hints, then the answer",href:"#python",cta:"Open workshop",state:"AVAILABLE",prompt:["web-01","analyst@web-01:~$ python3"]},
+  ];
+  main.innerHTML = `<div class="view build-view">
+    <header class="view-head"><h1>Build it. Understand it.</h1><p>Assemble, connect and configure things, then see what happens.</p></header>
+    <section class="build-grid" aria-label="Build experiences">${cards.map(c => `<article class="build-card ${c.state === "AVAILABLE" ? "is-ready" : "is-planned"}">
+      <div class="build-card-media">${c.prompt ? `<span class="tool-screen build-prompt" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(c.prompt[0])}</span></span><span class="tool-line"><span class="ps">${esc(c.prompt[1])} </span><span class="cur"></span></span></span>` : `<img src="${c.image}" alt="${c.alt}" loading="lazy">`}<span class="build-card-number">${c.n}</span>${c.state === "AVAILABLE" ? "" : `<span class="build-state">${c.state}</span>`}</div>
+      <div class="build-card-body"><p class="eyebrow">${c.kind}</p><h2>${c.title}</h2><p>${c.desc}</p><div class="build-meta">${c.meta}</div>
+      ${c.state === "AVAILABLE" ? `<a class="btn brand" href="${c.href}">${c.cta} →</a>` : `<span class="build-soon">${c.cta}</span>`}</div>
+    </article>`).join("")}</section>
+  </div>`;
 };
 
 // Bring the daily briefing to life on open: the command types out and the headline numbers count up.

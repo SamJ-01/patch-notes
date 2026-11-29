@@ -50,6 +50,7 @@
   ],
   "leadsTo": {
    "paths": [
+    "linux",
     "it-support",
     "soc"
    ]
@@ -79,8 +80,8 @@
     "id": "linux"
    },
    {
-    "type": "lab",
-    "id": "linux-terminal"
+    "type": "path",
+    "id": "linux"
    },
    {
     "type": "lesson",
@@ -141,6 +142,7 @@
     "id": "shift-03"
    }
   ],
+  "shiftsAfter": "linux",
   "leadsTo": {
    "exam": "security-plus"
   }
@@ -276,6 +278,145 @@
   }
  },
  {
+  "id": "a-plus-core-1",
+  "title": "Path to A+ Core 1",
+  "exam": "a-plus-core-1",
+  "blurb": "CompTIA A+ Core 1 (220-1201) in a sensible order: inside the computer, start-up faults, cables and ports, then home and small office networks and fixing them.",
+  "steps": [
+   {
+    "type": "lesson",
+    "id": "computer-anatomy"
+   },
+   {
+    "type": "lab",
+    "id": "power-on"
+   },
+   {
+    "type": "lab",
+    "id": "no-picture"
+   },
+   {
+    "type": "lab",
+    "id": "printer-faults"
+   },
+   {
+    "type": "lab",
+    "id": "mobile-faults"
+   },
+   {
+    "type": "lab",
+    "id": "kit-the-office"
+   },
+   {
+    "type": "lab",
+    "id": "ports-protocols"
+   },
+   {
+    "type": "lab",
+    "id": "cable-wiring"
+   },
+   {
+    "type": "lab",
+    "id": "subnetting"
+   },
+   {
+    "type": "mission",
+    "id": "dhcp",
+    "mode": "practice"
+   },
+   {
+    "type": "mission",
+    "id": "dns",
+    "mode": "practice"
+   },
+   {
+    "type": "lab",
+    "id": "wifi-survey"
+   },
+   {
+    "type": "lab",
+    "id": "net-detective"
+   },
+   {
+    "type": "lab",
+    "id": "slow-network"
+   },
+   {
+    "type": "lab",
+    "id": "vm-or-cloud"
+   }
+  ]
+ },
+ {
+  "id": "a-plus-core-2",
+  "title": "Path to A+ Core 2",
+  "exam": "a-plus-core-2",
+  "blurb": "CompTIA A+ Core 2 (220-1202): the Windows and Linux command line, then security, malware and the procedures of the job.",
+  "steps": [
+   {
+    "type": "lab",
+    "id": "win-where"
+   },
+   {
+    "type": "lab",
+    "id": "win-ip"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-users"
+   },
+   {
+    "type": "lab",
+    "id": "tool-grep"
+   },
+   {
+    "type": "lab",
+    "id": "permissions"
+   },
+   {
+    "type": "mission",
+    "id": "phish-triage",
+    "mode": "practice"
+   },
+   {
+    "type": "lab",
+    "id": "vishing-call"
+   },
+   {
+    "type": "lab",
+    "id": "malware-tree"
+   },
+   {
+    "type": "lab",
+    "id": "ransomware-timeline"
+   },
+   {
+    "type": "lab",
+    "id": "mobile-faults"
+   },
+   {
+    "type": "lab",
+    "id": "asset-register"
+   },
+   {
+    "type": "lab",
+    "id": "cert-check"
+   },
+   {
+    "type": "lab",
+    "id": "change-broke-it"
+   },
+   {
+    "type": "lab",
+    "id": "telnet-ssh"
+   },
+   {
+    "type": "lab",
+    "id": "prompt-injection"
+   }
+  ]
+ },
+ {
   "id": "network-plus",
   "title": "Path to Network+",
   "exam": "network-plus",
@@ -292,6 +433,10 @@
    {
     "type": "lab",
     "id": "ports-protocols"
+   },
+   {
+    "type": "lab",
+    "id": "bits-on-the-wire"
    },
    {
     "type": "lab",
@@ -437,6 +582,10 @@
    },
    {
     "type": "lab",
+    "id": "man-in-the-middle"
+   },
+   {
+    "type": "lab",
     "id": "validate-findings"
    },
    {
@@ -453,7 +602,23 @@
    },
    {
     "type": "lab",
+    "id": "talk-to-the-api"
+   },
+   {
+    "type": "lab",
     "id": "permissions"
+   },
+   {
+    "type": "lab",
+    "id": "three-ways-to-root"
+   },
+   {
+    "type": "lab",
+    "id": "attack-path"
+   },
+   {
+    "type": "lab",
+    "id": "write-the-finding"
    },
    {
     "type": "lab",
@@ -535,9 +700,21 @@
  {
   "id": "it-support",
   "title": "Path to IT Support",
-  "blurb": "The most common way in: networks, Linux, Wi-Fi and fixing what breaks.",
+  "blurb": "The most common way in: inside the computer, networks, Windows, Linux, Wi-Fi and fixing what breaks.",
   "career": "it-support",
   "steps": [
+   {
+    "type": "lesson",
+    "id": "computer-anatomy"
+   },
+   {
+    "type": "lab",
+    "id": "power-on"
+   },
+   {
+    "type": "lab",
+    "id": "no-picture"
+   },
    {
     "type": "lesson",
     "id": "networking"
@@ -573,8 +750,12 @@
     "id": "linux"
    },
    {
-    "type": "lab",
-    "id": "linux-terminal"
+    "type": "path",
+    "id": "linux"
+   },
+   {
+    "type": "path",
+    "id": "windows"
    },
    {
     "type": "lab",
@@ -607,9 +788,268 @@
    }
   ],
   "leadsTo": {
-   "exam": "network-plus",
+   "exams": [
+    "a-plus-core-1",
+    "a-plus-core-2",
+    "network-plus"
+   ],
    "paths": [
     "soc"
+   ]
+  }
+ },
+ {
+  "id": "linux",
+  "tool": true,
+  "title": "Linux",
+  "blurb": "Stops at a prompt. No list of commands to copy.",
+  "drill": "tool-drill-rm",
+  "steps": [
+   {
+    "type": "lab",
+    "id": "tool-move"
+   },
+   {
+    "type": "lab",
+    "id": "tool-make"
+   },
+   {
+    "type": "lab",
+    "id": "tool-read"
+   },
+   {
+    "type": "lab",
+    "id": "tool-head"
+   },
+   {
+    "type": "lab",
+    "id": "tool-grep"
+   },
+   {
+    "type": "lab",
+    "id": "tool-pipe"
+   },
+   {
+    "type": "lab",
+    "id": "tool-find"
+   },
+   {
+    "type": "lab",
+    "id": "tool-perms"
+   },
+   {
+    "type": "lab",
+    "id": "tool-ps"
+   },
+   {
+    "type": "lab",
+    "id": "tool-fix"
+   },
+   {
+    "type": "lab",
+    "id": "tool-who"
+   },
+   {
+    "type": "lab",
+    "id": "tool-wc"
+   },
+   {
+    "type": "lab",
+    "id": "tool-sort"
+   },
+   {
+    "type": "lab",
+    "id": "tool-cut"
+   },
+   {
+    "type": "lab",
+    "id": "tool-cp"
+   },
+   {
+    "type": "lab",
+    "id": "tool-mv"
+   }
+  ],
+  "leadsTo": {
+   "paths": [
+    "python"
+   ]
+  }
+ },
+ {
+  "id": "python",
+  "tool": true,
+  "title": "Python",
+  "blurb": "Read a short script, change an if, then type one of your own. Linux is not required.",
+  "drill": "tool-drill-branch",
+  "steps": [
+   {
+    "type": "lab",
+    "id": "tool-py-run"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-edit"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-if"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-else"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-eq"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-ne"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-count"
+   },
+   {
+    "type": "lab",
+    "id": "tool-py-write"
+   }
+  ],
+  "leadsTo": {
+   "paths": [
+    "soc",
+    "pentest"
+   ]
+  }
+ },
+ {
+  "id": "windows",
+  "tool": true,
+  "title": "Windows",
+  "blurb": "Windows Terminal is the app; CMD and PowerShell are the shells inside it. Practise both safely here.",
+  "drill": "win-drill-find",
+  "steps": [
+   {
+    "type": "lab",
+    "id": "win-where"
+   },
+   {
+    "type": "lab",
+    "id": "win-read"
+   },
+   {
+    "type": "lab",
+    "id": "win-make"
+   },
+   {
+    "type": "lab",
+    "id": "win-del"
+   },
+   {
+    "type": "lab",
+    "id": "win-ip"
+   },
+   {
+    "type": "lab",
+    "id": "win-find"
+   },
+   {
+    "type": "lab",
+    "id": "win-copy"
+   },
+   {
+    "type": "lab",
+    "id": "win-go"
+   },
+   {
+    "type": "lab",
+    "id": "win-who"
+   },
+   {
+    "type": "lab",
+    "id": "win-echo"
+   },
+   {
+    "type": "lab",
+    "id": "win-host"
+   },
+   {
+    "type": "lab",
+    "id": "win-move"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-location"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-list"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-read"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-make"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-network"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-search"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-process"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-services"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-copy"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-rename"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-pipeline"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-computer"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-users"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-events"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-defender"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-firewall"
+   },
+   {
+    "type": "lab",
+    "id": "win-compare"
+   }
+  ],
+  "leadsTo": {
+   "paths": [
+    "it-support"
    ]
   }
  }

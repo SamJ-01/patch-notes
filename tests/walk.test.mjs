@@ -59,6 +59,7 @@ test("common mistakes get a plain explanation; normal commands don't", async () 
 
 // The Linux terminal lab: same guided pattern, flat shell (every step is typed at the $ prompt).
 import * as TERM from "../static/js/labs/terminal.js";
+import { createCmd } from "../static/js/labs/cmd.js";
 const linux = () => labs.find(l => l.id === "linux-terminal");
 
 test("linux: following the walk completes every objective, nothing rejected, no step suggested twice", () => {
@@ -76,6 +77,71 @@ test("linux: following the walk completes every objective, nothing rejected, no 
     assert.ok(sh.isDone(t.check), t.id); done.add(t.id);
   }
   assert.equal(done.size, L.tasks.length);
+});
+
+for (const id of ["tool-move", "tool-make", "tool-read", "tool-head", "tool-grep", "tool-pipe", "tool-find", "tool-perms", "tool-ps", "tool-fix", "tool-who", "tool-wc", "tool-sort", "tool-cut", "tool-cp", "tool-mv", "tool-drill-rm", "tool-py-run", "tool-py-edit", "tool-py-if", "tool-py-else", "tool-py-eq", "tool-py-ne", "tool-py-count", "tool-drill-branch", "win-where", "win-read", "win-make", "win-del", "win-ip", "win-find", "win-copy", "win-go", "win-who", "win-echo", "win-host", "win-move", "win-drill-find"]) {
+  test(`${id}: following the walk completes every objective`, () => {
+    const L = labs.find(l => l.id === id), sh = L.kind === "cmd" ? createCmd(L) : TERM.createShell(L);
+    assert.ok(L.intro && L.simplification, id);
+    for (const t of L.tasks) {
+      assert.ok(t.walk?.length && t.why && t.nudge && t.hint, `${id}/${t.id} needs a walk, a why, a nudge and a hint`);
+      let k = 0, guard = 0;
+      while (!sh.isDone(t.check) && guard++ < 8) {
+        const st = t.walk[k]; assert.ok(st, `${id}/${t.id}: walk ran out`);
+        const res = sh.run(st[2]);
+        assert.ok(!res.error, `${id}/${t.id}: ${st[2]} -> ${res.out}`);
+        if (id === "tool-py-count" && st[2].startsWith("python3")) assert.equal(res.out.trim(), "4", "four Failed lines");
+        if (id === "tool-py-if" && st[2].startsWith("python3")) assert.equal(res.out.trim(), "blocked");
+        if (id === "tool-py-else" && t.id === "match") assert.equal(res.out.trim(), "blocked");
+        if (id === "tool-py-else" && t.id === "other") assert.equal(res.out.trim(), "clear");
+        if (id === "tool-py-eq" && t.id === "miss") assert.equal(res.out.trim(), "check it");
+        if (id === "tool-py-eq" && t.id === "hit") assert.equal(res.out.trim(), "serving");
+        if (id === "tool-py-ne" && t.id === "same") assert.equal(res.out.trim(), "same");
+        if (id === "tool-py-ne" && t.id === "hit") assert.equal(res.out.trim(), "changed");
+        if (id === "tool-wc") assert.equal(res.out.trim(), "3");
+        if (id === "tool-sort") assert.equal(res.out, "ada\nbea\nlin");
+        if (id === "tool-cut") assert.equal(res.out, "192.168.1.50\n192.168.1.9");
+        if (id === "win-echo") assert.equal(res.out, "Desk 4 is free");
+        if (id === "win-host") assert.equal(res.out.trim(), "PC-04");
+        if (id === "tool-drill-branch" && st[2].startsWith("python3")) assert.equal(res.out.trim(), "out");
+        if (id === "win-ip" && st[2] === "ipconfig") assert.match(res.out, /192\.168\.1\.50/);
+        if (id === "win-find") { assert.equal(res.out.trim(), "The printer on floor 2 is offline."); assert.doesNotMatch(res.out, /scanner/); }
+        if (id === "win-drill-find") { assert.equal(res.out.trim(), "The scanner on floor 2 is fine."); assert.doesNotMatch(res.out, /offline/); }
+        if (id === "tool-py-run" && st[2].startsWith("python3")) assert.equal(res.out.trim(), "The backup did not run");
+        if (sh.same(st[2], st[2])) k++;
+      }
+      assert.ok(sh.isDone(t.check), `${id}/${t.id}`);
+    }
+  });
+}
+
+test("python == is the whole value, and != is the opposite", () => {
+  const L = labs.find(l => l.id === "tool-py-eq"), sh = TERM.createShell(L);
+  assert.equal(sh.run("python3 match.py").out.trim(), "check it", "do is inside down, but it is not equal");
+  sh.writeFile("/home/analyst/bad.py", 'status = "down"\nif status != "down":\n    print("changed")\nelse:\n    print("same")\n');
+  assert.equal(sh.run("python3 bad.py").out.trim(), "same");
+});
+
+test("tool-py-write: the file starts empty, and only the script they saved and then ran counts", () => {
+  const L = labs.find(l => l.id === "tool-py-write");
+  const script = "n = 0\nfor line in open(\"/var/log/auth.log\"):\n    if \"Accepted\" in line:\n        n = n + 1\nprint(n)\n";
+  const check = L.tasks[0].check;
+  assert.equal(L.fs["/home/analyst/accepted.py"].content, "", "no template");
+  assert.ok(!L.tasks[0].nudge.includes(L.tasks[0].walk[0][2]), "the first hint does not give the command");
+  const sh = TERM.createShell(L);
+  assert.equal(sh.run("python3 accepted.py").out, "");
+  assert.equal(sh.isDone(check), false);
+  sh.writeFile("/home/analyst/accepted.py", "print(1)\n");
+  assert.equal(sh.run("python3 accepted.py").out, "1");
+  assert.equal(sh.isDone(check), false, "printing 1 without reading the log does not pass");
+  sh.writeFile("/home/analyst/accepted.py", script);
+  assert.equal(sh.isDone(check), false, "saving is not enough");
+  assert.equal(sh.run("python3 accepted.py").out, "1");
+  assert.equal(sh.isDone(check), true);
+  sh.writeFile("/home/analyst/accepted.py", script + "# edited\n");
+  assert.equal(sh.isDone(check), false, "editing after the run means running it again");
+  assert.equal(sh.run("python3 accepted.py").out, "1");
+  assert.equal(sh.isDone(check), true);
 });
 
 test("linux: typing an equivalent command moves the walk on", () => {

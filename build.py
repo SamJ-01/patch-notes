@@ -80,7 +80,7 @@ def snapshot(name, data=None):
 
 
 # Fonts are served from this site (static/fonts), so no visitor request goes to a third party.
-FONT_SOURCES = "style-src 'self' 'unsafe-inline'; font-src 'self'"
+FONT_SOURCES = "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self'"
 
 
 def feedback_origin():
@@ -103,8 +103,8 @@ def csp_meta(page, scripts=True):
         # relay (the origin of feedbackPost, so changing relay needs no edit here); form-action stays 'none' because
         # the form posts with fetch, not a navigation.
         relay = feedback_origin()
-        policy = (f"default-src 'self'; script-src 'self' {hashes}; {FONT_SOURCES}; img-src 'self' data:; "
-                  f"connect-src 'self'{' ' + relay if relay else ''}; object-src 'none'; base-uri 'self'; form-action 'none'")
+        policy = (f"default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' {hashes}; {FONT_SOURCES}; img-src 'self' data:; "
+                  f"connect-src 'self' https://cdn.jsdelivr.net{' ' + relay if relay else ''}; object-src 'none'; base-uri 'self'; form-action 'none'")
     else:
         policy = f"default-src 'none'; {FONT_SOURCES}; img-src 'self' data:; base-uri 'none'; form-action 'none'"
     return f'<meta http-equiv="Content-Security-Policy" content="{policy}">\n'
@@ -129,8 +129,9 @@ def load_certs():
         pfile = CONTENT / "pbq" / f"{f.stem}.json"  # performance-based questions, if the exam has any
         cert["pbqs"] = json.loads(pfile.read_text())["pbqs"] if pfile.exists() else []
         certs.append(cert)
-    # The usual study order, so the exams tab and each lesson's "Prove it" reach the gentler exam first.
-    order = {"network-plus": 0, "security-plus": 1, "pentest-plus": 2}
+    # The usual study order, so the exams tab and each lesson's "Prove it" reach the gentler exam first. A+ Core 1 leads
+    # (CompTIA's own order); it maps shared topics through labs, not lessons, so other lessons keep their "Prove it".
+    order = {"a-plus-core-1": 0, "a-plus-core-2": 1, "network-plus": 2, "security-plus": 3, "pentest-plus": 4}
     return sorted(certs, key=lambda c: (order.get(c["id"], len(order)), c["id"]))
 
 

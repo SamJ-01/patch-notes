@@ -12,6 +12,13 @@
         "Press ↑ to bring back an earlier command and Tab to finish a file name.",
         "Stuck? Show a hint under the objectives, or Reset lab."
       ],
+      "cmd": [
+        "Click the dark box and type a command, such as dir, then press Enter.",
+        "Type help to list the commands this window knows.",
+        "dir lists names, type prints a file, findstr finds a line, del removes one. There is no recycle bin.",
+        "Press ↑ to bring back an earlier command and Tab to finish a file name.",
+        "Stuck? Show a hint under the objectives, or Reset lab."
+      ],
       "nettools": [
         "Click the dark box and type a command, such as ping, then press Enter.",
         "Type help to list the commands, or man and a command's name to learn one.",

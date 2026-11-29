@@ -40,6 +40,11 @@ const SCENE = {
   wireless: { d: [["ap", 100, 40, 0.8], ["laptop", 38, 78, 0.45], ["phone", 164, 78, 0.45]], g: [["lock", 146, 24, 1.1, "good"]] },
   "slow-network": { d: [["pc", 34, 56, 0.42], ["router", 100, 56, 0.5], ["server", 166, 52, 0.55]], g: [["gauge", 133, 22, 1.1, "bad"]], l: [[50, 56, 86, 56], [114, 56, 150, 54]], t: [["<1 ms", 67, 86, "good"], ["212 ms", 133, 86, "bad"]], p: ["M34 56L166 52"], tone: "bad" },
   "wifi-survey": { d: [["ap", 62, 46, 0.7], ["ap", 140, 46, 0.7]], g: [["alert", 172, 22, 1.1, "bad"]], t: [["Staff", 62, 90], ["Staff?", 140, 90, "bad"]] },
+  // A+ gap labs (27 Nov): drawn until they get photos (no image credits); same device library as the rest.
+  "printer-faults": { d: [["pc", 42, 56, 0.45]], g: [["doc", 120, 46, 1.5], ["alert", 164, 30, 1.0, "bad"]], l: [[58, 56, 104, 50]], t: [["drum? fuser? toner?", 112, 88]] },
+  "mobile-faults": { d: [["laptop", 64, 56, 0.55], ["phone", 150, 56, 0.55]], g: [["alert", 178, 26, 1.0, "bad"], ["lock", 150, 16, 0.9, "good"]], t: [["battery · port · MDM", 104, 92]] },
+  "vm-or-cloud": { d: [["server", 52, 54, 0.6], ["cloud", 150, 40, 0.6]], l: [[72, 54, 128, 44]], t: [["VM · container", 48, 92], ["IaaS · PaaS · SaaS", 150, 70]] },
+  "kit-the-office": { d: [["pc", 36, 58, 0.42], ["laptop", 98, 60, 0.45], ["ap", 164, 44, 0.6]], l: [[52, 58, 82, 60], [114, 60, 150, 50]], t: [["dock · NFC · WISP", 100, 92]] },
   // Drawn scenes: the fallback for any card without a photo (threat-model still uses its drawn scene).
   risk: { g: [["gauge", 64, 42, 1.8, "bad"], ["doc", 146, 42, 1.6]], l: [[88, 42, 124, 42]], t: [["4 × 5 = 20", 64, 86, "bad"], ["owner", 146, 86]] },
   law: { g: [["lock", 62, 42, 1.8], ["doc", 140, 42, 1.6]], l: [[84, 42, 120, 42]], t: [["CMA 1990", 62, 86], ["72 h", 140, 86, "bad"]] },
@@ -103,6 +108,22 @@ const SCENE = {
   osint: { d: [["cloud", 52, 46, 0.6]], g: [["search", 140, 44, 1.8]], l: [[70, 46, 120, 44, 1]], t: [["@handle", 100, 18]] },
 };
 SCENE["subnet-calc"] = SCENE.subnetting;
+// Bits on the wire: two laptops, a cable, and a byte crossing it as ones and zeros.
+// Man in the middle: a PC and the gateway, with a laptop below the line bending the traffic through itself.
+SCENE["man-in-the-middle"] = { d: [["pc", 34, 40, 0.42], ["router", 166, 40, 0.42], ["attacker", 100, 70, 0.4]], l: [[50, 44, 150, 44]], t: [["ARP", 100, 30, "bad"]], p: ["M50 44L100 66L150 44"] };
+// SYN flood: a server with its queue of slots full, a stream of SYNs waiting at the door.
+SCENE["syn-flood"] = { d: [["attacker", 32, 50, 0.42], ["server", 166, 46, 0.5]], l: [[50, 50, 146, 48]], t: [["SYN SYN SYN", 98, 38, "bad"], ["256/256", 166, 80]] };
+// Talk to the API: an app and a server, a request out and JSON back.
+SCENE["talk-to-the-api"] = { d: [["laptop", 34, 50, 0.5], ["server", 166, 46, 0.5]], l: [[52, 50, 146, 48]], t: [["GET /orders/5002", 100, 36], ["{ \"id\": 5002 }", 100, 70, "bad"]] };
+// Three ways to root: a user, root, and three routes between them.
+SCENE["three-ways-to-root"] = { d: [["pc", 34, 50, 0.45], ["server", 166, 46, 0.5]], l: [[52, 40, 146, 40], [52, 52, 146, 52], [52, 64, 146, 64]], t: [["SUID · cron · sudo", 100, 30, "bad"], ["# root", 166, 80]] };
+// Peel the payload: a laptop and its encoded command, layer by layer.
+SCENE["peel-the-payload"] = { d: [["laptop", 40, 52, 0.5]], g: [["doc", 120, 46, 1.4]], t: [["JABzAD0A…", 120, 24, "bad"], ["203.0.113.45", 140, 80, "good"]] };
+// Write the finding: a report with a severity score.
+SCENE["write-the-finding"] = { d: [["laptop", 40, 52, 0.5]], g: [["doc", 126, 46, 1.6]], t: [["6.5 Medium", 126, 82, "bad"]] };
+// The attack path: a PC, a server and the cloud, with the intrusion's route between them.
+SCENE["attack-path"] = { d: [["pc", 34, 56, 0.42], ["server", 100, 56, 0.45], ["cloud", 166, 36, 0.5]], l: [[48, 56, 86, 56], [114, 52, 150, 40]], t: [["T1021 → T1567", 100, 84, "bad"]] };
+SCENE["bits-on-the-wire"] = { d: [["laptop", 34, 52, 0.5], ["laptop", 166, 52, 0.5]], l: [[52, 58, 148, 58]], t: [["0100 1000", 100, 44], ["H", 100, 76, "good"]] };
 SCENE["ssh-brute"] = SCENE["log-detective"];
 SCENE["phish-triage"] = { d: [["attacker", 34, 46, 0.58], ["laptop", 166, 48, 0.55]], g: [["mail", 100, 46, 1.1]], t: [["1 ≠ l", 100, 20, "bad"]], l: [[50, 46, 86, 46], [114, 46, 148, 48]], p: ["M34 46L166 48"], tone: "bad" };
 SCENE["one-request"] = { d: [["phone", 30, 48, 0.62], ["firewall", 100, 48, 0.5], ["server", 168, 46, 0.6]], l: [[42, 48, 84, 48], [116, 48, 154, 46]], t: [["GET 200", 64, 22], ["TLS", 136, 22]], p: ["M30 48L168 46", "M168 46L30 48"] };
@@ -152,7 +173,7 @@ const HEAD_SCENE = {
 SCENE.play = HEAD_SCENE.play;  // the games card on the practise page
 // Card pictures: an illustration where one exists (img/cards/<id>.webp, 2:1, one style, made in batches of six),
 // otherwise the drawn scene. Photos fade in once loaded, in space that's already reserved.
-const CARD_PHOTOS = new Set(["sqli-shop", "physical-test", "recon-script", "automation-script", "cleanup-log", "risk-gone-wrong", "which-law-applies", "which-model-fits", "threat-model", "risk", "law", "attack-models", "cyber-essentials-check", "risk-register", "allowed-or-not", "asset-register", "soar-playbook", "firewall-packet", "vishing-call", "dhcp", "dns", "phish-triage", "ssh-brute", "hashing", "permissions",
+const CARD_PHOTOS = new Set(["computer-anatomy", "printer-faults", "mobile-faults", "vm-or-cloud", "kit-the-office", "power-on", "no-picture", "sqli-shop", "physical-test", "recon-script", "automation-script", "cleanup-log", "risk-gone-wrong", "which-law-applies", "which-model-fits", "threat-model", "risk", "law", "attack-models", "cyber-essentials-check", "risk-register", "allowed-or-not", "asset-register", "soar-playbook", "firewall-packet", "vishing-call", "dhcp", "dns", "phish-triage", "ssh-brute", "hashing", "permissions",
   "osi-model", "topologies", "ports-protocols", "subnetting", "tcp-handshake", "cable-wiring",
   "finding-the-server", "one-request", "vlans", "network-builder", "telnet-ssh", "linux-terminal",
   "net-detective", "log-detective", "header-inspector", "cvss-builder", "recon-basics", "play",
@@ -177,7 +198,12 @@ const cardPhoto = (src, w = 506, h = 253, big = null) => `<span class="card-art 
 // The card's picture as a slim banner at the top of its lesson, lab or mission page (a decorative ::before, so it
 // shows while a module loads and whatever the module draws). Nothing when the card has no photo.
 const bannerAttr = id => { const p = PHOTO_ALIAS[id] || id; return CARD_PHOTOS.has(p) ? ` data-banner style="--banner: url('img/cards/${p}.webp')"` : ""; };
-const cardArt = id => { const p = PHOTO_ALIAS[id] || id; return CARD_PHOTOS.has(p) ? cardPhoto(`img/cards/${p}.webp`) : `<span class="card-art">${sceneSvg(SCENE[id] || SCENE.networking)}</span>`; };
+// Tool-path stops (Linux, Windows CMD and PowerShell, Python) are a prompt, not a photograph (26 Nov): the same crisp
+// screen as the tool cards on the home page, with that shell's own prompt, at the photos' 2:1 shape.
+const TOOL_PROMPT = id => /^tool-py-/.test(id) ? ["web-01", "analyst@web-01:~$ python3"] : /^win-(ps-|compare$)/.test(id) ? ["PC-04", "PS C:\\Users\\analyst>"]
+  : /^win-/.test(id) ? ["PC-04", "C:\\Users\\analyst>"] : /^tool-/.test(id) ? ["web-01", "analyst@web-01:~$"] : null;
+const toolArt = ([host, prompt]) => `<span class="card-art tool-art" aria-hidden="true"><span class="tool-screen"><span class="tool-top"><i></i><i></i><i></i><span>${esc(host)}</span></span><span class="tool-line"><span class="ps">${esc(prompt)} </span><span class="cur"></span></span></span></span>`;
+const cardArt = id => { const p = PHOTO_ALIAS[id] || id; return CARD_PHOTOS.has(p) ? cardPhoto(`img/cards/${p}.webp`) : TOOL_PROMPT(id) ? toolArt(TOOL_PROMPT(id)) : `<span class="card-art">${sceneSvg(SCENE[id] || SCENE.networking)}</span>`; };
 // Hovering a card sends its packets across the scene.
 document.addEventListener("mouseover", e => {
   const card = e.target.closest?.(".art-card"); if (!card || card.dataset.playing || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -188,7 +214,7 @@ document.addEventListener("mouseover", e => {
 });
 // Practise page: security tracks first, so networking (the biggest track) doesn't bury the rest.
 // Grouped by topic (16 Nov): "Security operations" had grown to 35 items while "Threats" held one.
-const CATEGORY_ORDER = ["SOC & incident response", "Identity & email", "Web & cloud", "Vulnerabilities", "Governance", "Your own evidence", "Cryptography", "Linux", "Network security", "Networking", "Ethical hacking", "Games"];
+const CATEGORY_ORDER = ["SOC & incident response", "Identity & email", "Web & cloud", "Vulnerabilities", "Governance", "Your own evidence", "Cryptography", "Linux", "Python", "Network security", "Networking", "Ethical hacking", "Games"];
 // "Start here": one pick per track. When a pick is done, the next unfinished item in its track takes its place.
 // "Pick up where you left off": the last lab, mission or shift opened (a per-browser convenience, not progress).
 // Read back as untrusted: only a known activity that isn't finished yet is offered.
@@ -209,9 +235,20 @@ function lastActivityHtml() {
   const a = lastActivity(raw);
   return a ? `<a class="pr-resume" href="${a.href}"><span class="eyebrow">Pick up where you left off · ${esc(a.kind)}</span><b>${esc(a.label)}</b><span class="pr-resume-go" aria-hidden="true">Continue ›</span></a>` : "";
 }
+// Practise's live top (27 Nov, the owner: the pages felt listy): one activity, large. What you were part-way through,
+// else the first starter pick not done, else the next activity not done in topic order. Pure and tested (page.test).
+function practiseFeature(lastKey, items, picks, cats) {
+  const byKey = k => items.find(i => i.key === k);
+  const last = lastKey && byKey(lastKey);
+  if (last && !last.done) return { key: last.key, why: "Pick up where you left off", cta: "Continue" };
+  const pick = picks.map(byKey).find(i => i && !i.done);
+  if (pick) return { key: pick.key, why: "Start here", cta: "Start" };
+  for (const c of cats) { const i = items.find(x => x.cat === c && !x.done && x.min); if (i) return { key: i.key, why: "Try next", cta: "Start" }; }
+  return null;
+}
 // Easiest first (20 Nov): a newcomer starts on a short guided lab and meets the full SOC shift last, when ready.
 const PRACTISE_PICKS = ["lab:vishing-call", "lab:permissions", "lab:network-builder", "agency:shift-01"];
-const PS = { track: "All", open: {}, time: "any", todo: false };  // the chosen filters and which tracks are expanded, for this visit
+const PS = { track: "All", open: {}, unfold: {}, time: "any", todo: false };  // the chosen filters and which tracks are expanded, for this visit
 // Does a practise item pass the length and "not done yet" filters? Tools and games have no length: they count as quick.
 const PRACTISE_TIMES = [["any", "Any length"], ["quick", "10 min or less"], ["mid", "10 to 20 min"], ["long", "Over 20 min"]];
 function practiseMatch(item, f) {
@@ -237,11 +274,14 @@ VIEWS.missions = () => {
   const cats = [...new Set([...CATEGORY_ORDER, ...items.map(i => i.cat)])].filter(c => items.some(i => i.cat === c));
   if (PS.track !== "All" && !cats.includes(PS.track)) PS.track = "All";
   const compact = viewMode() === "compact";
+  let lastRaw = null; try { lastRaw = localStorage.getItem(LAST_KEY); } catch (e) {}
+  const feat = practiseFeature(lastActivity(lastRaw) ? lastRaw : null, items, PRACTISE_PICKS, cats), featItem = feat && items.find(i => i.key === feat.key);
   const picks = PRACTISE_PICKS.map(k => items.find(i => i.key === k)).filter(Boolean)
-    .map(p => (p.done ? items.find(i => i.cat === p.cat && !i.done && !PRACTISE_PICKS.includes(i.key)) || p : p));
+    .map(p => (p.done ? items.find(i => i.cat === p.cat && !i.done && !PRACTISE_PICKS.includes(i.key)) || p : p))
+    .filter(p => !feat || p.key !== feat.key);  // the featured one isn't shown twice
   main.innerHTML = `<div class="view">
-    <div class="view-head"><h1>Practise by doing</h1><p>Missions, labs, the Agency shift and games. Start with one from each track, or pick what you want to get better at.</p></div>
-    ${lastActivityHtml()}
+    <div class="view-head"><h1>Practise by doing</h1><p>Missions, labs, Agency shifts and games.</p></div>
+    ${featItem && !compact ? `<section class="pr-feature" aria-labelledby="pr-feature-h"><h2 class="eyebrow" id="pr-feature-h">${esc(feat.why)}</h2>${featItem.html.replace(/<\/a>\s*$/, `<span class="start-cta pr-feature-go">${esc(feat.cta)} →</span></a>`)}</section>` : lastActivityHtml()}
     ${compact ? "" : `<section class="stack pr-start"${PS.track === "All" ? "" : " hidden"}><h2 class="cat-h">Start here: one from each track</h2><div class="lessons">${picks.map(p => p.html).join("")}</div></section>`}
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
       <div class="row pr-tracks" role="group" aria-label="Show a track">${["All", ...cats].map(c => `<button type="button" class="chip" data-t="${esc(c)}" aria-pressed="${PS.track === c}">${esc(c)} <span class="n">${c === "All" ? items.length : items.filter(i => i.cat === c).length}</span></button>`).join("")}</div>
@@ -252,7 +292,8 @@ VIEWS.missions = () => {
     <p class="muted pr-count" aria-live="polite"></p>
     <div class="stack" id="pr-grid" style="gap:30px"></div>
   </div>`;
-  const SHOW = matchMedia("(max-width: 600px)").matches ? 2 : 4;  // a row of four on a desktop; two stacked cards on a phone
+  const SHOW = matchMedia("(max-width: 600px)").matches ? 2 : 4;
+  const FOLD_AFTER = 3;  // a row of four on a desktop; two stacked cards on a phone
   const draw = () => {
     const filtered = PS.time !== "any" || PS.todo, pass = items.filter(i => practiseMatch(i, PS));
     const shown = (PS.track === "All" ? cats : [PS.track]).filter(c => pass.some(i => i.cat === c));
@@ -261,13 +302,18 @@ VIEWS.missions = () => {
     const inTrack = pass.filter(i => PS.track === "All" || i.cat === PS.track).length;
     main.querySelector(".pr-count").textContent = filtered ? `${inTrack} match${inTrack === 1 ? "" : "es"}` : "";
     if (!shown.length) { $("pr-grid").innerHTML = `<div class="empty">Nothing matches. <button type="button" class="link-btn" data-clear>Clear the filters</button></div>`; return; }
-    $("pr-grid").innerHTML = shown.map(c => {
+    const foldable = !compact && PS.track === "All" && !filtered;
+    $("pr-grid").innerHTML = shown.map((c, k) => {
       const list = pass.filter(i => i.cat === c), all = compact || PS.track !== "All" || filtered || PS.open[c] || list.length <= SHOW + 1;
       const shownList = all ? list : list.slice(0, SHOW);
       const body = compact ? `<div class="learn-list">${shownList.map(i => listRow(i.href, i.label, i.sub, i.done)).join("")}</div>`
         : `<div class="lessons">${shownList.map(i => i.html).join("")}</div>`;
+      const more = all ? "" : `<button type="button" class="btn ghost pr-more" data-more="${esc(c)}">Show all ${list.length} in ${esc(c)}</button>`;
+      // Under "All" the page ran to 15 categories of cards (26 Nov, the owner: too long). The picks above already give one
+      // card from every track, so after the first FOLD_AFTER categories each folds to one row (name, count) that opens on tap.
+      if (foldable && k >= FOLD_AFTER) return `<details class="pr-fold" data-fold="${esc(c)}"${PS.unfold[c] ? " open" : ""}><summary><h2 class="cat-h">${esc(c)}</h2><span class="pr-fold-n">${list.length} ${list.length === 1 ? "activity" : "activities"}</span></summary><div class="stack" style="gap:12px">${body}${more}</div></details>`;
       return `<section class="stack" style="gap:${compact ? 0 : 12}px"><h2 class="cat-h">${esc(c)}</h2>${body}
-        ${all ? "" : `<button type="button" class="btn ghost pr-more" data-more="${esc(c)}">Show all ${list.length} in ${esc(c)}</button>`}</section>`;
+        ${more}</section>`;
     }).join("");
   };
   main.querySelector(".pr-tracks").addEventListener("click", e => {
@@ -280,6 +326,7 @@ VIEWS.missions = () => {
     else { PS.todo = !PS.todo; b.setAttribute("aria-pressed", PS.todo); }
     draw();
   });
+  $("pr-grid").addEventListener("toggle", e => { const d = e.target.closest?.("[data-fold]"); if (d) PS.unfold[d.dataset.fold] = d.open; }, true);
   $("pr-grid").addEventListener("click", e => {
     if (e.target.closest("[data-clear]")) { PS.time = "any"; PS.todo = false; main.querySelectorAll(".pr-filters [data-time]").forEach(x => x.setAttribute("aria-pressed", x.dataset.time === "any")); main.querySelector("[data-todo]").setAttribute("aria-pressed", false); return draw(); }
     const b = e.target.closest("[data-more]"); if (!b) return;
@@ -399,15 +446,15 @@ VIEWS.agency = () => {
         <div class="ag-tc-screen" aria-hidden="true"><span>${esc(day(next.date))}</span><b>${esc(next.startsAt)}</b><span>${rec(next.id) ? "WORKED BEFORE" : "NEXT SHIFT"}</span></div>
         <h2 id="ag-next-h">${esc(next.title)}</h2>
         <p>${esc(next.card || next.summary)}</p>
-        <a class="btn brand ag-clockin" href="#agency-${esc(next.id)}">Clock in</a>
-        <p class="muted">About ${next.minutes} minutes. The clock only moves when you act, so take your time reading. New to this? Choose Shadow on the client file to watch your lead work it first.</p>
+        <a class="btn brand ag-clockin" href="${shiftUnlocked(next.id) ? "#agency-" + esc(next.id) : "#path-linux"}">${shiftUnlocked(next.id) ? "Clock in" : "Finish Linux first"}</a>
+        <p class="muted">${shiftUnlocked(next.id) ? `About ${next.minutes} minutes. The clock only moves when you act, so take your time reading. New to this? Choose Shadow on the client file to watch your lead work it first.` : "This shift opens once you have worked your first shift or finished Linux. A shift you have already worked still opens."}</p>
       </section>
     </div>
     <section class="panel ag-pinned" aria-labelledby="ag-pin-h"><h2 id="ag-pin-h">Pinned by your lead</h2>
       <ol class="dk-msgs">${DESK.message({ from: next.lead.split(",")[0], role: (next.lead.split(",")[1] || "Shift lead").trim(), at: next.startsAt, photo: next.leadPhoto, html: `<p>${gloss((next.briefing.match(/[^.!?]+[.!?]+/g) || [next.briefing]).slice(0, 2).join(" ").trim(), 2)}</p>` })}</ol></section>
     <section class="panel"><h2>The rota</h2>
       <ol class="ag-rota">${shifts.map(sh => `<li><span class="mono ag-rota-when">${esc(day(sh.date))} · ${esc(sh.startsAt)}</span><b>${esc(sh.client)}</b><span class="muted">${esc(sh.title.split(":")[0])}, ${sh.minutes} min</span>
-        <span class="ag-rota-st">${rec(sh.id) ? `✓ ${rec(sh.id).best} of ${rec(sh.id).total} checks${rec(sh.id).own ? "" : " (guided)"}` : "Open"}</span><a class="btn ghost" href="#agency-${esc(sh.id)}">${rec(sh.id) ? "Work it again" : "Clock in"}</a></li>`).join("")}
+        <span class="ag-rota-st">${rec(sh.id) ? `✓ ${rec(sh.id).best} of ${rec(sh.id).total} checks${rec(sh.id).own ? "" : " (guided)"}` : shiftUnlocked(sh.id) ? "Open" : "After shift 1 or Linux"}</span><a class="btn ghost" href="#agency-${esc(shiftUnlocked(sh.id) ? sh.id : firstShiftOf(sh.id))}">${rec(sh.id) ? "Work it again" : shiftUnlocked(sh.id) ? "Clock in" : "Work shift 1 first"}</a></li>`).join("")}
         <li class="ag-rota-soon"><span class="mono ag-rota-when">COMING</span><b>More shifts are being written</b><span class="muted">Each one a new client and new alerts</span></li></ol></section>
     <section class="panel"><h2>How a shift works</h2>
       <ol class="ag-steps">
@@ -429,6 +476,16 @@ const shiftSave = {
 };
 function agencyView(id, { shadow = false } = {}) {
   const sh = SHIFT(id); if (!sh) return notFound(VIEWS.agency);
+  if (!shiftUnlocked(id)) {
+    main.innerHTML = `<div class="view"><article class="article">
+      <a class="link-btn" href="#agency">← The Agency</a>
+      <h1>${esc(sh.title)}</h1>
+      <p class="hook">This shift opens once you have worked your first shift, or finished Linux.</p>
+      <p>Your first shift is open now. Or finish <a href="#path-linux">Linux</a>: the stops are tasks at a prompt, with no list of commands to copy.</p>
+      <div class="row"><a class="btn brand" href="#agency-${esc(firstShiftOf(id))}">Work your first shift →</a><a class="btn ghost" href="#path-linux">Start Linux</a></div>
+    </article></div>`;
+    return;
+  }
   main.innerHTML = `<div class="view view-wide" id="agency-root"><div class="empty">Loading the shift…</div></div>`;
   Promise.all([import("./js/agency/ui.js"), loadFull("agency", sh)]).then(([ui]) => {
     if (parseRoute().path !== "agency/" + id) return;
@@ -476,16 +533,22 @@ function missionView(id) {
 }
 // A lab's safety notes (content/safety.json): "safety": key or [keys]; terminal labs get "Show me how" steps for their kind.
 const labSafety = l => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind })).join("");
-const MODULE_LABS = ["osi", "terminal", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli"];  // labs with their own module in static/js/labs/<kind>.js
+const MODULE_LABS = ["bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli"];  // labs with their own module in static/js/labs/<kind>.js
 function moduleLab(l) {
+  // Only a tool path (Linux, Windows, Python) owns its labs; a lab that is also a stop on an exam route stays a tool stop.
+  const toolPath = DATA.paths.find(p => p.tool && (p.steps || []).some(step => step.id === l.id));
+  const backHref = toolPath ? `#path-${esc(toolPath.id)}` : parseRoute().tab === "build" ? "#build" : "#missions";
+  const backLabel = toolPath ? toolPath.title : parseRoute().tab === "build" ? "Build" : "Practise";
   main.innerHTML = `<div class="view" id="lab-root"><div class="empty">Loading lab…</div></div>`;
-  import(`./js/labs/${l.kind}.js`).then(mod => {
+  import(`./js/labs/${l.kind === "cmd" ? "terminal" : l.kind}.js`).then(mod => {
     if (parseRoute().path !== "missions/" + l.id) return;
     mod.mount($("lab-root"), l, {
       solved: P.labSteps[l.id] || [],
       onPart: part => { P.labSteps[l.id] = [...new Set([...(P.labSteps[l.id] || []), part])]; saveP(); },
       onComplete: () => completeLab(l),
       onReset: () => resetLab(l.id),
+      backHref,
+      backLabel,
     });
     topicTop($("lab-root"), pageTopic(l), labStage(l));
     // The note sits just above the terminal (where the "is this my real computer?" worry starts), else under the title.
@@ -521,6 +584,10 @@ const labSeed = (id, i) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) |
 const mixLabSteps = l => ({ ...l, steps: l.steps.map((st, i) => st.type === "choice" ? mixOptions(st, seededRand(labSeed(l.id, i))) : st) });
 function labView(id) {
   if (!LAB[id]) return notFound(VIEWS.missions);
+  const gate = toolLabOpen(id);
+  if (!gate.open) return toolLabShut(LAB[id], gate);
+  const extra = drillOpen(id);
+  if (!extra.open) return toolLabShut(LAB[id], extra);
   if (LAB[id]._lazy) {  // its evidence or simulator loads on first open
     main.innerHTML = `<div class="view" id="lab-root"><div class="empty">Loading lab…</div></div>`;
     loadFull("labs", LAB[id]).then(() => { if (parseRoute().path === "missions/" + id) labView(id); })

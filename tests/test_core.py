@@ -471,7 +471,7 @@ class SafetyNotes(unittest.TestCase):
     exist, every terminal lab says it's a simulator with "Show me how" steps for its kind, the copy stays short, and
     the claims the notes make about the content stay true."""
     NOTES = json.loads((CONTENT / "safety.json").read_text())
-    TERMINALS = {"terminal", "nettools", "vlan", "perms"}
+    TERMINALS = {"terminal", "cmd", "nettools", "vlan", "perms"}
 
     def test_notes_are_complete_and_short(self):
         for key, n in self.NOTES.items():
@@ -538,6 +538,17 @@ class LazyBodies(unittest.TestCase):
 
 
 
+def tool_only_labs():
+    """Labs that live only on a tool path (Linux, Python, Windows) or are named as that path's drill: practice with a tool,
+    not an exam objective. Shared by the exam-mapping and practice-page tests so they agree."""
+    paths = json.loads((ROOT / "content" / "paths.json").read_text())
+    paths = paths["paths"] if isinstance(paths, dict) else paths
+    on_tool = {s["id"] for p in paths if p.get("tool") for s in p.get("steps", []) if s.get("type") == "lab"}
+    drills = {p["drill"] for p in paths if p.get("drill")}
+    on_job = {s["id"] for p in paths if not p.get("tool") for s in p.get("steps", []) if s.get("type") == "lab"}
+    return (on_tool - on_job) | drills
+
+
 class PracticePages(unittest.TestCase):
     """Static pages for every lab, mission, shift and PBQ (build.practice_items/practice_page), so search engines and
     shared links find the hands-on work, not just lessons. They list the questions, never the answers."""
@@ -550,9 +561,11 @@ class PracticePages(unittest.TestCase):
         n = len(self.full["labs"]) + len(self.full["missions"]) + len(self.full["agency"]) + sum(len(c.get("pbqs", [])) for c in self.full["certs"])
         self.assertEqual(len(self.items), n)
         self.assertEqual(len({i["id"] for i in self.items}), n, "page file names are unique")
+        tools = tool_only_labs()
         for i in self.items:
             self.assertTrue(i["title"] and i["lead"], i["id"])
-            self.assertTrue(i["objectives"], f"{i['id']} names the exam objectives it practises")
+            if i["id"] not in tools:  # practice with a tool, not an exam objective (as in test_everything_counts_towards_an_exam)
+                self.assertTrue(i["objectives"], f"{i['id']} names the exam objectives it practises")
 
     def test_pages_escape_content_and_leave_answers_out(self):
         fonts, css = build.page_css(build.assemble_template())
@@ -812,8 +825,9 @@ class FeedbackForm(unittest.TestCase):
             self.assertIn('name="_gotcha"', page, "the form needs Formspree's honeypot against spam bots")
             self.assertNotIn("@", post, "the endpoint must not contain an email address: it ships in the public page")
             self.assertRegex(post, r"^https://formspree\.io/f/[A-Za-z0-9]+$", "feedback posts to a Formspree form ID")
-            self.assertIn(f"connect-src 'self' {build.feedback_origin()};", build.csp_meta("<p></p>"),
-                          "the security policy must allow exactly the feedback relay's origin")
+            # The Python workshop fetches Pyodide's packages from jsDelivr (25 Nov), so that CDN is the one other origin allowed.
+            self.assertIn(f"connect-src 'self' https://cdn.jsdelivr.net {build.feedback_origin()};", build.csp_meta("<p></p>"),
+                          "the security policy must allow exactly the Pyodide CDN and the feedback relay's origin")
             self.assertEqual(build.feedback_origin(), "https://formspree.io")
             self.assertIn("DATA.site.feedbackPost", page, "the form must post to the configured endpoint")
             self.assertIn("AbortSignal.timeout(", page, "a stalled relay must not leave the form stuck on Sending")
@@ -953,7 +967,7 @@ class ContentIntegrity(unittest.TestCase):
             if f.stem.endswith("-questions"):
                 continue
             c = json.loads(f.read_text())
-            self.assertRegex(c["exam"], r"^[A-Z0-9]+-\d{3}$", f.name)
+            self.assertRegex(c["exam"], r"^[A-Z0-9]+-\d{3,4}$", f.name)  # N10-009, SY0-701, 220-1201
             self.assertRegex(c["reviewed"], r"^\d{4}-\d{2}-\d{2}$", "record when the objectives were last checked")
             self.assertTrue(c["source"]["url"].startswith("https://"))
             self.assertIn("not a guarantee", c["note"], "say plainly that practice isn't a pass guarantee")
@@ -977,17 +991,29 @@ class ContentIntegrity(unittest.TestCase):
 
     def test_everything_counts_towards_an_exam(self):
         """Every lesson, lab, mission and Agency shift is mapped to at least one exam objective, so nothing that
-        teaches an objective is missing from the exams tab and its "Am I ready?" study plan."""
+        teaches an objective is missing from the exams tab and its "Am I ready?" study plan. A lab that lives only
+        on a tool path (Linux, Python, Windows) or named as that path's drill is practice with the tool, not an exam objective."""
         mapped = {(a["type"], a["id"]) for f in (ROOT / "content" / "certs").glob("*.json") if not f.stem.endswith("-questions")
                   for d in json.loads(f.read_text())["domains"] for o in d["objectives"] for a in o["activities"]}
         everything = [("lesson", i) for i in self.lessons] + [("lab", i) for i in self.labs] \
             + [("mission", json.loads(f.read_text())["id"]) for f in (ROOT / "content" / "missions").glob("*.json")] \
             + [("agency", json.loads(f.read_text())["id"]) for f in (ROOT / "content" / "agency").glob("*.json")]
-        self.assertEqual([x for x in everything if x not in mapped], [], "map these to the objectives they teach")
+        tools = tool_only_labs()
+        self.assertEqual([x for x in everything if x not in mapped and not (x[0] == "lab" and x[1] in tools)], [], "map these to the objectives they teach")
 
     def test_certs_load_in_study_order(self):
-        """Network+, then Security+, then PenTest+: the exams tab and lessons' "Prove it" reach the gentler exam first."""
-        self.assertEqual([c["id"] for c in build.load_certs()][:3], ["network-plus", "security-plus", "pentest-plus"])
+        """A+ Core 1 and 2, Network+, Security+, then PenTest+: the exams tab and lessons' "Prove it" reach the gentler exam first."""
+        self.assertEqual([c["id"] for c in build.load_certs()][:5], ["a-plus-core-1", "a-plus-core-2", "network-plus", "security-plus", "pentest-plus"])
+
+    def test_a_plus_keeps_other_lessons_prove_it(self):
+        """A+ comes first, so a lesson an A+ exam maps would take that lesson's "Prove it" from Network+ or Security+. Both
+        A+ exams map shared topics through labs, missions and shifts; a lesson only when no other exam covers it."""
+        lessons = lambda f: {a["id"] for d in json.loads(f.read_text())["domains"] for o in d["objectives"] for a in o["activities"] if a["type"] == "lesson"}
+        maps = [f for f in (ROOT / "content" / "certs").glob("*.json") if not f.stem.endswith("-questions")]
+        others = set().union(*(lessons(f) for f in maps if not f.stem.startswith("a-plus-")))
+        for f in maps:
+            if f.stem.startswith("a-plus-"):
+                self.assertEqual(lessons(f) & others, set(), f.stem)
 
     def test_practice_questions_are_complete(self):
         banks = sorted((ROOT / "content" / "certs").glob("*-questions.json"))
@@ -1068,7 +1094,13 @@ class ContentIntegrity(unittest.TestCase):
                     self.assertIn(step["mode"], mission["modes"], p["id"])
                 if step["type"] == "agency":
                     self.assertTrue((CONTENT / "agency" / f"{step['id']}.json").exists(), p["id"])
-                self.assertIn(step["type"], ("lesson", "lab", "mission", "agency", "game", "flags"), p["id"])
+                if step["type"] == "path":
+                    self.assertTrue(any(x["id"] == step["id"] and x.get("tool") for x in content("paths.json")), f"{p['id']}: {step['id']} is not a tool path")
+                    self.assertNotEqual(step["id"], p["id"], p["id"])
+                if p.get("drill"):
+                    self.assertIn(p["drill"], self.labs, f"{p['id']}: drill")
+                    self.assertNotIn(p["drill"], [s.get("id") for s in p["steps"]], f"{p['id']}: the drill is not a stop")
+                self.assertIn(step["type"], ("lesson", "lab", "mission", "agency", "game", "flags", "path"), p["id"])
 
     def test_lab_answers_are_in_the_evidence(self):
         # Labs with their own module (MODULE_LABS in the app) have their own tests in tests/*.test.mjs.
@@ -1298,6 +1330,12 @@ class Coherence(unittest.TestCase):
             if p.get("exam"):
                 continue  # exam routes follow the exam's objectives instead
             steps = p.get("steps", [])
+            # A tool path is practice at a prompt, not a job. It is labs only, and it does not end on a case.
+            if p.get("tool"):
+                self.assertGreaterEqual(len(steps), 2, f"{p['id']}: a tool path needs more than one stop")
+                for st in steps:
+                    self.assertEqual(st["type"], "lab", f"{p['id']}: tool paths are practice, not a reading list")
+                continue
             for a, b in zip(steps, steps[1:] + [{"type": "end"}]):
                 if a["type"] == "lesson":
                     self.assertNotIn(b["type"], ("lesson", "end"), f"{p['id']}: {a['id']} needs practice before {b.get('id', 'the end')}")
@@ -1324,14 +1362,16 @@ class Coherence(unittest.TestCase):
             if p.get("exam"):
                 continue
             lt = p.get("leadsTo") or {}
-            self.assertTrue(lt.get("exam") or lt.get("paths"), f"{p['id']}: needs leadsTo")
-            if lt.get("exam"):
-                self.assertIn(lt["exam"], certs)
-                self.assertTrue(any(x.get("exam") == lt["exam"] for x in self.paths), f"{p['id']}: {lt['exam']} has an exam route")
+            exams = lt.get("exams") or ([lt["exam"]] if lt.get("exam") else [])  # IT Support leads to A+ then Network+
+            self.assertTrue(exams or lt.get("paths"), f"{p['id']}: needs leadsTo")
+            for ex in exams:
+                self.assertIn(ex, certs)
+                self.assertTrue(any(x.get("exam") == ex for x in self.paths), f"{p['id']}: {ex} has an exam route")
             for n in lt.get("paths", []):
                 self.assertIn(n, ids)
         for c in certs:
-            self.assertTrue(any((p.get("leadsTo") or {}).get("exam") == c and p.get("career") for p in self.paths), f"{c}: no job path leads to it")
+            leads = lambda lt: lt.get("exams") or ([lt["exam"]] if lt.get("exam") else [])
+            self.assertTrue(any(c in leads(p.get("leadsTo") or {}) and p.get("career") for p in self.paths), f"{c}: no job path leads to it")
 
 
 class ExternalAuditFixes(unittest.TestCase):

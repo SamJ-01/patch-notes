@@ -1,0 +1,2438 @@
+{
+ "cert": "a-plus-core-1",
+ "exam": "220-1201",
+ "reviewed": "2026-11-26",
+ "note": "Original practice questions written for Patch Notes, one set per 220-1201 objective. They are not real exam questions.",
+ "questions": [
+  {
+   "id": "ap-1.1-1",
+   "objective": "1.1",
+   "stem": "A laptop's battery now lasts 40 minutes and the case is starting to bulge near the trackpad. What should the technician do first?",
+   "options": [
+    {
+     "text": "Stop using it, power it off and replace the battery",
+     "correct": true,
+     "why": "A swollen lithium-ion battery can catch fire. Take it out of use and replace it with the correct part."
+    },
+    {
+     "text": "Calibrate the battery by draining it fully",
+     "correct": false,
+     "why": "Calibration fixes a wrong charge reading, not a physically swollen cell, and draining it adds risk."
+    },
+    {
+     "text": "Update the laptop's firmware",
+     "correct": false,
+     "why": "Firmware can't fix a damaged cell; the bulge is physical."
+    },
+    {
+     "text": "Press the case flat and keep using it",
+     "correct": false,
+     "why": "Pressure on a swollen cell can puncture it and start a fire."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.1-2",
+   "objective": "1.1",
+   "stem": "A user's laptop only has 8 GB of memory and struggles with their work. Which part do you usually add or replace to give it more?",
+   "options": [
+    {
+     "text": "A SODIMM memory module",
+     "correct": true,
+     "why": "Most laptops that can be upgraded take SODIMMs, the smaller module made for laptops. Some have memory soldered to the board and can't be upgraded."
+    },
+    {
+     "text": "A full-size DIMM",
+     "correct": false,
+     "why": "DIMMs are the longer modules for desktops; they don't fit a laptop slot."
+    },
+    {
+     "text": "An M.2 Wi-Fi card",
+     "correct": false,
+     "why": "That changes wireless, not memory."
+    },
+    {
+     "text": "A larger battery",
+     "correct": false,
+     "why": "A battery gives longer runtime, not more memory."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.1-3",
+   "objective": "1.1",
+   "stem": "After a laptop screen was replaced, Wi-Fi is weak everywhere in the office. What is the most likely cause?",
+   "options": [
+    {
+     "text": "The Wi-Fi antenna leads in the lid weren't reconnected or were routed badly",
+     "correct": true,
+     "why": "Laptop Wi-Fi antennas usually run round the screen in the lid, so a screen swap can disturb them."
+    },
+    {
+     "text": "The new screen has a lower resolution",
+     "correct": false,
+     "why": "Resolution doesn't affect the radio."
+    },
+    {
+     "text": "The battery is worn",
+     "correct": false,
+     "why": "A worn battery shortens runtime; it doesn't weaken Wi-Fi."
+    },
+    {
+     "text": "The keyboard ribbon cable is loose",
+     "correct": false,
+     "why": "That would affect typing, not the wireless signal."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.2-1",
+   "objective": "1.2",
+   "stem": "A user wants one cable at their desk to charge a laptop and connect two monitors, a keyboard and wired network. What do they need?",
+   "options": [
+    {
+     "text": "A USB-C or Thunderbolt docking station",
+     "correct": true,
+     "why": "A dock passes power, video, USB and network over one cable."
+    },
+    {
+     "text": "A Bluetooth headset",
+     "correct": false,
+     "why": "That only adds audio."
+    },
+    {
+     "text": "An NFC tag",
+     "correct": false,
+     "why": "NFC is for very short-range taps, such as payments and pairing."
+    },
+    {
+     "text": "A stylus",
+     "correct": false,
+     "why": "A stylus is for drawing or writing on a touch screen."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.2-2",
+   "objective": "1.2",
+   "stem": "A field engineer needs internet on their laptop and only their phone has signal. What can the phone provide?",
+   "options": [
+    {
+     "text": "Tethering or a mobile hotspot",
+     "correct": true,
+     "why": "The phone shares its cellular data with the laptop over USB, Wi-Fi or Bluetooth."
+    },
+    {
+     "text": "NFC file transfer",
+     "correct": false,
+     "why": "NFC works at a few centimetres and isn't an internet connection."
+    },
+    {
+     "text": "A port replicator",
+     "correct": false,
+     "why": "A port replicator adds ports to a laptop; it doesn't bring internet."
+    },
+    {
+     "text": "A Lightning adapter",
+     "correct": false,
+     "why": "That's a connector type, not a way to share data service."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.2-3",
+   "objective": "1.2",
+   "stem": "Which wireless technology lets a phone pay at a card terminal by holding it a few centimetres away?",
+   "options": [
+    {
+     "text": "Near-field communication (NFC)",
+     "correct": true,
+     "why": "NFC works only at a few centimetres, which suits payments and quick pairing."
+    },
+    {
+     "text": "Bluetooth",
+     "correct": false,
+     "why": "Bluetooth works over several metres and is used for headsets and keyboards."
+    },
+    {
+     "text": "Wi-Fi Direct",
+     "correct": false,
+     "why": "That links devices over Wi-Fi at room range, not tap-to-pay."
+    },
+    {
+     "text": "Cellular 5G",
+     "correct": false,
+     "why": "5G is the phone's mobile network connection, not a short-range tap."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.3-1",
+   "objective": "1.3",
+   "stem": "A company lets staff read work email on their own phones but must be able to wipe company data if a phone is lost. What should it use?",
+   "options": [
+    {
+     "text": "Mobile device management (MDM) with a BYOD policy",
+     "correct": true,
+     "why": "MDM enforces policies and can remove company data or apps from enrolled devices."
+    },
+    {
+     "text": "Location services",
+     "correct": false,
+     "why": "Location helps find a phone; it doesn't control the data on it."
+    },
+    {
+     "text": "A data cap",
+     "correct": false,
+     "why": "A data cap limits mobile data use; it doesn't protect company data."
+    },
+    {
+     "text": "Bluetooth pairing",
+     "correct": false,
+     "why": "Pairing links accessories, not management."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.3-2",
+   "objective": "1.3",
+   "stem": "A user is pairing a new Bluetooth headset. What is the usual order?",
+   "options": [
+    {
+     "text": "Turn on Bluetooth, put the headset in pairing mode, find and select it, enter the PIN if asked, then test",
+     "correct": true,
+     "why": "That matches the normal pairing steps: enable, pair, find, PIN, test connectivity."
+    },
+    {
+     "text": "Insert a SIM card, then restart the phone",
+     "correct": false,
+     "why": "A SIM is for the mobile network, not Bluetooth."
+    },
+    {
+     "text": "Enable the hotspot, then connect the headset to it",
+     "correct": false,
+     "why": "Headsets pair over Bluetooth, not to a Wi-Fi hotspot."
+    },
+    {
+     "text": "Enrol the headset in MDM first",
+     "correct": false,
+     "why": "MDM manages phones and tablets, not a headset's pairing."
+    }
+   ]
+  },
+  {
+   "id": "ap-1.3-3",
+   "objective": "1.3",
+   "stem": "A traveller's phone can switch mobile networks without a physical card being swapped. What does the phone use?",
+   "options": [
+    {
+     "text": "An eSIM",
+     "correct": true,
+     "why": "An eSIM is built in and its network profile is downloaded, so no card needs to be swapped."
+    },
+    {
+     "text": "A microSD card",
+     "correct": false,
+     "why": "That adds storage, not a network identity."
+    },
+    {
+     "text": "NFC",
+     "correct": false,
+     "why": "NFC is short-range tapping, not a mobile network subscription."
+    },
+    {
+     "text": "GPS",
+     "correct": false,
+     "why": "GPS gives location; it doesn't join a network."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.1-1",
+   "objective": "2.1",
+   "stem": "A user can't open any secure websites, but plain HTTP sites load. Which port is most likely blocked?",
+   "options": [
+    {
+     "text": "TCP 443",
+     "correct": true,
+     "why": "HTTPS uses TCP port 443."
+    },
+    {
+     "text": "TCP 80",
+     "correct": false,
+     "why": "Port 80 is plain HTTP, which works here."
+    },
+    {
+     "text": "TCP 3389",
+     "correct": false,
+     "why": "3389 is Remote Desktop (RDP), not web browsing."
+    },
+    {
+     "text": "UDP 53",
+     "correct": false,
+     "why": "53 is DNS; if it were blocked, names wouldn't resolve for plain HTTP sites either."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.1-2",
+   "objective": "2.1",
+   "stem": "Which protocol and port would an administrator use to log in securely to a Linux server's command line?",
+   "options": [
+    {
+     "text": "SSH on port 22",
+     "correct": true,
+     "why": "Secure Shell encrypts the session, including the password."
+    },
+    {
+     "text": "Telnet on port 23",
+     "correct": false,
+     "why": "Telnet sends everything, including the password, in clear text."
+    },
+    {
+     "text": "FTP on ports 20-21",
+     "correct": false,
+     "why": "FTP transfers files, and in plain FTP the login is clear text too."
+    },
+    {
+     "text": "SMB on port 445",
+     "correct": false,
+     "why": "SMB is for file and printer sharing, not a remote shell."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.1-3",
+   "objective": "2.1",
+   "stem": "Why does DNS mostly use UDP for ordinary lookups?",
+   "options": [
+    {
+     "text": "A lookup is a small question and answer, so UDP's speed without a connection set-up suits it",
+     "correct": true,
+     "why": "UDP sends without a handshake; if a reply is lost, the client simply asks again."
+    },
+    {
+     "text": "UDP guarantees delivery in order",
+     "correct": false,
+     "why": "That's TCP. UDP doesn't guarantee delivery or order."
+    },
+    {
+     "text": "UDP encrypts the request",
+     "correct": false,
+     "why": "Neither UDP nor TCP encrypts anything by itself."
+    },
+    {
+     "text": "TCP can't carry DNS",
+     "correct": false,
+     "why": "DNS uses TCP too, for large answers and zone transfers."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.1-4",
+   "objective": "2.1",
+   "stem": "A mail client downloads messages but should keep them in sync on the server across a phone and a laptop. Which protocol fits?",
+   "options": [
+    {
+     "text": "IMAP, port 143",
+     "correct": true,
+     "why": "IMAP keeps mail on the server, so every device sees the same folders and read state."
+    },
+    {
+     "text": "POP3, port 110",
+     "correct": false,
+     "why": "POP3 usually downloads and removes messages, so devices fall out of step."
+    },
+    {
+     "text": "SMTP, port 25",
+     "correct": false,
+     "why": "SMTP sends mail between servers; it isn't for reading a mailbox."
+    },
+    {
+     "text": "LDAP, port 389",
+     "correct": false,
+     "why": "LDAP queries a directory of users and groups, not a mailbox."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.2-1",
+   "objective": "2.2",
+   "stem": "Which Wi-Fi band has the most channels that don't overlap, at the cost of the shortest range?",
+   "options": [
+    {
+     "text": "6 GHz",
+     "correct": true,
+     "why": "6 GHz (Wi-Fi 6E and later) adds many wide channels but travels least far through walls."
+    },
+    {
+     "text": "2.4 GHz",
+     "correct": false,
+     "why": "2.4 GHz reaches furthest but has only three non-overlapping 20 MHz channels (1, 6 and 11)."
+    },
+    {
+     "text": "5 GHz",
+     "correct": false,
+     "why": "5 GHz has more channels than 2.4 GHz, but fewer than 6 GHz."
+    },
+    {
+     "text": "900 MHz",
+     "correct": false,
+     "why": "That isn't a band used by ordinary 802.11 office Wi-Fi."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.2-2",
+   "objective": "2.2",
+   "stem": "A warehouse tags every pallet so a reader at the door logs it without anyone scanning it by hand. Which technology is this?",
+   "options": [
+    {
+     "text": "Radio-frequency identification (RFID)",
+     "correct": true,
+     "why": "RFID tags are read by radio, without line of sight, as they pass a reader."
+    },
+    {
+     "text": "Bluetooth",
+     "correct": false,
+     "why": "Bluetooth pairs devices such as headsets; it isn't used for passive tags on stock."
+    },
+    {
+     "text": "NFC",
+     "correct": false,
+     "why": "NFC is a short-range type of RFID used at a few centimetres, such as tap to pay, not a door reader for pallets."
+    },
+    {
+     "text": "802.11ac",
+     "correct": false,
+     "why": "That's a Wi-Fi standard, not tagging."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.2-3",
+   "objective": "2.2",
+   "stem": "Two neighbouring access points both use 2.4 GHz channel 6 and users see slow, patchy Wi-Fi. What is the best fix?",
+   "options": [
+    {
+     "text": "Move one access point to channel 1 or 11",
+     "correct": true,
+     "why": "1, 6 and 11 don't overlap, so the two access points stop interfering."
+    },
+    {
+     "text": "Move one to channel 7",
+     "correct": false,
+     "why": "Channel 7 overlaps channel 6, so the interference remains."
+    },
+    {
+     "text": "Widen both channels to 40 MHz",
+     "correct": false,
+     "why": "Wider channels on 2.4 GHz overlap even more."
+    },
+    {
+     "text": "Turn up the transmit power on both",
+     "correct": false,
+     "why": "Louder interference is still interference."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.3-1",
+   "objective": "2.3",
+   "stem": "Every computer in an office shows a slightly different time, and Kerberos sign-ins start failing. Which service should they all use?",
+   "options": [
+    {
+     "text": "An NTP server",
+     "correct": true,
+     "why": "NTP keeps clocks in step; Kerberos rejects sign-ins when clocks drift too far apart."
+    },
+    {
+     "text": "A syslog server",
+     "correct": false,
+     "why": "Syslog collects logs from devices; it doesn't set their clocks."
+    },
+    {
+     "text": "A DHCP server",
+     "correct": false,
+     "why": "DHCP hands out addresses; it doesn't keep time."
+    },
+    {
+     "text": "A print server",
+     "correct": false,
+     "why": "A print server manages printers and queues."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.3-2",
+   "objective": "2.3",
+   "stem": "Which server collects log messages from routers, switches and servers in one place?",
+   "options": [
+    {
+     "text": "A syslog server",
+     "correct": true,
+     "why": "Devices send their log messages to a syslog server so they can be stored and searched together."
+    },
+    {
+     "text": "A proxy server",
+     "correct": false,
+     "why": "A proxy makes web requests on users' behalf."
+    },
+    {
+     "text": "A database server",
+     "correct": false,
+     "why": "It stores application data, not device logs sent over the network."
+    },
+    {
+     "text": "An AAA server",
+     "correct": false,
+     "why": "AAA handles authentication, authorisation and accounting for sign-ins."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.3-3",
+   "objective": "2.3",
+   "stem": "A company puts one device at the edge that combines firewall, antivirus scanning, web filtering and intrusion prevention. What is it called?",
+   "options": [
+    {
+     "text": "Unified threat management (UTM)",
+     "correct": true,
+     "why": "A UTM appliance bundles several security functions into one box."
+    },
+    {
+     "text": "A load balancer",
+     "correct": false,
+     "why": "A load balancer spreads requests across servers."
+    },
+    {
+     "text": "A spam gateway",
+     "correct": false,
+     "why": "That filters email only."
+    },
+    {
+     "text": "SCADA",
+     "correct": false,
+     "why": "SCADA monitors and controls industrial equipment."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.4-1",
+   "objective": "2.4",
+   "stem": "Which DNS record tells other mail servers where to deliver email for a domain?",
+   "options": [
+    {
+     "text": "MX",
+     "correct": true,
+     "why": "The mail exchanger record names the server that accepts mail for the domain."
+    },
+    {
+     "text": "AAAA",
+     "correct": false,
+     "why": "AAAA maps a name to an IPv6 address."
+    },
+    {
+     "text": "CNAME",
+     "correct": false,
+     "why": "A CNAME makes one name an alias of another."
+    },
+    {
+     "text": "A",
+     "correct": false,
+     "why": "An A record maps a name to an IPv4 address."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.4-2",
+   "objective": "2.4",
+   "stem": "A printer must always get the same address from DHCP. What should be set up on the DHCP server?",
+   "options": [
+    {
+     "text": "A reservation for the printer's MAC address",
+     "correct": true,
+     "why": "A reservation hands the same address to that MAC address every time, while keeping DHCP in charge."
+    },
+    {
+     "text": "A shorter lease",
+     "correct": false,
+     "why": "Shorter leases make addresses change more often, not less."
+    },
+    {
+     "text": "An exclusion for the whole scope",
+     "correct": false,
+     "why": "Excluding the scope would stop DHCP handing out addresses at all."
+    },
+    {
+     "text": "A CNAME record",
+     "correct": false,
+     "why": "That's DNS, and it doesn't control which address DHCP gives."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.4-3",
+   "objective": "2.4",
+   "stem": "Which DNS TXT record lists the servers allowed to send email for a domain?",
+   "options": [
+    {
+     "text": "SPF",
+     "correct": true,
+     "why": "Sender Policy Framework publishes the permitted sending servers in a TXT record."
+    },
+    {
+     "text": "DKIM",
+     "correct": false,
+     "why": "DKIM publishes a public key used to check a message's signature."
+    },
+    {
+     "text": "DMARC",
+     "correct": false,
+     "why": "DMARC says what to do when SPF or DKIM checks fail, and where to send reports."
+    },
+    {
+     "text": "MX",
+     "correct": false,
+     "why": "MX names where mail is received, not who may send it."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.4-4",
+   "objective": "2.4",
+   "stem": "Home workers need to reach the office file server as if they were on the office network, over the internet. What should be set up?",
+   "options": [
+    {
+     "text": "A VPN",
+     "correct": true,
+     "why": "A virtual private network carries their traffic through an encrypted tunnel into the office network."
+    },
+    {
+     "text": "A VLAN",
+     "correct": false,
+     "why": "A VLAN splits a local network into separate segments; it doesn't connect home workers."
+    },
+    {
+     "text": "A DHCP reservation",
+     "correct": false,
+     "why": "That fixes one device's address on the local network."
+    },
+    {
+     "text": "A CNAME record",
+     "correct": false,
+     "why": "That's a DNS alias."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.5-1",
+   "objective": "2.5",
+   "stem": "A ceiling access point has no power socket nearby. What lets one network cable provide both data and power?",
+   "options": [
+    {
+     "text": "Power over Ethernet (PoE), from a PoE switch or an injector",
+     "correct": true,
+     "why": "PoE carries power along the Ethernet cable to devices such as access points and cameras."
+    },
+    {
+     "text": "A patch panel",
+     "correct": false,
+     "why": "A patch panel organises cable runs; it doesn't supply power."
+    },
+    {
+     "text": "An unmanaged switch",
+     "correct": false,
+     "why": "Unless it's a PoE switch, it only passes data."
+    },
+    {
+     "text": "A cable modem",
+     "correct": false,
+     "why": "A cable modem connects to the provider's network."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.5-2",
+   "objective": "2.5",
+   "stem": "What is the main difference between a managed and an unmanaged switch?",
+   "options": [
+    {
+     "text": "A managed switch can be configured, for example with VLANs and port settings",
+     "correct": true,
+     "why": "Managed switches have settings you can change and monitor; unmanaged ones just forward frames."
+    },
+    {
+     "text": "Only an unmanaged switch learns MAC addresses",
+     "correct": false,
+     "why": "Both learn MAC addresses to forward frames."
+    },
+    {
+     "text": "A managed switch routes between networks by default",
+     "correct": false,
+     "why": "Routing is a router's job (or a layer 3 switch's)."
+    },
+    {
+     "text": "An unmanaged switch is always PoE",
+     "correct": false,
+     "why": "PoE and management are separate features."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.5-3",
+   "objective": "2.5",
+   "stem": "Fibre to the premises ends in a box that converts the optical signal for the router. What is it?",
+   "options": [
+    {
+     "text": "An optical network terminal (ONT)",
+     "correct": true,
+     "why": "The ONT terminates the fibre and hands Ethernet to the router."
+    },
+    {
+     "text": "A DSL modem",
+     "correct": false,
+     "why": "DSL runs over telephone wires, not fibre."
+    },
+    {
+     "text": "A patch panel",
+     "correct": false,
+     "why": "That's a passive panel for cable runs."
+    },
+    {
+     "text": "A wireless access point",
+     "correct": false,
+     "why": "An access point provides Wi-Fi; it doesn't end the fibre."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.6-1",
+   "objective": "2.6",
+   "stem": "A PC shows the address 169.254.12.7 and can't reach anything. What does that address tell you?",
+   "options": [
+    {
+     "text": "It's an APIPA address: the PC didn't get a reply from a DHCP server",
+     "correct": true,
+     "why": "Windows gives itself an address in 169.254.0.0/16 when DHCP doesn't answer."
+    },
+    {
+     "text": "It's a valid public address",
+     "correct": false,
+     "why": "169.254.x.x is link-local and can't be routed."
+    },
+    {
+     "text": "The DNS server is down",
+     "correct": false,
+     "why": "DNS failure wouldn't change the PC's own address."
+    },
+    {
+     "text": "It has a static address from the router",
+     "correct": false,
+     "why": "Static addresses are set by hand; this one was self-assigned."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.6-2",
+   "objective": "2.6",
+   "stem": "Which of these is a private IPv4 address that a home router might hand out?",
+   "options": [
+    {
+     "text": "192.168.1.20",
+     "correct": true,
+     "why": "192.168.0.0/16 is one of the private ranges, along with 10.0.0.0/8 and 172.16.0.0/12."
+    },
+    {
+     "text": "8.8.8.8",
+     "correct": false,
+     "why": "That's a public address on the internet."
+    },
+    {
+     "text": "172.32.0.5",
+     "correct": false,
+     "why": "The private range is 172.16.0.0 to 172.31.255.255, so 172.32 is public."
+    },
+    {
+     "text": "169.254.1.1",
+     "correct": false,
+     "why": "That's an APIPA (link-local) address, not one a router hands out."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.6-3",
+   "objective": "2.6",
+   "stem": "A PC can reach other PCs on its own network but not the internet. Its address and mask are right. Which setting is most likely wrong?",
+   "options": [
+    {
+     "text": "The default gateway",
+     "correct": true,
+     "why": "The gateway is the router that traffic for other networks is sent to."
+    },
+    {
+     "text": "The subnet mask",
+     "correct": false,
+     "why": "The mask is right, and local traffic works."
+    },
+    {
+     "text": "The MAC address",
+     "correct": false,
+     "why": "The MAC address is burned into the card and doesn't need setting."
+    },
+    {
+     "text": "The hostname",
+     "correct": false,
+     "why": "A name has no effect on reaching the internet."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.6-4",
+   "objective": "2.6",
+   "stem": "A home user sets up a new router. Which change most improves its security?",
+   "options": [
+    {
+     "text": "Change the default admin password and use WPA3 (or WPA2) for Wi-Fi",
+     "correct": true,
+     "why": "Default passwords are published, and modern Wi-Fi encryption stops eavesdropping."
+    },
+    {
+     "text": "Turn off DHCP",
+     "correct": false,
+     "why": "That makes set-up harder and adds no real security."
+    },
+    {
+     "text": "Broadcast the network name more often",
+     "correct": false,
+     "why": "That doesn't protect anything."
+    },
+    {
+     "text": "Use WEP for older devices",
+     "correct": false,
+     "why": "WEP is broken and can be cracked in minutes."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.7-1",
+   "objective": "2.7",
+   "stem": "A farm far from any town needs internet and has no cable, fibre or phone line. Which connection type fits best?",
+   "options": [
+    {
+     "text": "Satellite",
+     "correct": true,
+     "why": "Satellite reaches almost anywhere, though latency is higher (much higher with geostationary satellites)."
+    },
+    {
+     "text": "DSL",
+     "correct": false,
+     "why": "DSL needs a telephone line."
+    },
+    {
+     "text": "Cable",
+     "correct": false,
+     "why": "Cable needs the provider's coaxial network."
+    },
+    {
+     "text": "Fibre",
+     "correct": false,
+     "why": "Fibre needs the provider's fibre run to the site."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.7-2",
+   "objective": "2.7",
+   "stem": "A phone, smartwatch and earbuds connect to each other within a metre or two. What type of network is this?",
+   "options": [
+    {
+     "text": "A personal area network (PAN)",
+     "correct": true,
+     "why": "A PAN covers one person's devices, usually over Bluetooth."
+    },
+    {
+     "text": "A metropolitan area network (MAN)",
+     "correct": false,
+     "why": "A MAN spans a town or city."
+    },
+    {
+     "text": "A storage area network (SAN)",
+     "correct": false,
+     "why": "A SAN connects servers to shared storage."
+    },
+    {
+     "text": "A wide area network (WAN)",
+     "correct": false,
+     "why": "A WAN links sites far apart."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.7-3",
+   "objective": "2.7",
+   "stem": "A company's offices in two cities are linked so staff can use each other's servers. What kind of network joins the sites?",
+   "options": [
+    {
+     "text": "A WAN",
+     "correct": true,
+     "why": "A wide area network links networks across large distances."
+    },
+    {
+     "text": "A LAN",
+     "correct": false,
+     "why": "A LAN covers one building or site."
+    },
+    {
+     "text": "A PAN",
+     "correct": false,
+     "why": "A PAN covers one person's devices."
+    },
+    {
+     "text": "A WLAN",
+     "correct": false,
+     "why": "A WLAN is a wireless LAN within a site."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.8-1",
+   "objective": "2.8",
+   "stem": "A technician needs to find which wall port a cable in a bundle under a desk ends at. Which tool helps?",
+   "options": [
+    {
+     "text": "A toner probe",
+     "correct": true,
+     "why": "The tone generator puts a signal on the cable and the probe finds the end that carries it."
+    },
+    {
+     "text": "A crimper",
+     "correct": false,
+     "why": "A crimper fixes a plug onto a cable."
+    },
+    {
+     "text": "A punchdown tool",
+     "correct": false,
+     "why": "That seats wires into a patch panel or keystone jack."
+    },
+    {
+     "text": "A loopback plug",
+     "correct": false,
+     "why": "A loopback plug tests a port by sending its signal back to itself."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.8-2",
+   "objective": "2.8",
+   "stem": "Which tool seats the wires of a network cable into the back of a patch panel?",
+   "options": [
+    {
+     "text": "A punchdown tool",
+     "correct": true,
+     "why": "It pushes each wire into the panel's contacts and trims the end."
+    },
+    {
+     "text": "A crimper",
+     "correct": false,
+     "why": "A crimper fits RJ45 plugs, not panel contacts."
+    },
+    {
+     "text": "A cable stripper",
+     "correct": false,
+     "why": "It removes the outer jacket; it doesn't seat the wires."
+    },
+    {
+     "text": "A Wi-Fi analyzer",
+     "correct": false,
+     "why": "That shows wireless networks and channels."
+    }
+   ]
+  },
+  {
+   "id": "ap-2.8-3",
+   "objective": "2.8",
+   "stem": "Users complain of dead spots on one floor. Which tool shows signal strength and which channels nearby networks use?",
+   "options": [
+    {
+     "text": "A Wi-Fi analyzer",
+     "correct": true,
+     "why": "It lists networks, signal strength and channels so you can find gaps and overlap."
+    },
+    {
+     "text": "A cable tester",
+     "correct": false,
+     "why": "That checks the wires in a cable."
+    },
+    {
+     "text": "A network tap",
+     "correct": false,
+     "why": "A tap copies traffic on a wired link for monitoring."
+    },
+    {
+     "text": "A toner probe",
+     "correct": false,
+     "why": "That traces a cable."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.1-1",
+   "objective": "3.1",
+   "stem": "A designer needs accurate colours from wide viewing angles. Which LCD panel type is usually the best choice?",
+   "options": [
+    {
+     "text": "IPS (in-plane switching)",
+     "correct": true,
+     "why": "IPS panels have the best colour accuracy and viewing angles of the common LCD types."
+    },
+    {
+     "text": "TN (twisted nematic)",
+     "correct": false,
+     "why": "TN is fast and cheap, but colours shift when viewed from an angle."
+    },
+    {
+     "text": "VA (vertical alignment)",
+     "correct": false,
+     "why": "VA has strong contrast, but its colour and angles usually trail IPS."
+    },
+    {
+     "text": "A CCFL backlight",
+     "correct": false,
+     "why": "That's an older kind of backlight, not a panel type."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.1-2",
+   "objective": "3.1",
+   "stem": "Which display type has no backlight because each pixel makes its own light?",
+   "options": [
+    {
+     "text": "OLED",
+     "correct": true,
+     "why": "OLED pixels emit light, so black is truly off and no backlight is needed."
+    },
+    {
+     "text": "Mini-LED",
+     "correct": false,
+     "why": "Mini-LED is an LCD with a backlight made of many small LEDs."
+    },
+    {
+     "text": "IPS LCD",
+     "correct": false,
+     "why": "Every LCD needs a backlight."
+    },
+    {
+     "text": "TN LCD",
+     "correct": false,
+     "why": "Every LCD needs a backlight."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.1-3",
+   "objective": "3.1",
+   "stem": "A gamer sees blur in fast motion. Which display attribute matters most?",
+   "options": [
+    {
+     "text": "Refresh rate",
+     "correct": true,
+     "why": "The refresh rate (in Hz) is how often the picture updates each second."
+    },
+    {
+     "text": "Colour gamut",
+     "correct": false,
+     "why": "That's the range of colours a screen can show."
+    },
+    {
+     "text": "Pixel density",
+     "correct": false,
+     "why": "That's how sharp the image is at a given size."
+    },
+    {
+     "text": "Screen resolution",
+     "correct": false,
+     "why": "That's the number of pixels, not how often they change."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.2-1",
+   "objective": "3.2",
+   "stem": "Which cable would connect two buildings 2 km apart with no electrical link between them?",
+   "options": [
+    {
+     "text": "Single-mode fibre",
+     "correct": true,
+     "why": "Single-mode fibre carries light over long distances and isn't affected by electrical interference."
+    },
+    {
+     "text": "Cat 6 unshielded twisted pair",
+     "correct": false,
+     "why": "Copper Ethernet is limited to 100 m per run."
+    },
+    {
+     "text": "Multimode fibre",
+     "correct": false,
+     "why": "Multimode is for shorter runs, typically within a building or campus."
+    },
+    {
+     "text": "Coaxial with F-type connectors",
+     "correct": false,
+     "why": "That's for cable TV and cable broadband, not a 2 km Ethernet link."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.2-2",
+   "objective": "3.2",
+   "stem": "Network cable must run through the air space above a suspended ceiling. What should it be rated as?",
+   "options": [
+    {
+     "text": "Plenum-rated",
+     "correct": true,
+     "why": "Plenum cable gives off less smoke and fewer toxic fumes if it burns, as fire codes require in air-handling spaces."
+    },
+    {
+     "text": "Direct burial",
+     "correct": false,
+     "why": "Direct burial cable is made to go underground."
+    },
+    {
+     "text": "Multimode",
+     "correct": false,
+     "why": "That's a type of fibre, not a fire rating."
+    },
+    {
+     "text": "Shielded",
+     "correct": false,
+     "why": "Shielding reduces interference; it isn't a fire rating."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.2-3",
+   "objective": "3.2",
+   "stem": "Which connector is used on most copper Ethernet cables?",
+   "options": [
+    {
+     "text": "RJ45",
+     "correct": true,
+     "why": "RJ45 is the 8-pin connector on twisted-pair Ethernet."
+    },
+    {
+     "text": "RJ11",
+     "correct": false,
+     "why": "RJ11 is the smaller telephone connector."
+    },
+    {
+     "text": "F-type",
+     "correct": false,
+     "why": "F-type is for coaxial cable."
+    },
+    {
+     "text": "LC",
+     "correct": false,
+     "why": "LC is a fibre connector."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.2-4",
+   "objective": "3.2",
+   "stem": "A monitor and a PC both have digital video ports, and the user also wants sound to reach the monitor's speakers. Which cable carries both?",
+   "options": [
+    {
+     "text": "HDMI",
+     "correct": true,
+     "why": "HDMI carries digital video and audio together."
+    },
+    {
+     "text": "VGA",
+     "correct": false,
+     "why": "VGA is analogue video only."
+    },
+    {
+     "text": "DVI",
+     "correct": false,
+     "why": "DVI carries video but usually not audio."
+    },
+    {
+     "text": "SATA",
+     "correct": false,
+     "why": "SATA connects drives, not displays."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.3-1",
+   "objective": "3.3",
+   "stem": "A server must detect and correct single-bit memory errors. Which RAM does it need?",
+   "options": [
+    {
+     "text": "ECC memory",
+     "correct": true,
+     "why": "Error-correcting code memory finds and fixes single-bit errors."
+    },
+    {
+     "text": "Non-ECC memory",
+     "correct": false,
+     "why": "Ordinary memory doesn't correct errors."
+    },
+    {
+     "text": "SODIMM",
+     "correct": false,
+     "why": "SODIMM is a laptop form factor, not error correction."
+    },
+    {
+     "text": "A higher DDR version",
+     "correct": false,
+     "why": "A newer DDR generation is faster but not ECC by itself."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.3-2",
+   "objective": "3.3",
+   "stem": "A user wants to put a DDR5 module into a motherboard built for DDR4. What happens?",
+   "options": [
+    {
+     "text": "It won't fit: each DDR generation has its notch in a different place",
+     "correct": true,
+     "why": "The notch stops a module going into a slot built for another generation."
+    },
+    {
+     "text": "It works at DDR4 speed",
+     "correct": false,
+     "why": "DDR generations aren't interchangeable."
+    },
+    {
+     "text": "It works after a BIOS update",
+     "correct": false,
+     "why": "Firmware can't change the slot or the electrical design."
+    },
+    {
+     "text": "It works if the module is ECC",
+     "correct": false,
+     "why": "ECC doesn't change the slot type."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.3-3",
+   "objective": "3.3",
+   "stem": "A PC has two identical memory modules in slots of the same colour. Why does the manual suggest those slots?",
+   "options": [
+    {
+     "text": "They run as a dual-channel pair, which increases memory bandwidth",
+     "correct": true,
+     "why": "Matched modules in paired slots let the memory controller use two channels at once."
+    },
+    {
+     "text": "It enables ECC",
+     "correct": false,
+     "why": "ECC depends on the modules and board, not the slots chosen."
+    },
+    {
+     "text": "It doubles the capacity of each module",
+     "correct": false,
+     "why": "Capacity stays the same; only bandwidth improves."
+    },
+    {
+     "text": "It's only for looks",
+     "correct": false,
+     "why": "The colours mark the channel pairs."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.4-1",
+   "objective": "3.4",
+   "stem": "Which storage is usually the fastest in a modern PC?",
+   "options": [
+    {
+     "text": "An NVMe SSD in an M.2 slot",
+     "correct": true,
+     "why": "NVMe talks to the CPU over PCIe lanes, far faster than SATA."
+    },
+    {
+     "text": "A 7,200 rpm hard drive",
+     "correct": false,
+     "why": "Spinning disks are much slower than SSDs."
+    },
+    {
+     "text": "A SATA SSD",
+     "correct": false,
+     "why": "SATA SSDs are fast, but SATA limits them to about 600 MB/s."
+    },
+    {
+     "text": "A USB flash drive",
+     "correct": false,
+     "why": "Flash drives are handy but usually slow."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.4-2",
+   "objective": "3.4",
+   "stem": "Which RAID level mirrors data on two drives so either can fail without loss?",
+   "options": [
+    {
+     "text": "RAID 1",
+     "correct": true,
+     "why": "RAID 1 writes the same data to both drives."
+    },
+    {
+     "text": "RAID 0",
+     "correct": false,
+     "why": "RAID 0 stripes data for speed with no redundancy: one failed drive loses everything."
+    },
+    {
+     "text": "RAID 5",
+     "correct": false,
+     "why": "RAID 5 needs at least three drives and uses parity, not a mirror."
+    },
+    {
+     "text": "RAID 10",
+     "correct": false,
+     "why": "RAID 10 needs at least four drives: mirrors that are then striped."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.4-3",
+   "objective": "3.4",
+   "stem": "A RAID array must survive two drives failing at the same time. Which level does that?",
+   "options": [
+    {
+     "text": "RAID 6",
+     "correct": true,
+     "why": "RAID 6 keeps two sets of parity, so any two drives can fail."
+    },
+    {
+     "text": "RAID 5",
+     "correct": false,
+     "why": "RAID 5 survives only one failed drive."
+    },
+    {
+     "text": "RAID 0",
+     "correct": false,
+     "why": "RAID 0 survives none."
+    },
+    {
+     "text": "RAID 1 with two drives",
+     "correct": false,
+     "why": "A two-drive mirror survives one failure."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.4-4",
+   "objective": "3.4",
+   "stem": "Why is a RAID 1 mirror not a backup?",
+   "options": [
+    {
+     "text": "Deleting or encrypting a file changes both copies at once",
+     "correct": true,
+     "why": "RAID protects against a drive failing, not against mistakes, malware or theft."
+    },
+    {
+     "text": "RAID 1 is slower than a backup",
+     "correct": false,
+     "why": "Speed isn't the issue."
+    },
+    {
+     "text": "RAID 1 needs a backup to start",
+     "correct": false,
+     "why": "It doesn't; it just isn't a separate copy over time."
+    },
+    {
+     "text": "RAID 1 only works with SSDs",
+     "correct": false,
+     "why": "It works with any drives."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.5-1",
+   "objective": "3.5",
+   "stem": "A company wants laptops that refuse to start an operating system unless it's signed by a trusted vendor. Which firmware setting does this?",
+   "options": [
+    {
+     "text": "Secure Boot",
+     "correct": true,
+     "why": "Secure Boot checks the boot loader's signature before running it."
+    },
+    {
+     "text": "A BIOS password",
+     "correct": false,
+     "why": "That stops people changing settings, not unsigned boot loaders."
+    },
+    {
+     "text": "Virtualization support",
+     "correct": false,
+     "why": "That lets the CPU run virtual machines efficiently."
+    },
+    {
+     "text": "USB permissions",
+     "correct": false,
+     "why": "Those control USB ports."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.5-2",
+   "objective": "3.5",
+   "stem": "Full-disk encryption should unlock only on the original PC, using a key kept in hardware. What chip stores that key?",
+   "options": [
+    {
+     "text": "The Trusted Platform Module (TPM)",
+     "correct": true,
+     "why": "BitLocker and similar tools store keys in the TPM, which releases them only if the boot looks unchanged."
+    },
+    {
+     "text": "The CMOS battery",
+     "correct": false,
+     "why": "That keeps the clock and settings alive; it holds no keys."
+    },
+    {
+     "text": "The chipset heatsink",
+     "correct": false,
+     "why": "That's for cooling."
+    },
+    {
+     "text": "The M.2 slot",
+     "correct": false,
+     "why": "That's a connector for drives and cards."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.5-3",
+   "objective": "3.5",
+   "stem": "A technician installs a new CPU and cooler. What must go between them?",
+   "options": [
+    {
+     "text": "Thermal paste or a thermal pad",
+     "correct": true,
+     "why": "It fills tiny gaps so heat moves from the CPU into the heat sink."
+    },
+    {
+     "text": "Nothing: metal on metal is best",
+     "correct": false,
+     "why": "Microscopic gaps trap air, which conducts heat badly."
+    },
+    {
+     "text": "A sheet of anti-static plastic",
+     "correct": false,
+     "why": "Plastic would insulate and the CPU would overheat."
+    },
+    {
+     "text": "Glue",
+     "correct": false,
+     "why": "Glue isn't a thermal compound and could stop the cooler being removed."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.5-4",
+   "objective": "3.5",
+   "stem": "A user wants to run virtual machines, but the hypervisor says hardware virtualization is unavailable. Where is it usually switched on?",
+   "options": [
+    {
+     "text": "In the BIOS/UEFI settings",
+     "correct": true,
+     "why": "Intel VT-x and AMD-V are firmware settings that are often off by default."
+    },
+    {
+     "text": "In the monitor's menu",
+     "correct": false,
+     "why": "The monitor plays no part in virtualization."
+    },
+    {
+     "text": "By adding more RAM",
+     "correct": false,
+     "why": "More RAM helps run VMs but doesn't switch the feature on."
+    },
+    {
+     "text": "By installing a sound card",
+     "correct": false,
+     "why": "Unrelated to virtualization."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.6-1",
+   "objective": "3.6",
+   "stem": "A PC power supply's 12 V rail mainly powers which parts?",
+   "options": [
+    {
+     "text": "The CPU and the graphics card",
+     "correct": true,
+     "why": "The parts that use the most power draw it from 12 V."
+    },
+    {
+     "text": "Only the case fans",
+     "correct": false,
+     "why": "Fans use 12 V too, but they're a small part of the load."
+    },
+    {
+     "text": "Only USB ports",
+     "correct": false,
+     "why": "USB devices run at 5 V."
+    },
+    {
+     "text": "The CMOS clock",
+     "correct": false,
+     "why": "That runs from a small battery when the PC is off."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.6-2",
+   "objective": "3.6",
+   "stem": "A new graphics card needs much more power than the old one. What should the technician check about the power supply?",
+   "options": [
+    {
+     "text": "Its wattage rating and that it has the card's power connectors",
+     "correct": true,
+     "why": "The supply must cover the whole system's load and have the right PCIe power plugs."
+    },
+    {
+     "text": "Its fan colour",
+     "correct": false,
+     "why": "Looks don't matter."
+    },
+    {
+     "text": "Whether it's 3.5-inch",
+     "correct": false,
+     "why": "That's a drive size, not a power supply attribute."
+    },
+    {
+     "text": "Whether it supports ECC",
+     "correct": false,
+     "why": "ECC is a memory feature."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.6-3",
+   "objective": "3.6",
+   "stem": "A server must keep running if one power supply fails. What should it have?",
+   "options": [
+    {
+     "text": "Redundant power supplies",
+     "correct": true,
+     "why": "Two supplies share the load, and either can carry it alone."
+    },
+    {
+     "text": "A modular power supply",
+     "correct": false,
+     "why": "Modular means detachable cables, not a spare supply."
+    },
+    {
+     "text": "A higher efficiency rating",
+     "correct": false,
+     "why": "Efficiency saves power but doesn't add a spare."
+    },
+    {
+     "text": "A 20+4 pin connector",
+     "correct": false,
+     "why": "That's the standard motherboard connector."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.7-1",
+   "objective": "3.7",
+   "stem": "Staff send confidential documents to a shared printer and pages sit in the tray for anyone to take. What fixes this?",
+   "options": [
+    {
+     "text": "Secured (pull) printing: the job waits until the user signs in or badges at the printer",
+     "correct": true,
+     "why": "The job only prints when its owner is standing there."
+    },
+    {
+     "text": "Duplex printing",
+     "correct": false,
+     "why": "That prints on both sides."
+    },
+    {
+     "text": "A larger paper tray",
+     "correct": false,
+     "why": "Paper capacity doesn't protect documents."
+    },
+    {
+     "text": "A faster printer",
+     "correct": false,
+     "why": "Speed doesn't stop someone taking the pages."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.7-2",
+   "objective": "3.7",
+   "stem": "A multifunction printer should email scanned documents to users. What must it be configured with?",
+   "options": [
+    {
+     "text": "The mail server (SMTP) settings and an account to send from",
+     "correct": true,
+     "why": "Scan to email sends through a mail server, so the device needs its address and credentials."
+    },
+    {
+     "text": "A thermal paper roll",
+     "correct": false,
+     "why": "That's for thermal printers."
+    },
+    {
+     "text": "A new fuser",
+     "correct": false,
+     "why": "The fuser bonds toner on laser printers."
+    },
+    {
+     "text": "PostScript instead of PCL",
+     "correct": false,
+     "why": "Those are print languages, not scan settings."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.7-3",
+   "objective": "3.7",
+   "stem": "Pages from a new printer come out with garbled symbols after it was added to a PC. What is the first thing to check?",
+   "options": [
+    {
+     "text": "That the right driver for the printer and operating system is installed",
+     "correct": true,
+     "why": "A wrong driver or print language (PCL vs PostScript) sends data the printer can't read."
+    },
+    {
+     "text": "The toner level",
+     "correct": false,
+     "why": "Low toner gives faded pages, not garbled text."
+    },
+    {
+     "text": "The paper size",
+     "correct": false,
+     "why": "That affects layout, not garbled characters."
+    },
+    {
+     "text": "The tray settings",
+     "correct": false,
+     "why": "Trays affect which paper is used."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.8-1",
+   "objective": "3.8",
+   "stem": "A laser printer has printed a set number of pages and shows 'Perform maintenance'. What does the technician install?",
+   "options": [
+    {
+     "text": "A maintenance kit (fuser, rollers and pads)",
+     "correct": true,
+     "why": "Kits replace the parts that wear with page count."
+    },
+    {
+     "text": "A new ribbon",
+     "correct": false,
+     "why": "Ribbons are for impact printers."
+    },
+    {
+     "text": "Special thermal paper",
+     "correct": false,
+     "why": "That's for thermal printers."
+    },
+    {
+     "text": "A new printhead cartridge",
+     "correct": false,
+     "why": "Inkjets have printheads; lasers don't."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.8-2",
+   "objective": "3.8",
+   "stem": "Inkjet prints show missing lines in the text. What should be done first?",
+   "options": [
+    {
+     "text": "Run the printhead cleaning routine",
+     "correct": true,
+     "why": "Dried ink blocks nozzles; cleaning usually clears them."
+    },
+    {
+     "text": "Replace the fuser",
+     "correct": false,
+     "why": "Inkjets don't have a fuser."
+    },
+    {
+     "text": "Replace the toner",
+     "correct": false,
+     "why": "Inkjets use ink, not toner."
+    },
+    {
+     "text": "Replace the ribbon",
+     "correct": false,
+     "why": "That's for impact printers."
+    }
+   ]
+  },
+  {
+   "id": "ap-3.8-3",
+   "objective": "3.8",
+   "stem": "A warehouse still uses an impact printer. Why?",
+   "options": [
+    {
+     "text": "It can print multipart forms, pressing through to make carbon copies",
+     "correct": true,
+     "why": "Impact printers strike the page, so copies form on the layers underneath."
+    },
+    {
+     "text": "It prints colour photos best",
+     "correct": false,
+     "why": "Inkjets do that."
+    },
+    {
+     "text": "It needs no consumables",
+     "correct": false,
+     "why": "It needs ribbons and paper."
+    },
+    {
+     "text": "It is the quietest printer",
+     "correct": false,
+     "why": "Impact printers are noisy."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.1-1",
+   "objective": "4.1",
+   "stem": "Which hypervisor runs directly on the server hardware, without a host operating system underneath?",
+   "options": [
+    {
+     "text": "Type 1 (bare metal)",
+     "correct": true,
+     "why": "Type 1 hypervisors, such as VMware ESXi and Microsoft Hyper-V, run on the hardware itself."
+    },
+    {
+     "text": "Type 2 (hosted)",
+     "correct": false,
+     "why": "Type 2, such as VirtualBox, runs as an app on a normal operating system."
+    },
+    {
+     "text": "A container engine",
+     "correct": false,
+     "why": "Containers share the host's kernel; they aren't a hypervisor."
+    },
+    {
+     "text": "VDI",
+     "correct": false,
+     "why": "VDI is a way of delivering desktops, not a hypervisor type."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.1-2",
+   "objective": "4.1",
+   "stem": "A security analyst wants to open a suspicious attachment without risking their real computer. What is a good use of a virtual machine here?",
+   "options": [
+    {
+     "text": "As a sandbox that can be thrown away afterwards",
+     "correct": true,
+     "why": "A VM isolated from the network and reset after use keeps the host safe."
+    },
+    {
+     "text": "To make the attachment run faster",
+     "correct": false,
+     "why": "Speed isn't the point; isolation is."
+    },
+    {
+     "text": "To share the host's files with the attachment",
+     "correct": false,
+     "why": "Sharing host files would defeat the isolation."
+    },
+    {
+     "text": "To skip antivirus",
+     "correct": false,
+     "why": "A sandbox adds a layer of safety; it doesn't replace other checks."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.1-3",
+   "objective": "4.1",
+   "stem": "How do containers differ from virtual machines?",
+   "options": [
+    {
+     "text": "Containers share the host's operating system kernel, so they're lighter and start faster",
+     "correct": true,
+     "why": "Each VM runs a full guest OS; containers package only the app and what it needs."
+    },
+    {
+     "text": "Containers each run their own full operating system",
+     "correct": false,
+     "why": "That describes virtual machines."
+    },
+    {
+     "text": "Containers need a Type 1 hypervisor",
+     "correct": false,
+     "why": "Containers run on a container engine on the host OS."
+    },
+    {
+     "text": "Containers can't run on Linux",
+     "correct": false,
+     "why": "Linux is where containers are most common."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.2-1",
+   "objective": "4.2",
+   "stem": "A company rents virtual servers and installs and patches its own operating systems on them. Which cloud model is this?",
+   "options": [
+    {
+     "text": "Infrastructure as a service (IaaS)",
+     "correct": true,
+     "why": "The provider runs the hardware; the customer manages the OS and everything above it."
+    },
+    {
+     "text": "Software as a service (SaaS)",
+     "correct": false,
+     "why": "With SaaS the provider runs the whole application, such as webmail."
+    },
+    {
+     "text": "Platform as a service (PaaS)",
+     "correct": false,
+     "why": "PaaS hides the OS; the customer deploys only their code."
+    },
+    {
+     "text": "A private cloud",
+     "correct": false,
+     "why": "That's a deployment model (who owns it), not the service model asked about."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.2-2",
+   "objective": "4.2",
+   "stem": "An online shop's servers add capacity automatically during a sale and scale back afterwards. Which cloud characteristic is this?",
+   "options": [
+    {
+     "text": "Elasticity",
+     "correct": true,
+     "why": "Resources grow and shrink with demand."
+    },
+    {
+     "text": "Multitenancy",
+     "correct": false,
+     "why": "That's many customers sharing the same infrastructure."
+    },
+    {
+     "text": "File synchronization",
+     "correct": false,
+     "why": "That keeps files the same across devices."
+    },
+    {
+     "text": "A community cloud",
+     "correct": false,
+     "why": "That's a cloud shared by organisations with common needs."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.2-3",
+   "objective": "4.2",
+   "stem": "A company keeps sensitive records in its own data centre and runs its public website in a public cloud, linked together. Which model is this?",
+   "options": [
+    {
+     "text": "Hybrid cloud",
+     "correct": true,
+     "why": "Hybrid combines private and public clouds."
+    },
+    {
+     "text": "Community cloud",
+     "correct": false,
+     "why": "That's shared by several organisations with common concerns."
+    },
+    {
+     "text": "Public cloud only",
+     "correct": false,
+     "why": "Part of it runs in their own data centre."
+    },
+    {
+     "text": "SaaS",
+     "correct": false,
+     "why": "SaaS is a service model, not how the two are combined."
+    }
+   ]
+  },
+  {
+   "id": "ap-4.2-4",
+   "objective": "4.2",
+   "stem": "Why can moving large amounts of data out of a public cloud cost money even when storing it is cheap?",
+   "options": [
+    {
+     "text": "Providers meter egress, the data leaving their network",
+     "correct": true,
+     "why": "Metered utilisation often charges for data going out (egress) more than coming in (ingress)."
+    },
+    {
+     "text": "Data in the cloud is always encrypted twice",
+     "correct": false,
+     "why": "Encryption doesn't create transfer fees."
+    },
+    {
+     "text": "Cloud storage is read-only",
+     "correct": false,
+     "why": "It can be read and written."
+    },
+    {
+     "text": "Multitenancy blocks downloads",
+     "correct": false,
+     "why": "Sharing infrastructure doesn't stop downloads."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.1-1",
+   "objective": "5.1",
+   "stem": "A PC powers on, fans spin, the screen stays black and the motherboard's DRAM light stays lit. Which part do you check first?",
+   "options": [
+    {
+     "text": "The memory modules: reseat them",
+     "correct": true,
+     "why": "The board stopped at its memory check. A module that isn't fully seated is the usual cause."
+    },
+    {
+     "text": "The monitor cable",
+     "correct": false,
+     "why": "A lit DRAM light means the board itself stopped; a cable fault leaves every light off."
+    },
+    {
+     "text": "The hard drive",
+     "correct": false,
+     "why": "Start-up hasn't reached the boot drive yet."
+    },
+    {
+     "text": "The power supply",
+     "correct": false,
+     "why": "Fans and lights show it has power."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.1-2",
+   "objective": "5.1",
+   "stem": "A PC loses its date and time every time it's unplugged. What is the likely cause?",
+   "options": [
+    {
+     "text": "A flat CMOS battery on the motherboard",
+     "correct": true,
+     "why": "The coin cell keeps the clock and firmware settings while the PC is off."
+    },
+    {
+     "text": "A failing hard drive",
+     "correct": false,
+     "why": "Drives don't keep the system clock."
+    },
+    {
+     "text": "Too little RAM",
+     "correct": false,
+     "why": "RAM is cleared at power-off anyway; it doesn't hold the clock."
+    },
+    {
+     "text": "A loose monitor cable",
+     "correct": false,
+     "why": "That affects the picture only."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.1-3",
+   "objective": "5.1",
+   "stem": "A PC shuts down by itself after twenty minutes of heavy work, and the case feels hot. What should be checked first?",
+   "options": [
+    {
+     "text": "Cooling: dust in the heat sink, fans and airflow",
+     "correct": true,
+     "why": "Overheating makes the CPU protect itself by shutting down."
+    },
+    {
+     "text": "The keyboard",
+     "correct": false,
+     "why": "Unrelated to random shutdowns."
+    },
+    {
+     "text": "The DNS settings",
+     "correct": false,
+     "why": "Network settings don't turn a PC off."
+    },
+    {
+     "text": "The screen resolution",
+     "correct": false,
+     "why": "That doesn't cause shutdowns."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.1-4",
+   "objective": "5.1",
+   "stem": "A technician notices a burning smell from a PC and bulging tops on capacitors near the CPU. What should they do?",
+   "options": [
+    {
+     "text": "Power it off, unplug it and replace the failed part, usually the motherboard or the PSU",
+     "correct": true,
+     "why": "Swollen capacitors and burning smells mean a hardware failure that can get worse or start a fire."
+    },
+    {
+     "text": "Update the drivers",
+     "correct": false,
+     "why": "Software can't fix damaged components."
+    },
+    {
+     "text": "Keep it running to see if it settles",
+     "correct": false,
+     "why": "That risks more damage or a fire."
+    },
+    {
+     "text": "Add more RAM",
+     "correct": false,
+     "why": "RAM won't fix failed capacitors."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.2-1",
+   "objective": "5.2",
+   "stem": "A laptop shows 'Bootable device not found' after it was dropped, and the old hard drive makes clicking sounds. What is most likely?",
+   "options": [
+    {
+     "text": "The drive has failed mechanically",
+     "correct": true,
+     "why": "Clicking is a classic sign of a damaged read/write head."
+    },
+    {
+     "text": "The CMOS battery is flat",
+     "correct": false,
+     "why": "That loses the clock, not the drive."
+    },
+    {
+     "text": "The monitor cable is loose",
+     "correct": false,
+     "why": "The message appears on screen, so video works."
+    },
+    {
+     "text": "The RAM is the wrong speed",
+     "correct": false,
+     "why": "The board got past its memory checks."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.2-2",
+   "objective": "5.2",
+   "stem": "Windows warns that a drive's S.M.A.R.T. status shows it's likely to fail. What should be done first?",
+   "options": [
+    {
+     "text": "Back up the data straight away, then replace the drive",
+     "correct": true,
+     "why": "S.M.A.R.T. predicts failure; save the data while it can still be read."
+    },
+    {
+     "text": "Defragment the drive",
+     "correct": false,
+     "why": "Heavy reading and writing could finish off a failing drive."
+    },
+    {
+     "text": "Ignore it until it stops working",
+     "correct": false,
+     "why": "Then the data may be lost."
+    },
+    {
+     "text": "Reinstall Windows on it",
+     "correct": false,
+     "why": "Putting a fresh install on a failing drive wastes time and risks the data."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.2-3",
+   "objective": "5.2",
+   "stem": "A server's RAID 5 array shows as degraded with one drive marked failed. What does that mean?",
+   "options": [
+    {
+     "text": "It still works, but another failure would lose the array: replace the failed drive",
+     "correct": true,
+     "why": "RAID 5 survives one failure; it rebuilds onto the replacement."
+    },
+    {
+     "text": "All the data is already lost",
+     "correct": false,
+     "why": "RAID 5 tolerates a single failed drive."
+    },
+    {
+     "text": "It has turned into RAID 0",
+     "correct": false,
+     "why": "The level doesn't change; it's running without its protection."
+    },
+    {
+     "text": "The array is now faster",
+     "correct": false,
+     "why": "A degraded array is usually slower."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.3-1",
+   "objective": "5.3",
+   "stem": "A meeting room projector shows 'No signal' even though the laptop is on and connected by HDMI. What is the first thing to check?",
+   "options": [
+    {
+     "text": "That the projector is set to the right input source",
+     "correct": true,
+     "why": "Projectors and monitors with several inputs only show the one selected."
+    },
+    {
+     "text": "The projector's bulb",
+     "correct": false,
+     "why": "The 'No signal' message on screen shows the bulb is working."
+    },
+    {
+     "text": "The laptop's RAM",
+     "correct": false,
+     "why": "The laptop is running fine."
+    },
+    {
+     "text": "The Wi-Fi password",
+     "correct": false,
+     "why": "HDMI doesn't use Wi-Fi."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.3-2",
+   "objective": "5.3",
+   "stem": "A monitor that showed the same dashboard for months now has a faint ghost of it on every screen. What is this?",
+   "options": [
+    {
+     "text": "Burn-in",
+     "correct": true,
+     "why": "A static image left for a long time can leave a lasting ghost, especially on OLED."
+    },
+    {
+     "text": "Dead pixels",
+     "correct": false,
+     "why": "Dead pixels are single dots that stay black or one colour."
+    },
+    {
+     "text": "Wrong input source",
+     "correct": false,
+     "why": "That gives no picture at all."
+    },
+    {
+     "text": "A fuzzy image from a wrong resolution",
+     "correct": false,
+     "why": "That's blur, not a ghost of an old image."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.3-3",
+   "objective": "5.3",
+   "stem": "A monitor's picture looks blurry and text edges are soft, but the screen is clean and undamaged. What should be checked?",
+   "options": [
+    {
+     "text": "That the output is set to the monitor's native resolution",
+     "correct": true,
+     "why": "Any other resolution is scaled, which makes the image fuzzy."
+    },
+    {
+     "text": "The monitor's power cable",
+     "correct": false,
+     "why": "The monitor is on and showing a picture."
+    },
+    {
+     "text": "The keyboard layout",
+     "correct": false,
+     "why": "That doesn't affect the picture."
+    },
+    {
+     "text": "The CPU's thermal paste",
+     "correct": false,
+     "why": "Heat doesn't blur the image."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.4-1",
+   "objective": "5.4",
+   "stem": "A phone only charges if the cable is held at an angle. What is most likely?",
+   "options": [
+    {
+     "text": "A damaged or dirty charging port, or a faulty cable",
+     "correct": true,
+     "why": "Lint and bent contacts are common; try another cable and clean or repair the port."
+    },
+    {
+     "text": "Malware",
+     "correct": false,
+     "why": "Malware doesn't depend on the cable's angle."
+    },
+    {
+     "text": "A swollen battery",
+     "correct": false,
+     "why": "That shows as a bulging case and short runtime."
+    },
+    {
+     "text": "Touch calibration",
+     "correct": false,
+     "why": "That affects where taps land."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.4-2",
+   "objective": "5.4",
+   "stem": "A phone has suddenly started running hot, the battery drains fast and it shows pop-ups it didn't before. What should be suspected?",
+   "options": [
+    {
+     "text": "Malware or a rogue app",
+     "correct": true,
+     "why": "Unexpected pop-ups, heat and battery drain together point to something running in the background."
+    },
+    {
+     "text": "A cracked screen protector",
+     "correct": false,
+     "why": "That doesn't create pop-ups or drain the battery."
+    },
+    {
+     "text": "A weak Wi-Fi signal",
+     "correct": false,
+     "why": "That can drain a little battery but doesn't cause pop-ups."
+    },
+    {
+     "text": "A faulty stylus",
+     "correct": false,
+     "why": "The stylus doesn't run apps."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.4-3",
+   "objective": "5.4",
+   "stem": "Taps on a tablet register in the wrong place and the cursor drifts by itself. Which part is most likely at fault?",
+   "options": [
+    {
+     "text": "The digitizer (touch layer) or its calibration",
+     "correct": true,
+     "why": "The digitizer turns touches into positions; damage or bad calibration puts them in the wrong place."
+    },
+    {
+     "text": "The battery",
+     "correct": false,
+     "why": "Battery problems affect runtime and charging."
+    },
+    {
+     "text": "The SIM card",
+     "correct": false,
+     "why": "That's for the mobile network."
+    },
+    {
+     "text": "The camera",
+     "correct": false,
+     "why": "The camera isn't used for touch."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.5-1",
+   "objective": "5.5",
+   "stem": "Video calls on Wi-Fi keep breaking up although the internet speed test is fine. Which measurement best explains it?",
+   "options": [
+    {
+     "text": "Jitter: the delay varies a lot from packet to packet",
+     "correct": true,
+     "why": "Voice and video need steady timing; varying delay causes choppy audio and frozen video."
+    },
+    {
+     "text": "Download speed",
+     "correct": false,
+     "why": "The speed test is fine, so bandwidth isn't the problem."
+    },
+    {
+     "text": "The router's MAC address",
+     "correct": false,
+     "why": "That doesn't change call quality."
+    },
+    {
+     "text": "The DNS TTL",
+     "correct": false,
+     "why": "That's how long a DNS answer is cached."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.5-2",
+   "objective": "5.5",
+   "stem": "Wi-Fi drops every lunchtime in an office next to the staff kitchen. What is a likely cause?",
+   "options": [
+    {
+     "text": "Interference from a microwave oven on 2.4 GHz",
+     "correct": true,
+     "why": "Microwaves leak noise around 2.4 GHz; moving to 5 GHz usually helps."
+    },
+    {
+     "text": "An expired DHCP lease every day at noon",
+     "correct": false,
+     "why": "Leases renew quietly and wouldn't follow lunchtime."
+    },
+    {
+     "text": "A wrong subnet mask",
+     "correct": false,
+     "why": "That would fail all day, not at lunchtime."
+    },
+    {
+     "text": "A full hard drive",
+     "correct": false,
+     "why": "Unrelated to Wi-Fi."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.5-3",
+   "objective": "5.5",
+   "stem": "A switch log shows one port going up and down many times a minute. What is this called, and what's a common cause?",
+   "options": [
+    {
+     "text": "Port flapping, often from a bad cable or a failing network card",
+     "correct": true,
+     "why": "A link that keeps dropping and returning points at the physical connection first."
+    },
+    {
+     "text": "Jitter, from too many users",
+     "correct": false,
+     "why": "Jitter is varying delay, not a link going down and up."
+    },
+    {
+     "text": "APIPA, from a DHCP fault",
+     "correct": false,
+     "why": "APIPA is a PC giving itself an address."
+    },
+    {
+     "text": "Latency, from a long cable",
+     "correct": false,
+     "why": "A long cable adds a little delay; it doesn't make the link drop."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.5-4",
+   "objective": "5.5",
+   "stem": "A laptop connects to the office Wi-Fi but shows 'No internet', and its address is 169.254.x.x. Where should you look?",
+   "options": [
+    {
+     "text": "At DHCP: the laptop never got an address from the server",
+     "correct": true,
+     "why": "A 169.254 address is self-assigned when DHCP doesn't answer, so it has limited connectivity."
+    },
+    {
+     "text": "At the website being visited",
+     "correct": false,
+     "why": "The laptop can't reach anything beyond its own link."
+    },
+    {
+     "text": "At the laptop's screen brightness",
+     "correct": false,
+     "why": "Brightness has nothing to do with network addresses."
+    },
+    {
+     "text": "At the printer",
+     "correct": false,
+     "why": "Unrelated to the laptop's address."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.6-1",
+   "objective": "5.6",
+   "stem": "Every page from a laser printer has the same vertical black line in the same place. What is most likely?",
+   "options": [
+    {
+     "text": "A scratch or debris on the imaging drum",
+     "correct": true,
+     "why": "A mark on the drum repeats on every page in the same place."
+    },
+    {
+     "text": "The wrong printer driver",
+     "correct": false,
+     "why": "That gives garbled output, not a clean repeating line."
+    },
+    {
+     "text": "Low ink",
+     "correct": false,
+     "why": "Lasers use toner, and low toner gives faded pages."
+    },
+    {
+     "text": "A frozen print queue",
+     "correct": false,
+     "why": "Then nothing would print at all."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.6-2",
+   "objective": "5.6",
+   "stem": "Nothing prints and several jobs say 'Printing' in the queue for an hour. What is a usual fix?",
+   "options": [
+    {
+     "text": "Clear the queue and restart the print spooler service",
+     "correct": true,
+     "why": "A stuck job can block the queue; restarting the spooler clears it."
+    },
+    {
+     "text": "Replace the fuser",
+     "correct": false,
+     "why": "The printer hasn't received the job yet."
+    },
+    {
+     "text": "Change the paper type",
+     "correct": false,
+     "why": "Paper isn't the issue when nothing reaches the printer."
+    },
+    {
+     "text": "Reinstall the operating system",
+     "correct": false,
+     "why": "Far too drastic for a stuck queue."
+    }
+   ]
+  },
+  {
+   "id": "ap-5.6-3",
+   "objective": "5.6",
+   "stem": "Toner on a laser printer's pages smudges off when touched. Which part is likely failing?",
+   "options": [
+    {
+     "text": "The fuser",
+     "correct": true,
+     "why": "The fuser heats and presses the toner so it bonds to the paper."
+    },
+    {
+     "text": "The paper tray sensor",
+     "correct": false,
+     "why": "That detects trays and paper, not toner bonding."
+    },
+    {
+     "text": "The network card",
+     "correct": false,
+     "why": "The job printed, so the connection works."
+    },
+    {
+     "text": "The ribbon",
+     "correct": false,
+     "why": "Laser printers don't use ribbons."
+    }
+   ]
+  }
+ ]
+}

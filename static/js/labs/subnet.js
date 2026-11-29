@@ -66,6 +66,9 @@ export function parseCidr(s) {
   return /^\d{1,2}$/.test(pre) && p >= 0 && p <= 32 ? { addr, prefix: p } : null;
 }
 
+// The classes as bands across the first number of an address (0 to 255), for the ruler under the badges. Pure, tested.
+export const CLASS_BANDS = [["A", 0, 127], ["B", 128, 191], ["C", 192, 223], ["D", 224, 239], ["E", 240, 255]];
+export const classMarker = addr => ((addr >>> 24) + 0.5) / 256 * 100;
 // Classful addressing: retired in 1993 but still on the exam.
 export function ipClass(addr) {
   const a = addr >>> 24;
@@ -191,6 +194,7 @@ export function mountCalc(el, { ip = "192.168.10.77", prefix = 26, onChange = ()
     <div class="sc-read" id="sc-read"></div>
     <p class="sc-msg" id="sc-msg" role="status"></p>
     <div class="sc-badges" id="sc-badges"></div>
+    <div class="sc-classes" aria-hidden="true"><div class="sc-cl-bar">${CLASS_BANDS.map(([c, f, t]) => `<span class="sc-cl" data-cl="${c}" style="flex:${t - f + 1}"><b>${c}</b><i>${f}–${t}</i></span>`).join("")}<span class="sc-cl-mark" id="sc-cl-mark"></span></div><small class="sc-cl-key">${CLASS_BANDS.map(([c, f, t]) => `${c} ${f}–${t}`).join(" · ")}</small><small>Class by the first number of the address. Classes were retired in 1993, but exams still ask.</small></div>
     <p class="sc-note" id="sc-note"></p>
     <div class="sc-net" id="sc-net"></div>
     <p class="sc-cap" id="sc-netcap"></p>
@@ -231,6 +235,8 @@ export function mountCalc(el, { ip = "192.168.10.77", prefix = 26, onChange = ()
     if (document.activeElement !== $("sc-mask")) $("sc-mask").value = i.mask;
     const role = pre >= 31 ? "host" : addr === i.networkInt ? "network" : addr === i.broadcastInt ? "broadcast" : "host";
 
+    $("sc-cl-mark").style.left = classMarker(addr) + "%";
+    el.querySelectorAll(".sc-cl").forEach(b => b.classList.toggle("on", b.dataset.cl === cls.cls));
     $("sc-badges").innerHTML = [
       `<span class="sc-badge cls">Class ${cls.cls}</span>`,
       `<span class="sc-badge k-${kind.kind}">${esc(kind.label)}</span>`,
