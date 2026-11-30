@@ -76,7 +76,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   function renderBrief() {
     const how = mode === "walk" ? "Walk the corridor with ← and →." : "Tap a door to open or lock it.";
     $("co-brief").innerHTML = `<div class="eyebrow">Host ${hi + 1} of ${hosts.length}</div><h2>${esc(host().name)}</h2>
-      <p>${esc(host().brief)}</p><p class="muted co-hint">${how} Open only the doors this host needs for its job and lock the rest — every open port is a way in.</p><div id="co-help"></div>`;
+      <p>${esc(host().brief)}</p><p class="muted co-hint">${how} Open only the doors this host needs for its job and lock the rest: every open port is a way in.</p><div id="co-help"></div>`;
     drawHostHelp();
   }
   const hostHelps = {};

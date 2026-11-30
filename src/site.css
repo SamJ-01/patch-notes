@@ -6573,7 +6573,7 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 @media (max-width: 700px) { .shr-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .shr-stack li { transition: none; } }
 .sc-cl-key { display: none !important; font-family: var(--font-mono); }
-@media (max-width: 560px) { .sc-cl i { display: none; } .sc-cl-key { display: block !important; } }
+@media (max-width: 900px) { .sc-cl i { display: none; } .sc-cl-key { display: block !important; } }  /* the D and E bands are too narrow for their ranges below ~950 px (box check, 30 Nov) */
 
 /* Recon scan sweep (static/js/labs/nettools.js sweepPlan): the /24 as 256 cells; a beam sweeps them, live hosts light up. */
 .scan-map { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-bg); }
