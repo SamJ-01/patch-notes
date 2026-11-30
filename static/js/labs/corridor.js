@@ -1,3 +1,4 @@
+import { newHelp, useHelp, helpHtml } from "./hints.js";
 // The Port Corridor: every open port is an unlocked door into a machine. Open only the ones a host's job needs
 // and lock the rest — ports-as-doors makes the common list stick. Two views of the same corridor: a first-person
 // 3D "Walk" and a flat "Overview". gradeHost()/hostOrder() are pure (tested in tests/labs.test.mjs).
@@ -17,6 +18,12 @@ const ICON = {
 const icon = (k, cls = "pc-ic") => `<svg class="${cls}" viewBox="-14 -14 28 28" aria-hidden="true"><g class="pc-gl">${ICON[k] || ICON.block}</g></svg>`;
 
 // Pure: judge the learner's open/closed choices for one host against the ports its job needs.
+// Help for a host: think about its jobs, then which services those are, then exactly which doors. Pure; tested.
+export const hostLevels = (host, doors) => [
+  { label: "Hint", run: () => "Read the host's description and list its jobs. Each job is one service, and each service listens on one door." },
+  { label: "Which services?", run: () => esc(host.note) },
+  { label: "Show me the answer", run: () => `<b>Open:</b> ${host.open.map(p => `${p} (${esc(doors.find(d => d.port === p)?.name || "?")})`).join(", ")}. Lock every other door.` },
+];
 export function gradeHost(host, doors, state) {
   const open = new Set(state);
   const need = new Set(host.open);
@@ -69,7 +76,15 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   function renderBrief() {
     const how = mode === "walk" ? "Walk the corridor with ← and →." : "Tap a door to open or lock it.";
     $("co-brief").innerHTML = `<div class="eyebrow">Host ${hi + 1} of ${hosts.length}</div><h2>${esc(host().name)}</h2>
-      <p>${esc(host().brief)}</p><p class="muted co-hint">${how} Open only the doors this host needs for its job and lock the rest — every open port is a way in.</p>`;
+      <p>${esc(host().brief)}</p><p class="muted co-hint">${how} Open only the doors this host needs for its job and lock the rest — every open port is a way in.</p><div id="co-help"></div>`;
+    drawHostHelp();
+  }
+  const hostHelps = {};
+  function drawHostHelp() {
+    const box = $("co-help"); if (!box) return;
+    const help = (hostHelps[host().id] ||= newHelp()), levels = hostLevels(host(), lab.doors);
+    box.innerHTML = done.has(host().id) ? "" : helpHtml(help, levels, "data-qh");
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawHostHelp(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
   }
   function refresh() { if (mode === "walk") { updateHall(); renderFocus(); } else updateGrid(); }
   function toggleDoor(port) {

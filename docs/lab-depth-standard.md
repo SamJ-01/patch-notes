@@ -8,7 +8,7 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
 2. **Every action has three layers of help**, each one step further than the last:
    - a **hint** that nudges (what to think about, not the answer);
    - a **"show me"** that points at the exact place or fills in the exact command (`walk` in console labs, `where` in
-     evidence labs, Patch's "Rule one out");
+     evidence labs, the question's own "Stuck?" steps);
    - a **why** after it's done, so the reason sticks, not just the result.
 3. **A guided route.** Someone who just wants to follow along can step through every objective, with every step filled in
    and explained, and still learn the reason for each one. Doing it yourself is always allowed and always moves it on.
@@ -38,7 +38,50 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
   out-of-scope target; `explain()` reads what a timeout or refusal tells you; nslookup, dig and host all count as a lookup).
   The strip is now shared: `static/js/labs/guide.js` (Linux and network tools labs).
 - Done: `permissions` (19 Nov). Existing Linux and network console labs meet the standard, with three-step hints.
-- First pass: Windows CMD path (`win-*`, 12 stops) and PowerShell path (17 stops, including a direct CMD-versus-PowerShell comparison). The PowerShell simulator is deliberately limited and labelled as a simulation; its hints and outputs need a full lab-depth and browser review before calling it complete.
+- Done (30 Nov): the PowerShell path (17 stops, `win-ps-*` and `win-compare`). `powershell.js` imitates Windows PowerShell 5.1
+  on Windows 11: real output layouts (Get-ChildItem's Mode/LastWriteTime/Length table with CR LF sizes, Select-String's
+  file:line:text, Get-Process's table, Get-WinEvent grouped by provider, list-format Get-NetFirewallProfile), the real error
+  layout (message, At line:1, tildes, CategoryInfo, FullyQualifiedErrorId), parameter prefixes (ambiguous ones refused, as
+  in PowerShell), positional binding (Select-String's first word is the pattern), case-insensitive paths, mkdir/md, an object
+  pipeline for Where-Object (block and short forms), and "[Simulator: ...]" for real commands it lacks. `explain` tips:
+  Linux commands, native Windows programs, a space for the hyphen, a misspelt cmdlet, Linux options, ambiguous prefixes, a
+  file in another folder, and `>` for `-gt` (which writes a file, as it really does). Every stop has a why-first intro and a
+  `found` line. Tests: powershell.test (walks, layouts, errors, binding, tips).
+- Done (30 Nov): `three-ways-to-root` (privesc.js): bash's own "command not found" (with a tip for Windows commands and capitals),
+  "[Simulator: ...]" for real commands it lacks, tips for `sudo -l dev` without -U and for chmod modes that leave others w,
+  arrow-key history, the hint opening at the command's shape after two mistakes, and a `hint` and `found` line per objective
+  (the found lines checked against the shell's output). In `DEEP_LABS`.
+- Done (30 Nov): `talk-to-the-api` (api.js): each objective has a `route` of moves (requests, or a fix to switch on) and pure
+  `nextMove` reads the history so "Fill in the next step" walks any objective from wherever the learner is (a 401 or 405 never
+  counts, and it never dead-ends); three hint levels (nudge, `look`, fill); pure `tipFor` explains a response that didn't
+  move you on (no token, a path outside /api/v1/, the wrong method, a fix switched on too early, valid JSON when it should break);
+  two such sends open the hint. Tests in api.test (the whole lab finished from its routes).
+- Done (30 Nov): `sqli-shop` (sqli.js): each objective has a `route` (the ORDER BY count-down before the UNION, the
+  information_schema lookups before the dump, ticking the fix before the last attack) and pure `nextMove`, so "Fill in the
+  next step" fills the form from wherever the learner is (they press the button); three hint levels (`nudge`, `look`, fill);
+  pure `taskTip` for a request on the wrong form, an attack before the fix, or the fix left ticked too early; "What just
+  happened" now explains -- without its space (MySQL's real error 1064); two misses open the hint. Tests in sqli.test.
+- Done (30 Nov): bits, mitm, synflood, peel, attackpath, finding and pcpower. The shared ladder (`hints.js`
+  `hintLadder(root, redraw, act)`) offers "Do this step for me" once the answer shows; each lab's `act` sets its own controls
+  for that objective from a pure plan and leaves the deciding press to the learner, focused and outlined: pcpower `plan`
+  (one part out), bits `planByte` (every switch but the last), synflood and attackpath `PLAN`, mitm `planActs` (the set-up
+  from whatever state the caches are in), peel `nextOp` (one layer per press) and `RIGHT_ACTIONS`, finding `TASK_FIELDS`,
+  `nearlyOrdered`, `replyIndex`. tests/guided.test runs every plan plus that press through the lab's own rules.
+- Done (30 Nov): the network builder's free goals. Every step `nextStep` names now carries a `move` (add, cable, PC settings,
+  IOS lines, ping, DHCP), and "Do the next step for me" in each goal's hint runs it with pure `applyMove` through the
+  builder's own actions, typing real IOS into the device's command line from whatever mode it's in (shown, and undoable).
+  Tested: each goal reached from an empty canvas, and all five in a row on one network, never repeating a move that
+  changed nothing. On the way: the route hint now gives each PC an address in its own VLAN's network (it gave every PC the
+  first VLAN's), and the route goal reads the ping's own "Routed" result, so a ping typed on any command line counts.
+- Every lab with objectives now has a guided route.
+- Done (30 Nov): the Linux tool stops (`tool-*`), held by `LabDepth` alongside the PowerShell stops (`DEEP_PREFIXES`).
+- Done (30 Nov): the CMD stops (13 `win-*`). `cmd.js` imitates cmd.exe on Windows 11: the real `dir` layout (volume header,
+  <DIR>, sizes with CR LF line ends, File(s)/Dir(s) totals) and `dir /b`, the real `ipconfig`, `whoami` as pc-04\analyst,
+  `ver`, cmd's own error wording (Linux commands get the real "not recognized" plus a tip), case-insensitive paths, `cd..`
+  and `cd \`, mkdir making folders on the way, the overwrite prompts of copy and move and del's prompt on a folder (as
+  Simulator notes; nothing changes), and "[Simulator: ...]" for real commands it lacks. Tips: Linux commands, PowerShell
+  cmdlets typed into CMD, misspellings, findstr's order, unquoted names with spaces, a file in another folder, cd into a file,
+  each command's missing arguments. Tests: cmd.test, including that every "What that showed" line agrees with the real output.
 - Question labs (56 labs, 294 steps): wrong-answer notes on every multiple-choice question in every lab (19 Nov; the 10 exam-route labs first, 41
   questions, then the other 46, 209 questions; `WrongAnswerNotes` requires them everywhere).
 - Interactive labs (reviewed 19 Nov, one by one):

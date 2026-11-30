@@ -103,9 +103,45 @@ export function judge(history) {
   };
 }
 
+// The guided route (30 Nov, the lab depth standard): each objective's `route` is a list of moves, a request
+// { method, path, body?, fixed? } or a fix to switch on { fix }. The next move is the first one not done yet, reading the
+// history in order (a request marked fixed only counts once both fixes are on), so "Fill in the next step" can walk any
+// objective from wherever the learner is. null when the route is done.
+const samePath = (a, b) => String(a || "").trim().split("?")[0].replace(/\/+$/, "") === b;
+export function nextMove(task, history, state) {
+  let at = -1;
+  for (const step of task.route || []) {
+    if (step.fix) { if (!state.fixes[step.fix]) return step; continue; }
+    const i = history.findIndex((h, k) => k > at && h.res.status !== 401 && h.res.status !== 405 && String(h.req.method).toUpperCase() === step.method && samePath(h.req.path, step.path)
+      && (step.body === undefined || h.req.method.toUpperCase() !== "PATCH" || (jsonMistake(step.body) ? !!jsonMistake(h.req.body) : !jsonMistake(h.req.body) && sameKeys(h.req.body, step.body)))
+      && (!step.fixed || (h.fixes.owner && h.fixes.fields)));
+    if (i < 0) return step;
+    at = i;
+  }
+  return null;
+}
+const sameKeys = (a, b) => { try { return Object.keys(JSON.parse(a)).sort().join() === Object.keys(JSON.parse(b)).sort().join(); } catch { return false; } };
+
+// Why this response didn't move the current objective on, in plain words, or null when it did (or nothing's wrong).
+export function tipFor(task, req, res, fixes) {
+  const m = String(req.method).toUpperCase(), path = String(req.path || "");
+  if (res.status === 401) return "The server didn't get your token, so it doesn't know who you are. Tick \"Send my token\" and send it again.";
+  if (res.status === 404 && !path.startsWith("/api/v1/")) return "Every path here starts with /api/v1/. Pick one from \"What this API offers\" to get it right.";
+  if (res.status === 405) return `That path doesn't take ${m}. "What this API offers" shows which method each path uses.`;
+  if (!task) return null;
+  if (task.id === "json" && m === "PATCH" && res.status === 200) return "That JSON was valid, so the change went through. To see the error, break it: 'single quotes', or a comma before the }.";
+  if (task.id === "bola" && res.status === 404 && fixes.owner) return "The owner check is on, so the server hides the order. Turn it off to see the flaw first; you'll fix it at the end.";
+  if (task.id === "mass" && samePath(path, "/api/v1/admin/users") && res.status === 403) return "You're still a customer. First PATCH /api/v1/me with \"role\": \"admin\" in the body, then ask again.";
+  if (task.id === "mass" && m === "PATCH" && res.status === 400 && res.body.error === "invalid_field") return "The field allow-list is on, so role is refused. Turn it off to see the flaw first.";
+  if (task.id === "mass" && m === "PATCH" && res.status === 200 && res.body.role !== "admin") return "That changed your name, but your role is still customer. Add \"role\": \"admin\" to the JSON.";
+  if (task.id === "fix" && /\/orders\/5002$/.test(path) && res.status === 200) return "Order 5002 still came back: the owner check is off. Turn on \"Check who owns the order\" and send it again.";
+  if (task.id === "fix" && m === "PATCH" && res.status === 200 && /role/.test(req.body || "")) return "The role change still worked: the field allow-list is off. Turn on \"Only accept name and email\" and send it again.";
+  return null;
+}
+
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
   const done = new Set(solved), history = [];
-  let s = start(), busy = false, finished = lab.tasks.every(t => done.has(t.id)), hintFor = null;
+  let s = start(), busy = false, finished = lab.tasks.every(t => done.has(t.id)), hint = { id: null, level: 0 }, misses = 0;
   root.innerHTML = `<div class="api-lab">
     <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Experiment · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
@@ -146,12 +182,23 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   const showBody = () => { const on = ["PATCH", "POST"].includes($("#api-m").value); $("#api-b").hidden = $("#api-b-l").hidden = !on; };
 
   const drawFixes = () => root.querySelectorAll(".api-fix").forEach(b => { const on = s.fixes[b.dataset.fix]; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on); b.querySelector("em").textContent = on ? "On" : "Off"; });
+  // Three steps, one more per press: the idea, then the request to send, then "Fill in the next step", which can be
+  // pressed again for each move on the objective's route (some need two requests, or the fixes switched on).
+  // Never a dead end: if the route looks finished but the objective isn't, offer its last request again.
+  const moveFor = t => nextMove(t, history, s) || [...t.route].reverse().find(m => !m.fix) || null;
+  const hintBox = t => {
+    const lv = hint.id === t.id ? hint.level : 0, move = moveFor(t);
+    const fillLabel = !move ? "" : move.fix ? `Turn on "${move.fix === "owner" ? "Check who owns the order" : "Only accept name and email"}" for me` : (t.route.length > 1 ? "Fill in the next step for me" : "Fill it in for me");
+    return `<div class="api-hint" aria-live="polite">${lv >= 1 ? `<p><b>Hint:</b> ${esc(t.nudge)}</p>` : ""}${lv >= 2 ? `<p><b>More help:</b> ${esc(t.look)}</p>` : ""}${
+      lv < 2 ? `<button type="button" class="link-btn" data-hint="${t.id}">${lv ? "More help" : "Hint"}</button>` : move ? `<button type="button" class="link-btn" data-fill="${t.id}">${esc(fillLabel)}</button>` : ""}</div>`;
+  };
   const drawTasks = () => {
     const got = judge(history);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
     const now = lab.tasks.find(t => !done.has(t.id));
-    $("#api-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === now ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>`
-      : t === now ? `<div class="api-hint">${hintFor === t.id ? `<p>${esc(t.nudge)}</p><button type="button" class="link-btn" data-fill="${t.id}">Fill it in for me</button>` : `<button type="button" class="link-btn" data-hint="${t.id}">Hint</button>`}</div>` : ""}</li>`).join("");
+    if (hint.id && hint.id !== now?.id) hint = { id: null, level: 0 };
+    $("#api-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === now ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${t.found ? `<b>What that showed:</b> ${esc(t.found)} ` : ""}${esc(t.why)}</span>`
+      : t === now ? hintBox(t) : ""}</li>`).join("");
     $("#api-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Change an ID, add a field. That's how most API breaches start.", 5000); }
   };
@@ -184,7 +231,13 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     await chip("api-back", r.res.status < 300 ? "ok" : "err", String(r.res.status));
     if (!root.isConnected) return;
     drawRes(r.res);
+    const before = done.size, task = lab.tasks.find(t => !done.has(t.id));
     busy = false; $("#api-send").disabled = false; drawTasks();
+    const tip = done.size > before ? null : tipFor(task, req, r.res, s.fixes);
+    if (tip) $("#api-res").insertAdjacentHTML("beforeend", `<p class="api-tip" role="note"><b>Tip:</b> ${esc(tip)}</p>`);
+    // Two sends in a row that don't move you on open the hint at "More help" by themselves.
+    misses = done.size > before ? 0 : misses + (tip || r.res.status >= 400 ? 1 : 0);
+    if (misses >= 2 && task && !done.has(task.id) && (hint.id !== task.id || hint.level < 2)) { hint = { id: task.id, level: 2 }; drawTasks(); }
   }
 
   $("#api-m").addEventListener("change", showBody);
@@ -193,13 +246,15 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const d = e.target.closest(".api-doc");
     if (d) { $("#api-m").value = d.dataset.m; $("#api-p").value = d.dataset.p; showBody(); $("#api-p").focus(); return; }
     const f = e.target.closest(".api-fix");
-    if (f) { s = { ...s, fixes: { ...s.fixes, [f.dataset.fix]: !s.fixes[f.dataset.fix] } }; drawFixes(); return; }
+    if (f) { s = { ...s, fixes: { ...s.fixes, [f.dataset.fix]: !s.fixes[f.dataset.fix] } }; drawFixes(); drawTasks(); return; }
     const h = e.target.closest("[data-hint]");
-    if (h) { hintFor = h.dataset.hint; drawTasks(); root.querySelector(`[data-fill="${hintFor}"]`)?.focus(); return; }
+    if (h) { hint = { id: h.dataset.hint, level: hint.id === h.dataset.hint ? hint.level + 1 : 1 }; drawTasks(); root.querySelector("#api-tasks .api-hint button")?.focus(); return; }
     const fill = e.target.closest("[data-fill]");
     if (fill) {
-      const t = lab.tasks.find(x => x.id === fill.dataset.fill);
-      $("#api-m").value = t.fill.method; $("#api-p").value = t.fill.path; if (t.fill.body !== undefined) $("#api-b").value = t.fill.body;
+      const t = lab.tasks.find(x => x.id === fill.dataset.fill), move = moveFor(t);
+      if (!move) return;
+      if (move.fix) { s = { ...s, fixes: { ...s.fixes, [move.fix]: true } }; drawFixes(); drawTasks(); root.querySelector("#api-tasks .api-hint button")?.focus(); return; }
+      $("#api-m").value = move.method; $("#api-p").value = move.path; if (move.body !== undefined) $("#api-b").value = move.body;
       $("#api-a").checked = true; showBody(); $("#api-send").focus();
     }
   });

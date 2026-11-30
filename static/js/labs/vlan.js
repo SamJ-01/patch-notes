@@ -60,6 +60,8 @@ const RESERVED = { 1002: "fddi-default", 1003: "token-ring-default", 1004: "fddi
 // ---------- command grammar. Each node: help text, whether the command may end here, and what can follow.
 // Special children: $vlan (one VLAN id), $vlans (a list), $word, $port (one or two words), $rest (anything).
 const N = (help, kids = {}, end = true) => ({ help, kids, end });
+// /24 -> 255.255.255.0 (for "network 192.168.10.0 /24" in a DHCP pool).
+const prefixMask = p => (p >= 0 && p <= 32 ? [24, 16, 8, 0].map(b => Math.floor((p === 0 ? 0 : (2 ** 32 - 2 ** (32 - p))) / 2 ** b) % 256).join(".") : "");
 // Real show commands this lab doesn't model. They're in the grammar so IOS abbreviations resolve (and stay ambiguous)
 // as on a real device, and the learner hears "not modelled here" instead of a caret that suggests they typed it wrong.
 const UNMODELLED_SHOW = { arp: "ARP table", cdp: "CDP information", clock: "Display the system clock", flash: "display information about flash: file system",
@@ -110,7 +112,7 @@ const GRAMMAR = {
   },
 };
 GRAMMAR.range = GRAMMAR.if;
-const PROMPT = { user: ">", priv: "#", config: "(config)#", vlan: "(config-vlan)#", if: "(config-if)#", range: "(config-if-range)#", subif: "(config-subif)#", nacl: "(config-ext-nacl)#" };
+const PROMPT = { user: ">", priv: "#", config: "(config)#", vlan: "(config-vlan)#", if: "(config-if)#", range: "(config-if-range)#", subif: "(config-subif)#", nacl: "(config-ext-nacl)#", dhcp: "(dhcp-config)#" };
 
 // ---------- the router: a Cisco 2911 (GigabitEthernet0/0-0/2) running IOS 15
 // "g0/0", "gi0/0.10", "GigabitEthernet0/0.10": { port: "G0/0", sub: 10 | null }, or null.
@@ -125,7 +127,8 @@ const RSHOW = priv => N("Show running system information", {
   ...unmodelledShow({ interfaces: "Interface status and configuration", protocols: "Active network routing protocols" }),
   "access-lists": N("List access lists"),
   history: N("Display the session command history"),
-  ip: N("IP information", { interface: N("IP interface status and configuration", { brief: N("Brief summary of IP status and configuration") }), route: N("IP routing table") }, false),
+  ip: N("IP information", { interface: N("IP interface status and configuration", { brief: N("Brief summary of IP status and configuration") }), route: N("IP routing table"),
+    dhcp: N("Show items in the DHCP database", { binding: N("DHCP address bindings"), pool: N("DHCP pools information") }, false) }, false),
   ...(priv ? { "running-config": N("Current operating configuration", { interface: N("Show interface configuration", { $rport: N("Interface name") }, false) }), "startup-config": N("Contents of startup configuration") } : {}),
 }, false);
 const R_IP_IF = (no) => N("Interface Internet Protocol config commands", {
@@ -149,8 +152,13 @@ const RGRAMMAR = {
     ip: N("Global IP configuration subcommands", {
       "access-list": N("Named access-list", { extended: N("Extended Access List", { $word: N("Access-list name") }, false), standard: N("Standard Access List", { $word: N("Access-list name") }, false) }, false),
       routing: N("Enable IP routing"),
+      dhcp: N("Configure DHCP server and relay parameters", {
+        pool: N("Configure DHCP address pools", { $word: N("Pool name") }, false),
+        "excluded-address": N("Prevent DHCP from assigning certain addresses", { $ip: N("Low IP address", { $ip: N("High IP address") }) }, false),
+      }, false),
     }, false),
-    no: N("Negate a command or set its defaults", { ip: N("Global IP configuration subcommands", { "access-list": N("Named access-list", { extended: N("Extended Access List", { $word: N("Access-list name") }, false) }, false) }, false) }, false),
+    no: N("Negate a command or set its defaults", { ip: N("Global IP configuration subcommands", { "access-list": N("Named access-list", { extended: N("Extended Access List", { $word: N("Access-list name") }, false) }, false),
+      dhcp: N("Configure DHCP server and relay parameters", { pool: N("Configure DHCP address pools", { $word: N("Pool name") }, false), "excluded-address": N("Prevent DHCP from assigning certain addresses", { $ip: N("Low IP address", { $ip: N("High IP address") }) }, false) }, false) }, false) }, false),
   },
   if: R_IF, subif: R_IF,
   nacl: {
@@ -159,6 +167,14 @@ const RGRAMMAR = {
     permit: N("Specify packets to forward", { $rest: N("Protocol, source and destination, e.g. ip any any") }, false),
     remark: N("Access list entry comment", { $rest: N("Comment up to 100 characters") }, false),
     no: N("Negate a command or set its defaults", { $rest: N("Sequence number or entry to remove") }, false),
+  },
+  dhcp: {
+    ...COMMON,
+    network: N("Network number and mask", { $rest: N("A.B.C.D A.B.C.D, or A.B.C.D /nn") }, false),
+    "default-router": N("Default routers", { $rest: N("Router's IP address") }, false),
+    "dns-server": N("DNS servers", { $rest: N("Server's IP address") }, false),
+    "domain-name": N("Domain name", { $word: N("Domain name") }, false),
+    lease: N("Address lease time", { $rest: N("<0-365> days, or infinite") }, false),
   },
 };
 // An ACL address: "any", "host A.B.C.D" or "A.B.C.D wildcard". Returns { spec, used } or null.
@@ -244,6 +260,7 @@ export function fromLab(lab) {
 // Command lines for every device in a topology: IOS on switches, the Windows prompt on PCs. Commands change the
 // topology in place, so a diagram drawn from it stays in step. `ran` and `pings` record what was done.
 export function createCli(topo) {
+  topo.acls ||= {};  // the network builder's networks have no ACL table until one is made; show run on a router needs it
   const cli = {}, ran = [], pings = [];
   const st = id => (cli[id] ||= { mode: "user", ctx: [], history: [], recipe: [] });
   const sw = id => topo.devices[id];
@@ -499,7 +516,17 @@ export function createCli(topo) {
   // ---------- the router. Interfaces and subinterfaces live in the topology (so the data plane sees them); this
   // keeps what IOS remembers that the model doesn't need: subinterfaces before they have a VLAN, addresses on them.
   const rs = {};  // id -> { ifs: { "G0/0": { ip, mask, aclIn, subs: { 10: { tag, native, ip, mask, aclIn, shutdown } } } } }
-  const rt = id => (rs[id] ||= { ifs: Object.fromEntries(M.ROUTER_PORTS.map(p => [p, { subs: {} }])) });
+  // Start from what the router already has (the network builder's forms and saved networks set addresses directly),
+  // so the first command typed doesn't wipe them. A subinterface's number is its VLAN tag.
+  const rt = id => (rs[id] ||= { ifs: Object.fromEntries(M.ROUTER_PORTS.map(p => {
+    const x = { subs: {} };
+    for (const s of topo.devices[id]?.ports?.[p]?.subs || []) {
+      if (s.tag == null && s.sub == null) Object.assign(x, { ip: s.ip, mask: s.mask, ...(s.aclIn ? { aclIn: s.aclIn } : {}) });
+      else x.subs[s.sub ?? s.tag] = { tag: s.tag, ip: s.ip, mask: s.mask, shutdown: false, ...(s.aclIn ? { aclIn: s.aclIn } : {}) };
+    }
+    return [p, x];
+  })) });
+  const D = id => (topo.devices[id].dhcp ||= M.makeDhcp());
   // Rebuild a router's model ports from what's configured: the physical address (untagged), then each
   // subinterface that has a VLAN (a native one sends untagged frames).
   function sync(r) {
@@ -551,8 +578,41 @@ export function createCli(topo) {
   function showAcls() {
     return Object.entries(topo.acls).map(([name, list]) => [`Extended IP access list ${name}`, ...list.map(e => `    ${e.seq} ${aclLine(e)}${e.matches ? ` (${e.matches} matches)` : ""}`)].join("\n")).join("\n");
   }
+  // DHCP (29 Nov). A PC's made-up MAC (it has none in the model): 0050.56 then two bytes from its name, as IOS shows it.
+  const macOf = id => { const n = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return `0050.56${((n >>> 16) & 255).toString(16).padStart(2, "0")}.${(n & 65535).toString(16).padStart(4, "0")}`; };
+  const ifFor = (r, ip) => addressed(r).find(a => M.sameNet(a.ip, ip, a.mask))?.name || "Unknown";
+  function showDhcpBinding(r) {
+    const head = ["Bindings from all pools not associated with VRF:", "IP address      Client-ID/              Lease expiration        Type       State      Interface", "                Hardware address/", "                User name"];
+    const rows = Object.entries(D(r).bindings).sort((a, b) => M.ipNum(a[0]) - M.ipNum(b[0]))
+      .map(([ip, pc]) => `${ip.padEnd(16)}01${macOf(pc)}`.padEnd(40) + "Dec 01 2026 09:00 AM    Automatic  Active     " + ifFor(r, ip));
+    return [...head, ...rows].join("\n");
+  }
+  function showDhcpPool(r) {
+    const pools = Object.entries(D(r).pools);
+    if (!pools.length) return "";
+    return pools.map(([name, p]) => {
+      const pre = M.prefixOf(p.mask), size = p.network && pre != null ? 2 ** (32 - pre) - 2 : 0;
+      const leased = Object.keys(D(r).bindings).filter(ip => p.network && M.sameNet(ip, p.network, p.mask)).length;
+      const net = p.network && pre != null ? M.network(p.network, p.mask).split("/")[0] : "";
+      const first = net ? M.ipNum(net) + 1 : 0, last = net ? M.ipNum(net) + size : 0, ip = n => [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join(".");
+      return [`\nPool ${name} :`, " Utilization mark (high/low)    : 100 / 0", " Subnet size (first/next)       : 0 / 0 ", ` Total addresses                : ${size}`, ` Leased addresses               : ${leased}`, " Pending event                  : none",
+        ...(net ? [" 1 subnet is currently in the pool :", " Current index        IP address range                    Leased addresses", ` ${ip(first + leased).padEnd(20)} ${ip(first).padEnd(16)} - ${ip(last).padEnd(16)}  ${leased}`] : [" 0 subnet is currently in the pool :"])].join("\n");
+    }).join("\n");
+  }
   function showRouterRun(r) {
-    const out = ["Building configuration...", "", "[Simulator: only the hostname, interfaces and access lists are shown; speed, duplex and the rest are left out.]", "!", `hostname ${r}`, "!"];
+    const out = ["Building configuration...", "", "[Simulator: only the hostname, DHCP, interfaces and access lists are shown; speed, duplex and the rest are left out.]", "!", `hostname ${r}`, "!"];
+    const dh = topo.devices[r].dhcp;
+    if (dh && (dh.excluded.length || Object.keys(dh.pools).length)) {
+      for (const [a, b] of dh.excluded) out.push(`ip dhcp excluded-address ${a}${b && b !== a ? ` ${b}` : ""}`);
+      out.push("!");
+      for (const [name, p] of Object.entries(dh.pools)) {
+        out.push(`ip dhcp pool ${name}`);
+        if (p.network) out.push(` network ${M.network(p.network, p.mask).split("/")[0]} ${p.mask}`);
+        if (p.gw) out.push(` default-router ${p.gw}`);
+        if (p.dns) out.push(` dns-server ${p.dns}`);
+        out.push("!");
+      }
+    }
     for (const [p, x] of Object.entries(rt(r).ifs)) {
       out.push(`interface ${rName(p, null)}`);
       if (x.desc) out.push(` description ${x.desc}`);
@@ -587,7 +647,7 @@ export function createCli(topo) {
       return helpList(opts);
     }
     let r2 = parse(C.mode, words, RGRAMMAR);
-    if (r2.error && ["if", "subif", "nacl"].includes(C.mode)) {
+    if (r2.error && ["if", "subif", "nacl", "dhcp"].includes(C.mode)) {
       const g = parse("config", words, RGRAMMAR);
       if (!g.error) { r2 = g; C.mode = "config"; C.ctx = []; }
     }
@@ -643,6 +703,35 @@ export function createCli(topo) {
       case "ip access-list standard $word": return { out: "[Simulator: standard access lists aren't modelled here. Use an extended one: ip access-list extended NAME]", error: true };
       case "ip access-list extended $word": topo.acls[args[0]] ||= []; C.mode = "nacl"; C.ctx = args[0]; return { out: "" };
       case "no ip access-list extended $word": delete topo.acls[args[0]]; return done();
+      case "show ip dhcp binding": return { out: showDhcpBinding(r) };
+      case "show ip dhcp pool": return { out: showDhcpPool(r) };
+      case "ip dhcp pool $word": D(r).pools[args[0]] ||= { network: "", mask: "", gw: "", dns: "" }; C.mode = "dhcp"; C.ctx = args[0]; return { out: "" };
+      case "no ip dhcp pool $word": {
+        const p = D(r).pools[args[0]]; if (!p) return { out: `%Pool ${args[0]} not found`, error: true };
+        for (const ip of Object.keys(D(r).bindings)) if (p.network && M.sameNet(ip, p.network, p.mask)) delete D(r).bindings[ip];
+        delete D(r).pools[args[0]]; return { out: "" };
+      }
+      case "ip dhcp excluded-address $ip": case "ip dhcp excluded-address $ip $ip": {
+        const [a, b = a] = args;
+        if (M.ipNum(b) < M.ipNum(a)) return { out: "% Low address must be less than or equal to high address", error: true };
+        if (!D(r).excluded.some(([x, y]) => x === a && y === b)) D(r).excluded.push([a, b]);
+        return { out: "" };
+      }
+      case "no ip dhcp excluded-address $ip": case "no ip dhcp excluded-address $ip $ip": {
+        const [a, b = a] = args; D(r).excluded = D(r).excluded.filter(([x, y]) => !(x === a && y === b)); return { out: "" };
+      }
+      case "network $rest": {
+        const w = args[0].trim().split(/\s+/), ip = w[0], mask = /^\/\d{1,2}$/.test(w[1] || "") ? prefixMask(Number(w[1].slice(1))) : w[1];
+        if (M.ipNum(ip) == null || M.prefixOf(mask || "") == null) return { out: caret(r, line, words, M.ipNum(ip) == null ? 1 : 2), error: true };
+        if (M.network(ip, mask).split("/")[0] !== ip) return { out: `% ${ip}/${M.prefixOf(mask)} is an invalid network.`, error: true };
+        Object.assign(D(r).pools[C.ctx], { network: ip, mask }); return { out: "" };
+      }
+      case "default-router $rest": case "dns-server $rest": {
+        const ip = args[0].trim().split(/\s+/)[0];
+        if (M.ipNum(ip) == null) return { out: caret(r, line, words, 1), error: true };
+        D(r).pools[C.ctx][path.startsWith("default") ? "gw" : "dns"] = ip; return { out: "" };
+      }
+      case "domain-name $word": case "lease $rest": return { out: "" };
       case "interface $rport": {
         const { port, sub } = args[0];
         if (sub == null) { C.mode = "if"; C.ctx = { port }; return { out: "" }; }
@@ -720,8 +809,30 @@ export function createCli(topo) {
     if (!words.length) return { out: "" };
     const cmd = words[0].toLowerCase();
     if (cmd === "ipconfig") {
-      ran.push(`${id}:ipconfig`);
-      return { out: `\nWindows IP Configuration\n\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . :\n   IPv4 Address. . . . . . . . . . . : ${pc.ip}\n   Subnet Mask . . . . . . . . . . . : ${pc.mask}\n   Default Gateway . . . . . . . . . : ${pc.gw || ""}\n` };
+      const opt = (words[1] || "").toLowerCase().replace(/^-/, "/");
+      const apipa = /^169\.254\./.test(pc.ip || "");
+      const addr = () => (pc.ip ? `   ${apipa ? "Autoconfiguration IPv4 Address. . " : "IPv4 Address. . . . . . . . . . . "}: ${pc.ip}\n   Subnet Mask . . . . . . . . . . . : ${pc.mask}\n` : "");
+      const brief = () => `\nWindows IP Configuration\n\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . :\n${addr()}   Default Gateway . . . . . . . . . : ${pc.gw || ""}\n`;
+      const fixed = { out: "\nWindows IP Configuration\n\nThe operation failed as no adapter is in the state permissible for\nthis operation.\n[Simulator: this PC has a fixed address. In the network builder, tick \"Get an address automatically (DHCP)\" in its settings.]", error: true };
+      if (opt === "/renew") {
+        ran.push(`${id}:ipconfig /renew`);
+        if (!pc.dhcp) return fixed;
+        const r = M.dhcpLease(topo, id);
+        if (!r.ok) return { out: `\nWindows IP Configuration\n\nAn error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out.\n[Simulator: ${r.reason === "full" ? "the DHCP pool has no free addresses left" : "no router in this PC's broadcast domain has a DHCP pool for its network"}, so Windows gave itself ${pc.ip}, a link-local (APIPA) address.]`, error: true, changed: true };
+        return { out: brief(), changed: true };
+      }
+      if (opt === "/release") {
+        ran.push(`${id}:ipconfig /release`);
+        if (!pc.dhcp) return fixed;
+        M.dhcpRelease(topo, id);
+        return { out: brief(), changed: true };
+      }
+      ran.push(`${id}:ipconfig${opt === "/all" ? " /all" : ""}`);
+      if (opt === "/all") {
+        const n = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), mac = `00-50-56-${(((n >>> 16) & 255).toString(16).padStart(2, "0") + "-" + ((n >>> 8) & 255).toString(16).padStart(2, "0") + "-" + (n & 255).toString(16).padStart(2, "0")).toUpperCase()}`;
+        return { out: `\nWindows IP Configuration\n\n   Host Name . . . . . . . . . . . . : ${id}\n   Primary Dns Suffix  . . . . . . . :\n   Node Type . . . . . . . . . . . . : Hybrid\n   IP Routing Enabled. . . . . . . . : No\n   WINS Proxy Enabled. . . . . . . . : No\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . :\n   Description . . . . . . . . . . . : Ethernet Controller\n   Physical Address. . . . . . . . . : ${mac}\n   DHCP Enabled. . . . . . . . . . . : ${pc.dhcp ? "Yes" : "No"}\n   Autoconfiguration Enabled . . . . : Yes\n${pc.ip ? `   ${apipa ? "Autoconfiguration IPv4 Address. . " : "IPv4 Address. . . . . . . . . . . "}: ${pc.ip}(Preferred)\n   Subnet Mask . . . . . . . . . . . : ${pc.mask}\n` : ""}   Default Gateway . . . . . . . . . : ${pc.gw || ""}\n${pc.dhcp && pc.server ? `   DHCP Server . . . . . . . . . . . : ${pc.server}\n` : ""}${pc.dns ? `   DNS Servers . . . . . . . . . . . : ${pc.dns}\n` : ""}` };
+      }
+      return { out: brief() };
     }
     if (cmd === "hostname") return { out: id };
     if (["tracert", "arp", "nslookup", "netstat", "getmac", "route", "pathping", "nbtstat", "net", "systeminfo"].includes(cmd))
@@ -788,7 +899,14 @@ export function createCli(topo) {
   }
   // Saved since the last change: the startup copy matches the running configuration now (PBQs check this).
   const isSaved = dev => !!st(dev).saved && st(dev).saved === (kind(dev) === "router" ? showRouterRun(dev) : showRun(dev)).split("\n").slice(2).join("\n");
-  return { prompt, exec, complete, history: dev => st(dev).history, recipe: dev => st(dev).recipe, ran, pings, isSaved, forget: id => { delete cli[id]; } };
+  return { prompt, exec, complete, history: dev => st(dev).history, recipe: dev => st(dev).recipe, ran, pings, isSaved, forget: id => { delete cli[id]; delete rs[id]; }, refresh: id => {  // re-read a router changed outside the command line, keeping subinterfaces still being typed in
+    const old = rs[id]; delete rs[id]; if (!old) return;
+    const fresh = rt(id);
+    for (const [p, x] of Object.entries(old.ifs)) for (const [n, y] of Object.entries(x.subs)) {
+      if (fresh.ifs[p].subs[n]) { if (y.desc) fresh.ifs[p].subs[n].desc = y.desc; } else if (y.tag == null || y.shutdown) fresh.ifs[p].subs[n] = y;
+    }
+    for (const [p, x] of Object.entries(old.ifs)) if (x.desc) fresh.ifs[p].desc = x.desc;
+  } };
 }
 
 export function createNet(lab) {

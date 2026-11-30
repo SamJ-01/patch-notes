@@ -5,6 +5,7 @@
 // you choose, and a gauge swings to the score. Then the client's IT lead asks three questions in the debrief.
 // Pure rules (cvss31, severity, judge) are tested in tests/finding.test.mjs; mount() draws.
 
+import { hintLadder } from "./hints.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // CVSS 3.1 base score, from FIRST's specification (section 7 and appendix A's Roundup).
@@ -112,6 +113,13 @@ export function judge(answers, order, replies) {
   };
 }
 
+// The guided route (30 Nov): which fields each objective needs. "Do this step for me" fills all but the last and points at
+// the right choice for that one; puts the steps in order bar one swap; answers the debrief up to its last question. The
+// learner always makes the final press. Pure helpers; tested to meet each objective.
+export const TASK_FIELDS = { title: ["title", "affected"], score: ["vector"], impact: ["impact"], fix: ["fix", "redact"] };
+export const rightIndex = id => FIELDS.find(f => f.id === id).options.findIndex(o => o.right);
+export const nearlyOrdered = n => { const o = [...Array(n).keys()]; if (n > 1) [o[n - 2], o[n - 1]] = [o[n - 1], o[n - 2]]; return o; };
+export const replyIndex = q => DEBRIEF[q].options.findIndex(o => o.right);
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
   const done = new Set(solved), answers = {}, replies = [];
   let order = [...START_ORDER], finished = lab.tasks.every(t => done.has(t.id));
@@ -171,10 +179,28 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         ${o?.right ? `<div class="fd-msg you"><p><b>You</b>${esc(o.text)}</p></div>` : `<div class="fd-replies" role="group" aria-label="Your reply">${d.options.map((x, k) => `<button type="button" class="fd-reply${r === k ? " wrong" : ""}" data-reply="${i}:${k}">${esc(x.text)}</button>`).join("")}</div>${o ? `<p class="fd-note bad">${esc(o.note)}</p>` : ""}`}`;
     }).join("") + (at < 0 ? `<div class="fd-msg them"><img src="img/agency/nadia.webp" alt="" width="36" height="36"><p><b>Nadia Shah</b>Clear, thank you. I'll get the developers on the fix and pull the logs today.</p></div>` : "");
   };
+  const point = el => { if (!el) return; root.querySelectorAll(".fd-next").forEach(n => n.classList.remove("fd-next")); el.closest("label, button")?.classList.add("fd-next"); el.focus(); el.scrollIntoView?.({ block: "center" }); };
+  const act = id => {
+    if (TASK_FIELDS[id]) {
+      const fs = TASK_FIELDS[id];
+      fs.slice(0, -1).forEach(f => { answers[f] = rightIndex(f); });
+      drawFields(); drawDoc(); drawTasks();
+      const last = fs[fs.length - 1];
+      point(root.querySelector(`input[name="fd-${last}"][value="${rightIndex(last)}"]`));
+      return;
+    }
+    if (id === "steps") { order = nearlyOrdered(STEPS.length); drawSteps(); drawDoc(); drawTasks(); point(root.querySelector(`[data-down="${STEPS.length - 2}"]`)); return; }
+    if (id === "debrief") {
+      for (let q = 0; q < DEBRIEF.length - 1; q++) replies[q] = replyIndex(q);
+      drawChat(); drawTasks();
+      const q = DEBRIEF.length - 1; point(root.querySelector(`[data-reply="${q}:${replyIndex(q)}"]`));
+    }
+  };
+  const ladder = hintLadder(root, () => drawTasks(), act);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(answers, order, replies);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#fd-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#fd-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#fd-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Clear title, honest score, a fix they can ship. That's a finding people act on.", 5000); }
   };

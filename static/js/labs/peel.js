@@ -5,6 +5,7 @@
 // that loses a ring with each step. Defender's view; the address is a documentation range and nothing here runs.
 // Pure rules (build, apply, judge) are tested in tests/peel.test.mjs; mount() draws.
 
+import { hintLadder } from "./hints.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export const URL_FOUND = "http://203.0.113.45/cdn/wupd.ps1";
@@ -78,6 +79,10 @@ export function judge(state, picks) {
   };
 }
 
+// The guided route (30 Nov): the next operation at each stage. "Do this step for me" points at that button (the learner
+// presses it), and on the last objective ticks the right actions and leaves Check to them. Pure; tested.
+export const nextOp = state => (NEXT[STAGE[state.stage]] || [])[0] || null;
+export const RIGHT_ACTIONS = ACTIONS.filter(a => a.right).map(a => a.id);
 const RINGS = ["Command line", "Base64", "PowerShell", "Base64", "PowerShell", "The address"];
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
   const done = new Set(solved);
@@ -128,16 +133,29 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("#pl-act").hidden = s.stage < 5;
     drawOnion(peeled);
   };
+  const act = id => {
+    if (id === "act") {
+      if (s.stage < 5) return;
+      root.querySelectorAll(".pl-acts input").forEach(i => { i.checked = RIGHT_ACTIONS.includes(i.value); });
+      $("#pl-check").focus(); note = null; $("#pl-note").textContent = "The three actions worth taking are ticked. Press Check to see why each one counts.";
+      return;
+    }
+    const op = nextOp(s); if (!op) return;
+    root.querySelectorAll(".pl-next").forEach(n => n.classList.remove("pl-next"));
+    const b = root.querySelector(`[data-op="${op}"]`); b.classList.add("pl-next"); b.focus();
+    $("#pl-note").textContent = `Next: ${OPS.find(o => o[0] === op)[1]}. Press it to peel this layer.`; $("#pl-note").className = "pl-note";
+  };
+  const ladder = hintLadder(root, () => drawTasks(), act);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(s, picks);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#pl-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#pl-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#pl-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Four layers, one address. Block the address, detect the trick.", 5000); }
   };
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-op]");
-    if (b) { const r = apply(s, b.dataset.op); if (r.ok) { history.push(s); s = r.state; note = null; draw(true); drawTasks(); } else { note = r.note; draw(); } return; }
+    if (b) { root.querySelectorAll(".pl-next").forEach(n => n.classList.remove("pl-next")); const r = apply(s, b.dataset.op); if (r.ok) { history.push(s); s = r.state; note = null; draw(true); drawTasks(); } else { note = r.note; draw(); } return; }
     if (e.target.closest("#pl-undo") && history.length) { s = history.pop(); note = null; draw(); return; }
     if (e.target.closest("#pl-check")) {
       picks = [...root.querySelectorAll(".pl-acts input:checked")].map(i => i.value);

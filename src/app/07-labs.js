@@ -581,6 +581,12 @@ function mountVisual(v, here) {
 // Evidence labs are authored with the right answer mostly second, so options are mixed before they're shown: seeded by
 // lab and question, so the order is the same on every visit and redraw, but differs from question to question.
 const labSeed = (id, i) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7 + i * 101);
+// "Stuck?" on a lab question (30 Nov, the owner: hints across the board, ending with the answer): the help it offers,
+// in order, from what the question already has. The answer is only ever highlighted: choosing it still shows why.
+function stuckSteps(st) {
+  return [st.hint && "hint", st.where && "where", st.type === "choice" && st.options.length >= 3 && "rule", "answer"].filter(Boolean);
+}
+const STUCK_LABEL = { hint: "Stuck? Get a hint", where: "Show me where to look", rule: "Rule one out", answer: "Show me the answer" };
 const mixLabSteps = l => ({ ...l, steps: l.steps.map((st, i) => st.type === "choice" ? mixOptions(st, seededRand(labSeed(l.id, i))) : st) });
 function labView(id) {
   if (!LAB[id]) return notFound(VIEWS.missions);
@@ -616,6 +622,7 @@ function labView(id) {
       ${st.type === "choice" ? `<div class="opts">${st.options.map((o, j) => `<button class="opt" data-j="${j}" ${solved.has(i) ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`
         : `<form class="flag-form" data-form="${i}"><label class="sr" for="ans-${i}">Answer</label><input id="ans-${i}" autocomplete="off" spellcheck="false" ${solved.has(i) ? `value="${esc(st.answers[0])}" disabled` : ""}><button class="btn" type="submit" ${solved.has(i) ? "disabled" : ""}>Check</button></form>`}
       <div class="fb">${solved.has(i) ? `<div class="feedback"><b class="ok">Correct.</b> ${gloss(st.explain, 3)}</div>` : ""}</div>
+      ${solved.has(i) ? "" : `<div class="stuck" aria-live="polite"><div class="stuck-said"></div><button type="button" class="link-btn" data-stuck="${i}">${STUCK_LABEL[stuckSteps(st)[0]]}</button></div>`}
     </div>`).join("")}</section>
     ${(l.visual || l.primer) ? `<details class="more-what"><summary>How to read this</summary>
       ${l.visual ? `<div id="lab-visual"><div class="empty">Loading…</div></div>` : ""}
@@ -663,6 +670,7 @@ function labView(id) {
     box.classList.add("got");
     box.querySelector(".fb").innerHTML = `<div class="feedback"><b class="ok">Correct.</b> ${gloss(l.steps[i].explain, 3)}</div>`;
     box.querySelectorAll("button, input").forEach(el => el.disabled = true);
+    box.querySelector(".stuck")?.remove();
     if (solved.size === l.steps.length) completeLab(l); else { saveP(); }
   };
   const miss = (i, box, msg) => { box.querySelector(".fb").innerHTML = `<div class="feedback"><b class="no">Not quite.</b> ${gloss(msg, 3)}</div>`; };
@@ -674,22 +682,30 @@ function labView(id) {
     // A document (no grep box): keep every line, mark the ones that matter.
     else if ($("lab-pre")) { $("lab-pre").innerHTML = lines.map(x => markText(x, [needle.toLowerCase()])).join("\n"); $("lab-pre").scrollIntoView({ block: "start" }); $("lab-pre").focus({ preventScroll: true }); }
   };
-  // Patch can help with the question in view: rule out a wrong option, show where to look, or give the step's hint.
-  // He never gives the answer: the explanation still comes from answering.
-  if (typeof PN_help === "function") PN_help({ kind: "lab",
-    current() {
-      const open = [...document.querySelectorAll("#lab-steps .lab-step:not(.got)")]; if (!open.length) return null;
-      const mid = innerHeight / 2, d = el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mid); };
-      const box = open.sort((a, b) => d(a) - d(b))[0], i = Number(box.dataset.i);
-      return { i, step: l.steps[i], struck: [...box.querySelectorAll(".opt.ruled, .opt.wrong")].map(b => Number(b.dataset.j)) };
-    },
-    ruleOut(i, j) {
-      const b = document.querySelector(`#lab-steps .lab-step[data-i="${i}"] .opt[data-j="${j}"]`); if (!b) return;
-      b.disabled = true; b.classList.add("ruled"); b.setAttribute("aria-label", `${b.textContent} (ruled out by Patch)`);
-      b.closest(".lab-step").scrollIntoView({ block: "nearest" });
-    },
-    where: i => showWhere(i) });
+  const stuckAt = {};
+  function stuck(i, box) {
+    const st = l.steps[i], seq = stuckSteps(st), k = stuckAt[i] || 0, kind = seq[k], said = box.querySelector(".stuck-said");
+    stuckAt[i] = k + 1;
+    let msg = "";
+    if (kind === "hint") msg = `<b>Hint:</b> ${gloss(st.hint, 3)}`;
+    if (kind === "where") { showWhere(i); msg = "<b>Look here:</b> the lines that answer this are marked in the evidence above."; }
+    if (kind === "rule") {
+      const struck = [...box.querySelectorAll(".opt.ruled, .opt.wrong")].map(b => Number(b.dataset.j));
+      const j = st.options.findIndex((_, x) => x !== st.answer && !struck.includes(x));
+      const b = box.querySelector(`.opt[data-j="${j}"]`);
+      if (b) { b.disabled = true; b.classList.add("ruled"); b.setAttribute("aria-label", `${b.textContent} (ruled out)`); msg = `<b>Ruled out:</b> ${esc(st.options[j])}. ${st.notes?.[j] ? gloss(st.notes[j], 3) : ""}`; }
+      else msg = "<b>Only the answer and one other are left.</b> Look at the evidence again.";
+    }
+    if (kind === "answer") {
+      if (st.type === "choice") { const b = box.querySelector(`.opt[data-j="${st.answer}"]`); b?.classList.add("reveal"); msg = "<b>The answer is highlighted.</b> Choose it to read why it's right."; }
+      else msg = `<b>The answer:</b> <span class="mono">${esc(st.answers[0])}</span>. Type it in to read why.`;
+    }
+    said.insertAdjacentHTML("beforeend", `<p>${msg}</p>`);
+    const btn = box.querySelector("[data-stuck]"), next = seq[k + 1];
+    if (next) { btn.textContent = STUCK_LABEL[next]; btn.focus(); } else { btn.remove(); said.lastElementChild.tabIndex = -1; said.lastElementChild.focus(); }
+  }
   $("lab-steps").addEventListener("click", e => {
+    const sk = e.target.closest("[data-stuck]"); if (sk) return stuck(Number(sk.dataset.stuck), sk.closest(".lab-step"));
     const w = e.target.closest("[data-where]"); if (w) return showWhere(Number(w.dataset.where));
     const b = e.target.closest(".opt"); if (!b || b.disabled) return;
     const box = b.closest(".lab-step"), i = Number(box.dataset.i), st = l.steps[i];

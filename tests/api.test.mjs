@@ -79,19 +79,58 @@ test("raw HTTP text: request line, Host, token only when sent, body only on PATC
   assert.deepEqual([h.alg, p.sub, p.role], ["HS256", "1042", "customer"], "the token decodes to what it claims");
 });
 
-test("every objective can be met from the lab's own hints, in order", () => {
+test("every objective can be met by following its own guided route, one move at a time", async () => {
+  const { nextMove } = await import("../static/js/labs/api.js");
   assert.ok(lab, "talk-to-the-api is in labs.json");
   assert.deepEqual(lab.tasks.map(t => t.id).sort(), Object.keys(judge([])).sort());
   let s = start(); const h = [];
-  const send = q => { const r = handle(s, { auth: true, body: "", ...q }); s = r.state; h.push({ req: { auth: true, body: "", ...q }, res: r.res, fixes: { ...s.fixes } }); };
+  const send = q => { const req = { auth: true, body: "", ...q }; const r = handle(s, req); s = r.state; h.push({ req, res: r.res, fixes: { ...s.fixes } }); };
   for (const t of lab.tasks) {
-    assert.ok(t.nudge && t.why.length > 30, t.id);
-    if (t.id === "mass") { send(t.fill); send({ method: "GET", path: "/api/v1/admin/users" }); }
-    else if (t.id === "fix") { s = { ...s, fixes: { owner: true, fields: true } }; send(t.fill); send(lab.tasks.find(x => x.id === "mass").fill); }
-    else send(t.fill);
+    assert.ok(t.nudge && t.look && t.found && t.why.length > 30 && t.route?.length, t.id);
+    assert.ok(!judge(h)[t.id], `${t.id} isn't done before its route`);
+    let move, guard = 0;
+    while ((move = nextMove(t, h, s)) && guard++ < 8) {
+      if (move.fix) s = { ...s, fixes: { ...s.fixes, [move.fix]: true } };
+      else send({ method: move.method, path: move.path, ...(move.body !== undefined ? { body: move.body } : {}) });
+    }
+    assert.equal(move, null, `${t.id}: route finished`);
     assert.equal(judge(h)[t.id], true, t.id);
   }
   assert.ok(DOCS.every(([m]) => ["GET", "PATCH"].includes(m)));
+});
+
+test("the route picks up from wherever the learner is", async () => {
+  const { nextMove } = await import("../static/js/labs/api.js");
+  const mass = lab.tasks.find(t => t.id === "mass"), fix = lab.tasks.find(t => t.id === "fix");
+  let s = start(); const h = [];
+  const send = q => { const req = { auth: true, body: "", ...q }; const r = handle(s, req); s = r.state; h.push({ req, res: r.res, fixes: { ...s.fixes } }); };
+  assert.equal(nextMove(mass, h, s).method, "PATCH");
+  send({ method: "PATCH", path: "/api/v1/me", body: '{"role": "admin", "name": "R"}' });
+  assert.equal(nextMove(mass, h, s).path, "/api/v1/admin/users", "their own PATCH with the same fields counts");
+  send({ method: "GET", path: "/api/v1/orders/5002" });
+  assert.deepEqual(nextMove(fix, h, s), { fix: "owner" }, "an earlier 5002 request before the fixes doesn't count");
+  s = { ...s, fixes: { owner: true, fields: false } };
+  assert.deepEqual(nextMove(fix, h, s), { fix: "fields" });
+  // A request the server refused for want of a token or the wrong method doesn't count as the step done.
+  const me = lab.tasks.find(t => t.id === "me"), h2 = [];
+  const r = handle(start(), { method: "GET", path: "/api/v1/me", auth: false });
+  h2.push({ req: { method: "GET", path: "/api/v1/me", auth: false }, res: r.res, fixes: { owner: false, fields: false } });
+  assert.equal(nextMove(me, h2, start()).path, "/api/v1/me", "a 401 leaves the step to do (found in the browser: the fill button vanished)");
+});
+
+test("a response that doesn't move you on says why, in plain words", async () => {
+  const { tipFor } = await import("../static/js/labs/api.js");
+  const T = id => lab.tasks.find(t => t.id === id), off = { owner: false, fields: false };
+  const go = (q, f = off) => handle({ ...start(), fixes: f }, { auth: true, body: "", ...q }).res;
+  assert.match(tipFor(T("me"), { method: "GET", path: "/api/v1/me" }, handle(start(), { method: "GET", path: "/api/v1/me" }).res, off), /Send my token/);
+  assert.match(tipFor(T("me"), { method: "GET", path: "/me" }, go({ method: "GET", path: "/me" }), off), /starts with \/api\/v1\//);
+  assert.match(tipFor(T("own"), { method: "DELETE", path: "/api/v1/orders/5001" }, go({ method: "DELETE", path: "/api/v1/orders/5001" }), off), /doesn't take DELETE/);
+  assert.match(tipFor(T("json"), { method: "PATCH", path: "/api/v1/me", body: '{"name": "R"}' }, go({ method: "PATCH", path: "/api/v1/me", body: '{"name": "R"}' }), off), /break it/);
+  const on = { owner: true, fields: true };
+  assert.match(tipFor(T("bola"), { method: "GET", path: "/api/v1/orders/5002" }, go({ method: "GET", path: "/api/v1/orders/5002" }, on), on), /owner check is on/);
+  assert.match(tipFor(T("mass"), { method: "GET", path: "/api/v1/admin/users" }, go({ method: "GET", path: "/api/v1/admin/users" }), off), /still a customer/);
+  assert.match(tipFor(T("fix"), { method: "GET", path: "/api/v1/orders/5002" }, go({ method: "GET", path: "/api/v1/orders/5002" }), off), /owner check is off/);
+  assert.equal(tipFor(T("me"), { method: "GET", path: "/api/v1/me" }, go({ method: "GET", path: "/api/v1/me" }), off), null);
 });
 
 test("the made-up people use reserved details", () => {

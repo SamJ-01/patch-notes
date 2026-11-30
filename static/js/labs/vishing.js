@@ -1,3 +1,4 @@
+import { newHelp, useHelp, helpHtml, revealLevel } from "./hints.js";
 // "The Call" — a vishing (voice phishing) role-play. An "IT Service Desk" rings you and, turn by turn, pressures you
 // into handing over secrets or access. You read each line (captions first; a voice clip can be added later) and choose
 // how to respond. The grading is pure and tested (tests/vishing.test.mjs); mount() is the on-page call.
@@ -86,6 +87,21 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     };
   }
 
+  // Not sure? What the caller wants, then the red flag, then the safe reply highlighted (labs/hints.js). Drawn on its own
+  // so asking for help doesn't replay the caller's voice.
+  const helps = [];
+  const callLevels = b => [
+    { label: "Not sure?", run: () => "What does the caller want from you right now? A real IT desk never needs your password, a code from your phone, or control of your screen unasked." },
+    { label: "Show me the red flag", run: () => `<b>Red flag:</b> ${esc(b.flag || "pressure to act now")}.` },
+    revealLevel("The safe reply is highlighted."),
+  ];
+  function drawCallHelp() {
+    const box = $("vp-help"), b = beats[bi]; if (!box) return;
+    const help = (helps[bi] ||= newHelp()), levels = callLevels(b);
+    box.innerHTML = helpHtml(help, levels, "data-qh");
+    $("vp-screen").querySelectorAll(".vp-opt").forEach(btn => btn.classList.toggle("reveal", help.reveal && !!b.options[+btn.dataset.i].safe));
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawCallHelp(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
+  }
   function renderCall() {
     $("vp-phone").dataset.phase = "call";
     const b = beats[bi];
@@ -95,7 +111,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (!answeredThis) {
       body = `<p class="vp-line">${gl(b.say)}</p>${heard}${b.ask ? `<p class="vp-prompt">${gl(b.ask, 1)}</p>` : ""}
         <div class="vp-options" role="group" aria-label="Your reply">${b.options.map((o, i) =>
-          `<button class="vp-opt" type="button" data-i="${i}">${esc(o.text)}</button>`).join("")}</div>`;
+          `<button class="vp-opt" type="button" data-i="${i}">${esc(o.text)}</button>`).join("")}</div><div id="vp-help" class="vp-help"></div>`;
     } else {
       const chosen = b.options[picks[bi]], r = beatResult(b, picks[bi]);
       body = `<p class="vp-youline">You: ${gl(chosen.text)}</p>
@@ -112,6 +128,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (play) play.onclick = () => playLine(b.voice, play);
     if (!answeredThis && b.voice && !reduced) playLine(b.voice, play);
     $("vp-screen").querySelectorAll(".vp-opt").forEach(btn => btn.onclick = () => { stopAudio(); picks[bi] = +btn.dataset.i; onPart(bi); renderCall(); });
+    if (!answeredThis) drawCallHelp();
     const nx = $("vp-next"); if (nx) nx.onclick = () => { if (bi < beats.length - 1) { bi++; renderCall(); } else { phase = "ended"; renderEnded(); } };
   }
 

@@ -96,3 +96,31 @@ test("every objective can be done from the lab's own hints, in order, and each c
   assert.deepEqual(paths(b), { suid: false, cron: false, sudo: false });
   assert.ok(!b.fs[BAD.sudo]);
 });
+
+// 30 Nov: the lab depth standard. Real bash errors, Simulator notes, tips, and found lines that match the output.
+test("mistakes get bash's own error and a plain tip; real commands it lacks say so", async () => {
+  const P = await import("../static/js/labs/privesc.js");
+  const b = P.createBox();
+  const win = P.run(b, "dir");
+  assert.equal(win.out, "dir: command not found"); assert.match(win.tip, /Windows command.*ls/);
+  assert.match(P.run(b, "Ls").tip, /lower case: ls/);
+  const g = P.run(b, "grep root /etc/crontab");
+  assert.match(g.out, /^\[Simulator: grep is a real Linux command/); assert.doesNotMatch(g.out, /command not found/);
+  assert.equal(P.run(b, "frobnicate").out, "frobnicate: command not found");
+  const l = P.run(b, "sudo -l dev");
+  assert.equal(l.out, "sudo: dev: command not found"); assert.match(l.tip, /sudo -l -U dev/);
+  const w = P.run(b, "sudo chmod 777 /opt/scripts/cleanup.sh");
+  assert.match(w.tip, /anyone can still change what root runs/);
+  assert.ok(P.paths(b).cron, "777 leaves the path open");
+});
+
+test("each objective's 'What that showed' line agrees with the shell's real output", async () => {
+  const P = await import("../static/js/labs/privesc.js");
+  const b = P.createBox();
+  const suid = P.run(b, "find / -perm -4000 -type f 2>/dev/null").out.split("\n");
+  assert.equal(suid.length, 13); assert.ok(suid.includes("/usr/bin/find"));
+  const t = lab.tasks.find(x => x.id === "hunt"); assert.match(t.found, /^Thirteen SUID programs\. Twelve/);
+  assert.match(P.run(b, "ls -l /opt/scripts/cleanup.sh").out, /^-rwxrwxrwx/);
+  assert.match(P.run(b, "sudo -l -U dev").out, /\(ALL\) NOPASSWD: \/usr\/bin\/vim$/);
+  for (const x of lab.tasks) assert.ok(x.hint && x.found && x.nudge && x.walk?.length, x.id);
+});

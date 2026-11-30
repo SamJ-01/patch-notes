@@ -1569,27 +1569,52 @@
    {
     "id": "send",
     "text": "Send a word down the wire and watch it arrive.",
-    "why": "Each character became a number, the number became eight bits, and the bits crossed the cable as high and low signals. The receiver rebuilt the word from them."
+    "why": "Each character became a number, the number became eight bits, and the bits crossed the cable as high and low signals. The receiver rebuilt the word from them.",
+    "hints": [
+     "Type a short word in the Message box at the top.",
+     "Any letters will do. Press Send and watch the bits cross the cable to the receiver.",
+     "Type Hi and press Send."
+    ]
    },
    {
     "id": "upper",
     "text": "Use the switches to make capital A, which is 65.",
-    "why": "65 is 64 + 1, so only the bits worth 64 and 1 are on: 0100 0001. In hex that's 0x41: 0100 is 4 and 0001 is 1."
+    "why": "65 is 64 + 1, so only the bits worth 64 and 1 are on: 0100 0001. In hex that's 0x41: 0100 is 4 and 0001 is 1.",
+    "hints": [
+     "Capital A is the number 65. Which switch values add up to 65?",
+     "64 + 1 = 65. Turn on the switches labelled 64 and 1, and leave the rest off.",
+     "Switches on: 64 and 1. That's 0100 0001."
+    ]
    },
    {
     "id": "lower",
     "text": "Now make lower-case a. Only one switch needs to change.",
-    "why": "a is 97, which is A plus 32. Capital and lower-case letters differ by one bit, the one worth 32."
+    "why": "a is 97, which is A plus 32. Capital and lower-case letters differ by one bit, the one worth 32.",
+    "hints": [
+     "Lower-case a is 32 more than capital A.",
+     "Keep 64 and 1 on, and also turn on the switch worth 32.",
+     "Switches on: 64, 32 and 1. That's 97, or 0110 0001."
+    ]
    },
    {
     "id": "digit",
     "text": "Make the character 7: the key you type, not the number seven.",
-    "why": "The digit 7 is stored as 55 (0x37). Digits 0 to 9 are 48 to 57, so \"7\" typed into a form is text until a program converts it."
+    "why": "The digit 7 is stored as 55 (0x37). Digits 0 to 9 are 48 to 57, so \"7\" typed into a form is text until a program converts it.",
+    "hints": [
+     "The character 7 isn't the number 7: the digits 0 to 9 are stored as 48 to 57.",
+     "So the character 7 is stored as 48 + 7 = 55. Which switches add up to 55?",
+     "55 = 32 + 16 + 4 + 2 + 1. Switches on: 32, 16, 4, 2 and 1 (0011 0111)."
+    ]
    },
    {
     "id": "full",
     "text": "Turn every switch on. What's the biggest number one byte can hold?",
-    "why": "1111 1111 is 255, or 0xFF. A byte holds 256 values, 0 to 255, which is why each part of an IPv4 address stops at 255."
+    "why": "1111 1111 is 255, or 0xFF. A byte holds 256 values, 0 to 255, which is why each part of an IPv4 address stops at 255.",
+    "hints": [
+     "Turn on every switch and read the Number box.",
+     "Add them up: 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1.",
+     "All eight on: 1111 1111 is 255, or 0xFF."
+    ]
    }
   ]
  },
@@ -3076,27 +3101,52 @@
    {
     "id": "normal",
     "text": "Visit a website on the clean network and watch where the frames go.",
-    "why": "The PC looked up the gateway's IP in its ARP cache, got the gateway's real MAC, and sent the frames straight there. The switch delivers by MAC address, so the cache decides the route."
+    "why": "The PC looked up the gateway's IP in its ARP cache, got the gateway's real MAC, and sent the frames straight there. The switch delivers by MAC address, so the cache decides the route.",
+    "hints": [
+     "Start with the office PC's own button, before anything else changes.",
+     "Press Visit a website while both ARP caches are still correct.",
+     "Press Visit a website now, before sending any forged replies."
+    ]
    },
    {
     "id": "poison",
     "text": "Send the forged ARP replies, then visit the website again.",
-    "why": "ARP has no checks: a device updates its cache from any reply, even one it never asked for. Now both the PC and the gateway send each other's traffic to the laptop, which passes it on. The page still loads, so nobody notices."
+    "why": "ARP has no checks: a device updates its cache from any reply, even one it never asked for. Now both the PC and the gateway send each other's traffic to the laptop, which passes it on. The page still loads, so nobody notices.",
+    "hints": [
+     "The other laptop has a button that lies about who it is.",
+     "Press Send forged ARP replies and watch both caches change. Keep Forward traffic On.",
+     "Press Send forged ARP replies, then Visit a website."
+    ]
    },
    {
     "id": "spot",
     "text": "Run arp -a on the PC and find the line that gives the attack away.",
-    "why": "Two IP addresses sharing one physical address is the classic sign of ARP spoofing, especially when one of them is the gateway. Monitoring tools such as arpwatch alert on exactly this change."
+    "why": "Two IP addresses sharing one physical address is the classic sign of ARP spoofing, especially when one of them is the gateway. Monitoring tools such as arpwatch alert on exactly this change.",
+    "hints": [
+     "Look at the PC's own ARP cache after the forged replies: arp -a.",
+     "Look for one physical address that appears on two lines.",
+     "Run arp -a and choose the 192.168.1.1 line: the gateway now has the laptop's MAC."
+    ]
    },
    {
     "id": "outage",
     "text": "Turn the laptop's forwarding off and visit the website.",
-    "why": "Without forwarding, the frames stop at the laptop and the PC loses the internet. A careless attacker causes an outage, and the outage is often how it gets found."
+    "why": "Without forwarding, the frames stop at the laptop and the PC loses the internet. A careless attacker causes an outage, and the outage is often how it gets found.",
+    "hints": [
+     "What happens if the laptop keeps the frames instead of passing them on?",
+     "With the caches poisoned, set Forward traffic to Off, then visit a website.",
+     "Send forged ARP replies (if the caches are clean), set Forward traffic Off, then press Visit a website."
+    ]
    },
    {
     "id": "defend",
     "text": "Turn on Dynamic ARP Inspection, clear the caches, and show the forged replies failing.",
-    "why": "DAI stops new forged replies at the switch, but it can't fix entries that were already poisoned: those need clearing or ageing out. With both done, the traffic goes straight to the gateway again."
+    "why": "DAI stops new forged replies at the switch, but it can't fix entries that were already poisoned: those need clearing or ageing out. With both done, the traffic goes straight to the gateway again.",
+    "hints": [
+     "The switch can check ARP replies, but it can't fix caches that are already wrong.",
+     "Turn Dynamic ARP Inspection On, clear the ARP caches, then try the forged replies again.",
+     "DAI On, then Clear the ARP caches, then Send forged ARP replies (they're dropped), then Visit a website."
+    ]
    }
   ]
  },
@@ -4764,7 +4814,7 @@
   "title": "Network builder: see who can talk to whom",
   "skill": "Build networks with switches, VLANs, trunks and a router, and see every broadcast domain light up as you change it",
   "intro": "Add PCs, switches and routers, cable them up, and set IPs and VLANs. Every broadcast domain gets its own colour, live.",
-  "simplification": "Simplified for learning: switches model Cisco Catalyst 2960 VLANs, trunks and DTP; routers only know the networks they have an address on (no static or dynamic routing); PCs are Windows with one network card and a fixed address. Spanning tree, MAC address tables, ARP caches and DHCP aren't modelled. Switch commands follow IOS 15 and ping output follows Windows. Your network is saved in this browser only.",
+  "simplification": "Simplified for learning: switches model Cisco Catalyst 2960 VLANs, trunks and DTP; routers only know the networks they have an address on (no static or dynamic routing); PCs are Windows with one network card, and a fixed address unless set to DHCP. A router can hand out addresses from an IOS DHCP pool to PCs in the same broadcast domain; there's no DHCP relay (ip helper-address) and leases don't expire, and a PC no server answers gives itself a 169.254 address at once rather than after a minute. Spanning tree, MAC address tables and ARP caches aren't modelled. Switch commands follow IOS 15 and ping output follows Windows. Your network is saved in this browser only.",
   "goals": [
    {
     "id": "ping",
@@ -4789,6 +4839,12 @@
     "text": "Route between VLANs: get a ping reply from a PC in one VLAN to a PC in another.",
     "why": "The router has an address in each network, and each PC sends traffic for other networks to its default gateway. Load \"Router between two VLANs\" for a head start.",
     "hint": "Connect a router to a switch port set to trunk. On the router's port, add an address per VLAN with its VLAN tag. Set each PC's default gateway to its VLAN's router address, then ping across."
+   },
+   {
+    "id": "dhcp",
+    "text": "Hand out addresses with DHCP: get a PC its address from a router's DHCP pool.",
+    "why": "The PC broadcast a request, the router answered from its pool with an address, a mask and a gateway, and wrote down the lease. That's how almost every device on a network gets its address.",
+    "hint": "Load \"DHCP: hand out addresses\", or cable a router to your switch and give it an address. On the router's command line: enable, configure terminal, ip dhcp excluded-address for the router's own address, ip dhcp pool LAN, network and default-router. Then on a PC set to DHCP: ipconfig /renew."
    }
   ],
   "scenarios": [
@@ -5172,6 +5228,96 @@
       "PC2": [
        610,
        440
+      ]
+     }
+    }
+   },
+   {
+    "id": "dhcp",
+    "label": "DHCP: hand out addresses",
+    "about": "Two PCs set to get their address automatically, but nothing is handing addresses out yet: they've given themselves 169.254 addresses. Set up a DHCP pool on R1, then renew on each PC.",
+    "network": {
+     "devices": {
+      "R1": {
+       "kind": "router",
+       "ports": {
+        "G0/0": {
+         "subs": [
+          {
+           "tag": null,
+           "ip": "192.168.1.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        }
+       }
+      },
+      "S1": {
+       "kind": "switch"
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "169.254.12.40",
+       "mask": "255.255.0.0",
+       "gw": "",
+       "dhcp": true
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "169.254.87.3",
+       "mask": "255.255.0.0",
+       "gw": "",
+       "dhcp": true
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "R1",
+        "G0/0"
+       ],
+       "b": [
+        "S1",
+        "Gi0/1"
+       ]
+      }
+     ],
+     "layout": {
+      "R1": [
+       450,
+       110
+      ],
+      "S1": [
+       450,
+       280
+      ],
+      "PC1": [
+       300,
+       460
+      ],
+      "PC2": [
+       600,
+       460
       ]
      }
     }
@@ -5978,7 +6124,9 @@
       "Searches from / for files with the SUID bit; 2>/dev/null hides the folders you can't read."
      ]
     ],
-    "why": "Most of these are meant to be SUID: passwd lets you change your own password, sudo and su switch user. /usr/bin/find isn't one of them. Comparing against a fresh install's list is how the odd one out shows up."
+    "why": "Most of these are meant to be SUID: passwd lets you change your own password, sudo and su switch user. /usr/bin/find isn't one of them. Comparing against a fresh install's list is how the odd one out shows up.",
+    "hint": "find / -perm -4000 -type f 2>/dev/null",
+    "found": "Thirteen SUID programs. Twelve are standard on Ubuntu (passwd, su, sudo, mount...); /usr/bin/find is the odd one out."
    },
    {
     "id": "suid",
@@ -5992,7 +6140,9 @@
       "Removes the SUID bit; find keeps working, as you."
      ]
     ],
-    "why": "find can run other programs (its -exec option). With SUID it ran them as root for anyone, one step from a root shell. GTFOBins lists the common programs that can be abused like this."
+    "why": "find can run other programs (its -exec option). With SUID it ran them as root for anyone, one step from a root shell. GTFOBins lists the common programs that can be abused like this.",
+    "hint": "sudo chmod u-s /usr/bin/find",
+    "found": "ls -l /usr/bin/find would now show rwxr-xr-x: the s is gone, so find runs as whoever starts it."
    },
    {
     "id": "look",
@@ -6012,7 +6162,9 @@
       "Shows who owns the script and who may change it."
      ]
     ],
-    "why": "The last line runs /opt/scripts/cleanup.sh as root every five minutes, and rwxrwxrwx means anyone can edit it. Whatever someone adds to that script, root runs within five minutes."
+    "why": "The last line runs /opt/scripts/cleanup.sh as root every five minutes, and rwxrwxrwx means anyone can edit it. Whatever someone adds to that script, root runs within five minutes.",
+    "hint": "ls -l /opt/scripts/cleanup.sh",
+    "found": "Every 5 minutes root runs /opt/scripts/cleanup.sh, and its mode is rwxrwxrwx: anyone can write to it."
    },
    {
     "id": "cron",
@@ -6026,7 +6178,9 @@
       "755 is rwxr-xr-x: root edits and runs it, others can only read and run."
      ]
     ],
-    "why": "Now only root can change what root runs. Check the folders above it as well: if anyone could write to /opt/scripts, they could swap the file for their own."
+    "why": "Now only root can change what root runs. Check the folders above it as well: if anyone could write to /opt/scripts, they could swap the file for their own.",
+    "hint": "sudo chmod 755 /opt/scripts/cleanup.sh",
+    "found": "The script is rwxr-xr-x now: root can change it, everyone else can only read and run it."
    },
    {
     "id": "rule",
@@ -6040,7 +6194,9 @@
       "Lists dev's sudo rules."
      ]
     ],
-    "why": "(ALL) NOPASSWD: /usr/bin/vim lets dev run vim as root with no password, and vim can start a shell, which would be a root shell. The rule meant \"edit the web config\" and gave away the whole server."
+    "why": "(ALL) NOPASSWD: /usr/bin/vim lets dev run vim as root with no password, and vim can start a shell, which would be a root shell. The rule meant \"edit the web config\" and gave away the whole server.",
+    "hint": "sudo -l -U dev",
+    "found": "(ALL) NOPASSWD: /usr/bin/vim: dev may run vim as root, with no password asked."
    },
    {
     "id": "sudo",
@@ -6054,7 +6210,9 @@
       "Deletes the drop-in file that holds the rule."
      ]
     ],
-    "why": "Ask again with sudo -l -U dev: dev isn't allowed sudo now. To let dev edit one config file safely, give them sudoedit for that file, written with visudo, which checks the syntax before saving."
+    "why": "Ask again with sudo -l -U dev: dev isn't allowed sudo now. To let dev edit one config file safely, give them sudoedit for that file, written with visudo, which checks the syntax before saving.",
+    "hint": "sudo rm /etc/sudoers.d/dev",
+    "found": "The drop-in file is gone, so sudo -l -U dev now says dev isn't allowed to run sudo on web-01."
    }
   ]
  },
@@ -7534,32 +7692,62 @@
    {
     "id": "title",
     "text": "Give the finding a title and say exactly what's affected.",
-    "why": "A title says what someone could do, in plain words; the affected line names the host and endpoint so the fix and re-test hit the same thing."
+    "why": "A title says what someone could do, in plain words; the affected line names the host and endpoint so the fix and re-test hit the same thing.",
+    "hints": [
+     "Name what someone could do, then exactly where it happens.",
+     "A bare acronym or the raw evidence isn't a title, and \"the whole website\" isn't a place.",
+     "Title: Any customer can read other customers' orders. Affected: GET /api/v1/orders/{id} on api.wrenfield.example."
+    ]
    },
    {
     "id": "score",
     "text": "Score it with the right CVSS 3.1 vector.",
-    "why": "Network, low complexity, needs a customer login, no user action, reads everything, changes nothing: 6.5 Medium. Each metric is a fact you can defend."
+    "why": "Network, low complexity, needs a customer login, no user action, reads everything, changes nothing: 6.5 Medium. Each metric is a fact you can defend.",
+    "hints": [
+     "Go metric by metric: do you need an account? Can anything be changed?",
+     "You must sign in (PR:L), it only reads (I:N), and every customer's details show (C:H).",
+     "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N, which is 6.5."
+    ]
    },
    {
     "id": "impact",
     "text": "Write the impact for the people who decide on the fix.",
-    "why": "Who could do what, to how many, and why it matters, with no jargon and no exaggeration. That's what gets a fix funded today."
+    "why": "Who could do what, to how many, and why it matters, with no jargon and no exaggeration. That's what gets a fix funded today.",
+    "hints": [
+     "Write for the person who decides on the fix: who could do what, to how many, and why it matters.",
+     "No jargon and no exaggeration: it reads orders, it doesn't take over accounts.",
+     "The option that starts \"Any signed-in customer can read any other customer's name, address\"."
+    ]
    },
    {
     "id": "steps",
     "text": "Put the steps to reproduce in order.",
-    "why": "Anyone following them should see the same result. Use the client's test accounts, never a real customer's."
+    "why": "Anyone following them should see the same result. Use the client's test accounts, never a real customer's.",
+    "hints": [
+     "Someone following the steps starts by signing in.",
+     "Sign in, find your own order IDs, ask for someone else's, then read the reply.",
+     "Sign in as pt-a; list pt-a's orders; GET order 5002 with pt-a's token; the API answers 200 with pt-b's details."
+    ]
    },
    {
     "id": "fix",
     "text": "Recommend the fix and choose how to show the evidence.",
-    "why": "Fix the cause in the code and prove it with a test. Mask tokens and personal details: reports get forwarded."
+    "why": "Fix the cause in the code and prove it with a test. Mask tokens and personal details: reports get forwarded.",
+    "hints": [
+     "Fix the cause in the code, and remember the report gets forwarded.",
+     "Random IDs, a firewall or rate limits don't check ownership; a full token in a report is a live key.",
+     "Remediation: check the order belongs to the signed-in customer. Evidence: include it with the token cut short and personal details masked."
+    ]
    },
    {
     "id": "debrief",
     "text": "Answer the client's three questions in the debrief.",
-    "why": "Say what you know, what you don't, and how they can find out. Urgent where it's earned, honest where it isn't, and the legal call stays with them."
+    "why": "Say what you know, what you don't, and how they can find out. Urgent where it's earned, honest where it isn't, and the legal call stays with them.",
+    "hints": [
+     "Say what you know, what you don't, and how they can find out.",
+     "Testing can't see the past, a small fix should ship now, and reporting is their decision.",
+     "Check the API logs; fix it before anything else and re-test; if the logs show access, they have 72 hours to tell the ICO, and their data protection lead decides."
+    ]
    }
   ]
  },
@@ -7850,38 +8038,124 @@
    {
     "id": "sign-in",
     "text": "Sign in normally with the test account, and see the SQL the login sends.",
-    "hint": "Username j.okafor, password Biscuit-Tin-42. Then open Behind the scenes: The SQL.",
-    "why": "Your username and password were pasted between quote marks in the SQL. Anything you type there becomes part of the query."
+    "why": "Your username and password were pasted between quote marks in the SQL. Anything you type there becomes part of the query.",
+    "nudge": "Use the shop the way it's meant to be used first, so you know what a normal query looks like.",
+    "look": "Username j.okafor, password Biscuit-Tin-42. Then open Behind the scenes: The SQL.",
+    "route": [
+     {
+      "kind": "login",
+      "input": {
+       "username": "j.okafor",
+       "password": "Biscuit-Tin-42"
+      }
+     }
+    ]
    },
    {
     "id": "break",
     "text": "Make the site show a database error.",
-    "hint": "Type a single quote (') as the username. It closes the quote early and leaves the SQL broken.",
-    "why": "A verbose error tells an attacker the database is MySQL and that input reaches the SQL unfiltered. Real sites should log errors, not show them."
+    "why": "A verbose error tells an attacker the database is MySQL and that input reaches the SQL unfiltered. Real sites should log errors, not show them.",
+    "nudge": "What does a quote mark do inside SQL text? Type one where the shop puts your input between quotes.",
+    "look": "Type a single quote (') as the username. It closes the quote early and leaves the SQL broken.",
+    "route": [
+     {
+      "kind": "login",
+      "input": {
+       "username": "'",
+       "password": "x"
+      }
+     }
+    ]
    },
    {
     "id": "bypass",
     "text": "Sign in as admin without knowing the admin password.",
-    "hint": "Username: admin' -- (with a space after the two dashes). The quote ends the username, and -- turns the password check into a comment. # works too.",
-    "why": "The database only ever saw WHERE username = 'admin'. The password check had been commented out of the query."
+    "why": "The database only ever saw WHERE username = 'admin'. The password check had been commented out of the query.",
+    "nudge": "You need the WHERE to stop before it checks the password. MySQL ignores everything after a comment marker.",
+    "look": "Username: admin' -- (with a space after the two dashes). The quote ends the username, and -- turns the password check into a comment. # works too.",
+    "route": [
+     {
+      "kind": "login",
+      "input": {
+       "username": "admin' -- ",
+       "password": "anything"
+      }
+     }
+    ]
    },
    {
     "id": "union",
     "text": "In the shop search, make a UNION SELECT that the database accepts.",
-    "hint": "Both halves of a UNION need the same number of columns. Try ' ORDER BY 4 --  then 3, or ' UNION SELECT 1, 2, 3 -- (each with a space at the end).",
-    "why": "The search returns 3 columns (name, price, description), so your SELECT needs 3 too. Your numbers showed up as a product."
+    "why": "The search returns 3 columns (name, price, description), so your SELECT needs 3 too. Your numbers showed up as a product.",
+    "nudge": "A UNION adds your own SELECT to the shop's. First find out how many columns the shop's search returns.",
+    "look": "Both halves of a UNION need the same number of columns. Try ' ORDER BY 4 --  then 3, or ' UNION SELECT 1, 2, 3 -- (each with a space at the end).",
+    "route": [
+     {
+      "kind": "search",
+      "input": {
+       "q": "' ORDER BY 4 -- "
+      }
+     },
+     {
+      "kind": "search",
+      "input": {
+       "q": "' ORDER BY 3 -- "
+      }
+     },
+     {
+      "kind": "search",
+      "input": {
+       "q": "' UNION SELECT 1, 2, 3 -- "
+      }
+     }
+    ]
    },
    {
     "id": "dump",
     "text": "Use the search to list every username and password hash from the users table.",
-    "hint": "zzz' UNION SELECT username, password_hash, role FROM users -- (zzz matches no products, so only the users show). Stuck on the names? information_schema.tables and information_schema.columns list them.",
-    "why": "The shop's own product grid displayed its user table. Unsalted SHA-256 hashes like these fall quickly to a cracking wordlist."
+    "why": "The shop's own product grid displayed its user table. Unsalted SHA-256 hashes like these fall quickly to a cracking wordlist.",
+    "nudge": "Your UNION can read any table. information_schema lists the real table and column names, so you don't have to guess.",
+    "look": "zzz' UNION SELECT username, password_hash, role FROM users -- (zzz matches no products, so only the users show). Stuck on the names? information_schema.tables and information_schema.columns list them.",
+    "route": [
+     {
+      "kind": "search",
+      "input": {
+       "q": "zzz' UNION SELECT table_name, 2, 3 FROM information_schema.tables -- "
+      }
+     },
+     {
+      "kind": "search",
+      "input": {
+       "q": "zzz' UNION SELECT column_name, 2, 3 FROM information_schema.columns WHERE table_name = 'users' -- "
+      }
+     },
+     {
+      "kind": "search",
+      "input": {
+       "q": "zzz' UNION SELECT username, password_hash, role FROM users -- "
+      }
+     }
+    ]
    },
    {
     "id": "fix",
     "text": "Tick \"Fix the code\" and try your admin sign-in again.",
-    "hint": "Tick the box under the objectives, go to Sign in, and use admin' -- again.",
-    "why": "With a prepared statement the SQL is fixed first and your input is sent separately as a value, so the quote and dashes are just characters in a username nobody has."
+    "why": "With a prepared statement the SQL is fixed first and your input is sent separately as a value, so the quote and dashes are just characters in a username nobody has.",
+    "nudge": "The fix is on the server side: the code sends the SQL and your input separately. Switch it on, then attack again.",
+    "look": "Tick the box under the objectives, go to Sign in, and use admin' -- again.",
+    "route": [
+     {
+      "safe": true
+     },
+     {
+      "kind": "login",
+      "input": {
+       "username": "admin' -- ",
+       "password": "anything"
+      },
+      "fixed": true
+     }
+    ]
    }
   ],
   "next": [
@@ -8050,63 +8324,108 @@
     "id": "me",
     "text": "Ask the API for your own profile.",
     "nudge": "Choose GET /api/v1/me in the list of what the API offers, and send it with your token.",
-    "fill": {
-     "method": "GET",
-     "path": "/api/v1/me"
-    },
-    "why": "GET reads without changing anything. JSON is keys in double quotes, then a colon and a value: strings in quotes, numbers without. Your id is 1042."
+    "why": "GET reads without changing anything. JSON is keys in double quotes, then a colon and a value: strings in quotes, numbers without. Your id is 1042.",
+    "route": [
+     {
+      "method": "GET",
+      "path": "/api/v1/me"
+     }
+    ],
+    "look": "Method GET, path /api/v1/me, token ticked. No body: GET only reads.",
+    "found": "Your profile as JSON: id 1042, your name and email, and role \"customer\"."
    },
    {
     "id": "own",
     "text": "Open one of your own orders.",
     "nudge": "List your orders with GET /api/v1/orders, then ask for one by its ID.",
-    "fill": {
-     "method": "GET",
-     "path": "/api/v1/orders/5001"
-    },
-    "why": "An ID in the path picks one object: /orders/5001. JSON nests objects { } and lists [ ] inside each other, like the items in this order."
+    "why": "An ID in the path picks one object: /orders/5001. JSON nests objects { } and lists [ ] inside each other, like the items in this order.",
+    "route": [
+     {
+      "method": "GET",
+      "path": "/api/v1/orders"
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/orders/5001"
+     }
+    ],
+    "look": "Two requests: GET /api/v1/orders lists your order IDs, then GET /api/v1/orders/ with one of those IDs on the end.",
+    "found": "Order 5001 is yours (customer_id 1042): what you bought, nested in a list, and where it's going."
    },
    {
     "id": "json",
     "text": "Send a PATCH with a mistake in its JSON, and read the error.",
     "nudge": "Change your name with PATCH /api/v1/me, but use single quotes or leave a comma at the end.",
-    "fill": {
-     "method": "PATCH",
-     "path": "/api/v1/me",
-     "body": "{'name': 'Riley'}"
-    },
-    "why": "400 Bad Request means the server couldn't read what you sent. JSON is strict: double quotes only, a comma between pairs and none after the last."
+    "why": "400 Bad Request means the server couldn't read what you sent. JSON is strict: double quotes only, a comma between pairs and none after the last.",
+    "route": [
+     {
+      "method": "PATCH",
+      "path": "/api/v1/me",
+      "body": "{'name': 'Riley'}"
+     }
+    ],
+    "look": "Method PATCH, path /api/v1/me, and a body that isn't valid JSON: 'single quotes', or a comma before the closing }.",
+    "found": "400 Bad Request, and the error says what's wrong with the JSON. Nothing about your profile changed."
    },
    {
     "id": "bola",
     "text": "Your orders are 5001 and 5003. Try the one in between.",
     "nudge": "Ask for /api/v1/orders/5002. It isn't yours.",
-    "fill": {
-     "method": "GET",
-     "path": "/api/v1/orders/5002"
-    },
-    "why": "The API checked that you were signed in, but not that the order was yours: broken object level authorisation (OWASP API1), often called IDOR. Another customer's address, phone and card digits, for changing one number."
+    "why": "The API checked that you were signed in, but not that the order was yours: broken object level authorisation (OWASP API1), often called IDOR. Another customer's address, phone and card digits, for changing one number.",
+    "route": [
+     {
+      "method": "GET",
+      "path": "/api/v1/orders/5002"
+     }
+    ],
+    "look": "The same request as opening your own order, with the ID changed to 5002. Leave the owner fix off for now.",
+    "found": "200 OK for someone else's order: customer_id 1187, Dami Okoro's address, phone and card digits."
    },
    {
     "id": "mass",
     "text": "Make yourself an admin, then list every user.",
     "nudge": "PATCH /api/v1/me is meant for name and email. What if your JSON also says \"role\": \"admin\"? Then try GET /api/v1/admin/users.",
-    "fill": {
-     "method": "PATCH",
-     "path": "/api/v1/me",
-     "body": "{\"name\": \"Riley Shaw\", \"role\": \"admin\"}"
-    },
-    "why": "The server copied every field in your JSON onto your account, role included. That's mass assignment, part of OWASP API3 (broken object property level authorisation)."
+    "why": "The server copied every field in your JSON onto your account, role included. That's mass assignment, part of OWASP API3 (broken object property level authorisation).",
+    "route": [
+     {
+      "method": "PATCH",
+      "path": "/api/v1/me",
+      "body": "{\"name\": \"Riley Shaw\", \"role\": \"admin\"}"
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/admin/users"
+     }
+    ],
+    "look": "PATCH /api/v1/me with a body holding both \"name\" and \"role\": \"admin\", then GET /api/v1/admin/users.",
+    "found": "Your role came back as admin, and the admin list opened: every customer's details, from one extra field."
    },
    {
     "id": "fix",
     "text": "Turn both fixes on, then send both attacks again and watch them fail.",
     "nudge": "With both fixes on, ask for order 5002 and send the role PATCH again. You want a 404 and a 400.",
-    "fill": {
-     "method": "GET",
-     "path": "/api/v1/orders/5002"
-    },
-    "why": "The owner check answers 404, not 403, so it doesn't even confirm the order exists. The allow-list rejects role outright. Both checks live on the server, because anything the app sends can be changed by the person using it."
+    "why": "The owner check answers 404, not 403, so it doesn't even confirm the order exists. The allow-list rejects role outright. Both checks live on the server, because anything the app sends can be changed by the person using it.",
+    "route": [
+     {
+      "fix": "owner"
+     },
+     {
+      "fix": "fields"
+     },
+     {
+      "method": "GET",
+      "path": "/api/v1/orders/5002",
+      "fixed": true
+     },
+     {
+      "method": "PATCH",
+      "path": "/api/v1/me",
+      "body": "{\"name\": \"Riley Shaw\", \"role\": \"admin\"}",
+      "fixed": true
+     }
+    ],
+    "look": "Switch both buttons under Fix the server to On. Then GET /api/v1/orders/5002 and send the role PATCH again.",
+    "found": "404 for order 5002 and 400 invalid_field for the role: the same two requests, now refused by the server."
    }
   ]
  },
@@ -8384,22 +8703,42 @@
    {
     "id": "first",
     "text": "Decode the -EncodedCommand.",
-    "why": "PowerShell's -EncodedCommand is Base64 of UTF-16LE text: two bytes for every letter, which is why From Base64 alone shows a dot between the letters. The command line then has no readable words for a search to find."
+    "why": "PowerShell's -EncodedCommand is Base64 of UTF-16LE text: two bytes for every letter, which is why From Base64 alone shows a dot between the letters. The command line then has no readable words for a search to find.",
+    "hints": [
+     "-EncodedCommand is Base64, so start by decoding Base64.",
+     "After From Base64 there's a dot between every letter: two bytes per letter.",
+     "From Base64, then Decode as UTF-16LE."
+    ]
    },
    {
     "id": "second",
     "text": "Peel the next layer.",
-    "why": "The script decodes Base64 again, this time as UTF-8, and runs the result with IEX (Invoke-Expression). A second wrapper beats tools that only decode one layer."
+    "why": "The script decodes Base64 again, this time as UTF-8, and runs the result with IEX (Invoke-Expression). A second wrapper beats tools that only decode one layer.",
+    "hints": [
+     "The script you just revealed decodes Base64 too.",
+     "It reads the bytes with UTF8.GetString.",
+     "From Base64, then Decode as UTF-8."
+    ]
    },
    {
     "id": "url",
     "text": "Find the address it downloads from.",
-    "why": "-join $u[-1..-$u.Length] reads the string backwards, so the address never appears forwards anywhere. DownloadString with IEX runs the downloaded script from memory without saving a file, which is called fileless."
+    "why": "-join $u[-1..-$u.Length] reads the string backwards, so the address never appears forwards anywhere. DownloadString with IEX runs the downloaded script from memory without saving a file, which is called fileless.",
+    "hints": [
+     "Look at the string in quotes. Does it read backwards?",
+     "-join $u[-1..-$u.Length] means read $u from the last character to the first.",
+     "Reverse the quoted string."
+    ]
    },
    {
     "id": "act",
     "text": "Decide what to block and what to detect.",
-    "why": "Block the server, hunt for other machines that contacted it, and detect the technique itself. A Base64 string changes with every copy; the behaviour doesn't."
+    "why": "Block the server, hunt for other machines that contacted it, and detect the technique itself. A Base64 string changes with every copy; the behaviour doesn't.",
+    "hints": [
+     "Choose what stops this download, finds other infected machines, and catches the next attempt.",
+     "The Base64 changes with every copy, and Windows needs PowerShell.",
+     "Tick: block 203.0.113.45, search the proxy logs, and alert on -EncodedCommand. Then Check."
+    ]
    }
   ]
  },
@@ -8568,32 +8907,62 @@
    {
     "id": "normal",
     "text": "Run with no attack and watch the queue.",
-    "why": "Each visitor's slot is used for a moment: SYN in, SYN-ACK out, ACK back, and the connection moves on. The queue stays almost empty."
+    "why": "Each visitor's slot is used for a moment: SYN in, SYN-ACK out, ACK back, and the connection moves on. The queue stays almost empty.",
+    "hints": [
+     "Run it once with the attack switched off.",
+     "Leave Attack on Off and press Run 40 seconds.",
+     "Attack: Off, then Run 40 seconds."
+    ]
    },
    {
     "id": "flood",
     "text": "Turn the attack on (40 a second) and run it with the default settings.",
-    "why": "Spoofed SYNs come from addresses that never reply, so each slot waits for an ACK that never arrives. 256 slots at 40 a second are gone in under seven seconds, and then real visitors are refused."
+    "why": "Spoofed SYNs come from addresses that never reply, so each slot waits for an ACK that never arrives. 256 slots at 40 a second are gone in under seven seconds, and then real visitors are refused.",
+    "hints": [
+     "Turn the attack on without changing anything else.",
+     "Choose Attack: 40 a second, and keep 256 slots, 60 s and SYN cookies Off.",
+     "Attack 40 a second, 256 slots, 60 s, cookies Off, then Run."
+    ]
    },
    {
     "id": "bigger",
     "text": "Make the queue four times bigger and run the flood again.",
-    "why": "A bigger queue only delays the problem: 1,024 slots last about 25 seconds instead of 6. The attacker can always send more."
+    "why": "A bigger queue only delays the problem: 1,024 slots last about 25 seconds instead of 6. The attacker can always send more.",
+    "hints": [
+     "Keep the flood going and change only the size of the queue.",
+     "Choose 1024 slots with the attack at 40 a second, then watch when it fills.",
+     "Attack 40 a second, 1024 slots, cookies Off, then Run."
+    ]
    },
    {
     "id": "shorter",
     "text": "Find a setting that keeps every visitor in at 40 SYNs a second, without SYN cookies.",
-    "why": "Giving up sooner frees slots faster. At 40 a second, each held 5 seconds, the attack can only hold 200 slots, which fits in 256."
+    "why": "Giving up sooner frees slots faster. At 40 a second, each held 5 seconds, the attack can only hold 200 slots, which fits in 256.",
+    "hints": [
+     "Each spoofed SYN holds a slot until the server gives up on it. What if it gave up sooner?",
+     "40 a second, each held for 5 seconds, is only 200 slots.",
+     "Attack 40 a second, give up after 5 s, 256 slots, cookies Off, then Run."
+    ]
    },
    {
     "id": "louder",
     "text": "Keep that setting and turn the attack up to 400 a second.",
-    "why": "400 a second held for 5 seconds needs 2,000 slots, more than either queue has. Tuning the queue loses as soon as the attacker turns it up."
+    "why": "400 a second held for 5 seconds needs 2,000 slots, more than either queue has. Tuning the queue loses as soon as the attacker turns it up.",
+    "hints": [
+     "Keep the short timeout and make the attacker work harder.",
+     "Choose Attack: 400 a second with 5 s and cookies Off.",
+     "Attack 400 a second, 5 s, cookies Off, then Run."
+    ]
    },
    {
     "id": "cookies",
     "text": "Turn SYN cookies on and find out whether any visitor is refused.",
-    "why": "With SYN cookies the server stops keeping a slot once the queue is full. It encodes the connection details in the SYN-ACK's sequence number and rebuilds them from the visitor's ACK, so spoofed SYNs cost it nothing."
+    "why": "With SYN cookies the server stops keeping a slot once the queue is full. It encodes the connection details in the SYN-ACK's sequence number and rebuilds them from the visitor's ACK, so spoofed SYNs cost it nothing.",
+    "hints": [
+     "One setting stops the server keeping a slot for every SYN.",
+     "Turn SYN cookies On and run with the attack on.",
+     "SYN cookies On, any attack, then Run."
+    ]
    }
   ]
  },
@@ -10896,22 +11265,42 @@
    {
     "id": "watch",
     "text": "Replay it with no defences and watch the whole intrusion.",
-    "why": "Five steps across a working day, and each leaves a trace: a new scheduled task, a read of LSASS memory, Remote Desktop from a desk PC, a big upload. The question is which traces you watch."
+    "why": "Five steps across a working day, and each leaves a trace: a new scheduled task, a read of LSASS memory, Remote Desktop from a desk PC, a big upload. The question is which traces you watch.",
+    "hints": [
+     "Replay it before choosing any defences.",
+     "With nothing picked, press Replay the intrusion.",
+     "Pick nothing, then press Replay the intrusion."
+    ]
    },
    {
     "id": "late",
     "text": "Stop it only at the last step, and see what that costs.",
-    "why": "The upload alert works, but about 600 MB had already gone. Detecting late limits the damage; it doesn't prevent it."
+    "why": "The upload alert works, but about 600 MB had already gone. Detecting late limits the damage; it doesn't prevent it.",
+    "hints": [
+     "Which defence only fires at the very last step?",
+     "Pick only Alert on large uploads and replay.",
+     "Pick Alert on large uploads on its own, then Replay."
+    ]
    },
    {
     "id": "early",
     "text": "Catch the attachment version before it can steal a password.",
-    "why": "Blocking the attachment, or alerting on the new scheduled task two minutes later, stops it before any credentials or files are touched."
+    "why": "Blocking the attachment, or alerting on the new scheduled task two minutes later, stops it before any credentials or files are touched.",
+    "hints": [
+     "Stop it at the email, or within the first couple of minutes.",
+     "Attachment sandboxing, or the scheduled task alert, catches it in the first two steps.",
+     "Pick Attachment sandboxing, keep Email attachment, then Replay."
+    ]
    },
    {
     "id": "both",
     "text": "Now it starts with a link. Choose two defences that stop both versions before any data leaves.",
-    "why": "Sandboxing only reads attachments, so a link walks straight past it. With layers, one miss isn't the end: a later control catches what an earlier one missed. That's defence in depth."
+    "why": "Sandboxing only reads attachments, so a link walks straight past it. With layers, one miss isn't the end: a later control catches what an earlier one missed. That's defence in depth.",
+    "hints": [
+     "Sandboxing can't see links. What catches the very next step, however it arrived?",
+     "Pair an early defence with one that doesn't depend on how the attack arrived.",
+     "Pick Attachment sandboxing and Alert on new scheduled tasks, choose Email link, then Replay."
+    ]
    }
   ]
  },
@@ -15307,8 +15696,8 @@
   "minutes": 6,
   "skill": "Print the folder and list its names",
   "card": "The folder, then the names in it",
-  "intro": "You are at a Windows command prompt. Before you open anything, find out where you are and what is here.",
-  "simplification": "A simulated command prompt with a small set of folders. It is not your PC. dir lists names. It does not show the volume header a real prompt prints.",
+  "intro": "Before you open or change anything, find out which folder you're in and what's in it. Everything you type acts on that folder.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. Its dir output, volume header included, matches the real layout.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15346,7 +15735,8 @@
      "ran": [
       "cd"
      ]
-    }
+    },
+    "found": "cd on its own prints C:\\Users\\analyst: the folder every command here acts on."
    },
    {
     "id": "list",
@@ -15366,7 +15756,8 @@
      "ran": [
       "dir"
      ]
-    }
+    },
+    "found": "One file, ticket.txt (36 bytes), plus <DIR> lines: . is this folder and .. the one above."
    }
   ]
  },
@@ -15380,8 +15771,8 @@
   "minutes": 5,
   "skill": "Print a file",
   "card": "Open the ticket",
-  "intro": "ticket.txt is the job. Print it.",
-  "simplification": "A simulated command prompt. type prints a whole file. This window cannot search inside one.",
+  "intro": "ticket.txt is the job. Print it to the screen. Reading a file never changes it, so it's always a safe first step.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. type prints a whole file; for a search, use findstr.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15417,7 +15808,8 @@
     ],
     "check": {
      "read": "C:/Users/analyst/ticket.txt"
-    }
+    },
+    "found": "One line: the printer on floor 2 is offline. That's the fault to chase."
    }
   ]
  },
@@ -15431,8 +15823,8 @@
   "minutes": 5,
   "skill": "Make a folder",
   "card": "A folder called Notes",
-  "intro": "The ticket needs a place for notes. Make a folder called Notes.",
-  "simplification": "A simulated command prompt. mkdir makes one folder. It does not make a chain of new folders in one go.",
+  "intro": "The ticket needs somewhere to keep notes. Make a folder called Notes, so the work stays together.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. Like the real mkdir, it makes any missing folders on the way.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15464,7 +15856,8 @@
     ],
     "check": {
      "exists": "C:/Users/analyst/Notes"
-    }
+    },
+    "found": "mkdir prints nothing when it works. dir would now show Notes as a <DIR>."
    }
   ]
  },
@@ -15478,8 +15871,8 @@
   "minutes": 5,
   "skill": "Delete a file",
   "card": "old.txt is finished",
-  "intro": "old.txt is a finished ticket. Remove it. There is no recycle bin here.",
-  "simplification": "A simulated command prompt. del removes a file. It does not remove a folder, and nothing goes to a recycle bin.",
+  "intro": "old.txt is a finished ticket. Remove it. del is final: nothing goes to the Recycle Bin.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. del removes files. On a folder, the real del asks to empty it; here it explains instead.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15518,7 +15911,8 @@
     ],
     "check": {
      "missing": "C:/Users/analyst/old.txt"
-    }
+    },
+    "found": "del prints nothing when it works. old.txt is gone; dir would no longer list it."
    }
   ]
  },
@@ -15532,12 +15926,11 @@
   "minutes": 5,
   "skill": "Read the PC's address",
   "card": "What address is this PC using?",
-  "intro": "The ticket says the PC cannot reach the printer. Read the address this PC is using.",
-  "simplification": "ipconfig here is a fixed reply for this PC, not a live network card. A real prompt shows every adapter.",
+  "intro": "The PC can't reach the printer. Before blaming the printer, read the address and gateway this PC is using.",
+  "simplification": "ipconfig here is a fixed reply for this fictional PC, not a live network card. A real PC lists every adapter, including Wi-Fi.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
-  "ipconfig": "Windows IP Configuration\n\nEthernet adapter Ethernet:\n   IPv4 Address. . . . . . . . . . . : 192.168.1.50\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.1.1",
   "fs": {
    "C:": {
     "type": "dir"
@@ -15568,7 +15961,8 @@
      "ran": [
       "ipconfig"
      ]
-    }
+    },
+    "found": "IPv4 Address 192.168.1.50 with gateway 192.168.1.1: the PC is on the 192.168.1 network and knows its way out."
    }
   ]
  },
@@ -15582,8 +15976,8 @@
   "minutes": 6,
   "skill": "Find one word in a file",
   "card": "Which line says offline?",
-  "intro": "ticket.txt has three lines. Find the one that says offline. You do not need the whole file.",
-  "simplification": "findstr searches one file and prints the matching lines. It does not search a folder, and this window has no pipes.",
+  "intro": "ticket.txt has three lines. Find the one that says offline, without reading the whole file.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. findstr searches one file here; real findstr can search many files and folders at once.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15622,7 +16016,8 @@
       "path": "C:/Users/analyst/ticket.txt",
       "text": "offline"
      }
-    }
+    },
+    "found": "Only the offline line came back. findstr prints matching lines and nothing else."
    }
   ]
  },
@@ -15636,8 +16031,8 @@
   "minutes": 5,
   "skill": "Copy a file into a folder",
   "card": "Keep a copy in Notes",
-  "intro": "Notes is ready. Copy ticket.txt into it. Leave the original where it is.",
-  "simplification": "copy makes a second file. It does not move the original, and it cannot copy a folder.",
+  "intro": "Notes is ready. Copy ticket.txt into it, so you can work on the copy and leave the original where it is.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. copy copies one file here. If the copy already exists, the real copy asks before overwriting; so does this one.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15676,7 +16071,8 @@
     ],
     "check": {
      "exists": "C:/Users/analyst/Notes/ticket.txt"
-    }
+    },
+    "found": "\"1 file(s) copied.\" Notes\\ticket.txt now exists, and the original is still here."
    }
   ]
  },
@@ -15690,8 +16086,8 @@
   "minutes": 5,
   "skill": "Change folder, then list it",
   "card": "Move into Notes and see the copy",
-  "intro": "The copy is in Notes. Go into that folder, then list what is there.",
-  "simplification": "cd with a name changes folder. cd on its own only prints where you are. dir then lists that folder.",
+  "intro": "The copy is in Notes. Go into that folder, then list what is there to check the copy arrived.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. cd.. (no space) also goes up a folder, as in the real prompt.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15730,7 +16126,8 @@
     ],
     "check": {
      "cwd": "C:/Users/analyst/Notes"
-    }
+    },
+    "found": "The prompt now ends in \\Notes>: you've moved into the folder."
    },
    {
     "id": "list",
@@ -15750,7 +16147,8 @@
      "ran": [
       "dir"
      ]
-    }
+    },
+    "found": "ticket.txt is listed in C:\\Users\\analyst\\Notes. The copy arrived."
    }
   ]
  },
@@ -15765,7 +16163,7 @@
   "skill": "Find a different word",
   "card": "The scanner, not the printer",
   "intro": "You already found the offline printer. This ticket also names a scanner that is fine. Find that line. One extra task, not a new path.",
-  "simplification": "findstr searches one file and prints the matching lines. It does not search a folder, and this window has no pipes.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. findstr searches one file here; real findstr can search many files and folders at once.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -15804,7 +16202,8 @@
       "path": "C:/Users/analyst/ticket.txt",
       "text": "scanner"
      }
-    }
+    },
+    "found": "Just the scanner line. A different search word, the same command."
    }
   ]
  },
@@ -16426,8 +16825,8 @@
   "minutes": 4,
   "skill": "Print the account you are using",
   "card": "Which account is this prompt?",
-  "intro": "Before you change a file, check which account this prompt is using.",
-  "simplification": "whoami here prints the account name only, not the domain or the groups.",
+  "intro": "Before you change a file, check which account this prompt is using. Mistakes made as the wrong account are hard to trace.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. Real whoami can also list groups (whoami /groups); this lab models the plain command.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16461,7 +16860,8 @@
      "ran": [
       "whoami"
      ]
-    }
+    },
+    "found": "pc-04\\analyst: the PC's name, a backslash, then the account. That's a local account on this PC, not a domain one."
    }
   ]
  },
@@ -16475,8 +16875,8 @@
   "minutes": 4,
   "skill": "Print a line you typed",
   "card": "Say which desk is free",
-  "intro": "The board needs one line: Desk 4 is free. Print that line.",
-  "simplification": "echo prints the words you type. It does not save them to a file.",
+  "intro": "The board needs one line: Desk 4 is free. Print that line. echo is how scripts tell people what they're doing.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. echo prints to the screen. With > it can write to a file in the real prompt; this lab doesn't model that.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16508,7 +16908,8 @@
     ],
     "check": {
      "echo": "Desk 4 is free"
-    }
+    },
+    "found": "echo printed exactly what followed it. In a script, that's how a line appears on screen."
    }
   ]
  },
@@ -16522,8 +16923,8 @@
   "minutes": 4,
   "skill": "Print the computer's name",
   "card": "What is this PC called?",
-  "intro": "The ticket asks for the name of this PC, not its address.",
-  "simplification": "hostname prints the name given to this simulated PC. It does not look up a real network.",
+  "intro": "The ticket asks for the name of this PC, not its address. Names are what support tickets and logs use.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. hostname prints this fictional PC's name.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16557,7 +16958,8 @@
      "ran": [
       "hostname"
      ]
-    }
+    },
+    "found": "PC-04: the name other machines and logs know this PC by."
    }
   ]
  },
@@ -16571,8 +16973,8 @@
   "minutes": 5,
   "skill": "Rename a file",
   "card": "old.txt should be done.txt",
-  "intro": "The ticket is finished. Rename old.txt to done.txt. There will be no old.txt afterwards.",
-  "simplification": "move renames a file. It does not rename a folder here, and it will not overwrite a file that is already there.",
+  "intro": "The ticket is finished. Rename old.txt to done.txt, so anyone looking can tell it's done.",
+  "simplification": "Simulates the Command Prompt (cmd.exe) on Windows 11 with a small fictional file system and UK dates. It never runs commands on your computer. move renames or moves files and folders. If the new name is taken, the real move asks before overwriting; so does this one.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16611,7 +17013,8 @@
       "from": "C:/Users/analyst/old.txt",
       "to": "C:/Users/analyst/done.txt"
      }
-    }
+    },
+    "found": "\"1 file(s) moved.\" Moving a file to a new name in the same folder renames it: old.txt is gone, done.txt is here."
    }
   ]
  },
@@ -16626,8 +17029,8 @@
   "minutes": 5,
   "skill": "Read the current location with Get-Location",
   "card": "Find the folder your PowerShell session is working in.",
-  "intro": "Find the folder your PowerShell session is working in.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Every PowerShell command acts on the current location unless you name another. Check where you are first, so nothing lands in the wrong folder.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16661,7 +17064,8 @@
      "ran": [
       "Get-Location"
      ]
-    }
+    },
+    "found": "PowerShell is working in C:\\Users\\analyst, your home folder. Files you name without a path are looked for here."
    }
   ]
  },
@@ -16676,8 +17080,8 @@
   "minutes": 5,
   "skill": "Use Get-ChildItem to inspect a folder",
   "card": "List what is in the current folder before opening a file.",
-  "intro": "List what is in the current folder before opening a file.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Look before you touch: listing a folder shows what's there, what's a folder (d-----) and how big each file is.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16715,7 +17119,8 @@
      "ran": [
       "Get-ChildItem"
      ]
-    }
+    },
+    "found": "One file, ticket.txt. Mode -a---- means a file (d----- would be a folder), and Length is its size in bytes."
    }
   ]
  },
@@ -16730,8 +17135,8 @@
   "minutes": 5,
   "skill": "Use Get-Content to read a text file",
   "card": "Read the support ticket from the PowerShell prompt.",
-  "intro": "Read the support ticket from the PowerShell prompt.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Read the support ticket from the PowerShell prompt. Reading never changes a file, so it's the safe first step with anything you're given.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16767,7 +17172,8 @@
     ],
     "check": {
      "read": "C:/Users/analyst/ticket.txt"
-    }
+    },
+    "found": "The ticket has three lines: the floor 2 printer is offline, the colour printer is low on ink, the scanner is fine."
    }
   ]
  },
@@ -16782,8 +17188,8 @@
   "minutes": 5,
   "skill": "Use New-Item to create a directory",
   "card": "Keep the files for one support ticket together in a new place.",
-  "intro": "Create a folder to keep the work for this support ticket together.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Create a folder to keep the work for this ticket together. PowerShell makes files and folders with one cmdlet, New-Item; -ItemType says which.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16815,7 +17221,8 @@
     ],
     "check": {
      "exists": "C:/Users/analyst/Notes"
-    }
+    },
+    "found": "Mode d----- in the output: Notes is a folder, made in C:\\Users\\analyst."
    }
   ]
  },
@@ -16830,8 +17237,8 @@
   "minutes": 5,
   "skill": "Use Get-NetIPConfiguration to inspect network adapters",
   "card": "Find the PC's IPv4 address and default gateway.",
-  "intro": "Find the PC's IPv4 address and default gateway.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "A PC with the wrong address or gateway can't reach anything. Find this PC's IPv4 address and default gateway before blaming the network.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16865,7 +17272,8 @@
      "ran": [
       "Get-NetIPConfiguration"
      ]
-    }
+    },
+    "found": "IPv4Address 192.168.1.50 and IPv4DefaultGateway 192.168.1.1: the PC is on the 192.168.1 network and knows its way out."
    }
   ],
   "ipconfig": "InterfaceAlias : Ethernet\nIPv4Address    : 192.168.1.50\nIPv4DefaultGateway : 192.168.1.1"
@@ -16881,8 +17289,8 @@
   "minutes": 5,
   "skill": "Use Select-String to find matching lines",
   "card": "Find the line in the ticket that reports the printer is offline.",
-  "intro": "Find the line in the ticket that reports the printer is offline.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Searching a file beats reading it all. Find the line in the ticket that says the printer is offline.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16921,7 +17329,8 @@
       "path": "C:/Users/analyst/ticket.txt",
       "pattern": "offline"
      }
-    }
+    },
+    "found": "One match, ticket.txt:1: the line number comes between the file name and the text."
    }
   ]
  },
@@ -16936,8 +17345,8 @@
   "minutes": 5,
   "skill": "Use Get-Process to inspect running applications",
   "card": "Check which processes are running on this fictional workstation.",
-  "intro": "Check which processes are running on this fictional workstation.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "A slow or infected PC often shows it in its running processes. List them to see what's using the processor.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -16971,7 +17380,8 @@
      "ran": [
       "Get-Process"
      ]
-    }
+    },
+    "found": "Four processes. explorer has used the most CPU time (14.20 seconds); svchost shows no CPU figure here."
    }
   ]
  },
@@ -16986,8 +17396,8 @@
   "minutes": 5,
   "skill": "Use Get-Service to inspect service status",
   "card": "Check the status of Windows services on the workstation.",
-  "intro": "Check the status of Windows services on the workstation.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Services run in the background, apart from the apps you open. Printing needs one. Check which services are running and which have stopped.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17021,7 +17431,8 @@
      "ran": [
       "Get-Service"
      ]
-    }
+    },
+    "found": "Spooler (Print Spooler) is Stopped. That's why nothing prints: the printing service isn't running."
    }
   ]
  },
@@ -17036,8 +17447,8 @@
   "minutes": 5,
   "skill": "Use Copy-Item with -Path and -Destination",
   "card": "Keep a copy of the support ticket in the Notes folder.",
-  "intro": "Keep a copy of the support ticket in the Notes folder.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "Keep a copy of the support ticket in the Notes folder before you work on it. The original stays where it was.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17076,7 +17487,8 @@
     ],
     "check": {
      "exists": "C:/Users/analyst/Notes/ticket.txt"
-    }
+    },
+    "found": "Notes\\ticket.txt now exists, and ticket.txt is still in your home folder: a copy, not a move."
    }
   ]
  },
@@ -17091,8 +17503,8 @@
   "minutes": 5,
   "skill": "Use Rename-Item with -NewName",
   "card": "Rename the completed ticket from old.txt to done.txt.",
-  "intro": "Rename the completed ticket from old.txt to done.txt.",
-  "simplification": "A simulated PowerShell session with a small fictional file system. It does not run commands on your computer or query a real Windows machine.",
+  "intro": "The ticket's done, so rename old.txt to done.txt. Renaming keeps the file where it is and changes only its name.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17131,7 +17543,8 @@
       "from": "C:/Users/analyst/old.txt",
       "to": "C:/Users/analyst/done.txt"
      }
-    }
+    },
+    "found": "old.txt is gone and done.txt is there, in the same folder, with the same contents."
    }
   ]
  },
@@ -17146,8 +17559,8 @@
   "minutes": 7,
   "skill": "Filter process objects by a property",
   "card": "Keep only processes using more than 10 CPU seconds",
-  "intro": "PowerShell passes structured objects through its pipeline. Filter the CPU property instead of searching plain text.",
-  "simplification": "A simulated PowerShell pipeline over three fictional process objects. It is not querying a real PC, and the filter supports this teaching example only.",
+  "intro": "PowerShell passes objects, not text, between commands. Filter processes by their CPU property instead of searching for words.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17183,7 +17596,8 @@
       "operator": ">",
       "value": 10
      }
-    }
+    },
+    "found": "Only explorer is left: the one process whose CPU property is over 10. Where-Object tested the number itself, not the text."
    }
   ]
  },
@@ -17198,8 +17612,8 @@
   "minutes": 6,
   "skill": "Use Get-ComputerInfo to identify the Windows version and device",
   "card": "Collect basic operating-system and device information before troubleshooting.",
-  "intro": "Collect basic operating-system and device information before troubleshooting.",
-  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "intro": "Before changing a PC, note what it is: its name, Windows edition and whether it's 64-bit. Support tickets need these.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17233,7 +17647,8 @@
      "ran": [
       "Get-ComputerInfo"
      ]
-    }
+    },
+    "found": "PC-04, Microsoft Windows 11 Pro, version 10.0.22631, 64-bit, last started at 08:29 today."
    }
   ]
  },
@@ -17248,8 +17663,8 @@
   "minutes": 6,
   "skill": "Use Get-LocalUser to inspect local Windows accounts",
   "card": "Check which local accounts exist and whether they are enabled.",
-  "intro": "Check which local accounts exist and whether they are enabled.",
-  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "intro": "An account nobody expects is a warning sign. Check which local accounts exist and which are switched on.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17283,7 +17698,8 @@
      "ran": [
       "Get-LocalUser"
      ]
-    }
+    },
+    "found": "Only analyst is enabled. Administrator and Guest are disabled, which is what you'd want on a work PC."
    }
   ]
  },
@@ -17298,8 +17714,8 @@
   "minutes": 6,
   "skill": "Use Get-WinEvent to inspect recent System events",
   "card": "Review a small set of recent system events as a first troubleshooting step.",
-  "intro": "Review a small set of recent system events as a first troubleshooting step.",
-  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "intro": "When something stopped working, the System log usually says when. Read the five newest events to build a timeline.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17333,7 +17749,8 @@
      "ran": [
       "Get-WinEvent"
      ]
-    }
+    },
+    "found": "The PC restarted at 08:29 (event log stopped, then started). At 08:39 the Print Spooler stopped: that's when printing broke."
    }
   ]
  },
@@ -17348,8 +17765,8 @@
   "minutes": 6,
   "skill": "Use Get-MpComputerStatus to review antivirus protection",
   "card": "Check whether the workstation's antivirus and real-time protection are enabled.",
-  "intro": "Check whether the workstation's antivirus and real-time protection are enabled.",
-  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "intro": "Don't assume the antivirus is working: ask it. Check that Microsoft Defender's protection is switched on and up to date.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17383,7 +17800,8 @@
      "ran": [
       "Get-MpComputerStatus"
      ]
-    }
+    },
+    "found": "Antivirus and real-time protection are True, signatures are 0 days old, and tamper protection is on."
    }
   ]
  },
@@ -17398,8 +17816,8 @@
   "minutes": 6,
   "skill": "Use Get-NetFirewallProfile to inspect firewall profiles",
   "card": "Review the Domain, Private and Public firewall profiles.",
-  "intro": "Review the Domain, Private and Public firewall profiles.",
-  "simplification": "A deterministic PowerShell simulation with fictional workstation data. It does not query the learner's PC or run real Windows commands.",
+  "intro": "Windows has three firewall profiles, chosen by the kind of network. Check each is switched on before blaming the firewall, or ruling it out.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
   "home": "C:/Users/analyst",
@@ -17426,14 +17844,15 @@
       "PC-04",
       "pc",
       "Get-NetFirewallProfile",
-      "Shows Domain, Private and Public profiles enabled in this simulation."
+      "Lists the Domain, Private and Public profiles, each with Enabled and its default actions."
      ]
     ],
     "check": {
      "ran": [
       "Get-NetFirewallProfile"
      ]
-    }
+    },
+    "found": "All three profiles are Enabled True. NotConfigured means Windows' defaults: block unsolicited inbound connections, allow outbound."
    }
   ]
  },
@@ -17448,7 +17867,7 @@
   "skill": "Recognise how the same job looks in CMD and PowerShell",
   "card": "Compare the two Windows shells. CMD commonly passes text between commands; PowerShell can pass structured objects and filter named properties through a pipeline.",
   "intro": "Windows Terminal is the application that can open different shells. CMD is the older Command Prompt and uses commands such as dir, type and findstr. PowerShell uses cmdlets such as Get-ChildItem, Get-Content and Select-String. Common equivalents are dir ↔ Get-ChildItem (list items), type ↔ Get-Content (read a file), findstr ↔ Select-String (search text), and ipconfig ↔ Get-NetIPConfiguration (inspect networking). They solve similar jobs but are not always exact one-for-one replacements. The biggest difference: CMD commonly passes text between commands; PowerShell can pass structured objects with named properties, so another command can filter data such as a process's CPU value directly.",
-  "simplification": "This is a guided comparison using a deterministic PowerShell simulator and fictional process data. The CMD equivalents are explained but are not executed in this comparison exercise. Neither shell accesses the learner's computer.",
+  "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "safety": "sim",
   "user": "analyst",
   "host": "PC-04",
@@ -17489,7 +17908,8 @@
       "operator": ">",
       "value": 10
      }
-    }
+    },
+    "found": "Only explorer is left: the one process whose CPU property is over 10. Where-Object tested the number itself, not the text."
    }
   ]
  },
@@ -17585,7 +18005,12 @@
    "case": {
     "text": "The case holds the parts. It cannot stop a picture on its own."
    }
-  }
+  },
+  "hints": [
+   "Start with what the computer is telling you: the lights, the fans and the screen.",
+   "Fans spin and the power light is on, so power is fine. The DRAM diagnostic light is on: start-up stopped at the memory check.",
+   "Check the memory (RAM): one stick's latch is open and it has lifted out of its slot."
+  ]
  },
  {
   "id": "power-on",
@@ -17640,22 +18065,42 @@
    {
     "id": "normal",
     "text": "Press power with everything connected and see a normal start.",
-    "why": "Each check passes in turn: CPU, memory, graphics, then a boot drive. Then Windows loads."
+    "why": "Each check passes in turn: CPU, memory, graphics, then a boot drive. Then Windows loads.",
+    "hints": [
+     "Try it with nothing changed first.",
+     "Leave every part connected and press power.",
+     "Press power with everything connected."
+    ]
    },
    {
     "id": "dram",
     "text": "Make the DRAM light stay on.",
-    "why": "No memory, no start-up checks completed, no picture. The same symptom as the No picture fault."
+    "why": "No memory, no start-up checks completed, no picture. The same symptom as the No picture fault.",
+    "hints": [
+     "Which part does the board check straight after the processor?",
+     "Disconnect Memory, then press power.",
+     "Memory: Disconnected, then Press power."
+    ]
    },
    {
     "id": "cable",
     "text": "Get \"No signal\" with every diagnostic light off.",
-    "why": "All lights off means the computer passed its checks. The fault is outside the case: the monitor cable."
+    "why": "All lights off means the computer passed its checks. The fault is outside the case: the monitor cable.",
+    "hints": [
+     "All lights off means the board passed its checks, so the fault is outside the case.",
+     "Reconnect everything, then disconnect the monitor cable.",
+     "Monitor cable: Disconnected (everything else connected), then Press power."
+    ]
    },
    {
     "id": "noboot",
     "text": "Get a picture, but no Windows.",
-    "why": "The firmware screen needs no drive. A missing or failed SSD shows up after the picture, as \"no bootable device\"."
+    "why": "The firmware screen needs no drive. A missing or failed SSD shows up after the picture, as \"no bootable device\".",
+    "hints": [
+     "The start-up screen appears before Windows is needed. What does Windows live on?",
+     "Disconnect the drive Windows is stored on.",
+     "SSD: Disconnected (everything else connected), then Press power."
+    ]
    }
   ]
  },

@@ -5,6 +5,7 @@
 // Pure rules (check, summary) are tested in tests/pcfault.test.mjs; mount() draws.
 import { PARTS, PINS, SHOT } from "../computer.js";
 
+import { hintLadder } from "./hints.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // One check: what checking this part finds, and whether it is the fault. Unknown parts are refused.
@@ -28,7 +29,8 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Diagnose · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     <section class="panel pcf-clues" aria-labelledby="pcf-clues-h"><h2 id="pcf-clues-h">What the computer is telling you</h2>
-      <ul>${lab.clues.map(c => `<li class="pcf-clue pcf-${esc(c.state)}"><b>${esc(c.label)}</b>${c.lights ? `<span class="pcf-lights" role="img" aria-label="${esc(c.lights.map(([n, s]) => `${n} ${s}`).join(", "))}">${c.lights.map(([n, s]) => `<span class="pcf-led ${s === "on" ? "lit" : ""}"><i aria-hidden="true"></i>${esc(n)}</span>`).join("")}</span>` : ""}<span>${esc(c.text)}</span></li>`).join("")}</ul></section>
+      <ul>${lab.clues.map(c => `<li class="pcf-clue pcf-${esc(c.state)}"><b>${esc(c.label)}</b>${c.lights ? `<span class="pcf-lights" role="img" aria-label="${esc(c.lights.map(([n, s]) => `${n} ${s}`).join(", "))}">${c.lights.map(([n, s]) => `<span class="pcf-led ${s === "on" ? "lit" : ""}"><i aria-hidden="true"></i>${esc(n)}</span>`).join("")}</span>` : ""}<span>${esc(c.text)}</span></li>`).join("")}</ul>
+      <div id="pcf-hint"></div></section>
     <section class="panel pcf-main" aria-labelledby="pcf-q"><h2 id="pcf-q">Which part would you check first?</h2>
       <p class="muted">Choose a numbered part on the photograph or in the list. Each check shows what you would find.</p>
       <div class="pcf-grid">
@@ -44,6 +46,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     <details class="tbl simplification"><summary>How this differs from a real repair</summary><p>${esc(lab.simplification)}</p></details>
   </div>`;
   const $ = s => root.querySelector(s);
+  // Stuck? Hint, More help, Show me the answer (labs/hints.js), until the fault is found.
+  const drawHint = () => { const el = $("#pcf-hint"); if (el) el.innerHTML = done ? "" : ladder({ id: "fault", hints: lab.hints }); };
+  const ladder = hintLadder(root, drawHint);
+  drawHint();
   const draw = (r) => {
     root.querySelectorAll("[data-check]").forEach(b => {
       const id = b.dataset.check, tried = picks.includes(id);
@@ -66,7 +72,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const r = check(lab, b.dataset.check); if (!r) return;
     if (!picks.includes(r.id)) picks.push(r.id);
     draw(r);
-    if (r.found && !done) { done = true; onPart("found"); onComplete(); globalThis.PN_patch?.("Read the lights, check that part. Nice.", 5000); }
+    if (r.found && !done) { done = true; drawHint(); onPart("found"); onComplete(); globalThis.PN_patch?.("Read the lights, check that part. Nice.", 5000); }
   });
   draw(null);
 }

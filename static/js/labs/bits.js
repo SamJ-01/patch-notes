@@ -5,6 +5,7 @@
 // Pure rules (byteOf, encode, describe, fromBits, wave, judge) are tested in tests/bits.test.mjs; mount() draws.
 import { hw } from "../hw.js";
 import { stream, reducedMotion } from "../wire.js";
+import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
@@ -58,6 +59,13 @@ export function judge(history) {
   };
 }
 
+// The guided route (30 Nov): the byte each objective needs. "Do this step for me" turns on every switch it needs but the
+// last, so the learner's own press makes the byte. Pure; tested to meet each objective.
+export const TARGET = { upper: 65, lower: 97, digit: 55, full: 255 };
+export function planByte(dec) {
+  const want = [...dec.toString(2).padStart(8, "0")].map(Number), last = want.lastIndexOf(1);
+  return { preset: want.map((b, i) => (i === last ? 0 : b)), last };
+}
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
   const done = new Set(solved), history = [], bits = [0, 0, 0, 0, 0, 0, 0, 0];
   let finished = lab.tasks.every(t => done.has(t.id)), busy = false;
@@ -96,10 +104,18 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   const NS = "http://www.w3.org/2000/svg";
   const say = t => { $("#bw-say").textContent = t; };
 
+  const act = id => {
+    if (id === "send") { $("#bw-text").value = "Hi"; $("#bw-go").focus(); return; }
+    if (!(id in TARGET) || busy) return;
+    const p = planByte(TARGET[id]); p.preset.forEach((b, i) => { bits[i] = b; }); drawBuild();
+    const sw = root.querySelector(`.bw-sw[data-bit="${p.last}"]`); sw.focus(); sw.classList.add("bw-next");
+    say(`Switches set except the one worth ${PLACES[p.last]}. Press it to finish ${TARGET[id]}.`);
+  };
+  const ladder = hintLadder(root, () => drawTasks(), act);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(history);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#bw-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#bw-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#bw-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Bits, bytes, hex and text: the same thing written four ways.", 5000); }
   };
@@ -158,7 +174,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
 
   root.addEventListener("click", e => {
     const sw = e.target.closest(".bw-sw");
-    if (sw) { const i = +sw.dataset.bit; bits[i] = bits[i] ? 0 : 1; history.push({ type: "byte", dec: fromBits(bits) }); drawBuild(); drawTasks(); return; }
+    if (sw) { root.querySelectorAll(".bw-next").forEach(n => n.classList.remove("bw-next")); const i = +sw.dataset.bit; bits[i] = bits[i] ? 0 : 1; history.push({ type: "byte", dec: fromBits(bits) }); drawBuild(); drawTasks(); return; }
     if (e.target.closest("#bw-clear")) { bits.fill(0); drawBuild(); return; }
     if (e.target.closest("#bw-sendbyte")) { const d = describe(fromBits(bits)); if (d.ch) send([d]); }
   });

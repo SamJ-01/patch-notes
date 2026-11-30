@@ -1,3 +1,4 @@
+import { newHelp, useHelp, helpHtml } from "./hints.js";
 // Build an Ethernet cable: arrange the 8 wires into an RJ45 connector in the right order, learn the two
 // standards (T568A/T568B) and what makes a cable straight-through or crossover.
 // checkWiring()/cableType() are pure (tested in tests/labs.test.mjs); mount() is the on-page interactive.
@@ -21,6 +22,19 @@ export const T568A = ["wg", "g", "wo", "bl", "wbl", "o", "wbr", "br"];
 const STANDARDS = { T568B, T568A };
 
 // Which pins match the target standard, and whether the whole arrangement is correct.
+// Help while wiring: the pattern to remember, then the next pin that's empty or wrong (worked out from the connector as
+// it is), then the whole order. Pure; tested in tests/hints.test.mjs.
+export function nextWire(arrangement, standard) {
+  const target = STANDARDS[standard], i = target.findIndex((w, k) => arrangement[k] !== w);
+  return i < 0 ? null : { pin: i + 1, wire: target[i], name: WIRES[target[i]].name, wrong: !!arrangement[i] };
+}
+export const wiringLevels = (standard, current) => [
+  { label: "Hint", run: () => standard === "T568B"
+    ? "Each pair goes striped wire first, then solid. T568B starts with the orange pair, blue sits in the middle on pins 4 and 5 with its stripe on 5, and brown always finishes on 7 and 8."
+    : "Each pair goes striped wire first, then solid. T568A starts with the green pair, blue sits in the middle on pins 4 and 5 with its stripe on 5, and brown always finishes on 7 and 8." },
+  { label: "Which wire next?", run: () => { const n = nextWire(current(), standard); return !n ? "Every pin is right. Press Check the wiring." : `<b>Pin ${n.pin}</b> ${n.wrong ? "has the wrong wire: it" : ""} should be <b>${n.name}</b>.`; } },
+  { label: "Show me the whole order", run: () => `<b>${standard}, pins 1 to 8:</b> ${STANDARDS[standard].map((w, k) => `${k + 1} ${WIRES[w].name}`).join(", ")}.` },
+];
 export function checkWiring(arrangement, standard) {
   const target = STANDARDS[standard];
   const perPin = target.map((w, i) => arrangement[i] === w);
@@ -54,6 +68,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
           <button class="chip" data-std="T568B" aria-pressed="true">T568B</button>
           <button class="chip" data-std="T568A" aria-pressed="false">T568A</button></div></div>
       <p class="muted" id="w-help">Pick up a wire from the tray, then click a pin to place it. Click a filled pin to take the wire back.</p>
+      <div id="w-hint"></div>
       <div class="rj45" role="group" aria-label="RJ45 connector, pins 1 to 8">
         <div class="rj45-body"><div class="rj45-pins" id="w-pins"></div></div>
         <div class="rj45-clip"></div>
@@ -95,6 +110,13 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         ${swatch(w, false)}<span>${esc(WIRES[w].name)}</span></button>`;
     }).join("");
   }
+  const wireHelps = {};
+  function drawWireHelp() {
+    const box = $("w-hint"); if (!box) return;
+    const help = (wireHelps[standard] ||= newHelp()), levels = wiringLevels(standard, () => slots);
+    box.innerHTML = helpHtml(help, levels, "data-qh");
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawWireHelp(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
+  }
   const say = (msg, cls = "") => { $("w-result").className = `wire-result ${cls}`; $("w-result").innerHTML = msg; };
 
   function place(pin) {
@@ -107,7 +129,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   $("w-tray").addEventListener("click", e => { const b = e.target.closest("[data-wire]"); if (!b || b.disabled) return; held = held === b.dataset.wire ? null : b.dataset.wire; drawTray(); });
   root.querySelector('[data-std="T568B"]').parentElement.addEventListener("click", e => {
     const b = e.target.closest("[data-std]"); if (!b) return;
-    standard = b.dataset.std; $("w-std-name").textContent = standard;
+    standard = b.dataset.std; $("w-std-name").textContent = standard; drawWireHelp();
     root.querySelectorAll("[data-std]").forEach(x => x.setAttribute("aria-pressed", x === b));
     say("");
   });
@@ -126,5 +148,5 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   });
   $("w-reset").addEventListener("click", () => { slots = Array(8).fill(null); held = null; drawPins(); drawTray(); say(""); root.querySelectorAll(".rj45-pin.wrong").forEach(p => p.classList.remove("wrong")); onReset(); });
 
-  drawParts(); drawPins(); drawTray();
+  drawParts(); drawPins(); drawTray(); drawWireHelp();
 }

@@ -411,23 +411,21 @@ test("topic steps: a stage with several items lists them, with Previous and Next
   assert.match(c.f({ key: "diagnose", items: items(3) }, "#lab-x1", "Where this leaves the topic"), /aria-label="Where this leaves the topic: all cases"/, "the done card's copy has its own name");
 });
 
-// Patch as a helper: which option he rules out, and what he offers where.
+// Patch as a guide (30 Nov): he no longer copies on-page hints; he says what a page is for and points at its help.
 const hcx = {}; vm.createContext(hcx);
-vm.runInContext(fn("function ruleOutPick(n, answer") + "\n" + fn("function helpMenu(c = {})") + "\nthis.r = ruleOutPick; this.m = helpMenu;", hcx);
-test("Patch never rules out the answer, and always leaves two options", () => {
-  for (let seed = 0; seed < 50; seed++) {
-    const j = hcx.r(4, 2, [], seed); assert.ok(j >= 0 && j !== 2);
-    const k = hcx.r(4, 2, [j], seed); assert.ok(k >= 0 && k !== 2 && k !== j);
-    assert.equal(hcx.r(4, 2, [j, k], seed), -1);
-  }
-  assert.equal(hcx.r(2, 0, [], 3), -1);
-});
-test("Patch's menu fits the page and always offers what to do next", () => {
+vm.runInContext(fn("function pageAbout(path") + "\n" + fn("function helpMenu(c = {})") + "\nthis.a = pageAbout; this.m = helpMenu;", hcx);
+test("Patch's menu is what only he does: the page, the way to its help, due cards and what next", () => {
   const ids = c => JSON.parse(JSON.stringify(hcx.m(c).map(x => x[0])));
-  assert.deepEqual(ids({ kind: "question", canRuleOut: true, hasWhere: true, hasHint: false, due: 0 }), ["rule", "where", "next"]);
-  assert.deepEqual(ids({ kind: "lesson", checks: true, keys: true, due: 2 }), ["quiz", "recap", "review", "next"]);
-  assert.deepEqual(ids({ kind: "page", due: 0 }), ["next"]);
-  assert.ok(hcx.m({ kind: "page", due: 1 })[0][1].includes("1 due card"));
+  assert.deepEqual(ids({ about: "x", helpHere: "Take me to the nearest hint", due: 2 }), ["about", "jump", "review", "next"]);
+  assert.deepEqual(ids({ due: 0 }), ["next"]);
+  assert.ok(hcx.m({ due: 1 })[0][1].includes("1 due card"));
+  for (const bad of ["rule", "where", "hint", "quiz", "recap", "lead"]) assert.ok(!ids({ about: "x", helpHere: "y", due: 1 }).includes(bad), `${bad} is on the page itself now`);
+});
+test("Patch can say what every kind of page is for, in a short line with no em dashes", () => {
+  const paths = ["today", "learn", "learn/networking", "learn/paths/soc", "learn/glossary", "learn/python", "missions", "missions/vlans", "agency", "agency/shift-01",
+    "exams", "exams/security-plus", "exams/pbq/x", "tools/log-search", "build", "build/system-builder", "news", "cves", "progress", "review", "careers", "play", "feedback"];
+  for (const p of paths) { const t = hcx.a(p); assert.ok(t && t.split(" ").length <= 32, p); assert.doesNotMatch(t, /\u2014/, p); }
+  assert.equal(hcx.a("nowhere"), "");
 });
 
 test("shuffled options keep their wrong-answer notes with them", () => {
@@ -521,4 +519,20 @@ test("the first shift on a gated path is open from the start; the rest open afte
   assert.equal(c.u("s2"), true, "working shift 1 opens the rest");
   c.P = { agency: {}, paths: { linux: "2026-11-29" } };
   assert.equal(c.u("s2"), true, "finishing Linux opens them too");
+});
+
+test("every lab question has a Stuck? ladder that ends on the answer, with help before it", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(extract("function stuckSteps(st)") + "\nthis.f = stuckSteps;", c);
+  const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  let n = 0;
+  for (const l of labs) for (const st of l.steps || []) {
+    const seq = c.f(st); n++;
+    assert.equal(seq.at(-1), "answer", `${l.id}: ${st.q}`);
+    if (st.type === "choice" && st.options.length >= 3) assert.ok(seq.length >= 2, `${l.id}: help before the answer`);
+    if (st.where) assert.ok(seq.includes("where"));
+  }
+  assert.ok(n > 300, `${n} questions checked`);
+  assert.equal(JSON.stringify(c.f({ type: "choice", options: ["a", "b", "c"], answer: 0, hint: "h", where: "w" })), '["hint","where","rule","answer"]');
+  assert.equal(JSON.stringify(c.f({ type: "text", answers: ["x"] })), '["answer"]');
 });

@@ -235,6 +235,7 @@ export function explainResult(h, db = shopDb()) {
     if (h.error.code === 1054) return "MySQL doesn't know that column name. The rest of your SQL ran far enough to be checked, so the injection itself is working: fix the name.";
     if (h.error.code === 1222) return "Both halves of a UNION must return the same number of columns. Add or remove values in your SELECT until the counts match.";
     if (h.error.code === 1146) return "That table doesn't exist. Attackers look up real table names in information_schema.tables first.";
+    if (Object.values(h.input).some(v => /--(?![ \t])/.test(String(v)))) return "In MySQL, -- only starts a comment when a space follows it. Without the space, MySQL read the dashes as SQL and stopped. Put a space after the two dashes, or use # instead.";
     return "Your quote ended the text early, so MySQL read the rest as SQL, couldn't make sense of it and stopped. A real site should log this, not show it: the error page tells an attacker the database is MySQL and that typing reaches the query.";
   }
   const rows = h.result?.values || [], admin = db.tables.users.find(u => u.role === "admin");
@@ -252,10 +253,39 @@ export function explainResult(h, db = shopDb()) {
   return `A normal search: ${rows.length} product${rows.length === 1 ? "" : "s"} matched. Everything you typed sat inside quote marks in the SQL.`;
 }
 
+// ---------- the guided route (30 Nov, the lab depth standard). Each objective's `route` lists moves: a request
+// { kind, input, fixed? } or { safe: true } (tick "Fix the code"). nextMove reads the history in order and returns the
+// first move not done yet, so "Fill it in for me" walks any objective from wherever the learner is. Pure; tested.
+const sameInput = (a, b) => Object.keys(b).every(k => String(a[k] ?? "").trim() === String(b[k]).trim());
+export function nextMove(task, history, safe) {
+  let at = -1;
+  for (const step of task.route || []) {
+    if (step.safe) { if (!safe) return step; continue; }
+    const i = history.findIndex((h, k) => k > at && h.kind === step.kind && !!h.safe === !!step.fixed && sameInput(h.input, step.input));
+    if (i < 0) return step;
+    at = i;
+  }
+  return null;
+}
+// Why that request didn't move the current objective on, when it's something other than the SQL itself (that's what
+// "What just happened" explains). null otherwise.
+export function taskTip(task, h) {
+  if (!task || !h) return null;
+  const typed = Object.values(h.input).join(" "), injected = /['"#\\]|--|\/\*/.test(typed);
+  if (task.id === "sign-in" && h.kind === "login" && injected) return "Sign in normally first, with the test account and no special characters, so you can see what an ordinary query looks like.";
+  if (task.id === "sign-in" && h.kind === "search") return "This objective is the Sign in page: use the Sign in link in the shop's header.";
+  if (["union", "dump"].includes(task.id) && h.kind === "login") return "This one happens in the shop's search box, not the sign-in form: press Shop in the header.";
+  if (task.id === "bypass" && h.kind === "search") return "This one is the sign-in form: press Sign in in the header.";
+  if (task.id === "fix" && !h.safe && h.kind === "login" && injected) return "The attack still worked because the code hasn't been fixed yet. Tick \"Fix the code\" under the objectives, then sign in with admin' -- again.";
+  if (task.id === "fix" && h.safe && !injected) return "That was an ordinary sign-in. Send the attack itself, admin' -- , to see the fix stop it.";
+  if (h.safe && task.id !== "fix") return "\"Fix the code\" is ticked, so every attack is stopped. Untick it to see the flaw first; you'll fix it at the end.";
+  return null;
+}
+
 // ---------- the page
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, onReset = () => {} } = {}) {
   const db = shopDb(), done = new Set(solved), history = [];
-  let page = "login", safe = false, last = null, who = null, view = "query", searched = "", hinted = null;
+  let page = "login", safe = false, last = null, who = null, view = "query", searched = "", hint = { id: null, level: 0 }, misses = 0;
   root.innerHTML = `<div class="sq-lab">
     <div class="view-head"><a class="link-btn" href="#missions">← Missions</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
@@ -273,7 +303,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
           <div class="row" role="group" aria-label="What to show"><button type="button" class="chip" data-sqv="query" aria-pressed="true">The SQL</button><button type="button" class="chip" data-sqv="rows" aria-pressed="false">What came back</button><button type="button" class="chip" data-sqv="code" aria-pressed="false">The code</button></div></div>
           <div id="sq-behind" aria-live="polite"></div></section>
         <section class="sq-panel"><div class="sq-ptitle"><h2>Objectives</h2><span class="mono" id="sq-count"></span></div><ol class="sq-tasks" id="sq-tasks"></ol>
-          <div class="row"><button type="button" class="link-btn" id="sq-hint">Show a hint</button></div><div id="sq-hinttext"></div>
+          <div id="sq-hinttext" aria-live="polite"></div>
           <label class="sq-fix"><input type="checkbox" id="sq-safe"> <span><b>Fix the code:</b> use parameterised queries</span></label>
           <div class="row"><button class="btn ghost" id="sq-reset" type="button">↺ Reset lab</button></div></section>
       </aside>
@@ -356,9 +386,31 @@ Stack trace:
     const next = lab.tasks.find(t => !done.has(t.id));
     $("sq-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === next ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) && t.why ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
     $("sq-count").textContent = `${done.size}/${lab.tasks.length}`;
-    $("sq-hint").hidden = !next;
-    if (!next || next.id !== hinted) { $("sq-hinttext").innerHTML = ""; hinted = null; }  // a hint stays open until its objective is done
+    if (!next || next.id !== hint.id) hint = { id: next?.id || null, level: 0 };  // a hint stays open until its objective is done
+    drawHint(next);
     if (!next && done.size === lab.tasks.length) { onComplete(); globalThis.PN_patch?.("Broken in, then fixed it. That's the whole job.", 6000); }
+  }
+  // Three steps, one more per press: the idea, then what to type, then "Fill it in for me" (once per move on the
+  // route: union and dump take three requests, fix needs the box ticked first). It fills the form; you press the button.
+  const moveFor = t => nextMove(t, history, safe) || [...t.route].reverse().find(m => !m.safe) || null;
+  function drawHint(t) {
+    const box = $("sq-hinttext");
+    if (!t) { box.innerHTML = ""; return; }
+    const lv = hint.level, move = moveFor(t);
+    const fill = move?.safe ? "Tick Fix the code for me" : t.route.length > 1 ? "Fill in the next step for me" : "Fill it in for me";
+    box.innerHTML = `<div class="sq-hint">${lv >= 1 ? `<p><b>Hint:</b> ${esc(t.nudge)}</p>` : ""}${lv >= 2 ? `<p><b>More help:</b> ${esc(t.look)}</p>` : ""}${
+      lv < 2 ? `<button type="button" class="link-btn" data-sqhint>${lv ? "More help" : "Show a hint"}</button>` : move ? `<button type="button" class="link-btn" data-sqfill>${esc(fill)}</button>` : ""}</div>`;
+  }
+  function fillMove(t) {
+    const move = moveFor(t); if (!move) return;
+    if (move.safe) { safe = true; $("sq-safe").checked = true; drawBehind(); drawTasks(); root.querySelector("#sq-hinttext button")?.focus(); return; }
+    if (move.kind === "login") {
+      page = "login"; drawPage(); $("ws-u").value = move.input.username; $("ws-p").value = move.input.password;
+      root.querySelector("#ws-login .ws-btn").focus();
+    } else {
+      page = "search"; searched = move.input.q; drawPage();
+      root.querySelector("#ws-search .ws-btn").focus();
+    }
   }
   function send(kind, input) {
     const r = request(kind, input, { safe, db });
@@ -366,7 +418,13 @@ Stack trace:
     if (r.error) page = "error";
     else if (kind === "login") { const row = r.result.values[0]; if (row) { who = { id: row[0], username: row[1], role: row[2] }; page = "account"; } else page = "login"; }
     else page = "search";
+    const task = lab.tasks.find(t => !done.has(t.id)), before = done.size;
     drawPage(); drawBehind(); drawTasks(); drawExplain();
+    const tip = done.size > before ? null : taskTip(task, last);
+    if (tip) $("sq-explain").insertAdjacentHTML("beforeend", `<p class="api-tip" role="note"><b>Tip:</b> ${esc(tip)}</p>`);
+    // Two requests in a row that don't move you on open the hint at "More help".
+    misses = done.size > before ? 0 : misses + 1;
+    if (misses >= 2 && task && !done.has(task.id) && hint.level < 2) { hint = { id: task.id, level: 2 }; drawHint(task); }
   }
   function drawExplain() {
     const t = explainResult(last, db);
@@ -382,8 +440,12 @@ Stack trace:
     if (e.target.closest("[data-signout]")) { who = null; page = "login"; drawPage(); return; }
     const v = e.target.closest("[data-sqv]"); if (v) { view = v.dataset.sqv; drawBehind(); return; }
   });
-  $("sq-safe").addEventListener("change", e => { safe = e.target.checked; drawBehind(); });
-  $("sq-hint").addEventListener("click", () => { const t = lab.tasks.find(x => !done.has(x.id)); if (t) { hinted = t.id; $("sq-hinttext").innerHTML = `<div class="feedback">${esc(t.hint)}</div>`; } });
+  $("sq-safe").addEventListener("change", e => { safe = e.target.checked; drawBehind(); drawTasks(); });
+  $("sq-hinttext").addEventListener("click", e => {
+    const t = lab.tasks.find(x => !done.has(x.id)); if (!t) return;
+    if (e.target.closest("[data-sqhint]")) { hint = { id: t.id, level: hint.level + 1 }; drawHint(t); $("sq-hinttext").querySelector("button")?.focus(); }
+    if (e.target.closest("[data-sqfill]")) fillMove(t);
+  });
   $("sq-reset").addEventListener("click", onReset);
   drawPage(); drawBehind(); drawTasks(); drawExplain();
 }

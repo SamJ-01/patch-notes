@@ -1,6 +1,7 @@
 // Ports and protocols: flip cards for the common port list (as tested in Network+, Security+ and PenTest+), then a quick-fire drill.
 // makeRound() and makeQuestion() are pure (tested in tests/labs.test.mjs); mount() is the on-page lab.
 import { hw } from "../hw.js";
+import { newHelp, useHelp, helpHtml, ruleOutLevel, revealLevel } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const portText = p => p.ports.join(", ");
@@ -18,6 +19,19 @@ export function pickNote(protos, q, picked) {
   const pl = n => (n.ports.length > 1 ? "ports" : "port");
   return q.type === "port" ? `${o.ports.length > 1 ? "Ports" : "Port"} ${picked} ${o.ports.length > 1 ? "are" : "is"} ${o.name}.` : `${o.name} uses ${pl(o)} ${portText(o)}.`;
 }
+// Help for a drill question: a nudge for its kind, then rule one out (saying what that option really is), then the
+// answer. Pure apart from the help record it updates; tested in tests/hints.test.mjs.
+export const PORT_NUDGE = {
+  port: "Ports for the same kind of job sit together: web 80 and 443, mail 25, 110 and 143, remote access 22, 23 and 3389, files 20, 21 and 445.",
+  proto: "Picture the service you'd expect on that port: web, mail, file transfer, names (DNS), remote access, network management or time.",
+  transport: "TCP when every byte must arrive in order (web, mail, files, remote access); UDP when a quick answer beats resending (DNS lookups, DHCP, SNMP, TFTP, streaming).",
+  secure: "The secure version usually adds an S or TLS to the name (HTTPS, LDAPS, FTPS) or replaces the old tool outright (SSH for Telnet).",
+};
+export const portLevels = (protos, q) => [
+  { label: "Hint", run: () => PORT_NUDGE[q.type] || "Think about what the service does." },
+  ...(q.options.length > 2 ? [ruleOutLevel(q.options, q.answer, o => pickNote(protos, q, o))] : []),
+  revealLevel(),
+];
 export function makeQuestion(protos, type, p, rng = Math.random) {
   const others = protos.filter(o => o.id !== p.id);
   const options = (right, pool) => shuffle([right, ...shuffle([...new Set(pool)].filter(x => x !== right), rng).slice(0, 3)], rng);
@@ -121,16 +135,19 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       return;
     }
     const q = z.qs[z.i], answered = z.picked != null, p = protos.find(x => x.id === q.id);
+    const help = (q.help ||= newHelp()), levels = portLevels(protos, q);
     box.innerHTML = `<div class="panel-title"><h2>Quick-fire drill</h2><span class="mono">${z.i + 1}/${z.qs.length}${z.streak > 1 ? ` · streak ${z.streak}` : ""}</span></div>
       <p class="q">${esc(q.q)}</p>
-      <div class="osi-choices">${q.options.map(o => `<button class="opt${answered ? (o === q.answer ? " right" : o === z.picked ? " wrong" : "") : ""}" data-ans="${esc(o)}" ${answered ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
-      ${answered ? `<div class="feedback">${z.picked === q.answer ? '<b class="ok">Correct.</b>' : `<b class="no">It's ${esc(q.answer)}.</b> ${esc(pickNote(protos, q, z.picked))}`} ${esc(p.name)}: port ${esc(portText(p))}, ${esc(p.transport)}. ${esc(p.what)}</div>
+      <div class="osi-choices">${q.options.map(o => `<button class="opt${answered ? (o === q.answer ? " right" : o === z.picked ? " wrong" : "") : help.ruled.includes(o) ? " ruled" : help.reveal && o === q.answer ? " reveal" : ""}" data-ans="${esc(o)}" ${answered || help.ruled.includes(o) ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+      ${answered ? "" : helpHtml(help, levels, 'data-qh')}
+      ${answered ? `<div class="feedback">${z.picked === q.answer ? (help.reveal ? '<b class="ok">That\'s it.</b> (Shown, so not counted.)' : '<b class="ok">Correct.</b>') : `<b class="no">It's ${esc(q.answer)}.</b> ${esc(pickNote(protos, q, z.picked))}`} ${esc(p.name)}: port ${esc(portText(p))}, ${esc(p.transport)}. ${esc(p.what)}</div>
         <button class="btn brand" id="pd-next" style="justify-self:start">${z.i + 1 < z.qs.length ? "Next ›" : "See score"}</button>` : ""}`;
     box.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => {
       z.picked = b.dataset.ans;
-      if (z.picked === q.answer) { z.score++; z.streak++; z.best = Math.max(z.best, z.streak); } else { z.wrong.push(q); z.streak = 0; }
+      if (z.picked === q.answer && !help.reveal) { z.score++; z.streak++; z.best = Math.max(z.best, z.streak); } else { z.wrong.push(q); z.streak = 0; }
       drawDrill(); $("pd-next")?.focus();
     }));
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawDrill(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus?.(); });
     $("pd-next")?.addEventListener("click", () => { z.i++; z.picked = null; drawDrill(); box.querySelector("[data-ans]")?.focus(); });
   }
   function start(qs) { drill = { qs, i: 0, score: 0, wrong: [], picked: null, streak: 0, best: 0 }; drawDrill(); $("pp-drill").querySelector("[data-ans]")?.focus(); }

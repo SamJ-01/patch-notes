@@ -3,6 +3,7 @@
 // at the first that fails, lighting that diagnostic light (as boards with CPU / DRAM / VGA / BOOT lights do; others beep).
 // Pure rules (powerOn, judge) are tested in tests/pcpower.test.mjs; mount() draws.
 import { PARTS, PINS, SHOT } from "../computer.js";
+import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const ORDER = [["cpuPower", "CPU"], ["ram", "DRAM"], ["gpuPower", "VGA"], ["storage", "BOOT"]];
@@ -35,6 +36,10 @@ export function judge(runs) {
 }
 
 export const START = { psu: true, cpuPower: true, ram: true, gpuPower: true, storage: true, monitor: true };
+// The guided route (30 Nov): what "Do this step for me" sets for each objective, one part disconnected from a fully
+// connected PC. The learner then presses power. Pure; tested to meet each objective.
+export const PLAN = { normal: [], dram: ["ram"], cable: ["monitor"], noboot: ["storage"] };
+export const plan = id => { const s = { ...START }; for (const k of PLAN[id] || []) s[k] = false; return s; };
 
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#build", backLabel = "Build" } = {}) {
   const s = { ...START }, runs = [], done = new Set(solved);
@@ -73,10 +78,13 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       <div class="pcp-row pcf-lights" role="img" aria-label="${esc(`Diagnostic lights: ${r.light ? r.light + " lit" : "all off"}`)}">${ORDER.map(([, n]) => `<span class="pcf-led ${r.light === n ? "lit" : ""}"><i aria-hidden="true"></i>${n}</span>`).join("")}</div>
       ${screenHtml(r)}</div><p class="pcp-say">${esc(r.say)}</p>`;
   };
+  // "Do this step for me": connect everything, disconnect what the objective needs, and leave the power press to you.
+  const act = id => { if (!PLAN[id]) return; Object.assign(s, plan(id)); drawToggles(); $("#pcp-go").focus(); $("#pcp-out").insertAdjacentHTML("afterbegin", `<p class="api-tip" role="note"><b>Set up:</b> ${esc(PLAN[id].length ? PLAN[id].map(k => lab.toggles.find(t => t.id === k)?.label || k).join(", ") + " disconnected, everything else connected." : "Everything connected.")} Now press power.</p>`); };
+  const ladder = hintLadder(root, () => drawTasks(), act);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(runs);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#pcp-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#pcp-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#pcp-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Four symptoms, four causes. That's how a fault gets found.", 5000); }
   };

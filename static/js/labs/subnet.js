@@ -2,6 +2,7 @@
 // The maths (subnetInfo, classify, splitNetwork, makeQuestion, check) is pure and tested in tests/labs.test.mjs.
 
 import { hw } from "../hw.js";
+import { newHelp, useHelp, helpHtml } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -155,6 +156,20 @@ export function explain(q) {
   return steps.join(" ");
 }
 
+// Help on a practice question, worked one step at a time: the idea, then the next step of the working, then the whole
+// working with the answer. Never the answer before the last step. Pure, tested in tests/hints.test.mjs.
+export function subnetHints(q) {
+  const ans = `<b>The answer:</b> ${q.answer}. ${explain(q)}`;
+  if (q.type === "needs") {
+    const h = 32 - q.prefix;
+    return ["Usable hosts in a subnet = 2 to the power of the host bits, minus 2 (the network and broadcast addresses). Find the fewest host bits that give at least " + q.n + ".",
+      `${h} host bits give 2^${h} − 2 = ${usableHosts(q.prefix)}${h > 2 ? `; ${h - 1} would give only ${usableHosts(q.prefix + 1)}` : ""}. The prefix is 32 minus the host bits.`, ans];
+  }
+  if (q.type === "mask") return ["The prefix is how many 1 bits the mask has. Each full octet of 1s is 255.", "After the full octets, the next bits are worth 128, 64, 32, 16, 8, 4, 2 and 1: add up as many as are left.", ans];
+  if (q.type === "hosts") return [`Usable hosts = 2^(host bits) − 2. Host bits are 32 minus the prefix: 32 − ${q.prefix}.`, `That's 2^${32 - q.prefix} − 2.`, ans];
+  const steps = explain(q).split(". ").map((x, i, all) => (i < all.length - 1 ? `${x}.` : x));  // ". " never occurs inside an address
+  return [steps[0], steps[1] || "Find the block the address falls in.", ans];
+}
 const ORD = ["1st", "2nd", "3rd", "4th"];
 const PRESETS = [["Home Wi-Fi", "192.168.1.10/24"], ["Small office", "10.20.4.50/23"], ["Router-to-router link", "10.0.0.1/30"], ["Huge company", "10.0.0.1/8"], ["DHCP failed", "169.254.20.7/16"], ["Public address", "8.8.8.8/24"]];
 // Device icons drawn (the rest are counted). Phones get a compact 4-column layout so the icons stay readable.
@@ -398,23 +413,27 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         <p>${passed ? "Passed. Subnetting gets fast with repetition: come back tomorrow for a new set." : full ? `You need ${lab.passScore} to pass.` : "Review done."}</p>
         <div class="row">${z.wrong.length ? `<button class="btn brand" id="sp-retry">↺ Retry the ${z.wrong.length} you missed</button>` : ""}<button class="btn ${z.wrong.length ? "ghost" : "brand"}" id="sp-again">New set</button></div>`;
       $("sp-again").addEventListener("click", () => start(Array.from({ length: lab.practiceLength }, () => makeQuestion())));
-      $("sp-retry")?.addEventListener("click", () => start(z.wrong.slice()));
+      $("sp-retry")?.addEventListener("click", () => start(z.wrong.map(q => ({ ...q, help: null }))));  // fresh help on a retry
       $(z.wrong.length ? "sp-retry" : "sp-again").focus();
       return;
     }
     const q = z.qs[z.i], answered = z.given != null, ok = answered && check(q, z.given);
+    const help = (q.help ||= newHelp()), hints = subnetHints(q), shown = help.k >= hints.length;
+    const levels = hints.map((t, k) => ({ label: ["Hint", "Next step", "Show me the working"][k], run: () => t }));
     box.innerHTML = `<div class="panel-title"><h2>Practice</h2><span class="mono">${z.i + 1}/${z.qs.length}</span></div>
       ${q.ip ? `<p class="sn-given mono">${esc(q.ip)}/${q.prefix}</p>` : ""}
       <p class="q">${esc(q.q)}</p>
       <form class="row" id="sp-form"><input id="sp-in" class="sn-input" aria-label="Your answer" autocomplete="off" spellcheck="false" inputmode="${q.type === "hosts" ? "numeric" : "text"}" value="${esc(z.given ?? "")}" ${answered ? "disabled" : ""}><button class="btn brand" ${answered ? "disabled" : ""}>Check</button></form>
-      ${answered ? `<div class="feedback">${ok ? '<b class="ok">Correct.</b>' : `<b class="no">The answer is ${esc(q.answer)}.</b>`} ${esc(explain(q))}</div>
+      ${answered ? "" : helpHtml(help, levels, "data-qh")}
+      ${answered ? `<div class="feedback">${ok ? (shown ? '<b class="ok">That\'s it.</b> (Shown, so not counted.)' : '<b class="ok">Correct.</b>') : `<b class="no">The answer is ${esc(q.answer)}.</b>`} ${esc(explain(q))}</div>
         <button class="btn brand" id="sp-next" style="justify-self:start">${z.i + 1 < z.qs.length ? "Next ›" : "See score"}</button>` : ""}`;
     $("sp-form").addEventListener("submit", e => {
       e.preventDefault();
       const v = $("sp-in").value; if (!v.trim()) return;
-      z.given = v; if (check(q, v)) z.score++; else z.wrong.push(q);
+      z.given = v; if (check(q, v) && !shown) z.score++; else z.wrong.push(q);
       drawPrac(); $("sp-next")?.focus();
     });
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawPrac(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
     $("sp-next")?.addEventListener("click", () => { z.i++; z.given = null; drawPrac(); $("sp-in")?.focus(); });
   }
   function start(qs) { prac = { qs, i: 0, score: 0, wrong: [], given: null }; drawPrac(); $("sp-in")?.focus(); }

@@ -5,6 +5,7 @@
 // replies stop at the switch. Defender's view. Pure rules are tested in tests/mitm.test.mjs; mount() draws.
 import { hw } from "../hw.js";
 import { stream } from "../wire.js";
+import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -82,6 +83,20 @@ export function judge(history) {
   };
 }
 
+// The guided route (30 Nov): the set-up actions "Do this step for me" runs for an objective from the current state, and
+// the press it leaves to the learner (browse, or the arp line to choose). Pure; tested to meet each objective.
+export function planActs(id, s) {
+  const acts = [], set = (k, v) => { if (!!s[k] !== v) acts.push(k); };
+  if (id === "normal") { if (poisoned(s)) acts.push("flush"); return { acts, last: "browse" }; }
+  if (id === "poison" || id === "spot" || id === "outage") {
+    set("dai", false); set("forward", id !== "outage");
+    if (!poisoned(s)) acts.push("spoof");
+    return id === "spot" ? { acts: [...acts, "arp"], last: "row" } : { acts, last: "browse" };
+  }
+  if (id === "defend") { set("dai", true); acts.push("flush", "spoof"); return { acts, last: "browse" }; }
+  return { acts, last: null };
+}
+
 // Where each device sits and the wires between them (viewBox 0 0 600 270).
 const AT = { pc: [80, 140], sw: [300, 140], gw: [510, 140], net: [510, 42], att: [300, 236] };
 const WIRE = { "pc-sw": "M112 146H272", "sw-gw": "M328 146H482", "gw-net": "M510 118V66", "sw-att": "M300 160V210" };
@@ -139,10 +154,20 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("#mm-att").classList.toggle("lurk", poisoned(s));
   };
   const log = (html, tone = "") => { $("#mm-log").innerHTML = `<p class="${tone}">${html}</p>`; };
+  // "Do this step for me": run the set-up for this objective, then leave its deciding press to the learner.
+  const doStep = async id => {
+    if (busy) return;
+    const p = planActs(id, s);
+    for (const a of p.acts) { await act(a); if (!root.isConnected) return; }
+    const target = p.last === "row" ? root.querySelector(`.mm-row[data-ip="${gw.ip}"]`) : root.querySelector('[data-act="browse"]');
+    target?.focus(); target?.scrollIntoView?.({ block: "nearest" });
+    log(p.last === "row" ? "Set up: the caches are poisoned and arp -a is open. Choose the line that gives it away." : "Set up for this objective. Now press Visit a website.");
+  };
+  const ladder = hintLadder(root, () => drawTasks(), doStep);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(history);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#mm-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#mm-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#mm-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Two IPs, one MAC. Now you know what to look for.", 5000); }
   };

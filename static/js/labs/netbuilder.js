@@ -5,6 +5,8 @@
 import * as M from "../net/model.js";
 import * as V from "../net/view.js";
 import { createCli, parseList, compress } from "./vlan.js";
+import { COURSE, STEPS } from "../net/course.js";
+import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -22,7 +24,7 @@ export function expand(raw) {
   const devices = raw && typeof raw.devices === "object" && !Array.isArray(raw.devices) ? raw.devices : {};
   for (const [id, d] of Object.entries(devices).slice(0, LIMIT.devices)) {
     if (!ID.test(id) || !d || typeof d !== "object") continue;
-    if (d.kind === "pc") topo.devices[id] = M.makePc({ ip: str(d.ip, 15), mask: str(d.mask, 15) || "255.255.255.0", gw: str(d.gw, 15) });
+    if (d.kind === "pc") topo.devices[id] = M.makePc({ ip: str(d.ip, 15), mask: str(d.mask, 15) || "255.255.255.0", gw: str(d.gw, 15), ...(d.dhcp === true ? { dhcp: true, dns: str(d.dns, 15), server: str(d.server, 15) } : {}) });
     else if (d.kind === "switch") {
       const sw = M.makeSwitch();
       for (const [v, name] of Object.entries(d.vlans || {})) {
@@ -47,6 +49,16 @@ export function expand(raw) {
         r.ports[p].subs = (Array.isArray(cfg.subs) ? cfg.subs : []).slice(0, LIMIT.subs).filter(s => s && typeof s === "object")
           .map(s => ({ tag: vid(s.tag), ip: str(s.ip, 15), mask: str(s.mask, 15) || "255.255.255.0" }));
       }
+      // DHCP pools from a saved network: untrusted, so only well-formed names and addresses, and few of them.
+      const dh = d.dhcp && typeof d.dhcp === "object" ? d.dhcp : null;
+      if (dh) {
+        const ip = v => (M.ipNum(str(v, 15)) != null ? str(v, 15) : "");
+        r.dhcp = M.makeDhcp();
+        for (const [name, pl] of Object.entries(dh.pools || {}).slice(0, LIMIT.subs)) if (/^[\w.-]{1,32}$/.test(name) && pl && typeof pl === "object")
+          r.dhcp.pools[name] = { network: ip(pl.network), mask: M.prefixOf(str(pl.mask, 15)) != null ? str(pl.mask, 15) : "", gw: ip(pl.gw), dns: ip(pl.dns) };
+        r.dhcp.excluded = (Array.isArray(dh.excluded) ? dh.excluded : []).slice(0, 16).filter(Array.isArray).map(([a, b]) => [ip(a), ip(b) || ip(a)]).filter(([a]) => a);
+        for (const [k, v] of Object.entries(dh.bindings || {}).slice(0, 254)) if (ip(k) && typeof v === "string" && ID.test(v)) r.dhcp.bindings[k] = v;
+      }
       topo.devices[id] = r;
     } else continue;
     const [x, y] = Array.isArray(raw.layout?.[id]) ? raw.layout[id].map(Number) : [];
@@ -57,6 +69,18 @@ export function expand(raw) {
     if (l && ok(l.a) && ok(l.b) && l.a[0] !== l.b[0]) topo.links.push({ a: [l.a[0], l.a[1]], b: [l.b[0], l.b[1]] });
   }
   return { topo, layout };
+}
+
+// Somewhere clear for a new device (pure, tested): routers along the top, switches in the middle, PCs along the bottom,
+// nearest the middle (or nearX, to keep a switch's PCs under it). Searches the whole canvas; when it's full, the least
+// crowded spot rather than on top of something.
+export function freeSpotIn(taken, kind, nearX = W / 2) {
+  const row = { router: 100, switch: 280, pc: 480 }[kind], spots = [];
+  for (let y = 50; y <= H - 45; y += 70) for (let x = 60; x <= W - 60; x += 78) spots.push([x, y]);
+  const room = ([x, y]) => Math.min(Infinity, ...taken.map(([tx, ty]) => Math.hypot(tx - x, ty - y)));
+  const cost = ([x, y]) => Math.abs(y - row) * 2 + Math.abs(x - nearX);
+  const free = spots.filter(p => room(p) > 85).sort((a, b) => cost(a) - cost(b));
+  return free[0] || spots.sort((a, b) => room(b) - room(a))[0];
 }
 
 // The goals: optional challenges that award the lab's XP. Each is checked against the live network and the
@@ -73,8 +97,143 @@ export const GOALS = {
     const seg = M.segments(topo);
     return topo.links.some(l => topo.devices[l.a[0]].kind === "switch" && topo.devices[l.b[0]].kind === "switch" && M.carried(topo, l, seg).filter(s => seg.segments[s].hosts.length).length >= 2);
   },
-  route: (topo, pings) => pings.some(p => p.result === "ok" && p.routed && topo.devices[p.to]?.kind === "pc"),
+  route: (topo, pings) => pings.some(p => p.result === "ok" && (p.routed || /^Routed/.test(p.reason || "")) && topo.devices[p.to]?.kind === "pc"),
+  dhcp: topo => Object.values(topo.devices).some(d => d.kind === "pc" && d.dhcp && d.ip && d.server && !/^169\.254\./.test(d.ip)),
 };
+
+// The next thing to do for a goal, worked out from the network as it is now: { text, cmd?: [device, command] }.
+// A hint that only repeats the plan doesn't help someone who is stuck part-way; this names the step they're on.
+export function nextStep(topo, pings, goal) {
+  const ids = k => Object.keys(topo.devices).filter(id => topo.devices[id].kind === k).sort();
+  const pcs = ids("pc"), sws = ids("switch"), rts = ids("router");
+  const peers = id => topo.links.filter(l => l.a[0] === id || l.b[0] === id).map(l => (l.a[0] === id ? l.b : l.a));
+  const portTo = (sw, id) => topo.links.map(l => (l.a[0] === sw && l.b[0] === id ? l.a[1] : l.b[0] === sw && l.a[0] === id ? l.b[1] : null)).find(Boolean);
+  const seg = M.segments(topo), segOf = id => seg.of[`pc:${id}`];
+  const addr = id => topo.devices[id].ip && M.hostOk(topo.devices[id].ip, topo.devices[id].mask);
+  // Each step carries a `move` (30 Nov, "Do the next step for me"): what applyMove does for the learner, through the
+  // builder's own actions and the devices' real command lines.
+  const need = (n, kind, label) => ({ text: `Add ${n === 1 ? `a ${label}` : `${n} more ${label}s`}: press + ${label === "PC" ? "PC" : label[0].toUpperCase() + label.slice(1)} above.`, move: { add: kind } });
+  const cable = (a, b) => ({ text: `Cable ${a} to ${b}: press Connect, then click ${a}, then ${b}. (Or select ${a} and use "Connect to" in its settings.)`, move: { cable: [a, b] } });
+  const giveIp = (pc, ip, gw) => ({ text: `Give ${pc} an address: select it and, in Settings, type IP ${ip} and mask 255.255.255.0${gw ? `, gateway ${gw}` : ""}.`, move: { set: [pc, { ip, mask: "255.255.255.0", dhcp: false, ...(gw ? { gw } : {}) }] } });
+  const ios = (dev, lines) => ({ ios: [dev, lines] });
+  const suggest = (base, n) => { const o = pcs.map(id => topo.devices[id].ip).find(ip => ip && M.hostOk(ip, "255.255.255.0")); return o ? o.split(".").slice(0, 3).concat(String(10 + n)).join(".") : `${base}.${10 + n}`; };
+  const vlansOn = sw => Object.keys(topo.devices[sw].vlans).map(Number).filter(v => v !== 1);
+  const switchPcs = sw => peers(sw).filter(([o]) => topo.devices[o].kind === "pc").map(([o]) => o);
+  const bothVlans = sw => ios(sw, ["vlan 10", "name Staff", "exit", "vlan 20", "name Guest", "exit"]);
+  const access = (sw, port, v) => ios(sw, [`interface ${port}`, "switchport mode access", `switchport access vlan ${v}`, "exit"]);
+  // The VLAN a PC's switch port puts it in (1 when it's on a switch's default, null when it isn't on a switch).
+  const pcVlan = id => { const sw = peers(id).map(([o]) => o).find(o => topo.devices[o].kind === "switch"); if (!sw) return null; const pt = topo.devices[sw].ports[portTo(sw, id)]; return pt?.mode === "trunk" ? null : pt?.access ?? 1; };
+
+  if (goal === "ping" || goal === "split") {
+    if (!sws.length) return need(1, "switch", "switch");
+    const sw = sws.find(s => switchPcs(s).length >= 2) || sws[0];
+    if (pcs.length < 2) return need(2 - pcs.length, "pc", "PC");
+    const loose = pcs.find(id => !peers(id).length);
+    if (switchPcs(sw).length < 2 && loose) return cable(loose, sw);
+    if (switchPcs(sw).length < 2) return { text: `Put two PCs on ${sw}: add a PC and cable it there.`, move: { pcOn: sw } };
+    const [a, b] = switchPcs(sw);
+    if (goal === "split") {
+      const v = vlansOn(sw);
+      if (v.length < 2) return { text: `Make ${v.length ? "one more VLAN" : "two VLANs"} on ${sw}: select it and use New VLAN (say ${v.includes(10) ? 20 : 10}, named ${v.includes(10) ? "Guest" : "Staff"}).`, cmd: [sw, `vlan ${v.includes(10) ? 20 : 10}`], move: bothVlans(sw) };
+      const pa = portTo(sw, a), pb = portTo(sw, b), va = topo.devices[sw].ports[pa].access, vb = topo.devices[sw].ports[pb].access;
+      if (va === vb) { const to = v.find(x => x !== va) ?? v[0]; return { text: `${a} and ${b} are both in VLAN ${va}. Select ${sw} and set ${pb} (to ${b}) to Mode access, Access VLAN ${to}.`, cmd: [sw, `interface ${pb.toLowerCase()} → switchport mode access → switchport access vlan ${to}`], move: access(sw, pb, to) }; }
+      return { text: "Look at the colours: two VLANs, two broadcast domains. If the goal hasn't ticked, check both ports are in Mode access.", move: ios(sw, [`interface ${pa}`, "switchport mode access", `switchport access vlan ${va}`, "exit", `interface ${pb}`, "switchport mode access", `switchport access vlan ${vb}`, "exit"]) };
+    }
+    for (const id of [a, b]) if (!addr(id) && !topo.devices[id].dhcp) return giveIp(id, suggest("192.168.1", [a, b].indexOf(id)));
+    if (topo.devices[b].dhcp && !addr(b)) return { text: `${b} is set to DHCP but has no address. Turn DHCP off and give it one by hand.`, move: { set: [b, { dhcp: false, ip: suggest("192.168.1", 1), mask: "255.255.255.0" }] } };
+    if (!M.sameNet(topo.devices[a].ip, topo.devices[b].ip, topo.devices[a].mask)) { const ip = topo.devices[a].ip.split(".").slice(0, 3).concat(topo.devices[a].ip.endsWith(".20") ? "21" : "20").join("."); return { text: `${a} (${topo.devices[a].ip}) and ${b} (${topo.devices[b].ip}) are in different networks. Change ${b} to an address in ${M.network(topo.devices[a].ip, topo.devices[a].mask)}.`, move: { set: [b, { ip, mask: topo.devices[a].mask, dhcp: false }] } }; }
+    if (segOf(a) !== segOf(b)) return { text: `${a} and ${b} are in different VLANs (different colours), so they can't reach each other without a router. Put both switch ports in the same VLAN.`, move: access(sw, portTo(sw, b), topo.devices[sw].ports[portTo(sw, a)].access ?? 1) };
+    return { text: `Select ${a} and press Ping next to ${b}, or type it on ${a}'s command line.`, cmd: [a, `ping ${topo.devices[b].ip}`], move: { ping: [a, topo.devices[b].ip] } };
+  }
+  if (goal === "trunk") {
+    if (sws.length < 2) return need(2 - sws.length, "switch", "switch");
+    const [s1, s2] = sws, link = topo.links.find(l => sws.includes(l.a[0]) && sws.includes(l.b[0]));
+    if (!link) return cable(s1, s2);
+    const [x, y] = link.a[0] === s1 || link.a[0] === s2 ? [link.a, link.b] : [link.b, link.a];
+    for (const [sw, p] of [x, y]) if (M.opMode(topo, sw, p) !== "trunk") return { text: `The cable between the switches isn't a trunk yet. Select ${sw} and set ${p} to Mode trunk.`, cmd: [sw, `interface ${p.toLowerCase()} → switchport mode trunk`], move: ios(sw, [`interface ${p}`, "switchport mode trunk", "exit"]) };
+    for (const sw of [x[0], y[0]]) if (vlansOn(sw).length < 2) return { text: `${sw} needs both VLANs: select it and add VLAN 10 and VLAN 20 (a trunk only carries VLANs that exist on both switches).`, cmd: [sw, "vlan 10 → vlan 20"], move: bothVlans(sw) };
+    for (const sw of [x[0], y[0]]) if (switchPcs(sw).length < 1) return { text: `Put a PC on ${sw}: add one and cable it, then set its port to an access VLAN.`, move: { pcOn: sw } };
+    const pa = switchPcs(x[0])[0], pb = switchPcs(y[0])[0];
+    const move = pcVlan(pa) !== 10 ? access(x[0], portTo(x[0], pa), 10) : pcVlan(pb) !== 20 ? access(y[0], portTo(y[0], pb), 20) : null;
+    return { text: "Put the PCs on each switch into VLANs 10 and 20 (Mode access, Access VLAN). The trunk turns into a bundle of colours when it carries both.", ...(move ? { move } : {}) };
+  }
+  if (goal === "route") {
+    if (!rts.length) return need(1, "router", "router");
+    const r = rts[0], [rSw] = peers(r).find(([o]) => topo.devices[o].kind === "switch") || [];
+    if (!sws.length) return need(1, "switch", "switch");
+    if (!rSw) return cable(r, sws[0]);
+    const swPort = portTo(rSw, r);
+    const v = vlansOn(rSw);
+    // The router joins two VLANs, so the switch needs two with a PC in each first: borrow the split goal's next step.
+    const split = sw => { const t = topo.devices[sw]; return switchPcs(sw).map(pcVlan).filter(x => x != null && x !== 1 && vlansOn(sw).includes(x)); };
+    if (v.length < 2 || new Set(split(rSw)).size < 2) {
+      const pcsOn = switchPcs(rSw);
+      if (pcsOn.length < 2) return { text: `${rSw} needs two PCs, one for each VLAN.`, move: pcs.find(id => !peers(id).length) ? { cable: [pcs.find(id => !peers(id).length), rSw] } : { pcOn: rSw } };
+      if (v.length < 2) return { text: `${rSw} needs two VLANs with a PC in each first (the split goal).`, move: bothVlans(rSw) };
+      const [p1, p2] = pcsOn;
+      return { text: `${rSw} needs a PC in VLAN 10 and one in VLAN 20: set their switch ports to those access VLANs.`, move: pcVlan(p1) !== 10 ? access(rSw, portTo(rSw, p1), 10) : access(rSw, portTo(rSw, p2), 20) };
+    }
+    if (M.opMode(topo, rSw, swPort) !== "trunk") return { text: `Make ${rSw}'s port to the router (${swPort}) a trunk, so one cable carries both VLANs to ${r}.`, cmd: [rSw, `interface ${swPort.toLowerCase()} → switchport mode trunk`], move: ios(rSw, [`interface ${swPort}`, "switchport mode trunk", "exit"]) };
+    const rp = topo.links.map(l => (l.a[0] === r ? l.a[1] : l.b[0] === r ? l.b[1] : null)).find(Boolean);
+    const subs = topo.devices[r].ports[rp]?.subs || [];
+    const used = [...new Set(split(rSw))].slice(0, 2);
+    for (const vl of used) if (!subs.some(s => s.tag === vl && s.ip)) return { text: `${r} needs an address in VLAN ${vl}: select it and, on ${rp}, add VLAN tag ${vl} with IP 10.0.${vl}.1 mask 255.255.255.0.`, cmd: [r, `interface ${rp.toLowerCase()}.${vl} → encapsulation dot1q ${vl} → ip address 10.0.${vl}.1 255.255.255.0`], move: ios(r, [`interface ${rp}`, "no shutdown", "exit", `interface ${rp}.${vl}`, `encapsulation dot1q ${vl}`, `ip address 10.0.${vl}.1 255.255.255.0`, "exit"]) };
+    const onVlan = pcs.filter(id => used.includes(pcVlan(id)));
+    for (const [k, id] of onVlan.entries()) {
+      const pc = topo.devices[id], mine = subs.find(s => s.tag === pcVlan(id) && s.ip), gw = mine && pc.ip && M.sameNet(mine.ip, pc.ip, mine.mask) ? mine : null;
+      const want = mine ? `${mine.ip.split(".").slice(0, 3).join(".")}.${11 + k}` : null;
+      if (!pc.ip || (!gw && !pc.dhcp)) { if (!pc.ip) return giveIp(id, want, mine.ip); return { text: `${id} (${pc.ip}) isn't in its VLAN's network. Give it an address in ${M.network(mine.ip, mine.mask)}, the network of ${r}'s address in VLAN ${pcVlan(id)}.`, move: { set: [id, { ip: want, mask: "255.255.255.0", gw: mine.ip, dhcp: false }] } }; }
+      if (pc.gw !== gw.ip) return { text: `Set ${id}'s default gateway to ${gw.ip}, ${r}'s address in its VLAN: that's where it sends traffic for other networks.`, move: { set: [id, { gw: gw.ip }] } };
+    }
+    const a = onVlan[0], far = onVlan.find(id => pcVlan(id) !== pcVlan(a));
+    return far ? { text: `Ping across: select ${a} and ping ${far} (${topo.devices[far].ip}).`, cmd: [a, `ping ${topo.devices[far].ip}`], move: { ping: [a, topo.devices[far].ip] } } : { text: "Put a PC in each VLAN, then ping from one to the other." };
+  }
+  if (goal === "dhcp") {
+    if (!rts.length) return { text: "Load \"DHCP: hand out addresses\" under Start from for a head start, or add a router: press + Router.", move: { add: "router" } };
+    const r = rts[0];
+    if (!peers(r).length) return sws[0] || pcs[0] ? cable(r, sws[0] || pcs[0]) : need(1, "switch", "switch");
+    const ifs = Object.entries(topo.devices[r].ports).flatMap(([p, x]) => x.subs.filter(s => s.ip).map(s => ({ p, ...s })));
+    const rp = topo.links.map(l => (l.a[0] === r ? l.a[1] : l.b[0] === r ? l.b[1] : null)).find(Boolean);
+    if (!ifs.length) return { text: `${r} needs an address on the port facing the PCs: select it and give ${rp} IP 192.168.1.1 mask 255.255.255.0.`, cmd: [r, `interface ${rp.toLowerCase()} → ip address 192.168.1.1 255.255.255.0 → no shutdown`], move: ios(r, [`interface ${rp}`, "ip address 192.168.1.1 255.255.255.0", "no shutdown", "exit"]) };
+    const f = ifs[0], net = M.network(f.ip, f.mask).split("/")[0], pools = Object.entries(topo.devices[r].dhcp?.pools || {});
+    const pe = pools.find(([, p]) => p.network && M.sameNet(p.network, f.ip, p.mask)), pool = pe?.[1], name = pe?.[0] || pools[0]?.[0] || "LAN";
+    if (!pools.length) return { text: `Make a DHCP pool on ${r}. On its command line: enable, configure terminal, then ip dhcp pool LAN.`, cmd: [r, "enable → configure terminal → ip dhcp pool LAN"], move: ios(r, [`ip dhcp excluded-address ${f.ip}`, "ip dhcp pool LAN", "exit"]) };
+    if (!pool) return { text: `${r}'s pool needs a network that matches its interface (${f.ip}). In the pool: network ${net} ${f.mask}.`, cmd: [r, `network ${net} ${f.mask}`], move: ios(r, [`ip dhcp pool ${name}`, `network ${net} ${f.mask}`, "exit"]) };
+    if (!pool.gw) return { text: `Tell the PCs their gateway: in the pool, default-router ${f.ip}. Without it they get an address but can't leave their network.`, cmd: [r, `default-router ${f.ip}`], move: ios(r, [`ip dhcp pool ${name}`, `default-router ${f.ip}`, "exit"]) };
+    const reach = id => peers(id).length > 0;
+    const want = pcs.find(id => topo.devices[id].dhcp && reach(id) && (!topo.devices[id].server || /^169\.254\./.test(topo.devices[id].ip)));
+    if (want) return { text: `${want} is set to DHCP. Ask for an address: on its command line, ipconfig /renew.`, cmd: [want, "ipconfig /renew"], move: { pcCmd: [want, "ipconfig /renew"] } };
+    const pc = pcs.find(id => !topo.devices[id].dhcp && reach(id));
+    if (pc) return { text: `Set ${pc} to get its address automatically: select it and tick "Get an address automatically (DHCP)".`, move: { dhcp: pc } };
+    return { text: "Add a PC, cable it to the switch, and tick \"Get an address automatically (DHCP)\" in its settings.", move: { pcOn: sws[0] || r } };
+  }
+  return { text: "" };
+}
+
+// Carry out one move through the builder's own actions (ctx: add, connect, type, prompt, dhcp; the same ones the course
+// uses). IOS lines run from global configuration, getting there from whatever mode the device's console is in, exactly as
+// typed. Returns the lines typed, so the page can show them. Pure apart from ctx; tested in netbuilder-hints.test.
+export function applyMove(ctx, move) {
+  const typed = [], type = (d, l) => { ctx.type(d, l); typed.push(`${d}: ${l}`); };
+  if (!move) return typed;
+  if (move.add) ctx.add(move.add);
+  else if (move.cable) ctx.connect(...move.cable);
+  else if (move.set) Object.assign(ctx.topo.devices[move.set[0]], move.set[1]);
+  else if (move.dhcp) ctx.dhcp(move.dhcp, true);
+  else if (move.pcOn) { const id = ctx.add("pc"); ctx.connect(id, move.pcOn); }
+  else if (move.ping) type(move.ping[0], `ping ${move.ping[1]}`);
+  else if (move.pcCmd) type(...move.pcCmd);
+  else if (move.ios) {
+    const [d, lines] = move.ios;
+    let p = ctx.prompt(d);
+    if (/>$/.test(p)) { type(d, "enable"); p = ctx.prompt(d); }
+    if (/\(config/.test(p)) type(d, "end");
+    type(d, "configure terminal");
+    for (const l of lines) type(d, l);
+    type(d, "end");
+  }
+  return typed;
+}
 
 export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = () => {}, backHref = "#missions", backLabel = "Practise" } = {}) {
   const KEY = "pn-netbuilder";
@@ -95,27 +254,97 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     selected = null; focus = null; connectFrom = null;
     if (!quiet) { save(); drawAll(); }
   }
+  // A form edit changes a router behind its command line's back: let the command line re-read it.
+  const refreshRouters = () => { for (const [id, d] of Object.entries(topo.devices)) if (d.kind === "router") cli.refresh(id); };
   const snapshot = () => clone({ devices: topo.devices, links: topo.links, layout });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {} }
   function change(fn) {  // every edit: remember the previous state, apply, save, redraw
     undo.push(snapshot()); if (undo.length > 60) undo.shift();
-    fn(); save();
+    fn(); refreshRouters(); save();
   }
   function undoLast() {
     const prev = undo.pop(); if (!prev) return say("Nothing to undo.");
     const sel = selected; load(prev, true); selected = topo.devices[sel] ? sel : null; save(); drawAll(); say("Undone.");
   }
 
+  // ---------- step by step (net/course.js) and the two modes
+  const CKEY = "pn-nb-course", MKEY = "pn-nb-mode";
+  const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  let course = (() => { try { const c = JSON.parse(stored(CKEY)); if (c && Number.isInteger(c.i) && c.i >= 0 && c.i <= STEPS.length) return { i: c.i, done: c.done === true, started: c.started === true }; } catch {} return { i: 0, done: false, started: false }; })();
+  let mode = ["step", "free"].includes(stored(MKEY)) ? stored(MKEY) : stored(KEY) ? "free" : "step";
+  let stepStart = 0;
+  const saveCourse = () => { try { localStorage.setItem(CKEY, JSON.stringify(course)); localStorage.setItem(MKEY, mode); } catch {} };
+  const ctx = () => ({ topo, ran: cli.ran, pings: cli.pings.slice(Math.min(stepStart, cli.pings.length)), add: k => add(k), connect: (a, b) => cable(a, b),
+    type: (d, l) => runCmd(d, l), prompt: d => cli.prompt(d), dhcp: (pc, on) => setDhcp(pc, on) });
+  function drawCourse() {
+    const box = $("nb-course"); if (!box) return;
+    root.querySelector(".nb-lab").classList.toggle("nb-stepmode", mode === "step");
+    root.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    box.hidden = mode !== "step";
+    if (mode !== "step") return;
+    if (course.i >= STEPS.length) {
+      box.innerHTML = `<p class="nb-c-done"><b>✓ Course finished.</b> You went from one PC with a typed address to a switch, two PCs, a router handing out addresses with DHCP, and VLANs. Now build whatever you like.</p>
+        <div class="row"><button type="button" class="btn brand" data-c="free">Go to Free build</button><button type="button" class="btn ghost" data-c="again">Start the course again</button></div>`;
+      return;
+    }
+    const st = STEPS[course.i];
+    if (!course.started && !Object.keys(topo.devices).length) { course.started = true; saveCourse(); }
+    if (course.started && !course.done && st.check(ctx())) { course.done = true; saveCourse(); }
+    const fresh = !course.started;
+    box.innerHTML = `<div class="nb-c-top"><span class="eyebrow">Chapter ${st.chapter + 1} of ${COURSE.length}: ${esc(st.chapterTitle)}</span><span class="mono">Step ${course.i + 1} of ${STEPS.length}</span></div>
+      <div class="nb-c-bar" aria-hidden="true"><i style="width:${Math.round((course.i + (course.done ? 1 : 0)) / STEPS.length * 100)}%"></i></div>
+      ${fresh ? `<p class="nb-c-fresh">${course.i ? "Your canvas has changed since this step." : "The course starts from an empty canvas."} <button type="button" class="btn ghost" data-c="fresh">Clear the canvas and start${course.i ? " again" : ""}</button></p>` : ""}
+      ${course.done ? `<p class="nb-c-done"><b>✓ Done.</b> ${esc(st.why)}</p><div class="row"><button type="button" class="btn brand" data-c="next">${course.i + 1 < STEPS.length ? "Next step →" : "Finish"}</button></div>`
+        : `<p class="nb-c-text">${esc(st.text)}</p>${courseLadder({ id: `c-${st.id}`, hints: st.hints })}<div class="row nb-c-act"><button type="button" class="btn ghost" data-c="do">Do this step for me</button>${course.i ? `<button type="button" class="link-btn" data-c="back">Back a step</button>` : ""}</div>`}`;
+  }
+  let courseLadder = () => "";
+  function setMode(m) { mode = m; saveCourse(); if (m === "step") stepStart = cli.pings.length; drawCourse(); say(m === "step" ? "Step by step: follow the panel above the picture." : "Free build: add anything, as many as you like."); }
+  function courseAction(c) {
+    const st = STEPS[course.i];
+    if (c === "next") { course = { i: course.i + 1, done: false, started: true }; stepStart = cli.pings.length; saveCourse(); drawCourse(); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.setAttribute("tabindex", "-1"); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.focus(); return; }
+    if (c === "back") { course = { i: Math.max(0, course.i - 1), done: false, started: true }; stepStart = cli.pings.length; saveCourse(); drawCourse(); return; }
+    if (c === "do") { if (!course.started) return; st.act(ctx()); save(); drawAll(); say(`Done for you: ${st.text}`); return; }
+    if (c === "fresh") { load(lab.scenarios.find(x => x.id === "blank").network); course = { i: 0, done: false, started: true }; stepStart = 0; saveCourse(); drawAll(); return; }
+    if (c === "free") return setMode("free");
+    if (c === "again") { load(lab.scenarios.find(x => x.id === "blank").network); course = { i: 0, done: false, started: true }; stepStart = 0; saveCourse(); drawAll(); }
+  }
+  // Add several of one kind at once; Quick build makes a switch with PCs already cabled and addressed.
+  function addMany(kind, n) {
+    const made = [];
+    for (let k = 0; k < n; k++) { if (Object.keys(topo.devices).length >= LIMIT.devices) break; made.push(add(kind)); }
+    say(made.length ? `Added ${made.join(", ")}.${made.length < n ? ` That's the limit of ${LIMIT.devices} devices.` : ""}` : `That's the limit of ${LIMIT.devices} devices.`);
+  }
+  function quickBuild(n, how, firstIp) {
+    if (how === "static" && (M.ipNum(firstIp) == null || !M.hostOk(firstIp, "255.255.255.0"))) return say(`${firstIp} isn't a usable address. Try something like 192.168.1.10.`);
+    if (Object.keys(topo.devices).length + n + 1 > LIMIT.devices) return say(`That would go over the limit of ${LIMIT.devices} devices.`);
+    const sw = add("switch"), made = [];
+    for (let k = 0; k < n; k++) {
+      const id = add("pc", layout[sw][0]); cable(id, sw); made.push(id);
+      if (how === "static") { const ip = M.ipNum(firstIp) + k; if (M.hostOk([24, 16, 8, 0].map(b => Math.floor(ip / 2 ** b) % 256).join("."), "255.255.255.0")) change(() => Object.assign(topo.devices[id], { ip: [24, 16, 8, 0].map(b => Math.floor(ip / 2 ** b) % 256).join("."), mask: "255.255.255.0" })); }
+      else setDhcp(id, true);
+    }
+    selected = sw; drawAll(); root.querySelector(".nb-quick")?.removeAttribute("open");
+    say(`Built ${sw} with ${made.length} PCs (${made[0]} to ${made.at(-1)}), ${how === "static" ? `addresses from ${firstIp}` : "set to DHCP: add a router with a pool, then ipconfig /renew on each"}.`);
+  }
+
   // ---------- layout of the page
   root.innerHTML = `<div class="nb-lab stack">
     <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · sandbox</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
+    <div class="nb-modes" role="group" aria-label="How do you want to build?"><button type="button" class="chip" data-mode="step" aria-pressed="false">Step by step</button><button type="button" class="chip" data-mode="free" aria-pressed="false">Free build</button></div>
+    <section class="panel nb-course" id="nb-course" aria-label="Step by step course" hidden></section>
     <div class="nb-toolbar row" role="toolbar" aria-label="Network builder tools">
       <button class="btn" type="button" data-add="pc">+ PC</button><button class="btn" type="button" data-add="switch">+ Switch</button><button class="btn" type="button" data-add="router">+ Router</button>
       <button class="btn ghost" type="button" id="nb-connect" aria-pressed="false">Connect</button>
       <button class="btn ghost" type="button" id="nb-undo">Undo</button>
-      <label class="nb-scen">Start from <select id="nb-scenario">${lab.scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("")}</select></label>
-      <button class="btn ghost" type="button" id="nb-load">Load</button>
+      <span class="nb-free row">
+        <span class="nb-bulk"><label>Add <input type="number" id="nb-n" min="1" max="10" value="3" aria-label="How many to add"></label><select id="nb-kind" aria-label="What to add"><option value="pc">PCs</option><option value="switch">switches</option><option value="router">routers</option></select><button class="btn ghost" type="button" id="nb-addn">Add</button></span>
+        <details class="nb-quick"><summary>Quick build</summary><div class="nb-quick-f"><label>A switch with <input type="number" id="nb-qn" min="1" max="12" value="4"> PCs,</label>
+          <label><input type="radio" name="nb-qa" value="static" checked> fixed addresses from <input id="nb-qip" value="192.168.1.10" size="13" spellcheck="false" aria-label="First address"></label>
+          <label><input type="radio" name="nb-qa" value="dhcp"> set to DHCP</label><button class="btn" type="button" id="nb-qgo">Build it</button></div></details>
+        <label class="nb-scen">Start from <select id="nb-scenario">${lab.scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("")}</select></label>
+        <button class="btn ghost" type="button" id="nb-load">Load</button>
+      </span>
     </div>
     <p class="muted nb-help" id="nb-help"></p>
     <div class="nb-grid">
@@ -123,7 +352,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         <div id="nb-svg"></div><svg class="nb-fx" id="nb-fx" aria-hidden="true"></svg></section>
       <div class="stack">
         <aside class="panel nb-side" id="nb-side" aria-label="Selected device"></aside>
-        <section class="panel nb-goals"><div class="panel-title"><h2>Goals</h2><span class="mono" id="nb-count"></span></div><ol id="nb-goals"></ol><p class="nb-goalmsg" id="nb-goalmsg" aria-live="polite"></p>
+        <section class="panel nb-goals nb-free-only"><div class="panel-title"><h2>Goals</h2><span class="mono" id="nb-count"></span></div><ol id="nb-goals"></ol><p class="nb-goalmsg" id="nb-goalmsg" aria-live="polite"></p>
           <details class="tbl simplification"><summary>How this differs from real networks</summary><p>${esc(lab.simplification)}</p></details></section>
       </div>
     </div>
@@ -177,10 +406,11 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     for (const g of lab.goals) if (!done.has(g.id) && GOALS[g.id](topo, pings)) { done.add(g.id); onPart(g.id); $("nb-goalmsg").textContent = `Goal reached: ${g.text}`; }
     // An unfinished goal offers a hint (the steps in words); its open state survives the redraw after every change.
     $("nb-goals").innerHTML = lab.goals.map(g => `<li class="${done.has(g.id) ? "got" : ""}">${done.has(g.id) ? "✓ " : ""}${esc(g.text)}${done.has(g.id) ? `<span class="vl-why">${esc(g.why)}</span>`
-      : g.hint ? `<details class="nb-hint" data-g="${esc(g.id)}"${hintsOpen.has(g.id) ? " open" : ""}><summary>Hint</summary><p>${esc(g.hint)}</p></details>` : ""}</li>`).join("");
+      : (() => { const n = nextStep(topo, pings, g.id); return `<details class="nb-hint" data-g="${esc(g.id)}"${hintsOpen.has(g.id) ? " open" : ""}><summary>Hint</summary>${n.text ? `<p class="nb-next"><b>Next step:</b> ${esc(n.text)}</p>` : ""}${n.cmd ? `<p class="nb-cli">On ${esc(n.cmd[0])}'s command line: <span class="mono">${esc(n.cmd[1])}</span></p>` : ""}${n.move ? `<button type="button" class="btn ghost nb-gdo" data-gdo="${esc(g.id)}">Do the next step for me</button>` : ""}${g.hint ? `<details class="nb-plan"><summary>The whole plan</summary><p>${esc(g.hint)}</p></details>` : ""}</details>`; })()}</li>`).join("");
     $("nb-goals").querySelectorAll(".nb-hint").forEach(d => d.addEventListener("toggle", () => { d.open ? hintsOpen.add(d.dataset.g) : hintsOpen.delete(d.dataset.g); }));
     $("nb-count").textContent = `${lab.goals.filter(g => done.has(g.id)).length}/${lab.goals.length}`;
     if (!finished && lab.goals.every(g => done.has(g.id))) { finished = true; onComplete(); }
+    drawCourse();
   }
   function drawAll() { drawCanvas(); drawSide(); }
 
@@ -212,7 +442,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   function pcForm(d) {
     const others = Object.entries(topo.devices).filter(([id, x]) => id !== selected && (x.kind === "pc" ? x.ip : x.kind === "router"));
     const r = reachFrom(selected) || {};
-    return `<div class="nb-form">${field("ip", "IP address", d.ip, d.ip && M.ipNum(d.ip) != null && M.prefixOf(d.mask) != null ? `Network ${M.network(d.ip, d.mask)}` : "")}${field("mask", "Subnet mask", d.mask)}${field("gw", "Default gateway", d.gw, "The router address this PC sends other networks' traffic to")}</div>
+    const auto = !!d.dhcp;
+    return `<label class="nb-check nb-dhcp"><input type="checkbox" id="nb-dhcp"${auto ? " checked" : ""}> Get an address automatically (DHCP)</label>
+      ${auto ? `<p class="muted nb-dhcp-say">${d.server && !/^169\.254\./.test(d.ip) ? `Leased from the DHCP server at ${esc(d.server)}.` : /^169\.254\./.test(d.ip) ? "No DHCP server answered, so Windows gave itself a link-local (169.254) address. Set up a pool on the router, then run ipconfig /renew." : "Waiting for an address: run ipconfig /renew on this PC's command line."}</p>` : ""}
+      <div class="nb-form${auto ? " nb-auto" : ""}">${field("ip", "IP address", d.ip, d.ip && M.ipNum(d.ip) != null && M.prefixOf(d.mask) != null ? `Network ${M.network(d.ip, d.mask)}` : "")}${field("mask", "Subnet mask", d.mask)}${field("gw", "Default gateway", d.gw, "The router address this PC sends other networks' traffic to")}</div>
       ${others.length ? `<h3 class="eyebrow">Can ${esc(selected)} reach them?</h3><ul class="nb-reach">${others.map(([id]) => r[id] ? `<li class="${r[id].result === "ok" ? "ok" : "no"}"><b>${r[id].result === "ok" ? "✓" : "✗"} ${esc(id)}</b> <span>${esc(r[id].reason)}</span> <button type="button" class="link-btn" data-ping="${esc(id)}">Ping</button></li>` : "").join("")}</ul>` : ""}`;
   }
   function switchForm(d) {
@@ -230,15 +463,33 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     return `<p class="muted">Give a port an address on each network it should route for. For one cable carrying several VLANs (router on a stick), add an address per VLAN and set the switch port to trunk.</p>
       ${Object.entries(d.ports).map(([p, x]) => `<fieldset class="nb-port"><legend><b>${esc(p)}</b> → ${esc(portLabel(selected, p))}</legend>
         ${x.subs.map((s, i) => `<div class="nb-sub"><label>VLAN tag <input data-sub="${p}|${i}" data-sk="tag" value="${s.tag ?? ""}" placeholder="none" size="4" inputmode="numeric"></label><label>IP <input data-sub="${p}|${i}" data-sk="ip" value="${esc(s.ip)}" size="13" spellcheck="false"></label><label>Mask <input data-sub="${p}|${i}" data-sk="mask" value="${esc(s.mask)}" size="13" spellcheck="false"></label><button type="button" class="link-btn" data-subdel="${p}|${i}">Remove</button></div>`).join("")}
-        <div class="row"><button type="button" class="btn ghost" data-subadd="${p}">+ Address</button><label class="nb-check"><input type="checkbox" data-rshut="${p}"${x.shutdown ? " checked" : ""}> Shut down</label></div></fieldset>`).join("")}`;
+        <div class="row"><button type="button" class="btn ghost" data-subadd="${p}">+ Address</button><label class="nb-check"><input type="checkbox" data-rshut="${p}"${x.shutdown ? " checked" : ""}> Shut down</label></div></fieldset>`).join("")}
+      <h3 class="eyebrow">DHCP pools</h3>${Object.keys(d.dhcp?.pools || {}).length ? `<ul class="nb-pools">${Object.entries(d.dhcp.pools).map(([n, p]) => `<li><b class="mono">${esc(n)}</b> ${p.network ? `${esc(M.network(p.network, p.mask))}` : "no network yet"}${p.gw ? `, gateway ${esc(p.gw)}` : ""} · ${Object.keys(d.dhcp.bindings).filter(ip => p.network && M.sameNet(ip, p.network, p.mask)).length} leased</li>`).join("")}</ul>`
+        : `<p class="muted">None yet. Set one up on the Command line tab: <span class="mono">ip dhcp pool LAN</span>, then <span class="mono">network</span> and <span class="mono">default-router</span>.</p>`}`;
   }
   // Settings edits apply as you type, so the picture changes live. Structural edits redraw the panel too.
   function wireForm(pane, d) {
     let typing = false;
-    const live = fn => { if (!typing) { undo.push(snapshot()); typing = true; } fn(); save(); drawCanvas(); };
+    const live = fn => { if (!typing) { undo.push(snapshot()); typing = true; } fn(); refreshRouters(); save(); drawCanvas(); };
+    if (d.kind === "pc" && d.dhcp) pane.querySelectorAll("[data-k]").forEach(i => { i.readOnly = true; });
+    $("nb-dhcp")?.addEventListener("change", e => {
+      const on = e.target.checked, id = selected;
+      const r = setDhcp(id, on);
+      drawAll(); $("nb-dhcp")?.focus();
+      say(!on ? `${id} now has a fixed address: edit it below.` : r.ok ? `${id} got ${r.ip} from ${r.router}'s pool ${r.pool}.` : `No DHCP server answered ${id}, so it gave itself ${d.ip}. Set up a pool on a router in its network.`);
+    });
     pane.querySelectorAll("[data-k]").forEach(i => {
       i.addEventListener("input", () => live(() => { d[i.dataset.k] = i.value.trim().slice(0, 15); }));
-      i.addEventListener("change", () => { typing = false; drawSide(); $("nb-pane").querySelector(`[data-k="${i.dataset.k}"]`)?.focus(); });
+      // "change" fires as focus leaves (Tab to the next box): redraw once focus has landed, and keep it where it went.
+      // (Refocusing the changed box sent the mask into the IP address box when tabbing from one to the other.)
+      i.addEventListener("change", () => {
+        typing = false;
+        setTimeout(() => {
+          const k = document.activeElement?.dataset?.k, inPane = $("nb-pane")?.contains(document.activeElement);
+          drawSide();
+          if (inPane && k) $("nb-pane").querySelector(`[data-k="${k}"]`)?.focus();
+        }, 0);
+      });
     });
     pane.querySelectorAll("[data-vname]").forEach(i => i.addEventListener("input", () => live(() => { d.vlans[i.dataset.vname] = i.value.trim().slice(0, 32) || `VLAN${i.dataset.vname.padStart(4, "0")}`; })));
     pane.querySelectorAll("[data-vdel]").forEach(b => b.addEventListener("click", () => { change(() => { delete d.vlans[b.dataset.vdel]; }); drawAll(); say(`VLAN ${b.dataset.vdel} deleted. Ports still assigned to it are now inactive.`); }));
@@ -273,6 +524,29 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("nb-plug")?.addEventListener("click", () => cable(selected, $("nb-plug-to").value));
   }
 
+  // Type a line on a device's command line (the console form, and the course's "Do this step for me").
+  function runCmd(id, line) {
+    undo.push(snapshot());
+    const ps = cli.prompt(id), res = cli.exec(id, line);
+    outs[id] ??= "";
+    outs[id] += `<div><span class="term-ps">${esc(ps)}</span>${esc(line)}</div>${res.out ? `<div class="${res.error ? "t-err" : ""}">${esc(res.out)}</div>` : ""}`;
+    const out = $("nb-out");
+    if (out && selected === id) { out.innerHTML = outs[id]; out.scrollTop = out.scrollHeight; }
+    if ($("nb-ps") && selected === id) $("nb-ps").textContent = cli.prompt(id);
+    if (res.ping) markPing(id, res.ping);
+    save(); drawCanvas();
+    return res;
+  }
+  // DHCP on or off for a PC (its settings checkbox, and the course). On asks for an address straight away, as Windows does.
+  function setDhcp(id, on) {
+    const d = topo.devices[id]; let r = null;
+    change(() => {
+      d.dhcp = on;
+      if (on) r = M.dhcpLease(topo, id);
+      else { for (const x of Object.values(topo.devices)) if (x.kind === "router" && x.dhcp) for (const [ip, h] of Object.entries(x.dhcp.bindings)) if (h === id) delete x.dhcp.bindings[ip]; delete d.server; delete d.dns; }
+    });
+    return r;
+  }
   // ---------- the command line in the side panel
   function drawConsole() {
     const pane = $("nb-pane"), kind = topo.devices[selected].kind;
@@ -283,14 +557,8 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     out.scrollTop = out.scrollHeight;
     $("nb-form").addEventListener("submit", e => {
       e.preventDefault();
-      const id = selected, line = input.value;
-      undo.push(snapshot());
-      const res = cli.exec(id, line);
-      outs[id] += `<div><span class="term-ps">${esc($("nb-ps").textContent)}</span>${esc(line)}</div>${res.out ? `<div class="${res.error ? "t-err" : ""}">${esc(res.out)}</div>` : ""}`;
-      out.innerHTML = outs[id]; out.scrollTop = out.scrollHeight;
-      input.value = ""; $("nb-ps").textContent = cli.prompt(id);
-      if (res.ping) markPing(id, res.ping);
-      save(); drawCanvas();
+      runCmd(selected, input.value);
+      input.value = "";
     });
     let h = null;
     input.addEventListener("keydown", e => {
@@ -339,24 +607,18 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   }
 
   // ---------- adding, cabling, selecting and moving devices
-  function add(kind) {
+  function add(kind, nearX) {
     if (Object.keys(topo.devices).length >= LIMIT.devices) return say(`That's the limit of ${LIMIT.devices} devices.`);
     const id = M.nextId(topo, { pc: "PC", switch: "S", router: "R" }[kind]);
     change(() => {
       topo.devices[id] = kind === "pc" ? M.makePc() : kind === "switch" ? M.makeSwitch() : M.makeRouter();
-      layout[id] = freeSpot(kind);
+      layout[id] = freeSpot(kind, nearX);
     });
     selected = id; tab = "settings"; drawAll(); say(`${id} added. Connect it with the Connect button or from its Cables list.`);
+    return id;
   }
   // Somewhere clear for a new device: routers along the top, switches in the middle, PCs along the bottom.
-  function freeSpot(kind) {
-    const row = { router: 100, switch: 280, pc: 460 }[kind], taken = Object.values(layout);
-    for (const dy of [0, 70, -70, 130]) for (let i = 0; i < 7; i++) {
-      const x = W / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 120, y = Math.min(H - 45, Math.max(45, row + dy));
-      if (taken.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 95)) return [x, y];
-    }
-    return [W / 2, row];
-  }
+  const freeSpot = (kind, nearX) => freeSpotIn(Object.values(layout), kind, nearX);
   function cable(a, b) {
     if (topo.links.length >= LIMIT.links) return say(`That's the limit of ${LIMIT.links} cables.`);
     let r;
@@ -367,7 +629,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   function pick(id) {
     if (connecting) {
       if (!connectFrom) { connectFrom = id; drawCanvas(); return say(`Connecting from ${id}: now pick the device to cable it to (Esc to stop).`); }
-      const from = connectFrom; connectFrom = null; cable(from, id); return;
+      const from = connectFrom; connectFrom = null; cable(from, id);
+      // Step by step: one cable, then back to selecting, so the next instruction ("select PC1") works as it reads.
+      if (mode === "step") { setConnecting(false); say(`Cabled ${from} to ${id}. Connect is off again: press it for another cable.`); }
+      return;
     }
     if (selected !== id) { selected = id; tab = "settings"; drawAll(); }
     say(V.describe(topo, id, M.segments(topo)));
@@ -407,13 +672,33 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   root.addEventListener("keydown", e => {
     if (e.key === "Escape" && !connecting && selected && !e.target.matches("input, select, textarea")) { selected = null; drawAll(); }
     if (e.key === "Escape" && connecting) setConnecting(false); if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.target.matches("input, textarea")) { e.preventDefault(); undoLast(); } });
+  // "Do the next step for me" on a goal: carry out the step its hint names (one per press), through the same actions the
+  // learner has, typing IOS into the device's own command line so they can see it. Undo takes it back.
+  function goalStep(id) {
+    const n = nextStep(topo, pings, id); if (!n.move) return;
+    const ios = n.move.ios || n.move.ping || n.move.pcCmd;
+    if (!ios) undo.push(snapshot());
+    const typed = applyMove(ctx(), n.move);
+    if (n.move.set) { const d = n.move.set[0]; if (topo.devices[d].dhcp) setDhcp(d, true); }
+    if (ios) { selected = ios[0]; tab = "console"; }
+    else if (n.move.set || n.move.dhcp) { selected = n.move.set?.[0] || n.move.dhcp; tab = "settings"; }
+    hintsOpen.add(id); save(); drawAll();
+    say(`Done for you: ${n.text.split(/[.:]\s/)[0]}.${typed.length ? ` Typed on ${typed[0].split(":")[0]}: ${typed.map(t => t.split(": ").slice(1).join(": ")).join(", ")}.` : ""}`);
+    root.querySelector(`[data-gdo="${CSS.escape(id)}"]`)?.focus();
+  }
   root.addEventListener("click", e => {
+    const gd = e.target.closest("[data-gdo]"); if (gd) { goalStep(gd.dataset.gdo); return; }
     const k = e.target.closest("[data-seg]"); if (k) { focus = focus === Number(k.dataset.seg) ? null : Number(k.dataset.seg); drawCanvas(); root.querySelector(`#nb-legend [data-seg="${k.dataset.seg}"]`)?.focus(); }
     const p = e.target.closest("[data-pick]"); if (p && topo.devices[p.dataset.pick]) { selected = p.dataset.pick; tab = "settings"; drawAll(); }
   });
   root.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => add(b.dataset.add)));
   $("nb-connect").addEventListener("click", () => setConnecting(!connecting));
   $("nb-undo").addEventListener("click", undoLast);
+  courseLadder = hintLadder($("nb-course"), drawCourse);
+  root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("nb-course").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) courseAction(b.dataset.c); });
+  $("nb-addn").addEventListener("click", () => addMany($("nb-kind").value, Math.max(1, Math.min(10, Number($("nb-n").value) || 1))));
+  $("nb-qgo").addEventListener("click", () => quickBuild(Math.max(1, Math.min(12, Number($("nb-qn").value) || 1)), root.querySelector('input[name="nb-qa"]:checked').value, $("nb-qip").value.trim()));
   $("nb-load").addEventListener("click", () => {
     const s = lab.scenarios.find(x => x.id === $("nb-scenario").value);
     undo.push(snapshot()); load(s.network); say(`Loaded: ${s.label}. ${s.about}`);
@@ -422,8 +707,12 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   // Start from what this browser saved last time, or the first scenario.
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  load(saved && Object.keys(saved.devices || {}).length ? saved : lab.scenarios[0].network, true);
+  const blank = lab.scenarios.find(x => x.id === "blank").network;
+  const hasSaved = saved && Object.keys(saved.devices || {}).length;
+  // Step by step starts on an empty canvas; Free build starts from the first example (or the saved network).
+  load(hasSaved ? saved : mode === "step" ? blank : lab.scenarios[0].network, true);
+  if (!hasSaved && mode === "step") course.started = true;
   drawAll();
-  say(saved ? "Your saved network is back. Load a starting point to begin again." : lab.scenarios[0].about);
+  say(hasSaved ? "Your saved network is back." : mode === "step" ? "Step by step: follow the panel above the picture. Switch to Free build any time." : lab.scenarios[0].about);
   return { topo, cli: () => cli };
 }

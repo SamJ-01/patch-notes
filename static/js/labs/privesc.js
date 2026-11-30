@@ -37,6 +37,8 @@ SHELL=/bin/sh
 */5 *\t* * *\troot\t/opt/scripts/cleanup.sh
 `;
 const SUID_OK = ["/usr/bin/chfn", "/usr/bin/chsh", "/usr/bin/fusermount3", "/usr/bin/gpasswd", "/usr/bin/mount", "/usr/bin/newgrp", "/usr/bin/passwd", "/usr/bin/su", "/usr/bin/sudo", "/usr/bin/umount", "/usr/lib/openssh/ssh-keysign", "/usr/libexec/polkit-agent-helper-1"];
+// Real commands people try that this lab doesn't model: said so, never "command not found".
+const REAL = ["grep", "head", "tail", "less", "more", "chown", "chgrp", "stat", "getcap", "setcap", "systemctl", "crontab", "ps", "top", "apt", "echo", "touch", "mkdir", "cp", "mv", "su", "passwd", "ln", "which", "file", "awk", "sed", "ssh", "ip", "ss", "kill", "usermod", "deluser", "groups", "last", "journalctl", "lsattr", "chattr", "diff", "wc", "sort"];
 export const BAD = { suid: "/usr/bin/find", cron: "/opt/scripts/cleanup.sh", sudo: "/etc/sudoers.d/dev" };
 
 const D = (owner = "root", mode = "rwxr-xr-x", group = owner) => ({ type: "dir", owner, group, mode, size: 4096, date: "Nov  2 10:14" });
@@ -121,6 +123,7 @@ export function run(box, line) {
 }
 
 function sudoList(box, toks) {
+  if (toks[2] && toks[2] !== "-U") return { out: `sudo: ${toks[2]}: command not found`, error: true, tip: `With a name after -l, sudo checks whether you may run a command called ${toks[2]}. To ask what a user may run, put -U before the name: sudo -l -U ${toks[2]}.` };
   const who = toks[2] === "-U" ? toks[3] : USER;
   const defaults = `Matching Defaults entries for ${who} on ${HOST}:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\n`;
   box.events.push({ line: toks.join(" "), cmd: "sudo-l", who });
@@ -141,7 +144,7 @@ function cmd(box, toks, root, quiet) {
     case "whoami": return { out: root ? "root" : USER };
     case "id": return { out: root ? "uid=0(root) gid=0(root) groups=0(root)" : "uid=1000(jo) gid=1000(jo) groups=1000(jo),27(sudo)" };
     case "pwd": return { out: box.cwd };
-    case "help": return { out: "Commands in this lab: ls, cat, cd, pwd, find, chmod, rm, sudo, sudo -l, whoami, id, clear.\n[Simulator: a small shell for this lab only.]" };
+    case "help": return { out: "[Simulator: this lab models these commands]\nls (and ls -l, ls -a), cat, cd, pwd, find (with -perm, -type, -name), chmod, rm, sudo, sudo -l, sudo -l -U <user>, whoami, id, clear.\n↑ and ↓ bring back earlier commands." };
     case "clear": return { out: "", clear: true };
     case "cd": { const p = res(words[0] || "~"), n = fs[p]; if (!n) return err(`bash: cd: ${words[0]}: No such file or directory`); if (n.type !== "dir") return err(`bash: cd: ${words[0]}: Not a directory`); if (!can(n, "x")) return denied(`bash: cd: ${words[0]}: Permission denied`, n); box.cwd = p; return { out: "" }; }
     case "cat": {
@@ -183,7 +186,9 @@ function cmd(box, toks, root, quiet) {
       if (!root && n.owner !== USER) return denied(`chmod: changing permissions of '${file}': Operation not permitted`, n);
       n.mode = mode;
       const tip = SUID_OK.includes(p) && !/[sS]/.test(mode[2]) ? `${base(p)} is meant to be SUID: it lets ordinary users do one safe job as root (like changing their own password). Put it back with sudo chmod u+s ${p}.`
-        : p === BAD.cron && !/x/.test(mode[2]) ? "cron runs this script, so its owner (root) still needs x. Try chmod 755: rwx for root, r-x for everyone else." : null;
+        : p === BAD.cron && !/x/.test(mode[2]) ? "cron runs this script, so its owner (root) still needs x. Try chmod 755: rwx for root, r-x for everyone else."
+        : p === BAD.cron && mode[7] === "w" ? "Others can still write to it (the w in the last three letters), so anyone can still change what root runs. Try chmod 755."
+        : mode[7] === "w" && n.type === "file" ? `That lets everyone change ${base(p)}. On a server, files almost never need w for others.` : null;
       return { out: "", tip, ev: { path: p, mode } };
     }
     case "rm": {
@@ -198,8 +203,12 @@ function cmd(box, toks, root, quiet) {
     }
     case "vim": case "vi": case "nano": case "visudo": case "sudoedit":
       return err(`[Simulator: ${c} is real, but this lab has no editor. To take away a sudoers drop-in rule here, delete its file with sudo rm.]`);
-    default:
-      return err(`${c}: command not found. Type help to see the commands in this lab.`);
+    default: {
+      const win = { dir: "ls", type: "cat", cls: "clear", del: "rm", copy: "cp", ipconfig: "ip a", findstr: "grep" };
+      if (win[c]) return err(`${c}: command not found`, `${c} is a Windows command. On Linux it's ${win[c]}${["ls", "cat", "clear", "rm"].includes(win[c]) ? "" : " (not in this lab)"}.`);
+      if (REAL.includes(c)) return err(`[Simulator: ${c} is a real Linux command, but this lab doesn't model it. Type help to see what it does model.]`);
+      return err(`${c}: command not found`, /^[A-Z]/.test(c) && ["Ls", "Cat", "Cd", "Find", "Sudo", "Chmod", "Rm"].includes(c) ? `Linux commands are lower case: ${c.toLowerCase()}.` : "Type help to see the commands this lab models.");
+    }
   }
 }
 
@@ -274,20 +283,31 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("#pe-tasks").innerHTML = lab.tasks.map(t => {
       const sh = shape(step(t));
       const box2 = t !== now ? "" : `<div class="pe-hint">${hint.id === t.id ? `${hint.level >= 1 ? `<p>${esc(t.nudge)}</p>` : ""}${hint.level >= 2 && sh ? `<p class="mono">${esc(sh)}</p>` : ""}${hint.level >= 3 ? `<p class="mono">${esc(step(t))}</p><button type="button" class="btn ghost" data-runit>Run it</button>` : ""}` : ""}${hint.level < 3 || hint.id !== t.id ? `<button type="button" class="link-btn" data-hint>${hint.id === t.id ? "More help" : "Hint"}</button>` : ""}</div>`;
-      return `<li class="${done.has(t.id) ? "got" : t === now ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : box2}</li>`;
+      return `<li class="${done.has(t.id) ? "got" : t === now ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${t.found ? `<b>What that showed:</b> ${esc(t.found)} ` : ""}${esc(t.why)}</span>` : box2}</li>`;
     }).join("");
     $("#pe-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; pulsing = false; onComplete(); globalThis.PN_patch?.("Three paths, three fixes. That's a privilege escalation audit.", 5000); }
   };
+  const hist = []; let back = 0, misses = 0;
   const go = line => {
     print(`${prompt(box)} ${line}`, "cmd");
-    const r = run(box, line);
+    hist.push(line); back = hist.length;
+    const before = done.size, r = run(box, line);
     if (r.clear) { $("#pe-out").innerHTML = ""; }
     else if (r.out) print(r.out, r.error ? "err" : "");
     if (r.tip) print(`[Tip: ${r.tip}]`, "tip");
     $("#pe-prompt").textContent = prompt(box);
     drawMap(); drawTasks();
+    // Two mistakes in a row open the hint at the command's shape (rejected commands never move the objectives on).
+    misses = done.size > before ? 0 : r.error ? misses + 1 : 0;
+    const now = lab.tasks.find(t => !done.has(t.id));
+    if (misses >= 2 && now && (hint.id !== now.id || hint.level < 2)) { hint = { id: now.id, level: shape(step(now)) ? 2 : 3 }; drawTasks(); print("[Tip: Stuck? The hint under the current objective now shows the shape of the command.]", "tip"); }
   };
+  $("#pe-cmd").addEventListener("keydown", e => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault(); back = Math.max(0, Math.min(hist.length, back + (e.key === "ArrowUp" ? -1 : 1)));
+    $("#pe-cmd").value = hist[back] || "";
+  });
   $("#pe-form").addEventListener("submit", e => { e.preventDefault(); const v = $("#pe-cmd").value; $("#pe-cmd").value = ""; if (v.trim()) go(v); });
   root.addEventListener("click", e => {
     const now = lab.tasks.find(t => !done.has(t.id)); if (!now) return;

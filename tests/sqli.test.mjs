@@ -86,3 +86,49 @@ test("explainResult explains each result the lab can produce", () => {
   assert.match(explainResult(go("search", { q: "tea" }), db), /normal search/);
   assert.equal(explainResult(null), "");
 });
+
+// 30 Nov: the lab depth standard. A guided route per objective, three hint levels, and tips when a request didn't help.
+test("every objective is met by following its own route, in order, from a fresh shop", async () => {
+  const S = await import("../static/js/labs/sqli.js");
+  const all = JSON.parse((await import("node:fs")).readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  const lab = (Array.isArray(all) ? all : all.labs).find(l => l.id === "sqli-shop"), db = S.shopDb(), history = [];
+  let safe = false;
+  for (const t of lab.tasks) {
+    assert.ok(t.nudge && t.look && t.why && t.route?.length, t.id);
+    assert.ok(!S.judge(history, db)[t.id], `${t.id} isn't done before its route`);
+    let move, guard = 0;
+    while ((move = S.nextMove(t, history, safe)) && guard++ < 6) {
+      if (move.safe) { safe = true; continue; }
+      history.push({ kind: move.kind, input: move.input, safe, ...S.request(move.kind, move.input, { safe, db }) });
+    }
+    assert.equal(move, null, `${t.id}: route finished`);
+    assert.ok(S.judge(history, db)[t.id], t.id);
+    assert.ok(!t.nudge.includes("' --") && !t.nudge.includes("UNION SELECT"), `${t.id}: the first hint never gives the input`);
+  }
+});
+
+test("the route resumes mid-way and needs the fix ticked for the last objective", async () => {
+  const S = await import("../static/js/labs/sqli.js");
+  const all = JSON.parse((await import("node:fs")).readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  const lab = (Array.isArray(all) ? all : all.labs).find(l => l.id === "sqli-shop"), T = id => lab.tasks.find(t => t.id === id);
+  const h = [{ kind: "search", input: { q: "' ORDER BY 4 -- " }, safe: false }];
+  assert.equal(S.nextMove(T("union"), h, false).input.q, "' ORDER BY 3 -- ", "picks up after the step already taken");
+  const atk = { kind: "login", input: { username: "admin' -- ", password: "x" }, safe: false };
+  assert.deepEqual(S.nextMove(T("fix"), [atk], false), { safe: true }, "an attack before the fix doesn't count");
+  assert.equal(S.nextMove(T("fix"), [atk], true).fixed, true);
+});
+
+test("a request that didn't help gets a tip, and -- without its space is explained", async () => {
+  const S = await import("../static/js/labs/sqli.js");
+  const all = JSON.parse((await import("node:fs")).readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  const lab = (Array.isArray(all) ? all : all.labs).find(l => l.id === "sqli-shop"), T = id => lab.tasks.find(t => t.id === id);
+  const h = (kind, input, safe = false) => ({ kind, input, safe, ...S.request(kind, input, { safe }) });
+  assert.match(S.taskTip(T("union"), h("login", { username: "x", password: "y" })), /search box/);
+  assert.match(S.taskTip(T("bypass"), h("search", { q: "mug" })), /sign-in form/);
+  assert.match(S.taskTip(T("fix"), h("login", { username: "admin' -- ", password: "x" })), /Tick "Fix the code"/);
+  assert.match(S.taskTip(T("break"), h("login", { username: "'", password: "x" }, true)), /Untick it/);
+  assert.equal(S.taskTip(T("break"), h("login", { username: "'", password: "x" })), null);
+  const slip = h("login", { username: "admin'--", password: "x" });
+  assert.equal(slip.error.code, 1064, "MySQL needs a space after --, as the real one does");
+  assert.match(S.explainResult(slip), /space after the two dashes/);
+});

@@ -1,6 +1,7 @@
 // Network topologies lab: break cables or devices and see who can still reach the target.
 // Reachability and single points of failure are computed from the graph (tested in tests/labs.test.mjs).
 import { hw } from "../hw.js";
+import { newHelp, useHelp, helpHtml, ruleOutLevel, revealLevel } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const linkKey = (a, b) => [a, b].sort().join("|");
@@ -11,6 +12,14 @@ export function missNote(topos, picked, answer) {
   const p = topos.find(t => t.id === picked), a = topos.find(t => t.id === answer);
   return p && a && p.looks && a.looks ? `${p.name} is ${p.looks}. This one is ${a.looks}.` : "";
 }
+// Help on "Name that topology": picture the cables, then rule out layouts one at a time (saying what each looks like),
+// then the answer. Pure apart from the help record; tested in tests/hints.test.mjs.
+export const quizLevels = (topos, q) => [
+  { label: "Hint", run: () => "Picture the cables it describes: where does each one go, and what stops working if one breaks?" },
+  ruleOutLevel(topos.map(t => t.id), q.answer, id => { const t = topos.find(x => x.id === id); return t?.looks ? `${t.name} is ${t.looks}.` : ""; }),
+  ruleOutLevel(topos.map(t => t.id), q.answer, id => { const t = topos.find(x => x.id === id); return t?.looks ? `${t.name} is ${t.looks}.` : ""; }),
+  revealLevel(),
+];
 export function endpoints(topo) {
   if (topo.endpoints) return topo.endpoints;  // a scenario can name its end devices (e.g. branch offices)
   const ends = topo.nodes.filter(n => (n.kind === "pc" || n.kind === "server") && n.id !== topo.target).map(n => n.id);
@@ -146,11 +155,14 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     }
     const q = z.qs[z.i], answered = z.picked != null;
     const name = id => lab.topologies.find(t => t.id === id).name;
+    const help = ((z.helps ||= [])[z.i] ||= newHelp()), levels = quizLevels(lab.topologies, q);
     box.innerHTML = `<div class="panel-title"><h2>Name that topology</h2><span class="mono">${z.i + 1}/${z.qs.length}</span></div>
       <p class="q">${esc(q.q)}</p>
-      <div class="osi-choices">${lab.topologies.map(t => `<button class="opt${answered ? (t.id === q.answer ? " right" : t.id === z.picked ? " wrong" : "") : ""}" data-ans="${t.id}" ${answered ? "disabled" : ""}>${esc(t.name)}</button>`).join("")}</div>
-      ${answered ? `<div class="feedback">${z.picked === q.answer ? '<b class="ok">Correct.</b>' : `<b class="no">It's ${esc(name(q.answer))}.</b> ${esc(missNote(lab.topologies, z.picked, q.answer))}`}</div><button class="btn brand" id="tq-next" style="justify-self:start">${z.i + 1 < z.qs.length ? "Next ›" : "See score"}</button>` : ""}`;
-    box.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => { z.picked = b.dataset.ans; if (z.picked === q.answer) z.score++; else z.wrong.push(q); drawQuiz(); $("tq-next")?.focus(); }));
+      <div class="osi-choices">${lab.topologies.map(t => `<button class="opt${answered ? (t.id === q.answer ? " right" : t.id === z.picked ? " wrong" : "") : help.ruled.includes(t.id) ? " ruled" : help.reveal && t.id === q.answer ? " reveal" : ""}" data-ans="${t.id}" ${answered || help.ruled.includes(t.id) ? "disabled" : ""}>${esc(t.name)}</button>`).join("")}</div>
+      ${answered ? "" : helpHtml(help, levels, "data-qh")}
+      ${answered ? `<div class="feedback">${z.picked === q.answer ? (help.reveal ? '<b class="ok">That\'s it.</b> (Shown, so not counted.)' : '<b class="ok">Correct.</b>') : `<b class="no">It's ${esc(name(q.answer))}.</b> ${esc(missNote(lab.topologies, z.picked, q.answer))}`}</div><button class="btn brand" id="tq-next" style="justify-self:start">${z.i + 1 < z.qs.length ? "Next ›" : "See score"}</button>` : ""}`;
+    box.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => { z.picked = b.dataset.ans; if (z.picked === q.answer && !help.reveal) z.score++; else z.wrong.push(q); drawQuiz(); $("tq-next")?.focus(); }));
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawQuiz(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
     $("tq-next")?.addEventListener("click", () => { z.i++; z.picked = null; drawQuiz(); });
   }
 

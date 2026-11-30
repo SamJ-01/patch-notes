@@ -1256,14 +1256,19 @@ class WrongAnswerNotes(unittest.TestCase):
 
 class LabDepth(unittest.TestCase):
     """docs/lab-depth-standard.md: labs brought up to the standard stay there. Add a lab id here once it meets it."""
-    DEEP_LABS = ["vlans", "intervlan", "linux-terminal", "net-detective", "recon-basics", "permissions"]
+    DEEP_LABS = ["vlans", "intervlan", "linux-terminal", "net-detective", "recon-basics", "permissions", "three-ways-to-root"]
+    # 30 Nov: the Linux tool stops (terminal.js tips, walks tested in walk.test) and every Windows stop: PowerShell (the
+    # 5.1 simulator, tested in powershell.test) and CMD (cmd.exe on Windows 11, tested in cmd.test).
+    DEEP_PREFIXES = ("tool-", "win-")
 
     def test_deep_labs_meet_the_standard(self):
         labs = {l["id"]: l for l in build.load_content()["labs"]} if hasattr(build, "load_content") else None
         if labs is None:
             data = json.loads((ROOT / "content" / "labs.json").read_text())
             labs = {l["id"]: l for l in (data["labs"] if isinstance(data, dict) else data)}
-        for lid in self.DEEP_LABS:
+        deep = self.DEEP_LABS + sorted(i for i in labs if i.startswith(self.DEEP_PREFIXES))
+        self.assertGreaterEqual(len(deep), 6 + 25 + 17 + 13)
+        for lid in deep:
             lab = labs[lid]
             self.assertTrue(lab.get("intro") and lab.get("simplification"), lid)
             for t in lab.get("tasks", []):

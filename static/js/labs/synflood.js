@@ -5,6 +5,7 @@
 // Pure rules (simulate, judge) are tested in tests/synflood.test.mjs; mount() draws.
 import { hw } from "../hw.js";
 import { stream, reducedMotion } from "../wire.js";
+import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -55,6 +56,16 @@ export function judge(runs) {
   };
 }
 
+// The guided route (30 Nov): the settings "Do this step for me" picks for each objective. The learner then presses Run.
+// Pure; tested to meet each objective through simulate() and judge().
+export const PLAN = {
+  normal: { attack: 0, backlog: 256, timeout: 60, cookies: false },
+  flood: { attack: 40, backlog: 256, timeout: 60, cookies: false },
+  bigger: { attack: 40, backlog: 1024, timeout: 60, cookies: false },
+  shorter: { attack: 40, backlog: 256, timeout: 5, cookies: false },
+  louder: { attack: 400, backlog: 256, timeout: 5, cookies: false },
+  cookies: { attack: 400, backlog: 256, timeout: 60, cookies: true },
+};
 const LABEL = { attack: a => a ? `${a} a second` : "Off", backlog: b => `${b} slots`, timeout: t => `${t} s`, };
 const CELLS = 64;  // the queue is drawn as 64 cells, each a 64th of it
 
@@ -106,10 +117,12 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("#sf-cells").setAttribute("aria-label", `Half-open queue: ${used} of ${backlog} slots taken`);
     $("#sf-cells").classList.toggle("full", used >= backlog);
   };
+  const act = id => { if (!PLAN[id] || running) return; Object.assign(cfg, PLAN[id]); drawCfg(); $("#sf-run").focus(); $("#sf-say").textContent = "Settings chosen for this objective. Press Run to see what happens."; };
+  const ladder = hintLadder(root, () => drawTasks(), act);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(runs);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#sf-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#sf-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#sf-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("A bigger queue buys time. Cookies buy the door back.", 5000); }
   };

@@ -322,3 +322,57 @@ export function route(topo, from, to, seg = segments(topo)) {
   for (let c = to; c != null; c = prev[c]) path.unshift(c);
   return path;
 }
+
+// ---------- DHCP (29 Nov): a router hands out addresses from pools, as Cisco IOS does.
+// router.dhcp = { pools: { NAME: { network, mask, gw, dns } }, excluded: [[from, to]], bindings: { ip: pcId } }
+export const makeDhcp = () => ({ pools: {}, excluded: [], bindings: {} });
+// Which router and pool answer a PC's DHCP request: a router address in the PC's broadcast domain whose subnet is
+// one of that router's pools. Returns { router, pool, ifIp, network, mask } or null.
+export function dhcpServer(topo, pcId, seg = segments(topo)) {
+  const s = seg.of[key.pc(pcId)];
+  if (s == null) return null;
+  for (const r of seg.segments[s].routers) {
+    const d = topo.devices[r.id];
+    if (!r.ip || !d?.dhcp) continue;
+    for (const [name, p] of Object.entries(d.dhcp.pools)) {
+      if (!p.network || prefixOf(p.mask) == null) continue;
+      if (netOf(r.ip, p.mask) === netOf(p.network, p.mask)) return { router: r.id, pool: name, ifIp: r.ip, network: p.network, mask: p.mask };
+    }
+  }
+  return null;
+}
+// The address a pool would lease next: the lowest host address in its network that isn't excluded, isn't on a router
+// or another PC, and isn't already leased (a PC renewing keeps its own). null when the pool is full.
+export function dhcpNextIp(topo, server, pcId) {
+  const d = topo.devices[server.router], p = d.dhcp.pools[server.pool], net = netOf(p.network, p.mask), size = 2 ** (32 - prefixOf(p.mask));
+  const excluded = n => d.dhcp.excluded.some(([a, b]) => n >= ipNum(a) && n <= ipNum(b || a));
+  const taken = new Set();
+  for (const [id, x] of Object.entries(topo.devices)) {
+    if (x.kind === "pc" && id !== pcId && x.ip) taken.add(ipNum(x.ip));
+    if (x.kind === "router") for (const port of Object.values(x.ports)) for (const sub of port.subs) if (sub.ip) taken.add(ipNum(sub.ip));
+  }
+  for (const [ip, holder] of Object.entries(d.dhcp.bindings)) if (holder !== pcId) taken.add(ipNum(ip));
+  const mine = Object.entries(d.dhcp.bindings).find(([, h]) => h === pcId);
+  if (mine && netOf(mine[0], p.mask) === net && !excluded(ipNum(mine[0]))) return mine[0];
+  for (let n = net + 1; n < net + size - 1; n++) if (!excluded(n) && !taken.has(n)) return numIp(n);
+  return null;
+}
+// A PC asks for an address. Returns { ok, ip, mask, gw, dns, server } and records the lease, or { ok: false, reason }
+// ("no-server" or "full"). A PC with no answer gives itself a link-local (APIPA) address, as Windows does.
+export function dhcpLease(topo, pcId) {
+  const pc = topo.devices[pcId];
+  for (const x of Object.values(topo.devices)) if (x.kind === "router" && x.dhcp) for (const [ip, h] of Object.entries(x.dhcp.bindings)) if (h === pcId) delete x.dhcp.bindings[ip];
+  const server = dhcpServer(topo, pcId);
+  const fail = reason => { const n = [...pcId].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); Object.assign(pc, { ip: `169.254.${1 + (n % 254)}.${1 + ((n >>> 8) % 254)}`, mask: "255.255.0.0", gw: "", dns: "", dhcp: true, server: "" }); return { ok: false, reason }; };
+  if (!server) return fail("no-server");
+  const ip = dhcpNextIp(topo, server, pcId);
+  if (!ip) return fail("full");
+  const p = topo.devices[server.router].dhcp.pools[server.pool];
+  topo.devices[server.router].dhcp.bindings[ip] = pcId;
+  Object.assign(pc, { ip, mask: p.mask, gw: p.gw || "", dns: p.dns || "", dhcp: true, server: server.ifIp });
+  return { ok: true, ip, mask: p.mask, gw: p.gw || "", dns: p.dns || "", server: server.ifIp, router: server.router, pool: server.pool };
+}
+export function dhcpRelease(topo, pcId) {
+  for (const x of Object.values(topo.devices)) if (x.kind === "router" && x.dhcp) for (const [ip, h] of Object.entries(x.dhcp.bindings)) if (h === pcId) delete x.dhcp.bindings[ip];
+  Object.assign(topo.devices[pcId], { ip: "", gw: "", dns: "", server: "" });
+}

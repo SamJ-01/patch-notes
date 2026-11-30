@@ -5,6 +5,7 @@
 // Pure rules (replay, judge) are tested in tests/attackpath.test.mjs; mount() draws.
 import { hw } from "../hw.js";
 import { stream, reducedMotion } from "../wire.js";
+import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -61,6 +62,10 @@ export function judge(runs) {
   };
 }
 
+// The guided route (30 Nov): the defences and opening "Do this step for me" picks for each objective. The learner then
+// presses Replay. Pure; tested to meet each objective through replay() and judge().
+export const PLAN = { watch: { picks: [], variant: "attach" }, late: { picks: ["dlp"], variant: "attach" }, early: { picks: ["sandbox"], variant: "attach" }, both: { picks: ["sandbox", "tasks"], variant: "link" } };
+
 // The picture (viewBox 0 0 640 250).
 const AT = { net: [60, 60], fw: [180, 60], sw: [320, 140], pc: [180, 196], fs: [470, 196], cloud: [580, 60] };
 const LABEL = { net: "Internet", fw: "Firewall", sw: "Switch", pc: "Reception PC", fs: "File server", cloud: "Cloud storage" };
@@ -109,10 +114,12 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       return `<li class="${state}"><span class="ap-time mono">${st.time}</span><div><b>${esc(st.name)}</b> <span class="mono ap-tech">${typeof st.tech === "string" ? st.tech : st.tech[variant]}</span><p>${esc(typeof st.text === "string" ? st.text : st.text[variant])}</p>${label ? `<em>${label}${s.by ? `: ${esc(DEFENCES.find(d => d.id === s.by).name)}` : ""}</em>` : ""}</div></li>`;
     }).join("");
   };
+  const act = id => { if (!PLAN[id] || running) return; picks = [...PLAN[id].picks]; variant = PLAN[id].variant; drawDefs(); drawStages(); $("#ap-go").focus(); $("#ap-result").innerHTML = `<p class="muted">Defences and opening chosen for this objective. Press Replay to watch it.</p>`; };
+  const ladder = hintLadder(root, () => drawTasks(), act);  // Hint, More help, Show me the answer, Do this step for me (labs/hints.js)
   const drawTasks = () => {
     const got = judge(runs);
     lab.tasks.forEach(t => { if (got[t.id] && !done.has(t.id)) { done.add(t.id); onPart(t.id); } });
-    $("#ap-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
+    $("#ap-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ladder(t)}</li>`).join("");
     $("#ap-n").textContent = `${done.size}/${lab.tasks.length}`;
     if (!finished && lab.tasks.every(t => done.has(t.id))) { finished = true; onComplete(); globalThis.PN_patch?.("Catch it early, and have a second chance if the first one misses.", 5000); }
   };

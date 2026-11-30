@@ -442,38 +442,65 @@ function patchSay(tip, hold = 8000) {
   clearTimeout(patchBubbleTimer);
   patchBubbleTimer = setTimeout(() => { if (!patchEl) return; bubble.hidden = true; fig.innerHTML = PATCH.svg("idle", { size: 66, id: "co" }); }, hold);
 }
-/* Patch as a helper (19 Nov): tap him for help with what is on screen. A page says what he can do with PN_help({...})
-   (route() clears it): an evidence lab question (rule a wrong option out, show where to look, the step's hint), a lesson
-   (quiz me from its checks, recap its key ideas), an Agency shift (the lead's hint, when Guided offers one). Everywhere:
-   due review cards and "What should I do next?". He never gives an answer away. ruleOutPick and helpMenu are pure (page.test). */
+/* Patch as a guide (30 Nov, the owner: "Patch is becoming more redundant"). Every question, objective, shift alert and
+   lesson now carries its own hints, so Patch no longer copies them. Tap him for what only he does: what this page is for
+   and how to use it, where its help lives (he takes you to the nearest help button on screen, HELP_BUTTONS), due review
+   cards and "What should I do next?". A page can still register PN_help({ help() }) to name its own button (route()
+   clears it). pageAbout and helpMenu are pure (page.test). */
+// Every on-page help button: question Stuck?, objective and question ladders, the lead's hint, CLI hint boxes, and the
+// network builder, firewall, SQL, privesc and API hints. Add a selector here when a new kind of hint ships.
+const HELP_BUTTONS = "[data-stuck], [data-hlmore], [data-hldo], [data-gdo], .qh-btn, #ag-hint, [data-nowhint], [data-more], [data-hint], [data-fill], .nb-hint > summary, #fwg-hint, [data-sqhint], [data-sqfill]";
+function nearestHelp() {
+  const mid = innerHeight / 2;
+  const seen = [...document.querySelectorAll("main " + HELP_BUTTONS.split(", ").join(", main "))].filter(b => b.getClientRects().length && !b.disabled);
+  const d = el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mid); };
+  return seen.sort((a, b) => d(a) - d(b))[0] || null;
+}
 let helpCtx = null;
 globalThis.PN_help = ctx => { helpCtx = ctx || null; };
-// Which wrong option to strike: never the answer or one already struck, and always leave the answer plus one other.
-function ruleOutPick(n, answer, struck, seed) {
-  const left = []; for (let j = 0; j < n; j++) if (j !== answer && !struck.includes(j)) left.push(j);
-  return left.length < 2 ? -1 : left[Math.abs(Math.floor(seed)) % left.length];
+// One line per kind of page: what it's for and how to use it. Paths come from parseRoute().
+function pageAbout(path = "") {
+  const [top, rest] = [path.split("/")[0], path.split("/").slice(1).join("/")];
+  if (top === "learn") {
+    if (rest === "glossary") return "Every term the site underlines. Search it, or tap an underlined word anywhere for its meaning.";
+    if (rest === "python") return "Write and run Python in the browser. Each task checks your code when you run it.";
+    if (rest.startsWith("paths/")) return "A route of stops in order: learn it, practise it, then investigate a real case. The bar at the top follows you.";
+    if (rest) return "A lesson. Look at the picture first, read the three key ideas, then try the check at the end. The steps under the title lead to practice.";
+    return "Every lesson, grouped by topic. Start with the basics, or follow a path for the job you want.";
+  }
+  if (top === "missions") {
+    if (rest) return "A hands-on lab. Work through the objectives in order. Every question and objective has its own Stuck? or Hint button.";
+    return "Every lab, mission and tool. Filter by time or what you haven't done, or pick up where you left off.";
+  }
+  if (top === "agency") return rest ? "A shift on the security desk. Work the queue, search the logs, ask for what you need, then close each alert with evidence. Guided mode adds the lead's hints." : "The security desk. Pick a shift, clock in, and work real-looking alerts for a fictional client.";
+  if (top === "exams") return rest.startsWith("pbq/") ? "A performance-based question. Do every part, then Check. Show the answer is there if you're stuck, but it isn't counted." : rest ? "One exam. See what it covers, drill weak objectives, and take a timed mock to check if you're ready." : "Exam prep. Pick an exam to drill its objectives, practise PBQs and sit mocks.";
+  if (top === "tools") return "Bring your own evidence. Paste it in: it's read in your browser and never sent anywhere.";
+  if (top === "build") return "Build it yourself. Add the parts, connect them, and the checks tell you what works.";
+  return ({
+    today: "Home. Pick up where you left off, or choose a job and follow its path.",
+    news: "Security news from the last few days, each story with a plain-English summary.",
+    cves: "Vulnerabilities being reported now. The chart shows what to patch first: high scores that are likely to be exploited.",
+    progress: "Your progress, kept in this browser. Export it to move it to another device.",
+    review: "Flash cards from what you've learned. Rate each one honestly and the hard ones come back sooner.",
+    careers: "The jobs this site trains for, what each one does, and the path to start it.",
+    play: "Games and the flag hunt. Learning by poking at things.",
+    feedback: "Tell the owner what's confusing, broken or missing. It goes straight to them.",
+  })[top] || "";
 }
-// What Patch offers for a context: [id, label] pairs, always ending with "What should I do next?".
+// What Patch offers: [id, label] pairs, always ending with "What should I do next?".
 function helpMenu(c = {}) {
   const m = [];
-  if (c.kind === "question") { if (c.canRuleOut) m.push(["rule", "Rule one out"]); if (c.hasWhere) m.push(["where", "Show me where to look"]); if (c.hasHint) m.push(["hint", "Give me a hint"]); }
-  if (c.kind === "lesson") { if (c.checks) m.push(["quiz", "Quiz me on this"]); if (c.keys) m.push(["recap", "Recap the key ideas"]); }
-  if (c.kind === "shift") m.push(["lead", "Ask the lead for a hint"]);
+  if (c.about) m.push(["about", "What is this page?"]);
+  if (c.helpHere) m.push(["jump", c.helpHere]);
   if (c.due > 0) m.push(["review", `Review ${c.due} due card${c.due === 1 ? "" : "s"}`]);
   m.push(["next", "What should I do next?"]);
   return m;
 }
 function helpNow() {
-  const due = typeof reviewDueCount === "function" ? reviewDueCount() : 0;
-  if (helpCtx?.kind === "lab") {
-    const q = helpCtx.current();
-    if (q) { const st = q.step; return { kind: "question", q, due, title: `Question ${q.i + 1}. How can I help?`,
-      canRuleOut: st.type === "choice" && ruleOutPick(st.options.length, st.answer, q.struck, 0) >= 0, hasWhere: !!st.where, hasHint: !!st.hint }; }
-    return { kind: "done", due, title: "Every question here is answered. Nice work." };
-  }
-  if (helpCtx?.kind === "lesson") { const l = helpCtx.lesson; return { kind: "lesson", l, due, title: "Want to check it's sunk in?", checks: (l.checks || []).length > 0, keys: (l.keys || []).length > 0 }; }
-  if ($("ag-hint")) return { kind: "shift", due, title: "Stuck on this alert?" };
-  return { kind: "page", due, title: "Need a hand?" };
+  const due = typeof reviewDueCount === "function" ? reviewDueCount() : 0, about = pageAbout(parseRoute().path);
+  const btn = helpCtx?.help?.() || nearestHelp();
+  const label = btn?.id === "ag-hint" ? "Take me to the lead's hint" : "Take me to the nearest hint";
+  return { due, about, btn, helpHere: btn ? label : "", title: "Need a hand?" };
 }
 // The next thing to do: from this page's own next step, else an unfinished lab or shift, else a lesson not yet done.
 function helpNext() {
@@ -484,7 +511,6 @@ function helpNext() {
   if (!n) { const l = DATA.lessons.find(x => !P.done[x.id]); if (l) n = { label: l.title, href: "#lesson-" + l.id, why: "A lesson you haven't done yet" }; }
   return n;
 }
-let helpQuiz = null;
 function helpOpen(c = helpNow(), lead = "") {
   if (!patchEl) return;
   const bubble = patchEl.querySelector(".pn-co-bubble");
@@ -497,29 +523,17 @@ function helpOpen(c = helpNow(), lead = "") {
 }
 function helpClose() {
   if (!patchEl) return;
-  patchEl.querySelector(".pn-co-bubble").hidden = true; patchEl.classList.remove("open"); helpQuiz = null;
+  patchEl.querySelector(".pn-co-bubble").hidden = true; patchEl.classList.remove("open");
   patchEl.querySelector(".pn-co-figure").setAttribute("aria-expanded", "false");
   patchEl.querySelector(".pn-co-figure").innerHTML = PATCH.svg("idle", { size: 66, id: "co" });
 }
 function helpAct(id) {
   const c = helpNow();
-  if (id === "rule" && c.q) {
-    const st = c.q.step, j = ruleOutPick(st.options.length, st.answer, c.q.struck, Date.now() / 997);
-    if (j < 0) return helpOpen(helpNow(), "Only two left now. One of them is right: check the evidence.");
-    helpCtx.ruleOut(c.q.i, j);
-    const left = st.options.length - c.q.struck.length - 1;
-    return helpOpen(helpNow(), `Not <b>${esc(st.options[j])}</b>. ${left} left to choose from.`);
-  }
-  if (id === "where" && c.q) { helpCtx.where(c.q.i); return helpOpen(helpNow(), "I've marked where to look in the evidence."); }
-  if (id === "hint" && c.q) return helpOpen(helpNow(), gloss(c.q.step.hint, 1));
-  if (id === "lead") { $("ag-hint")?.click(); return helpOpen(helpNow(), "Asked. The hint is in the alert panel."); }
-  if (id === "recap" && c.l) return helpOpen(c, `<ul class="pn-co-keys">${c.l.keys.map(k => `<li><b>${esc(k.label)}</b> ${esc(k.text)}</li>`).join("")}</ul>`);
-  if (id === "quiz" && c.l) {
-    const qs = c.l.checks, k = (helpQuiz?.k ?? Math.floor(Math.random() * qs.length)) % qs.length, q = mixOptions(qs[k], seededRand(Date.now() % 100000));  // the written answer is often first
-    helpQuiz = { k: k + 1, q };
-    const bubble = patchEl.querySelector(".pn-co-bubble");
-    bubble.innerHTML = `<p class="pn-co-title">${gloss(q.q, 1)}</p><div class="pn-co-acts col">${q.options.map((o, j) => `<button type="button" class="chip" data-qa="${j}">${esc(o)}</button>`).join("")}</div>`;
-    bubble.querySelector("[data-qa]")?.focus({ preventScroll: true });
+  if (id === "about") return helpOpen(c, esc(c.about));
+  if (id === "jump" && c.btn) {
+    helpClose();
+    c.btn.scrollIntoView({ block: "center", behavior: prefersReduced() ? "auto" : "smooth" });
+    c.btn.focus({ preventScroll: true });
     return;
   }
   if (id === "review") { helpClose(); location.hash = "#review"; return; }
@@ -527,12 +541,6 @@ function helpAct(id) {
     const n = helpNext();
     return helpOpen(c, n ? `${esc(n.why)}: <a href="${esc(n.href)}">${esc(n.label)} →</a>` : "You've done every lesson. Try a timed mock on the exams tab.");
   }
-}
-function helpAnswer(j) {
-  const q = helpQuiz?.q; if (!q) return;
-  const ok = j === q.answer;
-  helpOpen(helpNow(), `<b class="${ok ? "ok" : "no"}">${ok ? "Right." : `Not quite: it's ${esc(q.options[q.answer])}.`}</b> ${gloss(q.why || "", 1)}`);
-  const more = patchEl.querySelector('[data-help="quiz"]'); if (more) more.textContent = "Another question";
 }
 // Bridge so on-demand lab modules (static/js/labs/*.js) can let Patch react in character to a moment in a lab.
 // No-ops when Patch is hidden or not mounted, so a lab never depends on it. Kept brief; the lab's own result
@@ -565,9 +573,8 @@ function mountCompanion() {
     if (e.detail === 0) patchEl.querySelector("[data-help]")?.focus({ preventScroll: true });  // opened from the keyboard
   });
   patchEl.querySelector(".pn-co-bubble").addEventListener("click", e => {
-    const h = e.target.closest("[data-help]"), qa = e.target.closest("[data-qa]");
-    if (h) { helpAct(h.dataset.help); patchEl.querySelector(".pn-co-acts button")?.focus({ preventScroll: true }); }
-    else if (qa) helpAnswer(Number(qa.dataset.qa));
+    const h = e.target.closest("[data-help]");
+    if (h) { helpAct(h.dataset.help); if (patchEl.classList.contains("open")) patchEl.querySelector(".pn-co-acts button")?.focus({ preventScroll: true }); }
     else if (e.target.closest("a")) helpClose();
   });
   patchEl.addEventListener("keydown", e => { if (e.key === "Escape" && patchEl.classList.contains("open")) { helpClose(); patchEl.querySelector(".pn-co-figure").focus(); } });

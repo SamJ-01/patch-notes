@@ -2,6 +2,7 @@
 // Content lives in content/labs.json (kind "osi"); the pure helpers below are tested in tests/labs.test.mjs.
 import { hw } from "../hw.js";
 import { stream } from "../wire.js";
+import { newHelp, useHelp, helpHtml, revealLevel } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -25,6 +26,14 @@ export function layerNote(layers, n) {
   const l = layers.find(x => x.n === n);
   return l ? `Layer ${l.n} (${l.name}) is about: ${l.job.charAt(0).toLowerCase() + l.job.slice(1)}.` : "";
 }
+// Help on "Which layer?": what each layer works with, then strike out the half of the stack it isn't in, then the
+// answer. Pure apart from the help record; tested in tests/hints.test.mjs.
+export const SORT_NUDGE = "Ask what it works with: the cable or signal (1), MAC addresses and frames (2), IP addresses and routes (3), ports and delivery (4), the conversation (5), format and encryption (6), or the service an app uses (7).";
+export const sortLevels = it => [
+  { label: "Hint", run: () => SORT_NUDGE },
+  { label: "Narrow it down", run: h => { const lower = it.layer <= 3; for (let n = 1; n <= 7; n++) if ((n <= 3) !== lower) h.ruled.push(n); return lower ? "It's in the lower three (1 to 3): the layers that move bits, frames and packets." : "It's in the upper four (4 to 7): the layers above the network itself."; } },
+  revealLevel(),
+];
 export function walkthrough(lab) {
   const byN = Object.fromEntries(lab.layers.map(l => [l.n, l]));
   const steps = [];
@@ -162,7 +171,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   $("osi-card").previousElementSibling.addEventListener("click", e => { const b = e.target.closest("[data-card]"); if (b) { cardN = Number(b.dataset.card); drawCard(); } });
 
   // ---------- 3. sorting game
-  function newRound(items) { round = { items, i: 0, score: 0, wrong: [], picked: null }; drawSort(); }
+  function newRound(items) { round = { items, i: 0, score: 0, wrong: [], picked: null, helps: [] }; drawSort(); }
   function drawSort() {
     const box = $("osi-sort");
     if (!round) {
@@ -183,17 +192,19 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       return;
     }
     const it = r.items[r.i];
-    const answered = r.picked != null;
+    const answered = r.picked != null, help = (r.helps[r.i] ||= newHelp()), levels = sortLevels(it);
     box.innerHTML = `<div class="panel-title"><h2>3 · Which layer?</h2><span class="mono">${r.i + 1}/${r.items.length} · score ${r.score}</span></div>
       <div class="osi-item">${esc(it.text)}</div>
       <div class="osi-choices">${lab.layers.map(l => {
-        const cls = answered ? (l.n === it.layer ? " right" : l.n === r.picked ? " wrong" : "") : "";
-        return `<button class="opt osi-choice${cls}" data-pick="${l.n}" style="--c:${l.color}" ${answered ? "disabled" : ""}><b>${l.n}</b> ${esc(l.name)}</button>`;
+        const cls = answered ? (l.n === it.layer ? " right" : l.n === r.picked ? " wrong" : "") : help.ruled.includes(l.n) ? " ruled" : help.reveal && l.n === it.layer ? " reveal" : "";
+        return `<button class="opt osi-choice${cls}" data-pick="${l.n}" style="--c:${l.color}" ${answered || help.ruled.includes(l.n) ? "disabled" : ""}><b>${l.n}</b> ${esc(l.name)}</button>`;
       }).join("")}</div>
-      ${answered ? `<div class="feedback">${checkSort(it, r.picked) ? '<b class="ok">Correct.</b>' : `<b class="no">It's Layer ${it.layer}.</b> ${esc(layerNote(lab.layers, r.picked))}`} ${esc(it.why)}</div><button class="btn brand" id="osi-nx" style="justify-self:start">${r.i + 1 < r.items.length ? "Next ›" : "See score"}</button>` : ""}`;
+      ${answered ? "" : helpHtml(help, levels, "data-qh")}
+      ${answered ? `<div class="feedback">${checkSort(it, r.picked) ? (help.reveal ? '<b class="ok">That\'s it.</b> (Shown, so not counted.)' : '<b class="ok">Correct.</b>') : `<b class="no">It's Layer ${it.layer}.</b> ${esc(layerNote(lab.layers, r.picked))}`} ${esc(it.why)}</div><button class="btn brand" id="osi-nx" style="justify-self:start">${r.i + 1 < r.items.length ? "Next ›" : "See score"}</button>` : ""}`;
+    box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawSort(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
     box.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
       r.picked = Number(b.dataset.pick);
-      if (checkSort(it, r.picked)) r.score++; else r.wrong.push(it);
+      if (checkSort(it, r.picked) && !help.reveal) r.score++; else r.wrong.push(it);
       drawSort(); $("osi-nx")?.focus();
     }));
     $("osi-nx")?.addEventListener("click", () => { r.i++; r.picked = null; drawSort(); });

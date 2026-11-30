@@ -5263,7 +5263,6 @@ h2.how-title { margin: 0 0 14px; font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.15 var
 .pn-co-title { margin: 0; font-weight: 600; }
 .pn-co-said { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .pn-co-said .ok { color: var(--good); } .pn-co-said .no { color: var(--bad); }
-.pn-co-keys { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.86rem; }
 .pn-co-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pn-co-acts.col { flex-direction: column; align-items: stretch; }
 .pn-co-acts .chip { font-size: 0.8rem; text-align: left; white-space: normal; }
@@ -6362,6 +6361,10 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 .api-fix.on em { color: var(--good); }
 .api-hint { margin-top: 4px; font-weight: 400; }
 .api-hint p { margin: 4px 0; color: var(--muted); font-size: 0.86rem; }
+.sq-hint { margin-top: 6px; }
+.sq-hint p { margin: 4px 0; color: var(--muted); font-size: 0.86rem; }
+.fd-next, .pl-ops .pl-next, .bw-sw.bw-next { outline: 3px solid rgb(var(--sun-rgb)); outline-offset: 2px; }
+.api-tip { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid rgb(var(--sun-rgb)); background: rgba(var(--sun-rgb), 0.08); font-size: 0.9rem; }
 @media (max-width: 860px) { .api-grid, .api-fixes { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .api-net .tap-lbl { font-size: 15px; } }
 :root[data-theme="light"] .j-str { color: #2E7D32; } :root[data-theme="light"] .j-lit { color: #7B1FA2; }
@@ -6596,3 +6599,63 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 @keyframes scan-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (max-width: 560px) { .scan-wrap { grid-template-columns: minmax(0, 1fr); } .scan-grid { grid-template-columns: repeat(16, minmax(0, 1fr)); } .scan-fence { border-left: 0; border-top: 3px dashed var(--bad); } }
 @media (prefers-reduced-motion: reduce) { .scan-grid i { transition: none; } .scan-hosts li, .scan-fence.hit { animation: none; } }
+
+/* Network builder: DHCP switch on a PC, pools on a router, and live hints (static/js/labs/netbuilder.js nextStep). */
+.nb-dhcp { margin: 4px 0 8px; font-weight: 600; }
+.nb-dhcp-say { margin: 0 0 8px; font-size: 0.84rem; }
+.nb-auto input[readonly] { opacity: 0.65; cursor: default; }
+.nb-pools { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 4px; font-size: 0.84rem; }
+.nb-next { margin: 6px 0 4px; }
+.nb-next b { color: var(--brand); }
+.nb-cli { margin: 0 0 6px; font-size: 0.84rem; color: var(--muted); }
+.nb-cli .mono { color: var(--ink); }
+.nb-plan { margin-top: 4px; font-size: 0.84rem; }
+.nb-plan summary { cursor: pointer; color: var(--muted); }
+
+/* Hints everywhere (30 Nov): the objective ladder (static/js/labs/hints.js) and "Stuck?" on lab questions (07-labs). */
+.hl { margin-top: 4px; font-weight: 400; display: grid; gap: 4px; justify-items: start; }
+.hl-step { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.hl-step b { color: var(--ink); font-weight: 600; }
+.hl-2 { color: var(--ink); }
+.hl-step:focus { outline: none; }
+.stuck { margin-top: 8px; display: grid; gap: 4px; justify-items: start; }
+.stuck-said p { margin: 4px 0 0; font-size: 0.88rem; }
+.stuck-said p:focus { outline: none; }
+.opt.reveal { border-color: var(--good) !important; box-shadow: 0 0 0 2px var(--good), 0 0 14px rgba(var(--good-rgb), 0.35); }
+@media (prefers-reduced-motion: no-preference) { .opt.reveal { animation: stuck-pulse 1.2s ease-out 2; } }
+@keyframes stuck-pulse { 50% { box-shadow: 0 0 0 4px var(--good), 0 0 22px rgba(var(--good-rgb), 0.5); } }
+
+/* Network builder modes (30 Nov): Step by step (net/course.js) and Free build (bulk add, Quick build). */
+.nb-modes { display: inline-flex; gap: 6px; }
+.nb-modes .chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.nb-stepmode .nb-free, .nb-stepmode .nb-free-only { display: none !important; }
+.nb-course { border-color: var(--brand); }
+.nb-c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: baseline; }
+.nb-c-top .mono { color: var(--muted); font-size: 0.82rem; }
+.nb-c-bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin: 8px 0 12px; overflow: hidden; }
+.nb-c-bar i { display: block; height: 100%; background: var(--brand); transition: width 0.4s; }
+.nb-c-text { font-size: 1.02rem; margin: 0 0 6px; }
+.nb-c-text:focus, .nb-c-done:focus { outline: none; }
+.nb-c-done { margin: 0 0 10px; }
+.nb-c-done b { color: var(--good); }
+.nb-c-fresh { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: var(--radius-sm); font-size: 0.9rem; }
+.nb-c-act { margin-top: 10px; gap: 12px; align-items: center; }
+.nb-gdo { margin: 8px 0 4px; }
+.nb-free { gap: 8px; align-items: center; flex-wrap: wrap; }
+.nb-bulk { display: inline-flex; gap: 6px; align-items: center; }
+.nb-bulk input, .nb-quick input[type="number"] { width: 3.6em; padding: 6px 6px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.nb-bulk select, .nb-quick input#nb-qip { padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.nb-quick { flex-basis: 100%; }
+.nb-quick:not([open]) { flex-basis: auto; }
+.nb-quick summary { cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: 600 0.8rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; list-style: none; }
+.nb-quick summary::-webkit-details-marker { display: none; }
+.nb-quick-f { margin-top: 8px; width: min(420px, 100%); display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--elev); font-size: 0.88rem; }
+.nb-quick-f .btn { justify-self: start; }
+
+/* Help on quiz and drill questions (labs/hints.js helpHtml): one more level per press, below the options. */
+.qh { margin-top: 6px; display: grid; gap: 4px; justify-items: start; }
+.qh p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.qh p b { color: var(--ink); }
+.qh p:focus { outline: none; }
+.vp-opt.reveal { border-color: var(--good) !important; box-shadow: 0 0 0 2px var(--good); }
+.vp-help .qh p { color: inherit; opacity: 0.85; }
