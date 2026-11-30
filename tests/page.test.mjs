@@ -530,9 +530,38 @@ test("every lab question has a Stuck? ladder that ends on the answer, with help 
     const seq = c.f(st); n++;
     assert.equal(seq.at(-1), "answer", `${l.id}: ${st.q}`);
     if (st.type === "choice" && st.options.length >= 3) assert.ok(seq.length >= 2, `${l.id}: help before the answer`);
-    if (st.where) assert.ok(seq.includes("where"));
+    assert.ok(!seq.includes("where"), "Show me where has its own button on every question that has one (30 Nov: it showed twice)");
   }
   assert.ok(n > 300, `${n} questions checked`);
-  assert.equal(JSON.stringify(c.f({ type: "choice", options: ["a", "b", "c"], answer: 0, hint: "h", where: "w" })), '["hint","where","rule","answer"]');
+  assert.equal(JSON.stringify(c.f({ type: "choice", options: ["a", "b", "c"], answer: 0, hint: "h", where: "w" })), '["hint","rule","answer"]');
   assert.equal(JSON.stringify(c.f({ type: "text", answers: ["x"] })), '["answer"]');
+});
+
+// Documents read as documents (30 Nov): every doc lab parses without losing a word, "Show me where" lights a part of it,
+// tables keep their columns, and code and logs stay monospaced.
+test("doc labs read as documents: nothing lost, every 'Show me where' lights a part", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(template.match(/const DOC_ID = [^\n]*\n/)[0] + template.match(/const cutRow = [^\n]*\n/)[0] + extract("function docBlocks(text)")
+    + "\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[ch]));"
+    + extract("function markText(") + "\n" + extract("function docHtml(blocks") + "\nthis.b = docBlocks; this.h = docHtml;", c);
+  const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  const docs = labs.filter(l => l.artifact?.kind === "doc" && !l.artifact.mono);
+  assert.ok(docs.length >= 30, `${docs.length} documents`);
+  const words = x => String(x).toLowerCase().match(/[a-z0-9£%]+/g) || [];
+  for (const l of docs) {
+    const blocks = JSON.parse(JSON.stringify(c.b(l.artifact.text)));
+    const flat = JSON.stringify(blocks).toLowerCase();
+    for (const w of words(l.artifact.text)) assert.ok(flat.includes(w), `${l.id}: "${w}" was lost`);
+    const html = c.h(c.b(l.artifact.text), "", l.artifact.name);
+    assert.doesNotMatch(html, /<pre|class="evidence"/, `${l.id}: no terminal box`);
+    for (const st of l.steps || []) if (st.where) assert.match(c.h(c.b(l.artifact.text), st.where, l.artifact.name), /class="[^"]*\bhit\b/, `${l.id}: "${st.where}" lights nothing`);
+  }
+  const cia = JSON.parse(JSON.stringify(c.b(labs.find(l => l.id === "cia-incidents").artifact.text)));
+  assert.equal(cia[0].type, "title");
+  assert.deepEqual(cia.slice(1).map(b => b.id), ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05"]);
+  assert.deepEqual(cia[1].meta, ["12 Sep"]);
+  const log = JSON.parse(JSON.stringify(c.b(labs.find(l => l.id === "cleanup-log").artifact.text))).find(b => b.type === "table");
+  assert.equal(log.head[3], "What the testers did");
+  assert.match(log.rows.at(-1)[3], /change CHG-2291/, "a wrapped line joins the column it sits under");
+  for (const id of ["recon-script", "automation-script"]) assert.equal(labs.find(l => l.id === id).artifact.mono, true, `${id} is code: it stays monospaced`);
 });

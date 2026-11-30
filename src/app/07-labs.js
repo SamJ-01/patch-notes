@@ -583,8 +583,79 @@ function mountVisual(v, here) {
 const labSeed = (id, i) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7 + i * 101);
 // "Stuck?" on a lab question (30 Nov, the owner: hints across the board, ending with the answer): the help it offers,
 // in order, from what the question already has. The answer is only ever highlighted: choosing it still shows why.
+// Documents read as documents (30 Nov, the owner: "thrown into a CLI terminal looking type activity" in a beginner's first
+// lab). A doc lab's evidence (incident logs, registers, rules of engagement, notes) is parsed into its parts and shown as a
+// readable page: title, key: value lines, headings, one card per ID'd entry (INC-01, R1, PR-101, Day 3, FINDING 2...) with
+// its date or scores as chips, and indented lists. Real tool output (logs) and scripts (artifact.mono) stay monospaced,
+// because reading those is the skill. Pure; tested in page.test.
+const DOC_ID = /^((?:[A-Z]{1,4}-[A-Z0-9]{1,4})|(?:[A-Z]{1,2}\d{1,3})|(?:(?:Day|DAY|CASE|NEED|EVENT|FINDING|INCIDENT|ADVISORY|INTRUSION|STEP|STAGE|OPTION|SCENARIO|REQUEST|TICKET|ASSET|CHANGE)\s+(?:\d{1,3}|[A-Z])))(?=[\s,:.]|$)(.*)$/;
+const cutRow = (line, at) => at.map((k, i) => line.slice(k, at[i + 1] ?? line.length).trim());
+function docBlocks(text) {
+  const out = []; let last = null;
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  for (const [n, raw] of lines.entries()) {
+    const line = raw.replace(/\s+$/, ""), t = line.trim();
+    if (!t) { last = null; continue; }
+    if (!out.length && !DOC_ID.test(t)) { out.push({ type: "title", text: t }); continue; }
+    // A table: a header row of column names (two spaces or more apart) over ID'd rows. Cells are cut at the header's
+    // column positions, so they stay under their own column; an indented line adds to the row above's last cell.
+    if (last?.type === "table" && /^\s/.test(line)) { const row = last.rows.at(-1), ind = line.length - line.trimStart().length, k = Math.max(0, last.at.findLastIndex(a => a <= ind)); row[k] = row[k] ? `${row[k]} ${t}` : t; continue; }
+    if (last?.type === "table" && DOC_ID.test(t)) { last.rows.push(cutRow(line, last.at)); continue; }
+    const cols = t.split(/\s{2,}/), nxt = (lines.slice(n + 1).find(x => x.trim()) || "").trim();
+    if (!/^\s/.test(line) && cols.length >= 3 && cols.every(c => /^[A-Z(]/.test(c) && c.length <= 24) && DOC_ID.test(nxt)) {
+      const at = []; let from = 0; for (const c of cols) { const k = line.indexOf(c, from); at.push(k); from = k + c.length; }
+      last = { type: "table", head: cols, at, rows: [] }; out.push(last); continue;
+    }
+    const indented = /^\s/.test(line), bullet = t.match(/^[-•*]\s+(.*)$/);
+    if (indented || bullet) {
+      if (last?.type === "item" && !bullet) { last.body = last.body ? `${last.body} ${t}` : t; continue; }
+      if (last?.type === "list") { last.items.push(bullet ? bullet[1] : t); continue; }
+      last = { type: "list", items: [bullet ? bullet[1] : t] }; out.push(last); continue;
+    }
+    const id = t.match(DOC_ID);
+    if (id) {
+      const parts = id[2].replace(/^[\s,:.]+/, "").split(/\s{2,}/).filter(Boolean);
+      const longest = parts.reduce((a, b, k) => (b.length > parts[a].length ? k : a), 0);
+      let txt = parts[longest] || "", meta = parts.filter((_, k) => k !== longest);
+      const next = lines[n + 1] || "";
+      if (parts.length === 1 && txt.length <= 26 && !/[.!?]$/.test(txt) && /^\s+\S/.test(next) && !DOC_ID.test(next.trim())) { meta = [txt]; txt = ""; }
+      if (parts.length === 1 && txt.length <= 26 && !/[.!?]$/.test(txt) && next.trim() && !/^\s/.test(next) && !DOC_ID.test(next.trim()) && !/^[A-Z0-9 ,&()'/-]+$/.test(next.trim())) { meta = [txt]; txt = ""; }
+      last = { type: "item", id: id[1], meta, text: txt, body: "" }; out.push(last); continue;
+    }
+    if (/[A-Z]/.test(t) && !/[a-z]/.test(t) && t.length <= 64) { last = null; out.push({ type: "heading", text: t.replace(/:$/, "") }); continue; }
+    const kv = t.match(/^([A-Z][A-Za-z ()/'-]{1,30}):\s+(\S.*)$/);
+    if (kv) { last = null; out.push({ type: "kv", key: kv[1], value: kv[2] }); continue; }
+    if (last?.type === "item" && !last.body && !last.text) { last.body = t; continue; }
+    if (last?.type === "item") { last.body = last.body ? `${last.body} ${t}` : t; continue; }
+    last = { type: "para", text: t }; out.push(last);
+  }
+  return out;
+}
+// Markup for the blocks. needle (from "Show me where") lights the blocks that hold it and marks the words.
+function docHtml(blocks, needle = "", name = "") {
+  const n = String(needle || "").toLowerCase().replace(/\s+/g, " ").trim(), has = (...xs) => !!n && xs.join(" ").toLowerCase().replace(/\s+/g, " ").includes(n), m = x => markText(String(x), n ? [n] : []);
+  const html = [];
+  for (const b of blocks) {
+    if (b.type === "title") html.push(`<h3 class="dv-title">${m(b.text)}</h3>`);
+    else if (b.type === "heading") html.push(`<h4 class="dv-h${has(b.text) ? " hit" : ""}">${m(b.text)}</h4>`);
+    else if (b.type === "kv") html.push(`<p class="dv-kv${has(b.key, b.value) ? " hit" : ""}"><b>${m(b.key)}:</b> ${m(b.value)}</p>`);
+    else if (b.type === "para") html.push(`<p class="dv-p${has(b.text) ? " hit" : ""}">${m(b.text)}</p>`);
+    else if (b.type === "list") html.push(`<ul class="dv-list">${b.items.map(x => `<li${has(x) ? ' class="hit"' : ""}>${m(x)}</li>`).join("")}</ul>`);
+    else if (b.type === "table") html.push(`<div class="dv-tablewrap"><table class="dv-table"><thead><tr>${b.head.map(h => `<th scope="col"${has(h) ? ' class="hit"' : ""}>${m(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr${has(...r) ? ' class="hit"' : ""}>${r.map((c, i) => `<td data-label="${esc(/[?:]$/.test(b.head[i]) ? b.head[i] : b.head[i] + ":")}">${m(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    else if (b.type === "item") html.push(`<div class="dv-item${has(b.id, ...b.meta, b.text, b.body) ? " hit" : ""}"><div class="dv-ihead"><span class="dv-id">${m(b.id)}</span>${b.meta.map(x => `<span class="dv-meta">${m(x)}</span>`).join("")}</div>${b.text ? `<p class="dv-text">${m(b.text)}</p>` : ""}${b.body ? `<p class="dv-body">${m(b.body)}</p>` : ""}</div>`);
+  }
+  return `<div class="doc-view" aria-label="${esc(name || "Document")}">${html.join("")}</div>`;
+}
+
+const isDocView = l => l.artifact?.kind === "doc" && !l.artifact.mono;
+// The situation, before anything else (30 Nov): the lab's intro, and for a newcomer why it matters and how the page works.
+function labBrief(l) {
+  if (!l.intro) return "";
+  const how = l.artifact?.kind === "headers" ? "Read the email below" : isDocView(l) ? "Read the document below" : "Look through the evidence below";
+  return `<section class="lab-brief" aria-label="Your job"><p class="lb-intro">${gloss(l.intro, 2)}</p>${l.why ? `<p class="lb-why"><b>Why this matters:</b> ${gloss(l.why, 2)}</p>` : ""}<p class="lb-how">${how}, then answer each question. Stuck? Every question has help.</p></section>`;
+}
 function stuckSteps(st) {
-  return [st.hint && "hint", st.where && "where", st.type === "choice" && st.options.length >= 3 && "rule", "answer"].filter(Boolean);
+  return [st.hint && "hint", st.type === "choice" && st.options.length >= 3 && "rule", "answer"].filter(Boolean);  // "Show me where" has its own button on the question
 }
 const STUCK_LABEL = { hint: "Stuck? Get a hint", where: "Show me where to look", rule: "Rule one out", answer: "Show me the answer" };
 const mixLabSteps = l => ({ ...l, steps: l.steps.map((st, i) => st.type === "choice" ? mixOptions(st, seededRand(labSeed(l.id, i))) : st) });
@@ -608,13 +679,14 @@ function labView(id) {
     <a class="link-btn" href="#missions">← Practise</a>
     <header class="lesson-open"><p class="eyebrow">Lab · ${esc(l.track)} · ${l.minutes} min</p><h1>${esc(l.title)}</h1></header>
     ${loopStrip(pageTopic(l), labStage(l))}
+    ${labBrief(l)}
     ${labSafety(l)}
     ${l.artifact.kind === "headers" ? `<section class="lesson-mail">${MAIL.card({ headers: l.artifact.text, body: l.artifact.body, links: l.artifact.links }, { id: "lab-mail", views: ["message", "original"], org: "halcyonlabs.example", client: true })}</section>` : `<section class="panel screen"><div class="panel-title"><h2>${esc(l.artifact.name)}</h2><span class="muted mono" id="lab-n" style="font-size:0.78rem"></span></div>
       ${l.artifact.tree ? `<div class="row ev-views" role="group" aria-label="How to show the evidence"><button type="button" class="chip" data-ev-view="tree" aria-pressed="true">Tree</button><button type="button" class="chip" data-ev-view="raw" aria-pressed="false">Raw export</button></div><div id="lab-tree"><div class="empty">Drawing the tree…</div></div>` : ""}
       <div id="lab-anat"></div>
       <div id="lab-raw"${l.artifact.tree ? " hidden" : ""}>
       ${l.artifact.kind === "log" ? `<div class="row"><label class="sr" for="lab-f">Filter lines</label><span class="mono" style="color:var(--sun)">grep</span><input id="lab-f" type="search" placeholder="${esc(l.artifact.placeholder || "e.g. Failed password")}" autocomplete="off" spellcheck="false"></div>` : ""}
-      <pre class="evidence" id="lab-pre" tabindex="0" aria-label="Evidence"></pre></div></section>`}
+      ${isDocView(l) ? `<div id="lab-doc" tabindex="0" role="region" aria-label="${esc(l.artifact.name)}"></div>` : `<pre class="evidence" id="lab-pre" tabindex="0" aria-label="Evidence"></pre>`}</div></section>`}
     ${l.kind === "doc" ? `<section class="panel lab-matrix" id="lab-matrix" aria-label="Where each risk sits" hidden></section>` : ""}
     <section class="stack" id="lab-steps">${l.steps.map((st, i) => `<div class="panel lab-step ${solved.has(i) ? "got" : ""}" data-i="${i}">
       <div class="panel-title"><h2>Question ${i + 1}</h2>${solved.has(i) ? '<span class="eyebrow" style="color:var(--good)">Solved</span>' : ""}</div>
@@ -639,7 +711,9 @@ function labView(id) {
     $("lab-pre").innerHTML = shown.map(x => markText(x, [f])).join("\n") || "(no matching lines)";
     $("lab-n").textContent = `${shown.length} of ${lines.length} lines`;
   };
-  if ($("lab-pre")) drawLog(); else MAIL.wire($("lab-mail").parentElement);
+  const docBl = isDocView(l) ? docBlocks(l.artifact.text) : null;
+  const drawDoc = (needle = "") => { $("lab-doc").innerHTML = docHtml(docBl, needle, l.artifact.name); $("lab-n").textContent = ""; };
+  if ($("lab-doc")) drawDoc(); else if ($("lab-pre")) drawLog(); else MAIL.wire($("lab-mail").parentElement);
   // "Read a line" (20 Nov): one line of this log taken apart into labelled parts (labs/anatomy.js), so a newcomer can read
   // the rest. Only for logs in a known format; the parts join back to the exact line.
   if ($("lab-anat")) import("./js/labs/anatomy.js").then(m => {
@@ -680,6 +754,7 @@ function labView(id) {
     if ($("lab-mail")) { MAIL.highlight($("lab-mail"), needle); $("lab-mail").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("lab-mail").querySelector(".em-raw")?.focus({ preventScroll: true }); }
     else if ($("lab-f")) { evView("raw"); $("lab-f").value = needle; drawLog(); $("lab-pre").scrollIntoView({ block: "start" }); $("lab-pre").focus({ preventScroll: true }); }
     // A document (no grep box): keep every line, mark the ones that matter.
+    else if ($("lab-doc")) { drawDoc(needle); const hit = $("lab-doc").querySelector(".hit") || $("lab-doc"); hit.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("lab-doc").focus({ preventScroll: true }); }
     else if ($("lab-pre")) { $("lab-pre").innerHTML = lines.map(x => markText(x, [needle.toLowerCase()])).join("\n"); $("lab-pre").scrollIntoView({ block: "start" }); $("lab-pre").focus({ preventScroll: true }); }
   };
   const stuckAt = {};

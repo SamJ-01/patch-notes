@@ -7321,7 +7321,8 @@
   "artifact": {
    "kind": "doc",
    "name": "sweep.sh and the tester's notes",
-   "text": "NOTES (not part of the script)\n  From last year's Brackenford external test (fictional). Reuse it, but check it against this year's scope first.\n  This year's scope: 203.0.113.0/26 (hosts 203.0.113.1 to 203.0.113.62). 203.0.113.64/26 is out of scope.\n\nsweep.sh\n#!/usr/bin/env bash\nNET=\"203.0.113\"\nOUT=\"results-$(date +%F).txt\"\n\nfor i in $(seq 1 254); do\n  ip=\"$NET.$i\"\n  if ping -c 1 -W 1 \"$ip\" > /dev/null 2>&1; then\n    echo \"[+] $ip is up\" | tee -a \"$OUT\"\n    nmap -sV -p 22,80,443,3389 \"$ip\" >> \"$OUT\"\n  fi\ndone\n\necho \"Done. Results in $OUT\""
+   "text": "NOTES (not part of the script)\n  From last year's Brackenford external test (fictional). Reuse it, but check it against this year's scope first.\n  This year's scope: 203.0.113.0/26 (hosts 203.0.113.1 to 203.0.113.62). 203.0.113.64/26 is out of scope.\n\nsweep.sh\n#!/usr/bin/env bash\nNET=\"203.0.113\"\nOUT=\"results-$(date +%F).txt\"\n\nfor i in $(seq 1 254); do\n  ip=\"$NET.$i\"\n  if ping -c 1 -W 1 \"$ip\" > /dev/null 2>&1; then\n    echo \"[+] $ip is up\" | tee -a \"$OUT\"\n    nmap -sV -p 22,80,443,3389 \"$ip\" >> \"$OUT\"\n  fi\ndone\n\necho \"Done. Results in $OUT\"",
+   "mono": true
   },
   "steps": [
    {
@@ -7439,7 +7440,8 @@
   "artifact": {
    "kind": "doc",
    "name": "check_defaults.py and notes",
-   "text": "NOTES (not part of the script)\n  Brackenford external test (fictional). In scope: 203.0.113.0/26 (hosts .1 to .62) and portal.brackenford.example.\n  Rules of engagement: no lockouts; try only the vendor's documented default logins.\n\ncheck_defaults.py\n#!/usr/bin/env python3\nimport time\nimport requests\n\nTARGETS = [\n    \"https://portal.brackenford.example/admin/login\",\n    \"https://203.0.113.20/login\",\n    \"https://203.0.113.70/login\",\n]\nDEFAULTS = [(\"admin\", \"admin\"), (\"admin\", \"password\")]\nDELAY = 30  # seconds between tries, to stay well under the lockout policy\n\ndef try_login(url, user, password):\n    r = requests.post(url, data={\"username\": user, \"password\": password},\n                      timeout=10, allow_redirects=False)\n    return r.status_code == 302 and \"/dashboard\" in r.headers.get(\"Location\", \"\")\n\nfor url in TARGETS:\n    for user, password in DEFAULTS:\n        if try_login(url, user, password):\n            print(f\"[!] {url} accepts {user}:{password}\")\n        time.sleep(DELAY)"
+   "text": "NOTES (not part of the script)\n  Brackenford external test (fictional). In scope: 203.0.113.0/26 (hosts .1 to .62) and portal.brackenford.example.\n  Rules of engagement: no lockouts; try only the vendor's documented default logins.\n\ncheck_defaults.py\n#!/usr/bin/env python3\nimport time\nimport requests\n\nTARGETS = [\n    \"https://portal.brackenford.example/admin/login\",\n    \"https://203.0.113.20/login\",\n    \"https://203.0.113.70/login\",\n]\nDEFAULTS = [(\"admin\", \"admin\"), (\"admin\", \"password\")]\nDELAY = 30  # seconds between tries, to stay well under the lockout policy\n\ndef try_login(url, user, password):\n    r = requests.post(url, data={\"username\": user, \"password\": password},\n                      timeout=10, allow_redirects=False)\n    return r.status_code == 302 and \"/dashboard\" in r.headers.get(\"Location\", \"\")\n\nfor url in TARGETS:\n    for user, password in DEFAULTS:\n        if try_login(url, user, password):\n            print(f\"[!] {url} accepts {user}:{password}\")\n        time.sleep(DELAY)",
+   "mono": true
   },
   "steps": [
    {
@@ -9382,7 +9384,8 @@
     "label": "Let's Encrypt: How it works",
     "url": "https://letsencrypt.org/how-it-works/"
    }
-  ]
+  ],
+  "why": "Certificate warnings are one of the commonest service desk tickets. Reading the certificate tells you whether it's a fault to fix or an attack to stop."
  },
  {
   "id": "signin-spray",
@@ -9774,7 +9777,8 @@
     "label": "NCSC: Cyber security for schools",
     "url": "https://www.ncsc.gov.uk/section/education-skills/cyber-security-schools"
    }
-  ]
+  ],
+  "why": "Every incident report you'll ever write starts here. Saying what was hurt (who could see it, whether it changed, whether people could reach it) decides who you tell and what you fix first."
  },
  {
   "id": "name-the-control",
@@ -9932,7 +9936,8 @@
     "label": "NIST: Security and privacy controls (SP 800-53)",
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
    }
-  ]
+  ],
+  "why": "Auditors and exams both ask what kind of control something is. Knowing the type shows the gaps: a site with only locks and no logs can't tell what happened."
  },
  {
   "id": "map-the-attack",
@@ -10368,7 +10373,8 @@
     "label": "ICO: Personal data breaches, a guide",
     "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
    }
-  ]
+  ],
+  "why": "In the UK a reportable breach must reach the ICO within 72 hours of becoming aware of it. Knowing when the clock starts is part of an analyst's job."
  },
  {
   "id": "advisory-hunt",
@@ -10885,7 +10891,8 @@
      }
     ]
    }
-  }
+  },
+  "why": "The same three questions sort any incident, big or small. Get them right and the next steps follow: lock it down, check it, or bring it back."
  },
  {
   "id": "frameworks-which-fits",
@@ -11018,7 +11025,8 @@
      }
     ]
    }
-  }
+  },
+  "why": "Frameworks are how a business proves it's secure to customers, insurers and regulators. Picking the right one saves months of work."
  },
  {
   "id": "risk-gone-wrong",
@@ -11130,7 +11138,8 @@
     "label": "NCSC: risk management guidance",
     "url": "https://www.ncsc.gov.uk/collection/risk-management"
    }
-  ]
+  ],
+  "why": "A risk register only protects you if someone owns each risk and reviews it. This is how known problems still turn into outages."
  },
  {
   "id": "which-law-applies",
@@ -11243,7 +11252,8 @@
     "label": "ICO: personal data breaches",
     "url": "https://ico.org.uk/for-organisations/report-a-breach/"
    }
-  ]
+  ],
+  "why": "The law decides what a security team must do after an incident, and how fast. Getting it wrong can cost more than the incident itself."
  },
  {
   "id": "attack-path",
@@ -11442,7 +11452,8 @@
     "label": "MITRE ATT&CK",
     "url": "https://attack.mitre.org/"
    }
-  ]
+  ],
+  "why": "Each model answers a different question about an attack. Choosing the right one makes a review useful instead of a long report nobody acts on."
  },
  {
   "id": "controls-what-was-missing",
@@ -11580,7 +11591,8 @@
      }
     ]
    }
-  }
+  },
+  "why": "Most real incidents aren't clever attacks: a control was simply missing. Spotting which one is what turns a review into a fix."
  },
  {
   "id": "zero-day-or-known",
@@ -12780,7 +12792,8 @@
      "state": "strong"
     }
    ]
-  }
+  },
+  "why": "'It's encrypted' is often said and often wrong. Checking how data is really stored is how auditors find the breach before an attacker does."
  },
  {
   "id": "why-untrusted",
@@ -12869,7 +12882,8 @@
    "why": "Before you judge the certificates, see what a browser actually checks before it trusts one.",
    "kind": "explainer",
    "name": "cert"
-  }
+  },
+  "why": "Browsers explain why they don't trust a site, if you can read them. That turns 'the website's broken' into a fix in minutes."
  },
  {
   "id": "who-touched-the-file",

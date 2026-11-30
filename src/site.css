@@ -6659,3 +6659,41 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 .qh p:focus { outline: none; }
 .vp-opt.reveal { border-color: var(--good) !important; box-shadow: 0 0 0 2px var(--good); }
 .vp-help .qh p { color: inherit; opacity: 0.85; }
+
+/* The lab brief and documents read as documents (30 Nov, the owner: the first Foundations lab looked like a terminal).
+   docBlocks/docHtml in 07-labs. Logs and scripts keep .evidence (monospace). */
+.lab-brief { margin: 4px 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: var(--radius-sm); background: var(--surface); display: grid; gap: 6px; }
+.lab-brief p { margin: 0; line-height: 1.5; }
+.lb-intro { font-size: 1.02rem; }
+.lb-why { color: var(--ink); }
+.lb-how { color: var(--muted); font-size: 0.9rem; }
+#lab-doc { outline: none; }
+#lab-doc:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: var(--radius-sm); }
+.doc-view { font-family: var(--font-body); line-height: 1.55; display: grid; gap: 10px; max-width: 72ch; overflow-wrap: anywhere; }
+.doc-view p, .doc-view ul, .doc-view h3, .doc-view h4 { margin: 0; }
+.dv-title { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.01em; }
+.dv-kv { color: var(--muted); font-size: 0.92rem; }
+.dv-kv b { color: var(--ink); font-weight: 600; }
+.dv-h { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.dv-list { padding-left: 1.2em; display: grid; gap: 4px; }
+.dv-item { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); padding: 10px 12px; display: grid; gap: 4px; }
+.dv-ihead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dv-id { font: 700 0.8rem var(--font-mono); color: var(--brand); background: var(--brand-soft); border-radius: 6px; padding: 1px 7px; }
+.dv-meta { font-size: 0.8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 7px; }
+.dv-text { font-weight: 500; }
+.dv-body { color: var(--ink); }
+.doc-view .hit { box-shadow: 0 0 0 2px rgba(var(--sun-rgb), 0.85); }
+.dv-item.hit, .dv-table tr.hit td { background: rgba(var(--sun-rgb), 0.08); }
+.doc-view mark { background: rgba(var(--sun-rgb), 0.3); color: inherit; border-radius: 2px; }
+.dv-tablewrap { max-width: 100%; }
+.dv-table { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
+.dv-table th { text-align: left; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; }
+.dv-table td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+.dv-table td:first-child { font: 700 0.82rem var(--font-mono); color: var(--brand); white-space: nowrap; }
+@media (max-width: 640px) {
+  .dv-table thead { display: none; }  /* each cell carries its column name instead (data-label, read aloud too) */
+  .dv-table, .dv-table tbody, .dv-table tr, .dv-table td { display: block; width: 100%; }
+  .dv-table tr { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); padding: 6px 10px; margin-bottom: 8px; }
+  .dv-table td { border: 0; padding: 2px 0; }
+  .dv-table td:not(:first-child)::before { content: attr(data-label) " "; color: var(--muted); font-size: 0.8rem; }
+}
