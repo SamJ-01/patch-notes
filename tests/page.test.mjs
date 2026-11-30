@@ -543,10 +543,10 @@ test("doc labs read as documents: nothing lost, every 'Show me where' lights a p
   const c = {}; vm.createContext(c);
   vm.runInContext(template.match(/const DOC_ID = [^\n]*\n/)[0] + template.match(/const cutRow = [^\n]*\n/)[0] + extract("function docBlocks(text)")
     + "\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[ch]));"
-    + extract("function markText(") + "\n" + extract("function docHtml(blocks") + "\nthis.b = docBlocks; this.h = docHtml;", c);
+    + extract("function markText(") + "\nconst gloss = (t) => esc(t);\n" + extract("function docHtml(blocks") + "\nthis.b = docBlocks; this.h = docHtml;", c);
   const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
   const docs = labs.filter(l => l.artifact?.kind === "doc" && !l.artifact.mono);
-  assert.ok(docs.length >= 30, `${docs.length} documents`);
+  assert.ok(docs.length >= 29, `${docs.length} documents`);
   const words = x => String(x).toLowerCase().match(/[a-z0-9£%]+/g) || [];
   for (const l of docs) {
     const blocks = JSON.parse(JSON.stringify(c.b(l.artifact.text)));
@@ -556,10 +556,10 @@ test("doc labs read as documents: nothing lost, every 'Show me where' lights a p
     assert.doesNotMatch(html, /<pre|class="evidence"/, `${l.id}: no terminal box`);
     for (const st of l.steps || []) if (st.where) assert.match(c.h(c.b(l.artifact.text), st.where, l.artifact.name), /class="[^"]*\bhit\b/, `${l.id}: "${st.where}" lights nothing`);
   }
-  const cia = JSON.parse(JSON.stringify(c.b(labs.find(l => l.id === "cia-incidents").artifact.text)));
-  assert.equal(cia[0].type, "title");
-  assert.deepEqual(cia.slice(1).map(b => b.id), ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05"]);
-  assert.deepEqual(cia[1].meta, ["12 Sep"]);
+  const bc = JSON.parse(JSON.stringify(c.b(labs.find(l => l.id === "breach-clock").artifact.text)));
+  assert.equal(bc[0].type, "title");
+  assert.deepEqual(bc.filter(b => b.type === "item").map(b => b.id), ["E1", "E2", "E3", "E4"]);
+  assert.deepEqual(bc.find(b => b.id === "E1").meta, ["Mon 7 Dec 17:40"]);
   const log = JSON.parse(JSON.stringify(c.b(labs.find(l => l.id === "cleanup-log").artifact.text))).find(b => b.type === "table");
   assert.equal(log.head[3], "What the testers did");
   assert.match(log.rows.at(-1)[3], /change CHG-2291/, "a wrapped line joins the column it sits under");

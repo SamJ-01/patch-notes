@@ -5159,7 +5159,8 @@
   "aliases": [
    "NIS2",
    "NIS Regulations",
-   "NIS Directive"
+   "NIS Directive",
+   "NIS"
   ],
   "short": "Rules requiring essential services (energy, transport, health and more) to manage cyber risk and report serious incidents. NIS2 is the EU's wider update.",
   "lesson": "law",
@@ -6374,5 +6375,594 @@
   ],
   "short": "A running instance of a program, managed by the operating system.",
   "lesson": "computer-anatomy"
+ },
+ {
+  "id": "sen",
+  "term": "Special educational needs (SEN)",
+  "kind": "Concept",
+  "aliases": [
+   "SEN",
+   "special educational needs"
+  ],
+  "short": "Extra support some pupils need with learning. In UK schools, SEN records are sensitive personal data about children, so a leak is serious."
+ },
+ {
+  "id": "sim",
+  "term": "SIM card",
+  "kind": "Hardware",
+  "aliases": [
+   "SIM",
+   "SIM card",
+   "eSIM"
+  ],
+  "short": "The chip (or built-in eSIM) that ties a phone to its mobile network and phone number. Whoever controls it receives your texts and calls.",
+  "see": [
+   "sim-swap"
+  ]
+ },
+ {
+  "id": "nfc",
+  "term": "Near-field communication (NFC)",
+  "kind": "Technology",
+  "aliases": [
+   "NFC",
+   "near-field communication"
+  ],
+  "short": "Short-range wireless, a few centimetres: contactless payments, phone tap-to-pay and many door badges use it."
+ },
+ {
+  "id": "raid",
+  "term": "RAID",
+  "kind": "Technology",
+  "aliases": [
+   "RAID",
+   "RAID 0",
+   "RAID 1",
+   "RAID 5",
+   "RAID 10"
+  ],
+  "short": "Several disks working as one, for speed (RAID 0) or to keep running if a disk fails (RAID 1, 5, 10). RAID is not a backup: a deleted file is gone from every disk.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "json",
+  "term": "JSON",
+  "kind": "Technology",
+  "aliases": [
+   "JSON"
+  ],
+  "short": "A plain-text format for data: keys in double quotes, a colon, then a value, inside { }. Most web APIs send and receive JSON.",
+  "see": [
+   "api"
+  ]
+ },
+ {
+  "id": "dram",
+  "term": "DRAM (memory)",
+  "kind": "Hardware",
+  "aliases": [
+   "DRAM",
+   "RAM",
+   "memory stick"
+  ],
+  "short": "Main memory: fast, temporary storage the processor works in. It forgets everything when the power goes off.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "ntfs",
+  "term": "NTFS",
+  "kind": "Technology",
+  "aliases": [
+   "NTFS"
+  ],
+  "short": "Windows' main file system. It supports permissions, encryption (BitLocker works with it) and large files.",
+  "see": [
+   "fat32",
+   "apfs"
+  ]
+ },
+ {
+  "id": "fat32",
+  "term": "FAT32 and exFAT",
+  "kind": "Technology",
+  "aliases": [
+   "FAT32",
+   "exFAT"
+  ],
+  "short": "Simple file systems for USB sticks and memory cards that almost every device can read. FAT32 can't hold a file over 4 GB; exFAT can.",
+  "see": [
+   "ntfs"
+  ]
+ },
+ {
+  "id": "apfs",
+  "term": "APFS",
+  "kind": "Technology",
+  "aliases": [
+   "APFS"
+  ],
+  "short": "Apple File System: the file system on modern Macs, iPhones and iPads.",
+  "see": [
+   "ntfs"
+  ]
+ },
+ {
+  "id": "dsl",
+  "term": "DSL",
+  "kind": "Networking",
+  "aliases": [
+   "DSL",
+   "ADSL",
+   "VDSL"
+  ],
+  "short": "Broadband over a telephone line. VDSL (often sold as fibre to the cabinet) is faster than older ADSL."
+ },
+ {
+  "id": "rj45",
+  "term": "RJ45",
+  "kind": "Hardware",
+  "aliases": [
+   "RJ45",
+   "8P8C"
+  ],
+  "short": "The eight-pin plug on Ethernet cables. Strictly it's called 8P8C, but almost everyone says RJ45.",
+  "see": [
+   "rj11"
+  ]
+ },
+ {
+  "id": "rj11",
+  "term": "RJ11",
+  "kind": "Hardware",
+  "aliases": [
+   "RJ11"
+  ],
+  "short": "The smaller plug on telephone and DSL cables: narrower than an Ethernet plug, usually with two or four wires.",
+  "see": [
+   "rj45"
+  ]
+ },
+ {
+  "id": "sodimm",
+  "term": "SODIMM",
+  "kind": "Hardware",
+  "aliases": [
+   "SODIMM",
+   "SO-DIMM",
+   "DIMM"
+  ],
+  "short": "A memory stick. SODIMMs are the short ones in laptops and small PCs; DIMMs are the full-length ones in desktops.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "ddr",
+  "term": "DDR memory",
+  "kind": "Hardware",
+  "aliases": [
+   "DDR",
+   "DDR4",
+   "DDR5"
+  ],
+  "short": "The kind of memory in modern computers, in generations (DDR4, DDR5). Each generation has its own slot, so they can't be swapped.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "cctv",
+  "term": "CCTV",
+  "kind": "Defence",
+  "aliases": [
+   "CCTV"
+  ],
+  "short": "Security cameras. A detective control: it records what happened, but doesn't stop it on its own."
+ },
+ {
+  "id": "pop3",
+  "term": "POP3",
+  "kind": "Protocol",
+  "aliases": [
+   "POP3"
+  ],
+  "short": "An older way for a mail app to download email from a server (port 110, or 995 with TLS). It usually removes mail from the server, unlike IMAP.",
+  "see": [
+   "imap"
+  ]
+ },
+ {
+  "id": "vnc",
+  "term": "VNC",
+  "kind": "Technology",
+  "aliases": [
+   "VNC"
+  ],
+  "short": "Remote desktop software: see and control another computer's screen. Left open to the internet, it's a common way in.",
+  "see": [
+   "rdp"
+  ]
+ },
+ {
+  "id": "vga",
+  "term": "VGA",
+  "kind": "Hardware",
+  "aliases": [
+   "VGA"
+  ],
+  "short": "An old analogue video connector (blue, 15 pins), replaced by HDMI and DisplayPort. On a motherboard's debug lights, VGA means the graphics stage.",
+  "see": [
+   "hdmi"
+  ]
+ },
+ {
+  "id": "lcd",
+  "term": "LCD",
+  "kind": "Hardware",
+  "aliases": [
+   "LCD",
+   "IPS panel",
+   "TN panel",
+   "VA panel"
+  ],
+  "short": "The common flat screen: a backlight shines through liquid crystals. IPS panels have better colours and viewing angles than TN or VA.",
+  "see": [
+   "oled"
+  ]
+ },
+ {
+  "id": "oled",
+  "term": "OLED",
+  "kind": "Hardware",
+  "aliases": [
+   "OLED"
+  ],
+  "short": "A screen where every pixel makes its own light: deep blacks and no backlight, but it can suffer burn-in from static images.",
+  "see": [
+   "lcd"
+  ]
+ },
+ {
+  "id": "antivirus",
+  "term": "Antivirus (AV)",
+  "kind": "Defence",
+  "aliases": [
+   "AV"
+  ],
+  "short": "Software that detects and removes known malware. Modern products (EDR) also watch behaviour, not just known files.",
+  "see": [
+   "edr"
+  ]
+ },
+ {
+  "id": "t568",
+  "term": "T568A and T568B",
+  "kind": "Networking",
+  "aliases": [
+   "T568A",
+   "T568B"
+  ],
+  "short": "The two standard colour orders for the eight wires in an Ethernet plug. Use the same at both ends for a normal (straight-through) cable."
+ },
+ {
+  "id": "mbr",
+  "term": "MBR and GPT (disk layouts)",
+  "kind": "Technology",
+  "aliases": [
+   "MBR",
+   "GPT disk",
+   "GUID partition table"
+  ],
+  "short": "Two ways to lay out a disk's partitions. MBR is the old one (up to 2 TB, four primary partitions); GPT is the modern one that UEFI uses.",
+  "see": [
+   "uefi"
+  ]
+ },
+ {
+  "id": "tpm",
+  "term": "TPM",
+  "kind": "Hardware",
+  "aliases": [
+   "TPM",
+   "TPM 2.0"
+  ],
+  "short": "A security chip in the computer that stores keys safely. Windows 11 needs TPM 2.0; BitLocker uses it to unlock the disk at start-up.",
+  "see": [
+   "bitlocker"
+  ]
+ },
+ {
+  "id": "cmos",
+  "term": "CMOS battery",
+  "kind": "Hardware",
+  "aliases": [
+   "CMOS",
+   "CMOS battery"
+  ],
+  "short": "The coin battery on a motherboard that keeps the clock and firmware settings when the power is off. A wrong clock after every start-up often means it's flat."
+ },
+ {
+  "id": "html",
+  "term": "HTML",
+  "kind": "Technology",
+  "aliases": [
+   "HTML"
+  ],
+  "short": "The language web pages are written in. Untrusted text placed into HTML without escaping is how cross-site scripting happens.",
+  "see": [
+   "xss"
+  ]
+ },
+ {
+  "id": "wlan",
+  "term": "WLAN",
+  "kind": "Networking",
+  "aliases": [
+   "WLAN"
+  ],
+  "short": "Wireless local area network: Wi-Fi.",
+  "lesson": "wireless"
+ },
+ {
+  "id": "cron",
+  "term": "cron",
+  "kind": "Tool",
+  "aliases": [
+   "cron",
+   "crontab"
+  ],
+  "short": "Linux's scheduler: it runs commands at set times. A script that root runs from cron, but anyone can edit, is a way to become root.",
+  "lesson": "linux"
+ },
+ {
+  "id": "rfid",
+  "term": "RFID",
+  "kind": "Technology",
+  "aliases": [
+   "RFID"
+  ],
+  "short": "Radio tags read from a short distance: door badges, stock tags. Old 125 kHz badges can be copied in seconds.",
+  "see": [
+   "nfc"
+  ]
+ },
+ {
+  "id": "sfp",
+  "term": "SFP",
+  "kind": "Hardware",
+  "aliases": [
+   "SFP",
+   "SFP+"
+  ],
+  "short": "A small slot on a switch for a plug-in module, usually for fibre. Swap the module to change the cable type or distance."
+ },
+ {
+  "id": "soho",
+  "term": "SOHO",
+  "kind": "Networking",
+  "aliases": [
+   "SOHO"
+  ],
+  "short": "Small office or home office: the all-in-one router and Wi-Fi box a small site runs on."
+ },
+ {
+  "id": "ascii",
+  "term": "ASCII",
+  "kind": "Technology",
+  "aliases": [
+   "ASCII"
+  ],
+  "short": "The original code that maps characters to numbers: capital A is 65, lower-case a is 97. Every computer still uses it underneath.",
+  "see": [
+   "utf-8"
+  ]
+ },
+ {
+  "id": "utf-8",
+  "term": "UTF-8",
+  "kind": "Technology",
+  "aliases": [
+   "UTF-8",
+   "UTF-16LE",
+   "Unicode"
+  ],
+  "short": "The way almost all text is stored today: ASCII for English letters, plus up to four bytes for any other character, emoji included.",
+  "see": [
+   "ascii"
+  ]
+ },
+ {
+  "id": "ptes",
+  "term": "PTES",
+  "kind": "Governance",
+  "aliases": [
+   "PTES"
+  ],
+  "short": "The Penetration Testing Execution Standard: a framework that sets out the stages of a test, from agreeing scope to reporting."
+ },
+ {
+  "id": "rss",
+  "term": "RSS",
+  "kind": "Technology",
+  "aliases": [
+   "RSS"
+  ],
+  "short": "A feed format websites publish so other sites and apps can follow new posts. This site's news comes from RSS feeds."
+ },
+ {
+  "id": "pup",
+  "term": "Potentially unwanted program (PUP)",
+  "kind": "Malware",
+  "aliases": [
+   "PUP",
+   "potentially unwanted program",
+   "adware"
+  ],
+  "short": "Software you didn't really mean to install: toolbars, adware, bundled extras. Usually a nuisance rather than malware, but it still gets removed."
+ },
+ {
+  "id": "vram",
+  "term": "VRAM",
+  "kind": "Hardware",
+  "aliases": [
+   "VRAM"
+  ],
+  "short": "The graphics card's own memory, for the images it's drawing.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "esd",
+  "term": "Electrostatic discharge (ESD)",
+  "kind": "Hardware",
+  "aliases": [
+   "ESD",
+   "electrostatic discharge"
+  ],
+  "short": "A static spark that can kill computer parts without you feeling it. Wear an antistatic wrist strap and touch bare metal first.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "aaa",
+  "term": "AAA",
+  "kind": "Defence",
+  "aliases": [
+   "AAA"
+  ],
+  "short": "Authentication, authorisation and accounting: proving who you are, deciding what you may do, and logging what you did.",
+  "see": [
+   "mfa"
+  ]
+ },
+ {
+  "id": "ont",
+  "term": "ONT",
+  "kind": "Networking",
+  "aliases": [
+   "ONT"
+  ],
+  "short": "Optical network terminal: the box where a full-fibre line enters a building and turns into Ethernet."
+ },
+ {
+  "id": "wisp",
+  "term": "WISP",
+  "kind": "Networking",
+  "aliases": [
+   "WISP"
+  ],
+  "short": "Wireless internet service provider: broadband delivered by radio from a mast, common in rural areas."
+ },
+ {
+  "id": "suid",
+  "term": "SUID",
+  "kind": "Concept",
+  "aliases": [
+   "SUID",
+   "setuid",
+   "SUID bit"
+  ],
+  "short": "A Linux permission that makes a program run as its owner (often root), whoever starts it. Safe on a few programs like passwd; dangerous on anything that can run other commands.",
+  "lesson": "linux"
+ },
+ {
+  "id": "pcl",
+  "term": "PCL and PostScript",
+  "kind": "Technology",
+  "aliases": [
+   "PCL",
+   "PostScript"
+  ],
+  "short": "Printer languages. A printer prints a document only if the driver speaks its language; the wrong one prints pages of code.",
+  "see": [
+   "printer-driver"
+  ]
+ },
+ {
+  "id": "printer-driver",
+  "term": "Printer driver",
+  "kind": "Software",
+  "aliases": [
+   "printer driver",
+   "print driver"
+  ],
+  "short": "Software on the computer that turns a document into the language the printer understands.",
+  "see": [
+   "print-spooler"
+  ]
+ },
+ {
+  "id": "print-spooler",
+  "term": "Print spooler",
+  "kind": "Software",
+  "aliases": [
+   "print spooler",
+   "spooler",
+   "print queue"
+  ],
+  "short": "The Windows service that queues print jobs. A stuck job can block the queue; restarting the spooler clears it.",
+  "see": [
+   "printer-driver"
+  ]
+ },
+ {
+  "id": "cmd",
+  "term": "Command Prompt (CMD)",
+  "kind": "Tool",
+  "aliases": [
+   "CMD",
+   "Command Prompt",
+   "cmd.exe"
+  ],
+  "short": "Windows' older command line. PowerShell is the newer one; both run in Windows Terminal."
+ },
+ {
+  "id": "bitlocker",
+  "term": "BitLocker",
+  "kind": "Defence",
+  "aliases": [
+   "BitLocker"
+  ],
+  "short": "Windows' full-disk encryption. A stolen laptop with BitLocker on is just hardware: the data can't be read without the key.",
+  "see": [
+   "tpm"
+  ]
+ },
+ {
+  "id": "lsass",
+  "term": "LSASS",
+  "kind": "Technology",
+  "aliases": [
+   "LSASS"
+  ],
+  "short": "The Windows process that handles sign-ins and keeps credentials in memory. Attackers read its memory to steal passwords and hashes.",
+  "see": [
+   "pass-the-hash"
+  ]
+ },
+ {
+  "id": "passphrase",
+  "term": "Passphrase",
+  "kind": "Defence",
+  "aliases": [
+   "passphrase",
+   "passphrases"
+  ],
+  "short": "A password made of several random words. Long, easy to remember, and much harder to guess than a short complicated password.",
+  "lesson": "identity"
+ },
+ {
+  "id": "password-manager",
+  "term": "Password manager",
+  "kind": "Defence",
+  "aliases": [
+   "password manager",
+   "password managers"
+  ],
+  "short": "An app that creates and remembers a different strong password for every site, behind one master password (and ideally MFA).",
+  "lesson": "identity"
+ },
+ {
+  "id": "ui",
+  "term": "User interface (UI)",
+  "kind": "Concept",
+  "aliases": [
+   "UI"
+  ],
+  "short": "The part of software people see and use: screens, buttons and menus."
  }
 ]

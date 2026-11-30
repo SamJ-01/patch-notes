@@ -533,7 +533,7 @@ function missionView(id) {
 }
 // A lab's safety notes (content/safety.json): "safety": key or [keys]; terminal labs get "Show me how" steps for their kind.
 const labSafety = l => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind })).join("");
-const MODULE_LABS = ["bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli"];  // labs with their own module in static/js/labs/<kind>.js
+const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli"];  // labs with their own module in static/js/labs/<kind>.js
 function moduleLab(l) {
   // Only a tool path (Linux, Windows, Python) owns its labs; a lab that is also a stop on an exam route stays a tool stop.
   const toolPath = DATA.paths.find(p => p.tool && (p.steps || []).some(step => step.id === l.id));
@@ -633,7 +633,9 @@ function docBlocks(text) {
 }
 // Markup for the blocks. needle (from "Show me where") lights the blocks that hold it and marks the words.
 function docHtml(blocks, needle = "", name = "") {
-  const n = String(needle || "").toLowerCase().replace(/\s+/g, " ").trim(), has = (...xs) => !!n && xs.join(" ").toLowerCase().replace(/\s+/g, " ").includes(n), m = x => markText(String(x), n ? [n] : []);
+  const n = String(needle || "").toLowerCase().replace(/\s+/g, " ").trim(), has = (...xs) => !!n && xs.join(" ").toLowerCase().replace(/\s+/g, " ").includes(n);
+  // Jargon is underlined (each term once per document); while "Show me where" is on, the needle is marked instead.
+  const seen = new Set(), m = x => n ? markText(String(x), [n]) : gloss(String(x), 3, seen);
   const html = [];
   for (const b of blocks) {
     if (b.type === "title") html.push(`<h3 class="dv-title">${m(b.text)}</h3>`);

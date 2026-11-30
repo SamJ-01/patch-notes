@@ -449,7 +449,7 @@ function patchSay(tip, hold = 8000) {
    clears it). pageAbout and helpMenu are pure (page.test). */
 // Every on-page help button: question Stuck?, objective and question ladders, the lead's hint, CLI hint boxes, and the
 // network builder, firewall, SQL, privesc and API hints. Add a selector here when a new kind of hint ships.
-const HELP_BUTTONS = "[data-stuck], [data-hlmore], [data-hldo], [data-gdo], .qh-btn, #ag-hint, [data-nowhint], [data-more], [data-hint], [data-fill], .nb-hint > summary, #fwg-hint, [data-sqhint], [data-sqfill]";
+const HELP_BUTTONS = "[data-stuck], [data-hlmore], [data-hldo], [data-gdo], .qh-btn, #ag-hint, [data-nowhint], [data-more], [data-hint], [data-fill], .nb-hint > summary, #fwg-hint, [data-sqhint], [data-sqfill], [data-sohelp], [data-afterhelp]";
 function nearestHelp() {
   const mid = innerHeight / 2;
   const seen = [...document.querySelectorAll("main " + HELP_BUTTONS.split(", ").join(", main "))].filter(b => b.getClientRects().length && !b.disabled);

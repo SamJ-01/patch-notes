@@ -9388,6 +9388,79 @@
   "why": "Certificate warnings are one of the commonest service desk tickets. Reading the certificate tells you whether it's a fault to fix or an attack to stop."
  },
  {
+  "id": "guard-your-account",
+  "kind": "account",
+  "lesson": "identity",
+  "category": "Identity",
+  "track": "Foundations",
+  "minutes": 8,
+  "safety": "sim",
+  "title": "Guard your account",
+  "card": "Passphrases, one password per site, and the 2am prompt",
+  "skill": "Choose a strong passphrase, avoid password reuse, and refuse an MFA prompt you didn't start",
+  "intro": "Three things keep an account safe. Try each for yourself: a password that holds up, a different password for every site, and saying no to a sign-in prompt you didn't ask for.",
+  "why": "Most account break-ins don't need hacking skill: a reused password from another site's leak, or someone tapping Approve on a prompt they didn't start.",
+  "simplification": "Crack times are rough averages for an attacker holding a stolen password file: 100,000 guesses a second if the site used a slow hash such as bcrypt, 10 billion if it used a fast one. A passphrase is costed as random words from a 7,776-word list (like the EFF's dice list), so the estimate is only right if the words really are random. Signing in on a website is far slower, because sites lock out repeated guesses. The bank, the shop and the garden centre are fictional.",
+  "tasks": [
+   {
+    "id": "weak",
+    "text": "Check a password lots of people really use.",
+    "hints": [
+     "Think of the passwords you'd guess first if you were the attacker.",
+     "Try something like password123 or qwerty, then press Check it.",
+     "Type password123 and press Check it."
+    ],
+    "why": "Attackers try the most common passwords before anything else, so these fall straight away, however well the site stores them."
+   },
+   {
+    "id": "phrase",
+    "text": "Make a passphrase of four random words that would take centuries to guess.",
+    "hints": [
+     "Length beats cleverness. What's long but easy to remember?",
+     "Four or more ordinary words, picked at random, with spaces between them.",
+     "Type copper lantern otter meadow and press Check it."
+    ],
+    "why": "Each random word multiplies the guesses by 7,776. Four words are easy to remember and, stored properly, take centuries to crack."
+   },
+   {
+    "id": "stuffed",
+    "text": "Replay the attack with the leaked password reused, and watch accounts open.",
+    "hints": [
+     "What happens if the same password protects several accounts?",
+     "Leave Same password on the email and the shop, then press Replay the attack.",
+     "Set every account to Same password and press Replay the attack."
+    ],
+    "why": "That's credential stuffing: criminals try every leaked email and password on other sites. It only works because the password was reused."
+   },
+   {
+    "id": "unique",
+    "text": "Give every account its own password and replay the attack.",
+    "hints": [
+     "What would stop one leak opening the others?",
+     "Set each account to Its own password, then replay it.",
+     "Choose Its own password on all three accounts and press Replay the attack."
+    ],
+    "why": "With a different password on every site, one leak opens nothing else. A password manager remembers them all for you."
+   },
+   {
+    "id": "mfa",
+    "text": "Handle the 2am sign-in prompt the safe way.",
+    "hints": [
+     "You didn't try to sign in. So who did?",
+     "A prompt you didn't start means someone has your password. Don't approve it, and tell someone.",
+     "Press Deny and report it."
+    ],
+    "why": "MFA only protects you if you say no. Approving a prompt you didn't start hands over the account; reporting it lets the bank stop the attacker."
+   }
+  ],
+  "next": [
+   {
+    "label": "NCSC: Top tips for staying secure online",
+    "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online"
+   }
+  ]
+ },
+ {
   "id": "signin-spray",
   "kind": "log",
   "category": "Identity & email",
@@ -9651,7 +9724,7 @@
  },
  {
   "id": "cia-incidents",
-  "kind": "doc",
+  "kind": "sort",
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
@@ -9660,125 +9733,129 @@
   "skill": "Sort real-world incidents by what they damaged: confidentiality, integrity or availability",
   "card": "Five incidents, three ways to get hurt",
   "intro": "Ravensmoor Primary Trust logged five incidents this term. For each one, decide what was damaged: confidentiality, integrity or availability.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Incident log, autumn term",
-   "text": "INCIDENT LOG: Ravensmoor Primary Trust (fictional), autumn term 2026\n\nINC-01  12 Sep  A spreadsheet of Year 4 reading scores and SEN notes was emailed to the wrong parent.\nINC-02  03 Oct  The Wi-Fi controller failed during online assessments; 90 pupils couldn't log in for two hours.\nINC-03  17 Oct  A pupil used a teacher's unlocked laptop to change their own marks in the markbook.\nINC-04  04 Nov  The school website's home page was replaced with an offensive message overnight.\nINC-05  21 Nov  Ransomware: files on the office server were copied out, then encrypted. The office couldn't work for three days."
-  },
-  "steps": [
-   {
-    "type": "choice",
-    "q": "INC-01: the wrong parent received pupils' scores and SEN notes. What was damaged?",
-    "options": [
-     "Confidentiality: someone saw what they shouldn't",
-     "Integrity: something was changed that shouldn't have been",
-     "Availability: people couldn't get to what they needed"
-    ],
-    "answer": 0,
-    "explain": "Private information reached someone who shouldn't have it. Nothing was changed or lost, so it's confidentiality. It's also a personal data breach to assess.",
-    "where": "INC-01",
-    "notes": [
-     null,
-     "Nothing was altered: the scores and notes are the same, they just went to the wrong person.",
-     "The system stayed up and nobody lost access. Think about who saw the data."
-    ]
-   },
-   {
-    "type": "choice",
-    "q": "INC-02: pupils couldn't log in for two hours. What was damaged?",
-    "options": [
-     "Confidentiality: someone saw what they shouldn't",
-     "Integrity: something was changed that shouldn't have been",
-     "Availability: people couldn't get to what they needed"
-    ],
-    "answer": 2,
-    "explain": "Nothing was seen or changed; the service just wasn't there when it was needed.",
-    "where": "INC-02",
-    "notes": [
-     "Nothing was seen by the wrong people. What stopped working?",
-     "No data was changed; the pupils just couldn't reach the service.",
-     null
-    ]
-   },
-   {
-    "type": "choice",
-    "q": "INC-03: a pupil changed their own marks. What was damaged?",
-    "options": [
-     "Confidentiality: someone saw what they shouldn't",
-     "Integrity: something was changed that shouldn't have been",
-     "Availability: people couldn't get to what they needed"
-    ],
-    "answer": 1,
-    "explain": "The marks can no longer be trusted. Locking screens and keeping an audit trail of changes protect integrity.",
-    "where": "INC-03",
-    "notes": [
-     "Seeing marks isn't the problem here. Something was altered without permission.",
-     null,
-     "The markbook stayed available. Can the marks still be trusted?"
-    ]
-   },
-   {
-    "type": "choice",
-    "q": "INC-04: the website's home page was replaced. What was damaged first?",
-    "options": [
-     "Confidentiality: someone saw what they shouldn't",
-     "Integrity: something was changed that shouldn't have been",
-     "Availability: people couldn't get to what they needed"
-    ],
-    "answer": 1,
-    "explain": "Defacement changes content without permission: integrity. It may hurt the trust's reputation too, but the security property lost is integrity.",
-    "where": "INC-04",
-    "notes": [
-     "The home page is public, so nothing secret was exposed. What happened to the content?",
-     null,
-     "The site was still up; it showed the wrong thing. That's about trust in the content."
-    ]
-   },
-   {
-    "type": "choice",
-    "q": "INC-05: files copied out, then encrypted. Which two were damaged?",
-    "options": [
-     "Confidentiality and availability",
-     "Integrity only",
-     "Availability only",
-     "None: the files still exist"
-    ],
-    "answer": 0,
-    "explain": "Copying the files out is a confidentiality breach; encryption stopped the office working, which is availability. Modern ransomware usually hits both.",
-    "where": "INC-05",
-    "notes": [
-     null,
-     "Encryption makes files unusable, but they weren't edited. And copying them out has its own name.",
-     "Encryption hit availability, but the files were also copied out first.",
-     "They exist but can't be used, and copies are in someone else's hands."
-    ]
-   },
-   {
-    "type": "choice",
-    "q": "Which control would have done most to prevent INC-03?",
-    "options": [
-     "A stronger Wi-Fi password",
-     "Screens that lock automatically when a teacher steps away, plus a log of every mark change",
-     "Encrypting the markbook",
-     "A faster laptop"
-    ],
-    "answer": 1,
-    "explain": "The pupil didn't break anything; they used an open session. Auto-lock prevents it, and a change log detects it if it happens anyway.",
-    "notes": [
-     "The pupil didn't use the network to get in. They used a teacher's open screen.",
-     null,
-     "Encryption protects data at rest. The markbook was open and signed in.",
-     "Speed didn't matter. What gave the pupil access?"
-    ]
-   }
-  ],
   "next": [
    {
     "label": "NCSC: Cyber security for schools",
     "url": "https://www.ncsc.gov.uk/section/education-skills/cyber-security-schools"
    }
   ],
-  "why": "Every incident report you'll ever write starts here. Saying what was hurt (who could see it, whether it changed, whether people could reach it) decides who you tell and what you fix first."
+  "why": "Every incident report you'll ever write starts here. Saying what was hurt (who could see it, whether it changed, whether people could reach it) decides who you tell and what you fix first.",
+  "bins": [
+   {
+    "id": "c",
+    "label": "Confidentiality",
+    "meaning": "Someone saw what they shouldn't",
+    "icon": "eye"
+   },
+   {
+    "id": "i",
+    "label": "Integrity",
+    "meaning": "Something was changed that shouldn't have been",
+    "icon": "pencil"
+   },
+   {
+    "id": "a",
+    "label": "Availability",
+    "meaning": "People couldn't get to what they needed",
+    "icon": "plug"
+   }
+  ],
+  "cards": [
+   {
+    "id": "INC-01",
+    "meta": "12 Sep",
+    "text": "A spreadsheet of Year 4 reading scores and SEN notes was emailed to the wrong parent.",
+    "short": "Scores emailed to the wrong parent",
+    "bins": [
+     "c"
+    ],
+    "why": "Private information reached someone who shouldn't have it. Nothing was changed or lost, so it's confidentiality. It's also a personal data breach to assess.",
+    "hint": "Was anything changed, or did anyone lose access? Or did someone see something they shouldn't?",
+    "notes": {
+     "i": "Nothing was altered: the scores and notes are the same, they just went to the wrong person.",
+     "a": "The system stayed up and nobody lost access. Think about who saw the data."
+    }
+   },
+   {
+    "id": "INC-02",
+    "meta": "03 Oct",
+    "text": "The Wi-Fi controller failed during online assessments; 90 pupils couldn't log in for two hours.",
+    "short": "Wi-Fi down, pupils locked out",
+    "bins": [
+     "a"
+    ],
+    "why": "Nothing was seen or changed; the service just wasn't there when it was needed.",
+    "hint": "Were the pupils' files seen or changed? Or could they just not get in?",
+    "notes": {
+     "c": "Nothing was seen by the wrong people. What stopped working?",
+     "i": "No data was changed; the pupils just couldn't reach the service."
+    }
+   },
+   {
+    "id": "INC-03",
+    "meta": "17 Oct",
+    "text": "A pupil used a teacher's unlocked laptop to change their own marks in the markbook.",
+    "short": "Pupil changed their own marks",
+    "bins": [
+     "i"
+    ],
+    "why": "The marks can no longer be trusted. Locking screens and keeping an audit trail of changes protect integrity.",
+    "hint": "After this, could the school trust the marks?",
+    "notes": {
+     "c": "Seeing marks isn't the problem here. Something was altered without permission.",
+     "a": "The markbook stayed available. Can the marks still be trusted?"
+    }
+   },
+   {
+    "id": "INC-04",
+    "meta": "04 Nov",
+    "text": "The school website's home page was replaced with an offensive message overnight.",
+    "short": "Home page replaced",
+    "bins": [
+     "i"
+    ],
+    "why": "Defacement changes content without permission: integrity. It may hurt the trust's reputation too, but the security property lost is integrity.",
+    "hint": "The home page is public. So what went wrong with it?",
+    "notes": {
+     "c": "The home page is public, so nothing secret was exposed. What happened to the content?",
+     "a": "The site was still up; it showed the wrong thing. That's about trust in the content."
+    }
+   },
+   {
+    "id": "INC-05",
+    "meta": "21 Nov",
+    "text": "Ransomware: files on the office server were copied out, then encrypted. The office couldn't work for three days.",
+    "short": "Files copied out, then encrypted",
+    "bins": [
+     "c",
+     "a"
+    ],
+    "why": "Copying the files out is a confidentiality breach; encryption stopped the office working, which is availability. Modern ransomware usually hits both.",
+    "hint": "Two things happened to the files, one after the other. What did each one do?",
+    "notes": {
+     "i": "Encryption makes the files unusable, but nobody edited them. And copying them out has its own name."
+    }
+   }
+  ],
+  "after": {
+   "q": "Which control would have done most to prevent INC-03?",
+   "options": [
+    "A stronger Wi-Fi password",
+    "Screens that lock automatically when a teacher steps away, plus a log of every mark change",
+    "Encrypting the markbook",
+    "A faster laptop"
+   ],
+   "answer": 1,
+   "explain": "The pupil didn't break anything; they used an open session. Auto-lock prevents it, and a change log detects it if it happens anyway.",
+   "notes": [
+    "The pupil didn't use the network to get in. They used a teacher's open screen.",
+    null,
+    "Encryption protects data at rest. The markbook was open and signed in.",
+    "Speed didn't matter. What gave the pupil access?"
+   ],
+   "hint": "The pupil didn't break in. How did they get to the markbook?"
+  },
+  "simplification": "A real incident review also records who was affected, when it was spotted and what was done. Some incidents hit more than one part of the triad, as INC-05 does."
  },
  {
   "id": "name-the-control",

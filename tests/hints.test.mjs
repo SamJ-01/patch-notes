@@ -6,7 +6,7 @@ import { ladderHtml, nextLabel } from "../static/js/labs/hints.js";
 
 const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
 // Interactive labs whose objectives use the shared ladder. Add a kind here when its module renders ladder(t).
-const LADDER_KINDS = ["bits", "mitm", "synflood", "peel", "attackpath", "finding", "pcpower"];
+const LADDER_KINDS = ["bits", "mitm", "synflood", "peel", "attackpath", "finding", "pcpower", "account"];
 
 test("the ladder shows one more step per press and ends on the answer, with no button left", () => {
   const h = ["nudge", "more", "answer"];

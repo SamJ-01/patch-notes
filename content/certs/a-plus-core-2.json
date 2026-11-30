@@ -226,6 +226,10 @@
       {
        "type": "lab",
        "id": "zero-trust-decision"
+      },
+      {
+       "type": "lab",
+       "id": "guard-your-account"
       }
      ],
      "gap": "Physical controls, MFA and zero trust are practised; biometrics, SSO/SAML, PAM, DLP and directory services are mostly in questions."

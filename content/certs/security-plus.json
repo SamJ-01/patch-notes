@@ -686,6 +686,10 @@
       {
        "type": "agency",
        "id": "shift-05"
+      },
+      {
+       "type": "lab",
+       "id": "guard-your-account"
       }
      ]
     },
@@ -993,6 +997,10 @@
       {
        "type": "lab",
        "id": "vishing-call"
+      },
+      {
+       "type": "lab",
+       "id": "guard-your-account"
       }
      ]
     }
