@@ -14,7 +14,7 @@ Everything runs in the browser. Nothing is installed and no real network traffic
 
 | | What you do |
 |---|---|
-| **148 labs** | Networking: binary and hex on the wire, the OSI model (watch each header go on and come off), topologies, ports, subnetting, cabling, Wi-Fi surveys, VLANs and inter-VLAN routing on a simulated Cisco CLI, a network builder and a slow network (ping, tracert, `show interfaces`). Network security: ARP spoofing you can watch, a SYN flood filling a server's queue, a firewall to pass packets through. Web and API security: SQL injection on a working shop, an API to talk to in JSON (and two classic flaws to find and fix). Defensive and penetration testing work from the defender's side: Linux privilege escalation to close, an obfuscated payload to decode layer by layer, an attack path to place detections on, a scan sweeping its authorised range, and a pen test finding to write up and debrief. Plus IT support (inside a computer, start-up faults, printers and phones), cloud, governance, and 56 short command-line stops on the Linux, Windows (CMD and PowerShell) and Python paths. Evidence labs have "Show me where" to point at the line that answers each question |
+| **148 labs** | Networking: binary and hex on the wire, the OSI model (watch each header go on and come off), topologies, ports, subnetting, cabling, Wi-Fi surveys, VLANs and inter-VLAN routing on a simulated Cisco CLI, a slow network (ping, tracert, `show interfaces`), and a network builder with a step-by-step course for beginners (one PC with a typed address, then a switch, two PCs, a router, DHCP and VLANs) or free building with as many devices as you like. Network security: ARP spoofing you can watch, a SYN flood filling a server's queue, a firewall to pass packets through. Web and API security: SQL injection on a working shop, an API to talk to in JSON (and two classic flaws to find and fix). Defensive and penetration testing work from the defender's side: Linux privilege escalation to close, an obfuscated payload to decode layer by layer, an attack path to place detections on, a scan sweeping its authorised range, and a pen test finding to write up and debrief. Plus IT support (inside a computer, start-up faults, printers and phones), cloud, governance, and 56 short command-line stops on the Linux, Windows and Python paths (the Windows stops imitate the real Command Prompt and Windows PowerShell 5.1: their own output, their own error messages, and a plain tip under each one). Evidence labs have "Show me where" to point at the line that answers each question |
 | **4 missions** | DHCP and DNS faults to diagnose and fix, an overnight SSH brute force to investigate in `auth.log`, and a phishing triage across raw email headers. Guided, Practice and Challenge modes |
 | **PATCH//AGENCY** | Five simulated SOC shifts for four fictional clients (the first is open to everyone): work an alert queue, search the logs and mailboxes behind each alert, ask other teams to act, close with evidence and write the handover. Shadow your shift lead first, then work it Guided (hints, suggested searches) or on your own |
 | **3 evidence tools** | Bring your own evidence: an email header checker, a log search for `auth.log` and web server logs, and a CVSS vector decoder. All run in the browser only |
@@ -34,7 +34,14 @@ Everything runs in the browser. Nothing is installed and no real network traffic
 </tr>
 </table>
 
-Wrong answers never end a lab: every quiz offers a retry of the questions you missed, and every lab has a reset button.
+## Stuck? Every lab helps
+
+Nobody is left stuck, and nothing is given away before you ask:
+
+- **Hints in steps.** Every objective and question has a hint, then more help, then the answer, one step per press. In a quiz, help can rule out a wrong option first. An answer you were shown doesn't count towards your score.
+- **Do this step for me.** Every lab with objectives can set itself up for the step you're on, then leave the deciding press to you: the command to run, the request to send, the switch to flip. In the network builder it adds the device, cables it, or types the real Cisco commands for you to see.
+- **Mistakes are explained.** A wrong command gets the real tool's own error, then one plain line saying why it failed and what to type instead. Two misses in a row open the hint by themselves.
+- **No dead ends.** Every quiz offers a retry of the questions you missed, and every lab has a reset button.
 
 ## Site sections
 
@@ -50,7 +57,7 @@ Wrong answers never end a lab: every quiz offers a retry of the questions you mi
 | **CVE Radar** | Every new CVE, enriched with CISA KEV and FIRST EPSS, prioritised by real-world risk, with trend charts; "Am I affected?" for the tech you use |
 | **Your progress** | XP, access levels (guest to root), 17 badges, games ("Phish or Legit?", a quiz, a 3-flag CTF hidden in the site) and career paths |
 
-Everywhere: jargon has a dotted underline (hover or tap for an explanation), a command palette (`/` or `Ctrl+K`) lets you navigate like a terminal, and there's a light and a dark theme.
+Everywhere: jargon has a dotted underline (hover or tap for an explanation), a command palette (`/` or `Ctrl+K`) lets you navigate like a terminal, and there's a light and a dark theme. Patch, the mascot in the corner, tells you what each page is for, takes you to the nearest hint and suggests what to do next.
 
 ### Points system
 
@@ -137,9 +144,11 @@ If the Mac is off, step 1 still runs: news and CVEs stay current, only new expla
 - Security awareness content design: phishing simulation, plain-language explanations
 - Networking: DHCP, the OSI model, topologies and failure analysis, ports and protocols, IPv4 subnetting maths
 - Linux: a simulated shell with pipes, permissions and log analysis, and a privilege escalation audit (SUID, cron, sudo)
+- Windows: simulators of cmd.exe and Windows PowerShell 5.1 with their real output layouts, error wording, parameter binding and object pipeline
 - Simulation design: a SOC shift engine (pure rules, tested so every shift can be finished from its own content, with a shadow mode generated from those rules) and a simulated Cisco IOS command line with VLANs, trunks, router-on-a-stick and extended ACLs
 - Hands-on training design: log analysis, email header forensics, CVSS 3.1 scoring (implemented from the FIRST spec and tested)
 - Attack and defence simulations, each with pure tested rules: ARP spoofing, SYN floods, broken API authorisation, payload obfuscation and an ATT&CK-mapped attack path
+- Guided learning design: three-step hints and a "do this step for me" route in every lab, each route tested to finish its lab using only the lab's own rules
 - Automated testing in CI: a failing test blocks the deploy
 - Accessibility: keyboard support, screen-reader labels, reduced motion, contrast-checked light and dark themes (no axe-core violations across every view, in both themes)
 - Accessible, tested data visualisation (colour palette validated for colour-blind readers)
