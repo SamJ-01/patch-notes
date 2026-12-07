@@ -3,7 +3,7 @@
 // Run with:  node --test tests/page.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import vm from "node:vm";
 
 const root = new URL("..", import.meta.url);
@@ -139,6 +139,11 @@ test("progress: restored or stored data is cleaned before use", () => {
   const pb = cleanProgress({ xp: 1, pbq: { "np-pbq-ports": 75, "sp-pbq-firewall": 140, "pt-pbq-scope": -5, "np-pbq-subnet": "88.6", [evil]: 50, "x-bad": "<b>", "y-bad": null, "z-bad": true } });
   assert.deepEqual(JSON.parse(JSON.stringify(pb.pbq)), { "np-pbq-ports": 75, "sp-pbq-firewall": 100, "pt-pbq-scope": 0, "np-pbq-subnet": 89 }, "PBQ best scores are whole percentages for plain ids");
   assert.deepEqual(JSON.parse(JSON.stringify(cleanProgress({ xp: 1 }).pbq)), {}, "older saves without PBQs still load");
+  // Python workshop steps (5 Dec audit, H3): step id -> a short date; anything else is dropped.
+  const py = cleanProgress({ xp: 1, python: { hello: "2026-12-05", loops: true, [evil]: "2026-12-05", "Bad-Id": "x", lists: { a: 1 }, errors: evil } });
+  assert.deepEqual(JSON.parse(JSON.stringify(py.python)), { hello: "2026-12-05", loops: 1, errors: evil.slice(0, 40) }, "workshop steps are plain ids with a date or flag");
+  assert.deepEqual(JSON.parse(JSON.stringify(cleanProgress({ xp: 1 }).python)), {}, "older saves without the workshop still load");
+  assert.deepEqual(JSON.parse(JSON.stringify(cleanProgress({ xp: 1, python: "nope" }).python)), {});
   // Review deck (spaced repetition): each card is clamped to sane numbers; junk shapes are dropped.
   const rev = cleanProgress({ xp: 1, review: { http: { e: "2.9", i: 999, due: 1234.7, reps: "3" }, [evil]: { e: 5, i: 2, due: 1, reps: 1 }, bad: "nope", arr: [1] } });
   assert.deepEqual(JSON.parse(JSON.stringify(rev.review.http)), { e: 2.9, i: 365, due: 1235, reps: 3 }, "review cards are clamped numbers");
@@ -287,6 +292,46 @@ test("numbered steps never swap their number for a tick", async () => {
 });
 
 // The calmer first-visit home page is only for people who haven't started.
+test("home: BUILD is a visible destination and the Network Builder is the flagship entry", () => {
+  const feature = extract("function buildHomeFeature() ");
+  assert.match(feature, /href="#build"/);
+  assert.match(feature, /href="#build-network-builder"/);
+  assert.match(feature, /Network Builder/);
+  assert.equal((template.match(/\$\{buildHomeFeature\(\)\}/g) || []).length, 2, "new and returning visitors both see BUILD");
+});
+
+test("guided Hopper journeys stay in the Network Engineer path, not lesson quick practice", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(extract("function lessonPracticeLabs(") + "\nthis.filterLabs = lessonPracticeLabs;", c);
+  const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  const paths = JSON.parse(readFileSync(new URL("../content/paths.json", import.meta.url), "utf8"));
+  const visible = JSON.parse(JSON.stringify(c.filterLabs("networking", labs).map(l => l.id)));
+  assert.ok(!visible.includes("finding-the-server"), "Hopper part 1 is not in lesson quick practice");
+  assert.ok(!visible.includes("one-request"), "Hopper part 2 is not in lesson quick practice");
+  assert.ok(visible.includes("network-builder"), "ordinary Networking practice remains available");
+  assert.ok(visible.includes("cable-wiring"), "ordinary Networking practice remains available");
+  const networkPath = paths.find(p => p.id === "network-engineer");
+  const ids = networkPath.steps.map(s => s.id);
+  assert.ok(ids.includes("finding-the-server"), "Hopper part 1 remains in the Network Engineer path");
+  assert.ok(ids.includes("one-request"), "Hopper part 2 remains in the Network Engineer path");
+  assert.ok(ids.indexOf("finding-the-server") > ids.indexOf("dns"), "Hopper starts after the foundation steps");
+  assert.ok(ids.indexOf("one-request") > ids.indexOf("finding-the-server"), "Hopper part 2 follows part 1");
+  assert.equal(labs.find(l => l.id === "finding-the-server").next, "one-request");
+  assert.equal(labs.find(l => l.id === "one-request").prev, "finding-the-server");
+});
+
+test("Hopper journeys explain the fictional app and link to the foundations before the technical steps", () => {
+  const journey = readFileSync(new URL("../static/js/labs/journey.js", import.meta.url), "utf8");
+  assert.match(journey, /Same networking ideas, a different setting/);
+  assert.match(journey, /fictional ride-booking app/);
+  assert.match(journey, /introduction, not the whole prerequisite/);
+  assert.match(journey, /href="#path-network-engineer"/);
+  assert.match(journey, /href="#lesson-networking"/);
+  assert.match(journey, /href="#build-network-builder"/);
+  assert.match(journey, /Builds on part 1/);
+  assert.match(journey, /href="#lab-finding-the-server"/);
+});
+
 test("home: a newcomer is someone with no XP and nothing finished", () => {
   const src = template.match(/const isNewcomer = \(\) => .*\n/)[0];
   const check = P => { const ctx = { count: o => Object.keys(o || {}).length }; vm.createContext(ctx); return vm.runInContext(`var P = ${JSON.stringify(P)}; ${src}; isNewcomer()`, ctx); };
@@ -307,6 +352,21 @@ test("next step: goes forward through a path, and only goes back for skipped ste
   assert.equal(ctx.next(steps, "lesson", "b"), at("a"), "with the rest done, it points at the skipped a");
   steps[0].done = true;
   assert.equal(ctx.next(steps, "lesson", "b"), undefined, "nothing left");
+});
+
+// 5 Dec full audit (A7, E6): optional side trips are shown on a path but never counted, offered next or needed to finish.
+test("optional stops: not counted, not next, not needed to finish", () => {
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(["const coreSteps", "const pathTally", "const nextCore"].map(k => template.match(new RegExp(k + " = .*\\n"))[0]).join("")
+    + template.match(/const afterInPath = [\s\S]*?\n};\n/)[0]
+    + "this.t = s => JSON.stringify(pathTally(s)); this.n = nextCore; this.a = (...x) => afterInPath(...x)?.step?.id;", ctx);
+  const steps = [{ type: "lesson", id: "a", done: true }, { type: "path", id: "linux", optional: true, done: false }, { type: "lab", id: "b", done: false }];
+  assert.equal(ctx.t(steps), JSON.stringify({ done: 1, total: 2 }));
+  assert.equal(ctx.n(steps), 2, "the next stop skips the side trip");
+  assert.equal(ctx.a(steps, "lesson", "a"), "b");
+  steps[2].done = true;
+  assert.equal(ctx.n(steps), -1, "finished without the side trip");
+  assert.equal(ctx.a(steps, "lab", "b"), undefined);
 });
 
 test("feedback links: a GitHub issue form gets a title, any other form link is left as it is", () => {
@@ -409,6 +469,20 @@ test("topic steps: a stage with several items lists them, with Previous and Next
   assert.match(long, /href="#lab-x12" aria-label="Previous: Lab &lt;12&gt;"/);
   assert.match(long, /<details class="loop-all"><summary>All 14 experiments<\/summary>/);
   assert.match(c.f({ key: "diagnose", items: items(3) }, "#lab-x1", "Where this leaves the topic"), /aria-label="Where this leaves the topic: all cases"/, "the done card's copy has its own name");
+  const grouped = c.f({ key: "experiment", items: items(3), group: "Bits <and> addresses" }, "#lab-x1");
+  assert.match(grouped, /All 3 experiments in Bits &lt;and&gt; addresses:/, "a group names itself, escaped");
+});
+
+// 5 Dec audit E1: a lab in a group of two or more counts and lists only its group, so a networking lab doesn't open on
+// "0/17"; a lab with no group, or alone in its group, sees the whole topic.
+test("topic steps: a grouped lab sees only its group", () => {
+  const c = {}; vm.runInNewContext(extract("const labGroup = ") + "\nthis.f = labGroup;", c);
+  const labs = [{ id: "a", group: "G" }, { id: "b", group: "G" }, { id: "c", group: "H" }, { id: "d" }];
+  assert.equal(c.f(labs, "#lab-a"), "G");
+  assert.equal(c.f(labs, "#lab-c"), "", "alone in its group");
+  assert.equal(c.f(labs, "#lab-d"), "");
+  assert.equal(c.f(labs, "#lesson-networking"), "");
+  assert.equal(c.f(labs, ""), "");
 });
 
 // Patch as a guide (30 Nov): he no longer copies on-page hints; he says what a page is for and points at its help.
@@ -460,6 +534,11 @@ test("Python workshop help: every answer passes its own check, no shape does, an
   assert.ok(from > 0 && to > from, "PY_HELP and pyCheck sit together before VIEWS.python");
   vm.runInNewContext(template.slice(from, to) + "\nthis.PY_HELP = PY_HELP; this.pyCheck = pyCheck;", ctx);
   const { PY_HELP, pyCheck } = ctx;
+  // The old workshop list (pn-python-completed, { id: true }) moves into P.python once, keeping earlier dates.
+  const mig = vm.runInNewContext(template.slice(template.indexOf("const PY_TOPICS = ["), template.indexOf("const PY_HELP = {")) + template.slice(template.indexOf("function pyMigrate("), template.indexOf("\n{\n  let old = null;")) + "\npyMigrate", {});
+  assert.deepEqual(JSON.parse(JSON.stringify(mig({ hello: true, loops: "yes", evil: true, lists: true }, { lists: "2026-11-30" }, "2026-12-05"))), { lists: "2026-11-30", hello: "2026-12-05" });
+  assert.deepEqual(JSON.parse(JSON.stringify(mig(["hello"], {}, "2026-12-05"))), {});
+  assert.deepEqual(JSON.parse(JSON.stringify(mig(null, { hello: "d" }, "x"))), { hello: "d" });
   // What real Python prints for each answer (checked by running them in the workshop; "Ada" typed at the input prompt).
   const OUT = { hello: "Hello, world!", variables: "London", input: "Hello Ada", conditions: "Pass", loops: "1\n2\n3\n4\n5",
     functions: "12", lists: "laptop\nrouter\nserver", dictionaries: "WEB-01", errors: "15" };
@@ -498,12 +577,49 @@ test("Practise's featured activity: carry on first, then a starter pick, then th
   assert.equal(ctx.f(null, items.map(i => ({ ...i, done: true })), ["lab:a"], ["One", "Two"]), null, "nothing left: no feature");
 });
 
+test("Practise groups the source taxonomy into stable learner-facing domains", () => {
+  const ctx = {}; vm.runInNewContext(extract("const PRACTISE_CATEGORY =") + "\n" + extract("const practiseCategory =") + "\nthis.f = practiseCategory;", ctx);
+  assert.equal(ctx.f("Networking"), "Networking & infrastructure");
+  assert.equal(ctx.f("Network security"), "Networking & infrastructure");
+  assert.equal(ctx.f("Identity"), "Identity & email");
+  assert.equal(ctx.f("Web & cloud"), "Web & cloud security");
+  assert.equal(ctx.f("Vulnerabilities"), "Web & cloud security");
+  assert.equal(ctx.f("Cryptography"), "Security foundations");
+  assert.equal(ctx.f("Governance"), "Governance & risk");
+  assert.equal(ctx.f("Ethical hacking"), "Penetration testing");
+  assert.equal(ctx.f("Windows"), "Windows", "already coherent source groups stay separate");
+});
+
+test("Practise surfaces the curated Attack & Defence, Network Engineer, SOC and OT journeys", () => {
+  const source = readFileSync(new URL("src/app/07-labs.js", root), "utf8");
+  assert.match(source, /Follow a learning journey/);
+  for (const id of ["attack-defence", "network-engineer", "soc", "ot-security"]) assert.ok(source.includes(`"${id}"`), `${id} is a curated entry point`);
+  assert.match(source, /p\.optional \? "Optional · simulations" : "Career pathway"/);
+  assert.match(source, /href="#path-\$\{esc\(p\.id\)\}"/);
+});
+
 test("Exams' dials: the share of an exam's questions answered right last time", () => {
   const ctx = {}; vm.runInNewContext(extract("function examDial(") + "\nthis.f = examDial;", ctx);
   const qs = [{ id: "q1" }, { id: "q2" }, { id: "q3" }, { id: "q4" }];
   assert.deepEqual({ ...ctx.f(qs, {}) }, { right: 0, tried: 0, total: 4, pct: 0 });
   assert.deepEqual({ ...ctx.f(qs, { q1: { last: 1 }, q2: { last: 0 }, q3: { last: 1 } }) }, { right: 2, tried: 3, total: 4, pct: 50 });
   assert.equal(ctx.f([], {}).pct, 0, "an exam with no questions doesn't divide by zero");
+});
+
+test("a tool stop waits only for someone walking its own path (5 Dec: the A+ Core 2 route stopped at stop 2)", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(extract("function toolGateMode(gate, trail)") + "\nthis.f = toolGateMode;", c);
+  const shut = { open: false, reason: "stop", path: { id: "windows" }, need: { href: "#lab-win-where", label: "Where am I?" } };
+  assert.equal(c.f({ open: true }, null), "open");
+  assert.equal(c.f(shut, "windows"), "shut", "on the Windows path, order holds");
+  assert.equal(c.f(shut, "a-plus-core-2"), "soft", "from an exam route it opens with a note");
+  assert.equal(c.f(shut, null), "soft", "from an exam page, Practise or a link it opens with a note");
+  assert.equal(c.f({ ...shut, reason: "drill" }, null), "shut", "extra drills still wait for their path");
+});
+
+test("no shift is locked: every Agency shift is open from the start", () => {
+  const paths = JSON.parse(readFileSync(new URL("../content/paths.json", import.meta.url), "utf8"));
+  assert.deepEqual(paths.filter(p => p.shiftsAfter).map(p => p.id), [], "the owner's call, 5 Dec: open all shifts, show shift 1 as the start");
 });
 
 test("the first shift on a gated path is open from the start; the rest open after it or after the path", () => {
@@ -546,7 +662,8 @@ test("doc labs read as documents: nothing lost, every 'Show me where' lights a p
     + extract("function markText(") + "\nconst gloss = (t) => esc(t);\n" + extract("function docHtml(blocks") + "\nthis.b = docBlocks; this.h = docHtml;", c);
   const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
   const docs = labs.filter(l => l.artifact?.kind === "doc" && !l.artifact.mono);
-  assert.ok(docs.length >= 29, `${docs.length} documents`);
+  // 30 Nov: name-the-control, controls-what-was-missing and frameworks-which-fits became card sorts.
+  assert.ok(docs.length >= 26, `${docs.length} documents`);
   const words = x => String(x).toLowerCase().match(/[a-z0-9£%]+/g) || [];
   for (const l of docs) {
     const blocks = JSON.parse(JSON.stringify(c.b(l.artifact.text)));
@@ -564,4 +681,30 @@ test("doc labs read as documents: nothing lost, every 'Show me where' lights a p
   assert.equal(log.head[3], "What the testers did");
   assert.match(log.rows.at(-1)[3], /change CHG-2291/, "a wrapped line joins the column it sits under");
   for (const id of ["recon-script", "automation-script"]) assert.equal(labs.find(l => l.id === id).artifact.mono, true, `${id} is code: it stays monospaced`);
+});
+
+
+test("home role cards use distinct imagery for IT Support and Network Engineer", () => {
+  const home = readFileSync(new URL("src/app/04-home.js", root), "utf8");
+  const it = home.match(/id: "it-support"[^\n]*img: "([^"]+)"/);
+  const net = home.match(/id: "network-engineer"[^\n]*img: "([^"]+)"/);
+  assert.ok(it && net, "both role cards are defined");
+  assert.notEqual(it[1], net[1], "role cards should not reuse the same image");
+  const system = home.match(/title:"System builder"[^\n]*image:"img\/cards\/([^"/]+)\.webp"/);
+  const security = home.match(/title:"Security builder"[^\n]*image:"img\/cards\/([^"/]+)\.webp"/);
+  // 3 Dec: each builder got its own photo (dark room, no logos or text), as WebP like every card.
+  assert.equal(system?.[1], "system-builder");
+  assert.equal(security?.[1], "security-builder");
+  for (const [, image] of [it, net, system, security]) assert.ok(existsSync(new URL(`static/img/cards/${image}.webp`, root)), `${image} image exists`);
+});
+
+// 5 Dec audit A9: the CVSS lab's feedback for a wrong metric is a question to ask of the scenario, never the value. Every
+// metric has one, and none quotes a metric's own value labels (Network, Adjacent, Low, High...).
+test("CVSS lab: every metric has a clue that asks a question without giving the value", () => {
+  const c = {}; vm.runInNewContext(template.match(/const CVSS_METRICS = \[[\s\S]*?\n\];\n/)[0] + template.match(/const CVSS_CLUES = \{[\s\S]*?\n\};\n/)[0] + "\nthis.m = CVSS_METRICS; this.k = CVSS_CLUES;", c);
+  assert.equal(JSON.stringify(Object.keys(c.k).sort()), JSON.stringify(c.m.map(([k]) => k).sort()));
+  for (const [k, , opts] of c.m) {
+    assert.match(c.k[k], /\?/, `${k}: the clue is a question`);
+    for (const [, label] of opts) assert.ok(!c.k[k].includes(label), `${k}: the clue mustn't quote "${label}"`);
+  }
 });

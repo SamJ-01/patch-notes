@@ -84,12 +84,44 @@
     "id": "linux"
    },
    {
+    "type": "lab",
+    "id": "who-touched-the-file"
+   },
+   {
     "type": "lesson",
     "id": "soc"
    },
    {
     "type": "lab",
+    "id": "win-ps-users"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-process"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-events"
+   },
+   {
+    "type": "lab",
+    "id": "win-ps-defender"
+   },
+   {
+    "type": "lab",
     "id": "log-detective"
+   },
+   {
+    "type": "lesson",
+    "id": "nation-state"
+   },
+   {
+    "type": "lab",
+    "id": "apt-or-smash-grab"
+   },
+   {
+    "type": "lab",
+    "id": "advisory-hunt"
    },
    {
     "type": "mission",
@@ -142,10 +174,116 @@
     "id": "shift-03"
    }
   ],
-  "shiftsAfter": "linux",
   "leadsTo": {
    "exam": "security-plus"
   }
+ },
+ {
+  "id": "network-engineer",
+  "card": "One growing network, from its first cable to configured, secured and fixed.",
+  "title": "Path to Network Engineer",
+  "career": "network-engineer",
+  "blurb": "Follow one growing network from its first cable to a business network you can configure, secure and troubleshoot. Learn the reason for each device and protocol, then put it to work.",
+  "steps": [
+   {
+    "type": "lesson",
+    "id": "networking"
+   },
+   {
+    "type": "course",
+    "id": "network-builder"
+   },
+   {
+    "type": "lab",
+    "id": "cable-wiring"
+   },
+   {
+    "type": "lab",
+    "id": "bits-on-the-wire"
+   },
+   {
+    "type": "lab",
+    "id": "topologies"
+   },
+   {
+    "type": "lab",
+    "id": "subnetting"
+   },
+   {
+    "type": "mission",
+    "id": "dhcp",
+    "mode": "practice"
+   },
+   {
+    "type": "mission",
+    "id": "dns",
+    "mode": "practice"
+   },
+   {
+    "type": "lab",
+    "id": "finding-the-server"
+   },
+   {
+    "type": "lab",
+    "id": "one-request"
+   },
+   {
+    "type": "lab",
+    "id": "tcp-handshake"
+   },
+   {
+    "type": "lab",
+    "id": "ports-protocols"
+   },
+   {
+    "type": "lab",
+    "id": "osi-model"
+   },
+   {
+    "type": "lesson",
+    "id": "wireless"
+   },
+   {
+    "type": "lab",
+    "id": "wifi-survey"
+   },
+   {
+    "type": "lab",
+    "id": "vlans"
+   },
+   {
+    "type": "lab",
+    "id": "intervlan"
+   },
+   {
+    "type": "lesson",
+    "id": "network-modern"
+   },
+   {
+    "type": "lab",
+    "id": "zero-trust-decision"
+   },
+   {
+    "type": "lab",
+    "id": "ipv6-read"
+   },
+   {
+    "type": "lesson",
+    "id": "network-ops"
+   },
+   {
+    "type": "lab",
+    "id": "slow-network"
+   },
+   {
+    "type": "lab",
+    "id": "change-broke-it"
+   }
+  ],
+  "leadsTo": {
+   "exam": "network-plus"
+  },
+  "guided": true
  },
  {
   "id": "pentest",
@@ -162,8 +300,24 @@
     "id": "finding-the-server"
    },
    {
+    "type": "lab",
+    "id": "scope-roe"
+   },
+   {
+    "type": "lesson",
+    "id": "linux"
+   },
+   {
+    "type": "path",
+    "id": "linux"
+   },
+   {
     "type": "lesson",
     "id": "osint"
+   },
+   {
+    "type": "lab",
+    "id": "what-did-we-leak"
    },
    {
     "type": "lab",
@@ -179,11 +333,11 @@
    },
    {
     "type": "lab",
-    "id": "sqli-shop"
+    "id": "sqli-log"
    },
    {
     "type": "lab",
-    "id": "sqli-log"
+    "id": "sqli-shop"
    },
    {
     "type": "lesson",
@@ -192,6 +346,14 @@
    {
     "type": "lab",
     "id": "xss-review"
+   },
+   {
+    "type": "lesson",
+    "id": "identity"
+   },
+   {
+    "type": "lab",
+    "id": "signin-spray"
    },
    {
     "type": "lesson",
@@ -207,7 +369,8 @@
    },
    {
     "type": "flags",
-    "min": 3
+    "min": 3,
+    "optional": true
    },
    {
     "type": "agency",
@@ -250,7 +413,19 @@
    },
    {
     "type": "lesson",
+    "id": "certificates"
+   },
+   {
+    "type": "lab",
+    "id": "why-untrusted"
+   },
+   {
+    "type": "lesson",
     "id": "supply-chain"
+   },
+   {
+    "type": "lab",
+    "id": "which-dependency"
    },
    {
     "type": "lab",
@@ -259,6 +434,14 @@
    {
     "type": "lesson",
     "id": "vuln-management"
+   },
+   {
+    "type": "lab",
+    "id": "zero-day-or-known"
+   },
+   {
+    "type": "lab",
+    "id": "zero-day-advisory"
    },
    {
     "type": "lab",
@@ -309,11 +492,11 @@
    },
    {
     "type": "lab",
-    "id": "ports-protocols"
+    "id": "cable-wiring"
    },
    {
-    "type": "lab",
-    "id": "cable-wiring"
+    "type": "course",
+    "id": "network-builder"
    },
    {
     "type": "lab",
@@ -335,6 +518,10 @@
    },
    {
     "type": "lab",
+    "id": "ports-protocols"
+   },
+   {
+    "type": "lab",
     "id": "net-detective"
    },
    {
@@ -351,7 +538,7 @@
   "id": "a-plus-core-2",
   "title": "Path to A+ Core 2",
   "exam": "a-plus-core-2",
-  "blurb": "CompTIA A+ Core 2 (220-1202): the Windows and Linux command line, then security, malware and the procedures of the job.",
+  "blurb": "CompTIA A+ Core 2 (220-1202): installing and setting up Windows and macOS, the command line, then security, malware and the procedures of the job.",
   "steps": [
    {
     "type": "lab",
@@ -360,6 +547,18 @@
    {
     "type": "lab",
     "id": "win-ip"
+   },
+   {
+    "type": "lab",
+    "id": "install-or-upgrade"
+   },
+   {
+    "type": "lab",
+    "id": "windows-settings-desk"
+   },
+   {
+    "type": "lab",
+    "id": "mac-desk"
    },
    {
     "type": "lab",
@@ -372,6 +571,14 @@
    {
     "type": "lab",
     "id": "permissions"
+   },
+   {
+    "type": "lab",
+    "id": "system-builder"
+   },
+   {
+    "type": "lab",
+    "id": "security-builder"
    },
    {
     "type": "mission",
@@ -393,6 +600,14 @@
    {
     "type": "lab",
     "id": "mobile-faults"
+   },
+   {
+    "type": "lab",
+    "id": "safe-hands"
+   },
+   {
+    "type": "lab",
+    "id": "ticket-manner"
    },
    {
     "type": "lab",
@@ -427,12 +642,8 @@
     "id": "networking"
    },
    {
-    "type": "lab",
-    "id": "osi-model"
-   },
-   {
-    "type": "lab",
-    "id": "ports-protocols"
+    "type": "course",
+    "id": "network-builder"
    },
    {
     "type": "lab",
@@ -440,11 +651,45 @@
    },
    {
     "type": "lab",
-    "id": "subnetting"
+    "id": "cable-wiring"
    },
    {
     "type": "lab",
-    "id": "cable-wiring"
+    "id": "topologies"
+   },
+   {
+    "type": "lab",
+    "id": "subnetting"
+   },
+   {
+    "type": "mission",
+    "id": "dhcp",
+    "mode": "practice"
+   },
+   {
+    "type": "mission",
+    "id": "dns",
+    "mode": "practice"
+   },
+   {
+    "type": "lab",
+    "id": "finding-the-server"
+   },
+   {
+    "type": "lab",
+    "id": "one-request"
+   },
+   {
+    "type": "lab",
+    "id": "ports-protocols"
+   },
+   {
+    "type": "lab",
+    "id": "tcp-handshake"
+   },
+   {
+    "type": "lab",
+    "id": "osi-model"
    },
    {
     "type": "lesson",
@@ -464,10 +709,6 @@
    },
    {
     "type": "lesson",
-    "id": "network-ops"
-   },
-   {
-    "type": "lesson",
     "id": "network-modern"
    },
    {
@@ -475,14 +716,8 @@
     "id": "ipv6-read"
    },
    {
-    "type": "mission",
-    "id": "dhcp",
-    "mode": "practice"
-   },
-   {
-    "type": "mission",
-    "id": "dns",
-    "mode": "practice"
+    "type": "lesson",
+    "id": "network-ops"
    },
    {
     "type": "lab",
@@ -498,23 +733,31 @@
   "id": "security-plus",
   "title": "Path to Security+",
   "exam": "security-plus",
-  "blurb": "CompTIA Security+ (SY0-701): the core ideas, the attacks they defend against, and the hands-on checks an analyst makes.",
+  "blurb": "CompTIA Security+ (SY0-701): each core idea, then a hands-on check of it, ending on a real Agency shift.",
   "steps": [
    {
     "type": "lesson",
     "id": "cia-triad"
    },
    {
+    "type": "lab",
+    "id": "cia-incidents"
+   },
+   {
     "type": "lesson",
     "id": "security-controls"
    },
    {
-    "type": "lesson",
-    "id": "encryption"
+    "type": "lab",
+    "id": "name-the-control"
+   },
+   {
+    "type": "lab",
+    "id": "security-builder"
    },
    {
     "type": "lesson",
-    "id": "certificates"
+    "id": "encryption"
    },
    {
     "type": "lab",
@@ -522,7 +765,19 @@
    },
    {
     "type": "lesson",
+    "id": "certificates"
+   },
+   {
+    "type": "lab",
+    "id": "cert-check"
+   },
+   {
+    "type": "lesson",
     "id": "identity"
+   },
+   {
+    "type": "lab",
+    "id": "signin-spray"
    },
    {
     "type": "lesson",
@@ -533,20 +788,42 @@
     "id": "header-inspector"
    },
    {
+    "type": "mission",
+    "id": "phish-triage",
+    "mode": "guided"
+   },
+   {
     "type": "lesson",
     "id": "vuln-management"
    },
    {
     "type": "lab",
-    "id": "log-detective"
+    "id": "patch-first"
    },
    {
     "type": "lesson",
     "id": "incident-response"
    },
    {
+    "type": "lab",
+    "id": "log-detective"
+   },
+   {
+    "type": "mission",
+    "id": "ssh-brute",
+    "mode": "practice"
+   },
+   {
     "type": "lesson",
     "id": "frameworks"
+   },
+   {
+    "type": "lab",
+    "id": "cyber-essentials-check"
+   },
+   {
+    "type": "agency",
+    "id": "shift-05"
    }
   ]
  },
@@ -561,6 +838,10 @@
     "id": "scope-roe"
    },
    {
+    "type": "lab",
+    "id": "physical-test"
+   },
+   {
     "type": "lesson",
     "id": "osint"
    },
@@ -569,12 +850,32 @@
     "id": "recon-basics"
    },
    {
+    "type": "lesson",
+    "id": "linux"
+   },
+   {
+    "type": "lab",
+    "id": "linux-terminal"
+   },
+   {
     "type": "lab",
     "id": "recon-script"
    },
    {
     "type": "lab",
+    "id": "automation-script"
+   },
+   {
+    "type": "lab",
     "id": "nmap-read"
+   },
+   {
+    "type": "lab",
+    "id": "finding-the-server"
+   },
+   {
+    "type": "lab",
+    "id": "ports-protocols"
    },
    {
     "type": "lab",
@@ -586,11 +887,11 @@
    },
    {
     "type": "lab",
-    "id": "validate-findings"
+    "id": "cvss-builder"
    },
    {
     "type": "lab",
-    "id": "cvss-builder"
+    "id": "validate-findings"
    },
    {
     "type": "lesson",
@@ -599,6 +900,10 @@
    {
     "type": "lesson",
     "id": "web-xss"
+   },
+   {
+    "type": "lesson",
+    "id": "web-access"
    },
    {
     "type": "lab",
@@ -634,11 +939,27 @@
   "steps": [
    {
     "type": "lesson",
+    "id": "cia-triad"
+   },
+   {
+    "type": "lab",
+    "id": "cia-incidents"
+   },
+   {
+    "type": "lab",
+    "id": "cia-which-pillar"
+   },
+   {
+    "type": "lesson",
     "id": "security-controls"
    },
    {
     "type": "lab",
     "id": "name-the-control"
+   },
+   {
+    "type": "lab",
+    "id": "controls-what-was-missing"
    },
    {
     "type": "lesson",
@@ -661,12 +982,20 @@
     "id": "risk-register"
    },
    {
+    "type": "lab",
+    "id": "risk-gone-wrong"
+   },
+   {
     "type": "lesson",
     "id": "law"
    },
    {
     "type": "lab",
     "id": "allowed-or-not"
+   },
+   {
+    "type": "lab",
+    "id": "which-law-applies"
    },
    {
     "type": "lesson",
@@ -686,6 +1015,10 @@
    },
    {
     "type": "lab",
+    "id": "which-model-fits"
+   },
+   {
+    "type": "lab",
     "id": "threat-model"
    },
    {
@@ -699,6 +1032,7 @@
  },
  {
   "id": "it-support",
+  "card": "Inside the computer, networks, Windows, Linux and fixing what breaks.",
   "title": "Path to IT Support",
   "blurb": "The most common way in: inside the computer, networks, Windows, Linux, Wi-Fi and fixing what breaks.",
   "career": "it-support",
@@ -713,19 +1047,47 @@
    },
    {
     "type": "lab",
+    "id": "safe-hands"
+   },
+   {
+    "type": "lab",
     "id": "no-picture"
+   },
+   {
+    "type": "lab",
+    "id": "kit-the-office"
+   },
+   {
+    "type": "lab",
+    "id": "mobile-faults"
    },
    {
     "type": "lesson",
     "id": "networking"
    },
    {
+    "type": "course",
+    "id": "network-builder"
+   },
+   {
     "type": "lab",
-    "id": "osi-model"
+    "id": "cable-wiring"
+   },
+   {
+    "type": "lab",
+    "id": "subnetting"
+   },
+   {
+    "type": "lab",
+    "id": "finding-the-server"
    },
    {
     "type": "lab",
     "id": "ports-protocols"
+   },
+   {
+    "type": "lab",
+    "id": "osi-model"
    },
    {
     "type": "mission",
@@ -750,16 +1112,34 @@
     "id": "linux"
    },
    {
-    "type": "path",
-    "id": "linux"
+    "type": "lab",
+    "id": "linux-terminal"
    },
    {
     "type": "path",
-    "id": "windows"
+    "id": "linux",
+    "optional": true
+   },
+   {
+    "type": "lab",
+    "id": "win-where"
+   },
+   {
+    "type": "path",
+    "id": "windows",
+    "optional": true
+   },
+   {
+    "type": "lab",
+    "id": "printer-faults"
    },
    {
     "type": "lab",
     "id": "permissions"
+   },
+   {
+    "type": "lab",
+    "id": "system-builder"
    },
    {
     "type": "lesson",
@@ -805,6 +1185,10 @@
   "blurb": "Stops at a prompt. No list of commands to copy.",
   "drill": "tool-drill-rm",
   "steps": [
+   {
+    "type": "lab",
+    "id": "linux-terminal"
+   },
    {
     "type": "lab",
     "id": "tool-move"
@@ -1050,6 +1434,134 @@
   "leadsTo": {
    "paths": [
     "it-support"
+   ]
+  }
+ },
+ {
+  "id": "attack-defence",
+  "card": "See normal, add a contained attack, read the evidence, choose a defence.",
+  "title": "Attack & Defence: the simulation route",
+  "optional": true,
+  "blurb": "Learn what normal systems do, introduce a contained simulated attack, read the evidence, then choose a defence. Every exercise uses fictional systems and safe, local scenarios, not real targets.",
+  "steps": [
+   {
+    "type": "lesson",
+    "id": "networking"
+   },
+   {
+    "type": "lab",
+    "id": "finding-the-server"
+   },
+   {
+    "type": "lab",
+    "id": "man-in-the-middle"
+   },
+   {
+    "type": "lab",
+    "id": "tcp-handshake"
+   },
+   {
+    "type": "lab",
+    "id": "one-request"
+   },
+   {
+    "type": "lesson",
+    "id": "ddos"
+   },
+   {
+    "type": "lab",
+    "id": "syn-flood"
+   },
+   {
+    "type": "lab",
+    "id": "ddos-or-busy"
+   },
+   {
+    "type": "lab",
+    "id": "ddos-who-stops-it"
+   },
+   {
+    "type": "lab",
+    "id": "port-corridor"
+   },
+   {
+    "type": "lab",
+    "id": "firewall-packet"
+   },
+   {
+    "type": "lesson",
+    "id": "wireless"
+   },
+   {
+    "type": "lab",
+    "id": "rogue-or-misconfig"
+   },
+   {
+    "type": "lesson",
+    "id": "web-sqli"
+   },
+   {
+    "type": "lab",
+    "id": "sqli-shop"
+   },
+   {
+    "type": "lesson",
+    "id": "web-xss"
+   },
+   {
+    "type": "lab",
+    "id": "xss-review"
+   },
+   {
+    "type": "lesson",
+    "id": "incident-response"
+   },
+   {
+    "type": "lab",
+    "id": "malware-tree"
+   },
+   {
+    "type": "lab",
+    "id": "peel-the-payload"
+   },
+   {
+    "type": "lab",
+    "id": "soar-playbook"
+   },
+   {
+    "type": "lab",
+    "id": "attack-path"
+   }
+  ],
+  "leadsTo": {
+   "paths": [
+    "soc"
+   ]
+  }
+ },
+ {
+  "id": "ot-security",
+  "card": "Factories and plants, where safety and uptime change every security decision.",
+  "title": "Industrial & OT Security",
+  "optional": true,
+  "blurb": "Explore the security of industrial and operational technology. Learn why availability and safety change how you discover assets, assess exposure and plan maintenance. These are fictional, contained scenarios.",
+  "steps": [
+   {
+    "type": "lesson",
+    "id": "iot-ot"
+   },
+   {
+    "type": "lab",
+    "id": "factory-scan"
+   },
+   {
+    "type": "lab",
+    "id": "ot-patch-window"
+   }
+  ],
+  "leadsTo": {
+   "paths": [
+    "network-engineer"
    ]
   }
  }

@@ -6,14 +6,33 @@ const BASE = {
 export function createSecurityState() { return JSON.parse(JSON.stringify(BASE)); }
 export function evaluateSecurity(state) {
   return [
-    { id: "firewall", label: "Enable the host firewall", done: state.controls.firewall === true },
-    { id: "defender", label: "Enable endpoint protection", done: state.controls.defender === true },
-    { id: "mfa", label: "Require multi-factor authentication", done: state.controls.mfa === true },
-    { id: "updates", label: "Install current security updates", done: state.controls.updates === true },
-    { id: "logging", label: "Enable security event logging", done: state.controls.logging === true },
-    { id: "https", label: "Keep inbound HTTPS available", done: state.rules.https === "allow" },
-    { id: "rdp", label: "Block public Remote Desktop", done: state.rules.rdp === "block" },
-    { id: "smb", label: "Block inbound SMB file sharing", done: state.rules.smb === "block" }
+    // `why` is shown once an objective is met, `hint` when a check finds it isn't (5 Dec audit, H6). The rules only
+    // count once the firewall is on: with it off nothing is filtered, so HTTPS isn't "kept available" by a rule, and it
+    // no longer shows as met before the learner has done anything.
+    { id: "firewall", label: "Enable the host firewall", done: state.controls.firewall === true,
+      why: "Without it, every rule below is ignored: the firewall is what enforces them.",
+      hint: "Under Security settings, one control filters traffic. The rules do nothing until it's on." },
+    { id: "defender", label: "Enable endpoint protection", done: state.controls.defender === true,
+      why: "It catches malware and suspicious behaviour that gets past the network rules.",
+      hint: "Under Security settings, which control detects malicious activity on the machine itself?" },
+    { id: "mfa", label: "Require multi-factor authentication", done: state.controls.mfa === true,
+      why: "A stolen or guessed password alone is no longer enough to sign in.",
+      hint: "Under Security settings, one control asks for a second proof at sign-in." },
+    { id: "updates", label: "Install current security updates", done: state.controls.updates === true,
+      why: "Most attacks use flaws that already have a fix. Patching closes them.",
+      hint: "Under Security settings, which control installs fixes for known flaws?" },
+    { id: "logging", label: "Enable security event logging", done: state.controls.logging === true,
+      why: "If something does go wrong, the logs are how you find out what happened and when.",
+      hint: "Under Security settings, which control records activity for an investigation?" },
+    { id: "https", label: "Keep inbound HTTPS available", done: state.controls.firewall === true && state.rules.https === "allow",
+      why: "The public website is this machine's job. Hardening must not break the service it exists to provide.",
+      hint: "With the firewall on, check the HTTPS rule still allows the website through, then test it." },
+    { id: "rdp", label: "Block public Remote Desktop", done: state.controls.firewall === true && state.rules.rdp === "block",
+      why: "Remote Desktop open to the internet is one of the commonest ways into a network.",
+      hint: "With the firewall on, set the Remote Desktop rule (TCP 3389) to Block." },
+    { id: "smb", label: "Block inbound SMB file sharing", done: state.controls.firewall === true && state.rules.smb === "block",
+      why: "File sharing has no reason to face the internet, and SMB flaws have spread worms such as WannaCry.",
+      hint: "With the firewall on, set the SMB rule (TCP 445) to Block." }
   ];
 }
 export function testSecurityTraffic(state, service) {
@@ -38,12 +57,12 @@ function cloneState(raw) {
   for (const key of Object.keys(state.rules)) if (["allow", "block"].includes(raw.rules?.[key])) state.rules[key] = raw.rules[key];
   return state;
 }
-export function mount(root) {
+export function mount(root, lab = null, { onComplete = () => {}, backHref = "#build", backLabel = "Build" } = {}) {
   const KEY = "pn-security-builder-v1";
   let state = createSecurityState();
   try { state = cloneState(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { state = createSecurityState(); }
   root.innerHTML = `<div class="view secb-view">
-    <a class="link-btn" href="#build">← Build</a>
+    <a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
     <header class="view-head"><p class="eyebrow">BUILD · DEFENSIVE CONFIGURATION</p><h1>Security Builder</h1>
       <p>Harden a fictional internet-facing workstation. Configure security controls, review firewall rules and test what network traffic gets through. Nothing here touches your real device or network.</p></header>
     <section class="panel secb-machine"><div><p class="eyebrow">SIMULATED HOST</p><h2>EDGE-WS-04</h2><p>Windows 11 Pro · Public-facing support workstation</p></div>
@@ -76,7 +95,7 @@ export function mount(root) {
       <section class="panel secb-panel secb-task"><div class="secb-panel-head"><div><p class="eyebrow">YOUR OBJECTIVE</p><h2>Reduce the attack surface</h2></div><span class="secb-count">08 CHECKS</span></div>
         <p>Keep the public website available, but prevent unnecessary remote administration and file-sharing services from being exposed.</p>
         <ul class="secb-check-list" id="secb-check-list">
-          ${evaluateSecurity(state).map(item => `<li class="secb-check-row" data-check="${item.id}"><span class="secb-check-mark">○</span><span>${esc(item.label)}</span><b>Pending</b></li>`).join("")}
+          ${evaluateSecurity(state).map(item => `<li class="secb-check-row" data-check="${item.id}"><span class="secb-check-mark">○</span><span>${esc(item.label)}<small class="sb-why" hidden>${esc(item.why)}</small></span><b>Pending</b></li>`).join("")}
         </ul>
         <div class="secb-actions"><button class="btn brand" id="secb-check">Check configuration</button><button class="btn ghost" id="secb-reset">Reset controls</button></div>
         <p id="secb-feedback" class="secb-feedback" aria-live="polite">Harden the workstation, then check your configuration.</p>
@@ -101,6 +120,7 @@ export function mount(root) {
       row.classList.toggle("is-done", item.done);
       row.querySelector(".secb-check-mark").textContent = item.done ? "✓" : "○";
       row.querySelector("b").textContent = item.done ? "Done" : "Pending";
+      row.querySelector(".sb-why").hidden = !item.done;
     }
   }
   root.querySelectorAll("[data-control]").forEach(el => el.addEventListener("change", () => {
@@ -111,9 +131,11 @@ export function mount(root) {
   }));
   $("secb-check").addEventListener("click", () => {
     const checks = evaluateSecurity(state), complete = checks.filter(item => item.done).length;
-    $("secb-feedback").textContent = complete === checks.length
+    const next = checks.find(item => !item.done);
+    $("secb-feedback").textContent = !next
       ? "The workstation is hardened. All eight objectives are met. Test HTTPS, RDP and SMB to confirm the rules behave as expected."
-      : complete + " of " + checks.length + " objectives met. Review the unfinished controls and rules, then try again.";
+      : complete + " of " + checks.length + " objectives met. Next: " + next.label + ". Hint: " + next.hint;
+    if (!next) onComplete();
   });
   $("secb-reset").addEventListener("click", () => {
     state = createSecurityState(); save();

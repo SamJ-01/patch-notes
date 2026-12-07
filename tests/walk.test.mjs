@@ -161,7 +161,13 @@ test("linux: typing an equivalent command moves the walk on", () => {
 test("linux: common mistakes get a plain explanation", () => {
   const sh = TERM.createShell(linux());
   const tip = line => sh.explain(line, sh.run(line));
-  assert.match(tip("dir"), /Windows command.*ls/);
+  assert.match(tip("cls"), /Windows command.*clear/);
+  assert.match(tip("Get-ChildItem"), /PowerShell command.*ls/);
+  assert.match(tip("type notes.txt"), /bash, type says what kind of command.*cat/);
+  // Real on Ubuntu: dir lists files (GNU ls -C), and type is bash's builtin (5 Dec audit).
+  assert.equal(sh.run("dir").error, undefined);
+  assert.equal(sh.run("type ls").out, "ls is aliased to `ls --color=auto'");
+  assert.equal(sh.run("type cd").out, "cd is a shell builtin");
   assert.match(tip("LS"), /lower case/);
   assert.match(tip("cat Notes.txt"), /case-sensitive.*notes\.txt/);
   assert.match(tip("cat auth.log"), /\/var\/log\/auth\.log/);

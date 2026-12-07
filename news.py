@@ -56,7 +56,10 @@ TOPICS = {
     "networking": r"\bdns\b|top-level domain|domain hijack|\bbgp\b|firewall rule",
 }
 TOPIC_RE = {topic: re.compile(pattern, re.I) for topic, pattern in TOPICS.items()}
-NOT_NEWS = re.compile(r"^ISC Stormcast|squid blogging|names new editor|writing the next chapter|passing the baton", re.I)
+# Shopping offers too (6 Dec: "NordVPN Black Friday Deal: Get 78% off" showed as a story), but not business deals
+# or news about sale-season scams.
+NOT_NEWS = re.compile(r"^ISC Stormcast|squid blogging|names new editor|writing the next chapter|passing the baton"
+                      r"|\b(black friday|cyber monday|prime day) (deal|sale|offer)s?\b|\b\d{1,2}% off\b", re.I)
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
 TAG_RE = re.compile(r"<[^>]+>")
 
@@ -73,6 +76,9 @@ def clean(raw, words=32):
     text = re.sub(r"\s+", " ", text.replace("\ufffd", "'")).strip()
     # WordPress feeds append "The post <title> appeared first on <site>." to every summary.
     text = re.sub(r"\s*The post .{0,300}? appeared first on [^.]{1,80}\.?\s*$", "", text)
+    # Some feeds send only a "read more" marker ("[...]", "[…]") as the summary: that is no snippet (5 Dec audit).
+    if re.fullmatch(r"[\[(]?\s*(?:\.{3}|…)\s*[\])]?", text):
+        return ""
     parts = text.split(" ")
     return text if len(parts) <= words else " ".join(parts[:words]).rstrip(",;:") + "…"
 

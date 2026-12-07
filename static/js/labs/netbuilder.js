@@ -39,6 +39,13 @@ export function expand(raw) {
         if (vid(cfg.voice)) port.voice = cfg.voice;
         if (Array.isArray(cfg.allowed)) port.allowed = cfg.allowed.filter(vid).slice(0, 4094);
         port.shutdown = cfg.shutdown === true;
+        port.portfast = cfg.portfast === true;
+        port.bpduGuard = cfg.bpduGuard === true;
+        port.dhcpTrusted = cfg.dhcpTrusted === true;
+      }
+      if (d.dhcpSnooping && typeof d.dhcpSnooping === "object") {
+        sw.dhcpSnooping.enabled = d.dhcpSnooping.enabled === true;
+        sw.dhcpSnooping.vlans = Array.isArray(d.dhcpSnooping.vlans) ? d.dhcpSnooping.vlans.filter(vid).slice(0, 128) : [];
       }
       topo.devices[id] = sw;
     } else if (d.kind === "router") {
@@ -112,7 +119,7 @@ export function nextStep(topo, pings, goal) {
   const addr = id => topo.devices[id].ip && M.hostOk(topo.devices[id].ip, topo.devices[id].mask);
   // Each step carries a `move` (30 Nov, "Do the next step for me"): what applyMove does for the learner, through the
   // builder's own actions and the devices' real command lines.
-  const need = (n, kind, label) => ({ text: `Add ${n === 1 ? `a ${label}` : `${n} more ${label}s`}: press + ${label === "PC" ? "PC" : label[0].toUpperCase() + label.slice(1)} above.`, move: { add: kind } });
+  const need = (n, kind, label) => ({ text: `Add ${n === 1 ? `a ${label}` : `${n} more ${label}s`}: select + ${label === "PC" ? "PC" : label[0].toUpperCase() + label.slice(1)} in the toolbar above the network diagram.`, move: { add: kind } });
   const cable = (a, b) => ({ text: `Cable ${a} to ${b}: press Connect, then click ${a}, then ${b}. (Or select ${a} and use "Connect to" in its settings.)`, move: { cable: [a, b] } });
   const giveIp = (pc, ip, gw) => ({ text: `Give ${pc} an address: select it and, in Settings, type IP ${ip} and mask 255.255.255.0${gw ? `, gateway ${gw}` : ""}.`, move: { set: [pc, { ip, mask: "255.255.255.0", dhcp: false, ...(gw ? { gw } : {}) }] } });
   const ios = (dev, lines) => ({ ios: [dev, lines] });
@@ -268,7 +275,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   }
 
   // ---------- step by step (net/course.js) and the two modes
-  const CKEY = "pn-nb-course", MKEY = "pn-nb-mode";
+  const CKEY = "pn-nb-course-v2", MKEY = "pn-nb-mode", COURSE_DONE_KEY = "pn-nb-course-complete-v2";
   const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
   let course = (() => { try { const c = JSON.parse(stored(CKEY)); if (c && Number.isInteger(c.i) && c.i >= 0 && c.i <= STEPS.length) return { i: c.i, done: c.done === true, started: c.started === true }; } catch {} return { i: 0, done: false, started: false }; })();
   let mode = ["step", "free"].includes(stored(MKEY)) ? stored(MKEY) : stored(KEY) ? "free" : "step";
@@ -278,13 +285,16 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     type: (d, l) => runCmd(d, l), prompt: d => cli.prompt(d), dhcp: (pc, on) => setDhcp(pc, on) });
   function drawCourse() {
     const box = $("nb-course"); if (!box) return;
-    root.querySelector(".nb-lab").classList.toggle("nb-stepmode", mode === "step");
+    const labRoot = root.querySelector(".nb-lab");
+    labRoot.classList.toggle("nb-stepmode", mode === "step");
+    labRoot.classList.toggle("nb-first-pc", mode === "step" && course.i === 0 && !course.done && !Object.keys(topo.devices).length);
     root.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     box.hidden = mode !== "step";
     if (mode !== "step") return;
     if (course.i >= STEPS.length) {
-      box.innerHTML = `<p class="nb-c-done"><b>✓ Course finished.</b> You went from one PC with a typed address to a switch, two PCs, a router handing out addresses with DHCP, and VLANs. Now build whatever you like.</p>
-        <div class="row"><button type="button" class="btn brand" data-c="free">Go to Free build</button><button type="button" class="btn ghost" data-c="again">Start the course again</button></div>`;
+      try { localStorage.setItem(COURSE_DONE_KEY, "1"); } catch {}
+      box.innerHTML = `<p class="nb-c-done"><b>✓ Course finished.</b> You built a local network, configured and tested computers, reached another IP network, used DHCP and separated traffic with VLANs. You have seen the foundations; the later labs will return to the details and protections.</p>
+        <div class="row"><a class="btn brand" href="${esc(backHref)}">Return to ${esc(backLabel)} →</a><button type="button" class="btn ghost" data-c="free">Continue in Free build</button><button type="button" class="btn ghost" data-c="again">Start the course again</button></div>`;
       return;
     }
     const st = STEPS[course.i];
@@ -292,21 +302,22 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (course.started && !course.done && st.check(ctx())) { course.done = true; saveCourse(); }
     const fresh = !course.started;
     box.innerHTML = `<div class="nb-c-top"><span class="eyebrow">Chapter ${st.chapter + 1} of ${COURSE.length}: ${esc(st.chapterTitle)}</span><span class="mono">Step ${course.i + 1} of ${STEPS.length}</span></div>
+      <p class="nb-c-intro">${esc(COURSE[st.chapter].intro || "")}</p>
       <div class="nb-c-bar" aria-hidden="true"><i style="width:${Math.round((course.i + (course.done ? 1 : 0)) / STEPS.length * 100)}%"></i></div>
       ${fresh ? `<p class="nb-c-fresh">${course.i ? "Your canvas has changed since this step." : "The course starts from an empty canvas."} <button type="button" class="btn ghost" data-c="fresh">Clear the canvas and start${course.i ? " again" : ""}</button></p>` : ""}
       ${course.done ? `<p class="nb-c-done"><b>✓ Done.</b> ${esc(st.why)}</p><div class="row"><button type="button" class="btn brand" data-c="next">${course.i + 1 < STEPS.length ? "Next step →" : "Finish"}</button></div>`
         : `<p class="nb-c-text">${esc(st.text)}</p>${courseLadder({ id: `c-${st.id}`, hints: st.hints })}<div class="row nb-c-act"><button type="button" class="btn ghost" data-c="do">Do this step for me</button>${course.i ? `<button type="button" class="link-btn" data-c="back">Back a step</button>` : ""}</div>`}`;
   }
   let courseLadder = () => "";
-  function setMode(m) { mode = m; saveCourse(); if (m === "step") stepStart = cli.pings.length; drawCourse(); say(m === "step" ? "Step by step: follow the panel above the picture." : "Free build: add anything, as many as you like."); }
+  function setMode(m) { mode = m; saveCourse(); if (m === "step") stepStart = cli.pings.length; drawCourse(); say(m === "step" ? "Step by step: follow the guide above the network diagram. The highlighted toolbar button shows the next action." : "Free build: add anything, as many as you like."); }
   function courseAction(c) {
     const st = STEPS[course.i];
-    if (c === "next") { course = { i: course.i + 1, done: false, started: true }; stepStart = cli.pings.length; saveCourse(); drawCourse(); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.setAttribute("tabindex", "-1"); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.focus(); return; }
+    if (c === "next") { course = { i: course.i + 1, done: false, started: true }; if (course.i >= STEPS.length) { try { localStorage.setItem(COURSE_DONE_KEY, "1"); } catch {} } stepStart = cli.pings.length; saveCourse(); drawCourse(); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.setAttribute("tabindex", "-1"); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.focus(); return; }
     if (c === "back") { course = { i: Math.max(0, course.i - 1), done: false, started: true }; stepStart = cli.pings.length; saveCourse(); drawCourse(); return; }
     if (c === "do") { if (!course.started) return; st.act(ctx()); save(); drawAll(); say(`Done for you: ${st.text}`); return; }
-    if (c === "fresh") { load(lab.scenarios.find(x => x.id === "blank").network); course = { i: 0, done: false, started: true }; stepStart = 0; saveCourse(); drawAll(); return; }
+    if (c === "fresh") { try { localStorage.removeItem(COURSE_DONE_KEY); } catch {} load(lab.scenarios.find(x => x.id === "blank").network); course = { i: 0, done: false, started: true }; stepStart = 0; saveCourse(); drawAll(); return; }
     if (c === "free") return setMode("free");
-    if (c === "again") { load(lab.scenarios.find(x => x.id === "blank").network); course = { i: 0, done: false, started: true }; stepStart = 0; saveCourse(); drawAll(); }
+    if (c === "again") { try { localStorage.removeItem(COURSE_DONE_KEY); } catch {} load(lab.scenarios.find(x => x.id === "blank").network); course = { i: 0, done: false, started: true }; stepStart = 0; saveCourse(); drawAll(); }
   }
   // Add several of one kind at once; Quick build makes a switch with PCs already cabled and addressed.
   function addMany(kind, n) {
@@ -395,8 +406,17 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (focus != null && !seg.segments[focus]) focus = null;
     $("nb-svg").innerHTML = Object.keys(topo.devices).length
       ? V.svg(topo, { layout, width: W, height: H, viewBox: vb, seg, focus, selected, reach: reachFrom(selected), interactive: true })
-      : `<div class="empty nb-empty">An empty network. Add a PC and a switch with the buttons above, then Connect them.</div>`;
-    $("nb-legend").innerHTML = V.legend(topo, seg, focus);
+      : `<div class="empty nb-empty"><b>Your network starts here.</b><span>Select <strong>+ PC</strong> in the toolbar above to add your first computer.</span></div>`;
+    const stp = M.spanningTree(topo, 1);
+    const alternate = Object.entries(stp.ports).filter(([, role]) => role === "alternate").map(([key]) => { const parts = key.split(":"); return { id: parts[0], port: parts[1] }; });
+    const switchCount = Object.keys(topo.devices).filter(id => topo.devices[id].kind === "switch").length;
+    const stpPanel = switchCount >= 2 && stp.links
+      ? '<section class="nb-stp-summary" aria-label="Spanning Tree status"><div><span class="eyebrow">LOOP PROTECTION · VLAN 1</span><b>Root bridge: ' + esc(stp.root || "None") + '</b><p>' +
+        (alternate.length ? alternate.map(x => esc(x.id) + ' ' + esc(x.port) + ' is an alternate port and is not forwarding.').join(" ") : 'STP has no alternate port in the blocking role.') +
+        '</p><small>Inspect the roles with <code>show spanning-tree</code>. To test recovery, shut down a forwarding uplink in Settings, then inspect the roles again.</small></div>' +
+        Object.keys(topo.devices).filter(id => topo.devices[id].kind === "switch").map(id => '<button type="button" class="btn ghost" data-stp-inspect="' + esc(id) + '">Inspect ' + esc(id) + '</button>').join("") + '</section>'
+      : "";
+    $("nb-legend").innerHTML = V.legend(topo, seg, focus) + stpPanel;
     const iss = M.issues(topo, seg);
     $("nb-issues").innerHTML = iss.length ? `<ul class="nb-issues">${iss.map(i => `<li><button type="button" class="link-btn" data-pick="${esc(i.id)}">${esc(i.id)}</button> ${esc(i.text.replace(new RegExp(`^${i.id}:? `), ""))}</li>`).join("")}</ul>` : `<p class="muted">Nothing looks wrong.</p>`;
     if (connecting) root.querySelectorAll(".nv-dev").forEach(g => g.classList.toggle("nb-from", g.dataset.node === connectFrom));
@@ -457,6 +477,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       <h3 class="eyebrow">Connected ports</h3>${used.length ? `<div class="nb-ports">${used.map(p => { const x = d.ports[p], op = M.opMode(topo, selected, p); return `<fieldset class="nb-port"><legend><b>${esc(p)}</b> → ${esc(portLabel(selected, p))} <span class="tag">${op === "trunk" ? "trunking" : "access"}</span></legend>
         <label>Mode <select data-port="${p}" data-pk="mode">${MODES.map(m => `<option${m === x.mode ? " selected" : ""}>${m}</option>`).join("")}</select></label>
         ${op === "trunk" ? `<label>Native VLAN <select data-port="${p}" data-pk="native">${opt(x.native)}</select></label><label>Allowed VLANs <input data-port="${p}" data-pk="allowed" value="${x.allowed ? compress(x.allowed) || "none" : "all"}" spellcheck="false"></label>` : `<label>VLAN <select data-port="${p}" data-pk="access">${opt(x.access)}</select></label>`}
+        <label class="nb-check"><input type="checkbox" data-port="${p}" data-pk="portfast"${x.portfast ? " checked" : ""}> Edge port (PortFast)</label>
+        <label class="nb-check"><input type="checkbox" data-port="${p}" data-pk="bpduGuard"${x.bpduGuard ? " checked" : ""}> BPDU Guard</label>
+        <label class="nb-check"><input type="checkbox" data-port="${p}" data-pk="dhcpTrusted"${x.dhcpTrusted ? " checked" : ""}> Trust DHCP server traffic</label>
+        <p class="nb-port-alert">${M.bpduGuardState(topo, selected, p) ? "Err-disabled: BPDU Guard detected another switch on this edge port." : ""}</p>
         <label class="nb-check"><input type="checkbox" data-port="${p}" data-pk="shutdown"${x.shutdown ? " checked" : ""}> Shut down</label></fieldset>`; }).join("")}</div>` : `<p class="muted">No cables yet. Unused ports aren't shown.</p>`}`;
   }
   function routerForm(d) {
@@ -506,6 +530,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       if (!parsed) { drawAll(); say(`${selected} ${i.dataset.port}: "${list}" isn't a VLAN list. Use all, none, or numbers and ranges like 10,20-25.`); return; }
       change(() => {
         if (k === "shutdown") port.shutdown = i.checked;
+        else if (k === "portfast" || k === "bpduGuard" || k === "dhcpTrusted") port[k] = i.checked;
         else if (k === "allowed") port.allowed = list === "all" || !list ? null : list === "none" ? [] : parsed;
         else if (k === "mode") port.mode = i.value;
         else port[k] = Number(i.value);
@@ -688,6 +713,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   }
   root.addEventListener("click", e => {
     const gd = e.target.closest("[data-gdo]"); if (gd) { goalStep(gd.dataset.gdo); return; }
+    const stp = e.target.closest("[data-stp-inspect]");
+    if (stp && topo.devices[stp.dataset.stpInspect]) {
+      selected = stp.dataset.stpInspect; tab = "console"; drawSide(); runCmd(selected, "show spanning-tree"); drawSide(); return;
+    }
     const k = e.target.closest("[data-seg]"); if (k) { focus = focus === Number(k.dataset.seg) ? null : Number(k.dataset.seg); drawCanvas(); root.querySelector(`#nb-legend [data-seg="${k.dataset.seg}"]`)?.focus(); }
     const p = e.target.closest("[data-pick]"); if (p && topo.devices[p.dataset.pick]) { selected = p.dataset.pick; tab = "settings"; drawAll(); }
   });
@@ -713,6 +742,6 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   load(hasSaved ? saved : mode === "step" ? blank : lab.scenarios[0].network, true);
   if (!hasSaved && mode === "step") course.started = true;
   drawAll();
-  say(hasSaved ? "Your saved network is back." : mode === "step" ? "Step by step: follow the panel above the picture. Switch to Free build any time." : lab.scenarios[0].about);
+  say(hasSaved ? "Your saved network is back." : mode === "step" ? "Step by step: follow the guide above the network diagram. The highlighted toolbar button shows the next action. Switch to Free build any time." : lab.scenarios[0].about);
   return { topo, cli: () => cli };
 }

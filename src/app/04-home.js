@@ -55,7 +55,7 @@ function routePathChoice() {
 }
 function drawRoute() {
   const box = $("route"); if (!box) return;
-  const p = routePathChoice(), steps = pathSteps(p), next = steps.findIndex(st => !st.done), done = steps.filter(st => st.done).length;
+  const p = routePathChoice(), steps = pathSteps(p), next = nextCore(steps), { done, total } = pathTally(steps);
   box.dataset.trail = p.id;  // a stop or Start link here puts you on this route
   const W = Math.max(300, box.clientWidth), cols = W < 520 ? 2 : W < 820 ? 4 : 6, maxCh = cols <= 2 ? 16 : 17;
   const L = routeLayout(steps.length, cols, cols <= 2 ? { W, rowH: 145, R: 46, pad: 40 } : { W });
@@ -64,18 +64,18 @@ function drawRoute() {
   const short = t => t.replace(/^Path to /, "");
   const now = next === -1
     ? `<header class="route-now"><h1 id="route-h">Route complete</h1><p class="muted">${esc(short(p.title))}. Pick another below.</p></header>`
-    : `<header class="route-now"><p class="eyebrow">${esc(short(p.title))} · ${done} of ${steps.length}</p><h1 id="route-h">${esc(steps[next].label)}</h1><a class="btn brand" href="${steps[next].href}">${done ? "Continue" : "Start"} →</a></header>`;
+    : `<header class="route-now"><p class="eyebrow">${esc(short(p.title))} · ${done} of ${total}</p><h1 id="route-h">${esc(steps[next].label)}</h1><a class="btn brand" href="${steps[next].href}">${done ? "Continue" : "Start"} →</a></header>`;
   box.innerHTML = `${now}
     ${isNewcomer() ? "" : `<div class="row route-paths" role="group" aria-label="Choose a route">${DATA.paths.map(x => `<button type="button" class="chip" data-route="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(short(x.title))}</button>`).join("")}</div>`}
-    <svg class="route-map" viewBox="0 0 ${W} ${L.height}" role="group" aria-label="${esc(`${p.title}: ${steps.length} stops, ${done} done.`)}">
+    <svg class="route-map" viewBox="0 0 ${W} ${L.height}" role="group" aria-label="${esc(`${p.title}: ${total} stops, ${done} done.`)}">
       <path class="route-road" d="${routePath([L.start, ...L.stops, L.finish], L.R)}"/>
       <path class="route-road done" pathLength="1" d="${routePath(reached, L.R)}"/>
       <g class="route-start" transform="translate(${L.start.x},${L.start.y})" aria-hidden="true"><rect x="-22" y="-22" width="44" height="44" rx="10"/><text y="5" text-anchor="middle">GO</text></g>
-      ${steps.map((st, i) => { const s = L.stops[i], state = st.done ? "done" : i === next ? "next" : "todo";
-        return `<a href="${st.href}" class="route-stop ${state}" aria-label="${esc(`Stop ${i + 1} of ${steps.length}: ${st.label} (${KIND_WORD[st.kind] || st.kind})${st.done ? ", done" : i === next ? ", next" : ""}`)}">
+      ${steps.map((st, i) => { const s = L.stops[i], state = (st.done ? "done" : i === next ? "next" : "todo") + (st.optional ? " opt" : "");
+        return `<a href="${st.href}" class="route-stop ${state}" aria-label="${esc(`Stop ${i + 1} of ${steps.length}: ${st.label} (${KIND_WORD[st.kind] || st.kind})${st.optional ? ", optional" : ""}${st.done ? ", done" : i === next ? ", next" : ""}`)}">
           <g transform="translate(${s.x},${s.y})"><circle class="route-dot" r="19"/>
           <text class="route-n" y="5" text-anchor="middle">${i + 1}</text>${st.done ? '<g class="route-tick" transform="translate(14,-14)"><circle r="8"/><path d="M-3.5 0 l2.5 2.5 l4.5 -5"/></g>' : ""}
-          <text class="route-kind" y="38" text-anchor="middle">${esc((KIND_WORD[st.kind] || st.kind).toUpperCase())}</text>
+          <text class="route-kind" y="38" text-anchor="middle">${esc((st.optional ? "OPTIONAL " : "") + (KIND_WORD[st.kind] || st.kind).toUpperCase())}</text>
           ${routeWrap(st.label, maxCh).map((ln, k) => `<text class="route-lbl" y="${56 + k * 17}" text-anchor="middle">${esc(ln)}</text>`).join("")}</g></a>`; }).join("")}
       <g class="route-finish${next === -1 ? " done" : ""}" transform="translate(${L.finish.x},${L.finish.y})" aria-hidden="true"><rect x="-26" y="-22" width="52" height="44" rx="10"/><text y="5" text-anchor="middle">${next === -1 ? "★" : "FINISH"}</text></g>
     </svg>
@@ -100,9 +100,10 @@ const isNewcomer = () => !P.xp && !count(P.done) && !count(P.labs) && !count(P.m
 const ROLES = [
   { id: "awareness", eyebrow: "New here", title: "Start with the basics", text: "No experience needed. Spot scams, protect your accounts and build the base.", cta: "Start the basics", img: "cia-triad" },
   { id: "it-support", eyebrow: "Fixer", text: "The most common way in: networks, Linux, Wi-Fi and fixing what breaks.", img: "networking" },
+  { id: "network-engineer", eyebrow: "Engineer", text: "Design, configure and troubleshoot the networks organisations rely on.", img: "vlans" },
   { id: "soc", eyebrow: "Defender", text: "The most common first security job: watch alerts, investigate, respond.", img: "soc" },
-  { id: "pentest", eyebrow: "Breaker", text: "Break web apps with permission, then explain the risk and the fix.", img: "sqli-log" },
-  { id: "cloud", eyebrow: "Builder", text: "Lock down cloud accounts, keys and the software supply chain.", img: "cloud" },
+  { id: "pentest", eyebrow: "Breaker", text: "Break web apps with permission, then explain the risk and the fix.", img: "sqli-shop" },
+  { id: "cloud", eyebrow: "Builder", text: "Lock down cloud accounts, keys and the software supply chain.", img: "open-bucket" },
   { id: "grc", eyebrow: "Adviser", text: "Risk, rules and frameworks: help a business make security decisions.", img: "risk" },
 ];
 const jobName = id => DATA.careers?.paths?.find(c => c.id === id)?.name;
@@ -117,6 +118,21 @@ const HOW = [
 function howItWorks() {
   return `<section class="how" aria-labelledby="how-h"><h2 id="how-h" class="eyebrow how-label">How it works</h2>
     <ol class="how-steps">${HOW.map(([k, t, d, h, ic]) => `<li class="how-${k}"><a href="${h}"><span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${t}</b><span class="how-d">${d}</span><span class="how-go" aria-hidden="true">Open →</span></a></li>`).join("")}</ol></section>`;
+}
+// A visible route into BUILD, using the existing Network Builder as the flagship practical environment.
+// This is a signpost to existing experiences, not a new learning product or duplicate catalogue.
+function buildHomeFeature() {
+  return `<section class="home-build" aria-labelledby="home-build-h">
+    <div class="home-build-copy"><p class="eyebrow">BUILD · INTERACTIVE WORKSHOPS</p>
+      <h2 id="home-build-h">Don't just read about it. <em>Build it.</em></h2>
+      <p>Connect devices, configure systems and experiment with the technology behind the lessons. Start with a network and watch it grow as you learn.</p>
+      <div class="home-build-links"><a class="btn brand" href="#build">Explore BUILD →</a><a class="link-btn" href="#build-network-builder">Open Network Builder ↗</a></div>
+    </div>
+    <a class="home-build-feature" href="#build-network-builder" aria-label="Open Network Builder: build your first network">
+      <span class="home-build-art" aria-hidden="true"><img src="img/build-network-feature.webp" alt="" loading="lazy"></span>
+      <span class="home-build-feature-copy"><span class="eyebrow">FLAGSHIP EXPERIENCE · NETWORKING</span><b>Network Builder</b><span>Start with two computers. Build towards switches, routers, VLANs and network security.</span><strong>Build your first network →</strong></span>
+    </a>
+  </section>`;
 }
 // Exam prep as five cards, each with its own drawn emblem (20 Nov; A+ Core 1 and Core 2 added 26 Nov). Not CompTIA's logos: their certification marks are
 // for certified people, and a learning site showing them could look endorsed. A+ violet, Network+ cyan, Security+ green, PenTest+ red.
@@ -145,18 +161,21 @@ function examCards() {
     <div class="xgrid">${DATA.certs.map(card).join("")}</div></section>`;
 }
 // One card for a job path, on the home page and on Learn (26 Nov: Learn had its own plainer card for the same paths).
-function roleCard(r) {
+function roleCard(r, featured = false) {
   const p = DATA.paths.find(x => x.id === r.id);
   if (!p) return "";
-  const steps = pathSteps(p), done = P.paths[r.id], n = steps.filter(s => s.done).length;
+  const { done: n, total } = pathTally(pathSteps(p)), done = P.paths[r.id];
   const cta = done ? "Look again" : n ? "Continue" : r.cta || "Start the path";
-  return `<a class="lcard art-card start-card role-card" href="#path-${esc(r.id)}" data-trail="${esc(r.id)}">${cardArt(r.img)}
+  return `<a class="lcard art-card start-card role-card${featured ? " role-feature" : ""}" href="#path-${esc(r.id)}" data-trail="${esc(r.id)}">${cardArt(r.img)}
       ${done ? '<span class="done">DONE</span>' : ""}<span class="eyebrow">${esc(r.eyebrow)}</span><h3>${esc(r.title || jobName(r.id) || p.title)}</h3><p>${esc(r.text)}</p>
-      <span class="role-meta">${done ? steps.length + " stops, finished" : n ? n + " of " + steps.length + " stops" : steps.length + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
+      <span class="role-meta">${done ? total + " stops, finished" : n ? n + " of " + total + " stops" : total + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
 }
 function roleCards() {
+  const [starter, ...paths] = ROLES;
   return `<section class="start roles" aria-labelledby="roles-h"><h2 id="roles-h" class="how-title">Where are you headed?</h2>
-    <div class="start-grid">${ROLES.map(roleCard).join("")}</div></section>`;
+    <div class="role-starter">${roleCard(starter, true)}</div>
+    <div class="role-paths-heading"><h3>Choose a direction</h3><span class="muted">Six career paths</span></div>
+    <div class="start-grid">${paths.map(r => roleCard(r)).join("")}</div></section>`;
 }
 // The tools are not jobs, and the cards are not job cards: a prompt, not a photograph.
 const TOOLS = [
@@ -173,10 +192,14 @@ function toolCards() {
     const locked = p.after && !P.paths[p.after];
     const drillLeft = p.drill && done && !(P.labs || {})[p.drill];
     const cta = locked ? "See what it is" : drillLeft ? "One more" : done ? "Look again" : nDone ? "Continue" : "Start the path";
-    return `<a class="tool-card${locked ? " locked" : ""}" href="${drillLeft ? "#lab-" + esc(p.drill) : "#path-" + esc(r.id)}" data-trail="${esc(r.id)}">
+    const content = `
       <span class="tool-screen" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(r.host || "web-01")}</span></span><span class="tool-line"><span class="ps">${esc(r.prompt)}</span><span class="cur"></span></span>${locked ? '<span class="tool-lock">Finish Linux first</span>' : ""}</span>
       ${done ? '<span class="done">DONE</span>' : ""}<h3>${esc(r.title)}</h3><p>${esc(r.text)}</p>
-      <span class="role-meta">${locked ? "Locked until Linux is finished" : done ? steps + " stops, finished" : nDone ? nDone + " of " + steps + " stops" : steps + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
+      <span class="role-meta">${locked ? "Locked until Linux is finished" : done ? steps + " stops, finished" : nDone ? nDone + " of " + steps + " stops" : steps + " stops"}</span><span class="start-cta">${esc(cta)} →</span>`;
+    const href = drillLeft ? "#lab-" + esc(p.drill) : "#path-" + esc(r.id);
+    if (r.id === "python") return `<article class="tool-card tool-card-python"><a class="tool-card-main" href="${href}" data-trail="${esc(r.id)}">${content}</a>
+      <a class="tool-workshop-link" href="#python">Open the Python workshop · ${pyDone() ? `${pyDone()} of ${PY_TOPICS.length} lessons done` : "nine guided lessons"} →</a></article>`;
+    return `<a class="tool-card${locked ? " locked" : ""}" href="${href}" data-trail="${esc(r.id)}">${content}</a>`;
   };
   return `<section class="start tools-home" aria-labelledby="tools-h"><h2 id="tools-h" class="how-title">The tools</h2>
     <div class="start-grid">${TOOLS.map(card).join("")}</div></section>`;
@@ -218,6 +241,7 @@ VIEWS.today = () => {
     main.innerHTML = `<div class="view home">
       ${hero}
       ${howItWorks()}
+      ${buildHomeFeature()}
       ${roleCards()}
     ${toolCards()}
     ${examCards()}
@@ -230,6 +254,7 @@ VIEWS.today = () => {
   main.innerHTML = `<div class="view home">
     ${hero}
     ${howItWorks()}
+    ${buildHomeFeature()}
     ${roleCards()}
     ${toolCards()}
     ${examCards()}
@@ -271,15 +296,14 @@ VIEWS.today = () => {
 // BUILD: a dedicated home for interactive construction and configuration experiences.
 VIEWS.build = () => {
   const cards = [
-    {n:"01",title:"Inside a computer",kind:"PC BUILDER · IT FOUNDATIONS",desc:"Explore the parts inside a desktop computer, understand how they connect, follow the start-up sequence and test your assembly knowledge.",meta:"Interactive component cutaway · Assembly challenge",href:"#lesson-computer-anatomy",cta:"Open experience",state:"AVAILABLE",image:"img/cards/computer-anatomy.webp",alt:"An open desktop PC case: motherboard, cooler, memory and graphics card"},
-    {n:"02",title:"Network builder",kind:"NETWORKING",desc:"Build a network from PCs, switches and routers. Configure IP addresses, split broadcast domains with VLANs, create trunks and route between networks.",meta:"Live topology · VLANs · Trunks · Inter-VLAN routing",href:"#build-network-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/network-builder.webp",alt:"Network building equipment"},
-    {n:"03",title:"System builder",kind:"OPERATING SYSTEMS",desc:"Secure a fictional workstation. Disable unused accounts, configure core services, set file permissions and test what each user can access.",meta:"Accounts · Services · File permissions · Access tests",href:"#build-system-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/linux-terminal.webp",alt:"A Linux terminal"},
-    {n:"04",title:"Security builder",kind:"DEFENSIVE CONFIGURATION",desc:"Harden a fictional internet-facing workstation. Configure security controls, tune firewall rules and test which network connections are allowed.",meta:"Firewall rules · Endpoint protection · MFA · Attack surface",href:"#build-security-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/firewall-packet.webp",alt:"Network firewall concept"},
-    {n:"05",title:"Python workshop",kind:"PROGRAMMING",desc:"Write real Python from a blank file and run it in your browser. Nine short lessons, from print() to reading a traceback, with hints when you're stuck.",meta:"Real Python · Your own code · Hints, then the answer",href:"#python",cta:"Open workshop",state:"AVAILABLE",prompt:["web-01","analyst@web-01:~$ python3"]},
+    {n:"01",title:"Inside a computer",kind:"PC BUILDER · IT FOUNDATIONS",desc:"Explore a desktop PC's parts, see how they connect, then test your assembly knowledge.",meta:"PC components · Assembly challenge",href:"#lesson-computer-anatomy",cta:"Open experience",state:"AVAILABLE",image:"img/cards/computer-anatomy.webp",alt:"An open desktop PC case showing its motherboard, cooler, memory and graphics card"},
+    {n:"02",title:"Network builder",kind:"NETWORKING",desc:"Connect PCs, switches and routers. Set IP addresses, split networks with VLANs, create trunks, and route between networks.",meta:"Live topology · VLANs · Trunks · Routing",href:"#build-network-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/network-builder.webp",alt:"A small network switch on a desk with four patch cables plugged in"},
+    {n:"03",title:"System builder",kind:"OPERATING SYSTEMS",desc:"Secure a workstation: disable unused accounts, configure services, set file permissions, and test who can access each file.",meta:"Accounts · Services · Permissions · Access tests",href:"#build-system-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/system-builder.webp",alt:"A small form-factor workstation with its lid removed, showing storage, memory and cooling"},
+    {n:"04",title:"Security builder",kind:"DEFENSIVE CONFIGURATION",desc:"Harden a workstation with firewall rules, endpoint protection and MFA. Test which network connections are allowed.",meta:"Firewall · Endpoint protection · MFA · Attack surface",href:"#build-security-builder",cta:"Open builder",state:"AVAILABLE",image:"img/cards/security-builder.webp",alt:"A physical security key beside a compact network appliance"},
   ];
   main.innerHTML = `<div class="view build-view">
     <header class="view-head"><h1>Build it. Understand it.</h1><p>Assemble, connect and configure things, then see what happens.</p></header>
-    <section class="build-grid" aria-label="Build experiences">${cards.map(c => `<article class="build-card ${c.state === "AVAILABLE" ? "is-ready" : "is-planned"}">
+    <section class="build-grid" aria-label="Build experiences">${cards.map(c => `<article class="build-card build-card-${c.n} ${c.state === "AVAILABLE" ? "is-ready" : "is-planned"}">
       <div class="build-card-media">${c.prompt ? `<span class="tool-screen build-prompt" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(c.prompt[0])}</span></span><span class="tool-line"><span class="ps">${esc(c.prompt[1])} </span><span class="cur"></span></span></span>` : `<img src="${c.image}" alt="${c.alt}" loading="lazy">`}<span class="build-card-number">${c.n}</span>${c.state === "AVAILABLE" ? "" : `<span class="build-state">${c.state}</span>`}</div>
       <div class="build-card-body"><p class="eyebrow">${c.kind}</p><h2>${c.title}</h2><p>${c.desc}</p><div class="build-meta">${c.meta}</div>
       ${c.state === "AVAILABLE" ? `<a class="btn brand" href="${c.href}">${c.cta} →</a>` : `<span class="build-soon">${c.cta}</span>`}</div>

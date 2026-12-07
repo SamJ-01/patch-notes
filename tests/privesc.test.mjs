@@ -101,8 +101,10 @@ test("every objective can be done from the lab's own hints, in order, and each c
 test("mistakes get bash's own error and a plain tip; real commands it lacks say so", async () => {
   const P = await import("../static/js/labs/privesc.js");
   const b = P.createBox();
-  const win = P.run(b, "dir");
-  assert.equal(win.out, "dir: command not found"); assert.match(win.tip, /Windows command.*ls/);
+  const win = P.run(b, "cls");
+  assert.equal(win.out, "cls: command not found"); assert.match(win.tip, /Windows command.*clear/);
+  // dir and type are real on Linux (GNU dir, bash's type), so they never get "command not found" (5 Dec audit).
+  for (const c of ["dir", "type"]) { const r = P.run(b, c); assert.match(r.out, /^\[Simulator: /); assert.doesNotMatch(r.out, /command not found/); }
   assert.match(P.run(b, "Ls").tip, /lower case: ls/);
   const g = P.run(b, "grep root /etc/crontab");
   assert.match(g.out, /^\[Simulator: grep is a real Linux command/); assert.doesNotMatch(g.out, /command not found/);

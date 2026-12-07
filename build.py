@@ -80,7 +80,10 @@ def snapshot(name, data=None):
 
 
 # Fonts are served from this site (static/fonts), so no visitor request goes to a third party.
-FONT_SOURCES = "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self'"
+FONT_SOURCES = "style-src 'self' 'unsafe-inline'; font-src 'self'"
+# The Python workshop's engine (Pyodide) is the one third-party code the page runs. Only its pinned, versioned folder
+# is allowed (a path, not the whole CDN host); the loader itself also carries an integrity hash (08-python.js).
+PYODIDE_SRC = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
 
 
 def feedback_origin():
@@ -103,8 +106,8 @@ def csp_meta(page, scripts=True):
         # relay (the origin of feedbackPost, so changing relay needs no edit here); form-action stays 'none' because
         # the form posts with fetch, not a navigation.
         relay = feedback_origin()
-        policy = (f"default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' {hashes}; {FONT_SOURCES}; img-src 'self' data:; "
-                  f"connect-src 'self' https://cdn.jsdelivr.net{' ' + relay if relay else ''}; object-src 'none'; base-uri 'self'; form-action 'none'")
+        policy = (f"default-src 'self'; script-src 'self' {PYODIDE_SRC} 'wasm-unsafe-eval' {hashes}; {FONT_SOURCES}; img-src 'self' data:; "
+                  f"connect-src 'self' {PYODIDE_SRC}{' ' + relay if relay else ''}; object-src 'none'; base-uri 'self'; form-action 'none'")
     else:
         policy = f"default-src 'none'; {FONT_SOURCES}; img-src 'self' data:; base-uri 'none'; form-action 'none'"
     return f'<meta http-equiv="Content-Security-Policy" content="{policy}">\n'
@@ -139,7 +142,7 @@ def load_certs():
 # script, a shift's alerts and logs, an exam's question text) is written to data/full/ and fetched when it's opened
 # (loadFull / loadQuestions in 01-core). The light copies carry "_lazy": 1 until their body is merged in.
 LIGHT = {
-    "labs": {"id", "title", "kind", "category", "track", "minutes", "lesson", "also", "stage", "card", "skill", "safety"},
+    "labs": {"id", "title", "kind", "category", "track", "minutes", "level", "lesson", "group", "also", "stage", "card", "skill", "safety"},
     "missions": {"id", "title", "card", "category", "lesson", "also", "minutes", "summary", "topic"},
     "agency": {"id", "agency", "title", "client", "date", "startsAt", "lead", "leadPhoto", "briefing", "card", "summary",
                "minutes", "lessons", "xp", "clientImage", "next"},
@@ -265,6 +268,23 @@ def shared_css(template):
     fonts, css = page_css(template)
     name = f"site.{hashlib.sha256(css.encode()).hexdigest()[:10]}.css"
     return name, css, f'{fonts}\n<link rel="stylesheet" href="../{name}">'
+
+
+def link_css(page, name, css):
+    """The app page links the shared stylesheet instead of carrying it inline (5 Dec audit A3: 512 KB of every first
+    visit, now cached between visits and pages). Named by its hash, so a new build is never paired with an old copy."""
+    inline = f"<style>{css}</style>"
+    assert page.count(inline) == 1, "the app page carries the stylesheet once"
+    return page.replace(inline, f'<link rel="stylesheet" href="{name}">')
+
+
+def sw_with_css(sw, name):
+    """The service worker stores the stylesheet when it installs, so the page still has its styles offline after a
+    first visit (the worker isn't yet in control while that visit loads it). The name changes with the stylesheet, so
+    a new build also updates the worker."""
+    core = '"fonts/fonts.css"'
+    assert sw.count(core) == 1, "sw.js lists fonts/fonts.css once in CORE"
+    return sw.replace(core, f'{core}, "{name}"', 1)
 
 
 def lesson_page(lesson, nxt, fonts, css, site):
@@ -537,6 +557,7 @@ def main():
         "newsCves": sorted({c for s in stories for c in s.get("cves", [])} & {r["id"] for r in rows}),  # small and needed for the first screen; the full list loads after
         "trends": trends(rows, cwe),
         "lessons": lessons,
+        "conceptMap": load("concept-map.json"),
         "labs": load("labs.json"),
         "missions": [json.loads(p.read_text()) for p in sorted((CONTENT / "missions").glob("*.json"))],
         "agency": [json.loads(p.read_text()) for p in sorted((CONTENT / "agency").glob("*.json"))],
@@ -554,6 +575,10 @@ def main():
     }
 
     template = assemble_template()
+    # Start from an empty site/ so files from an earlier build (a removed lab's page, a renamed image) never linger
+    # locally (5 Dec audit). CI always builds fresh; this makes a local build match it.
+    if SITE_DIR.exists():
+        shutil.rmtree(SITE_DIR)
     SITE_DIR.mkdir(exist_ok=True)
     (SITE_DIR / "data").mkdir(exist_ok=True)
     (SITE_DIR / "lessons").mkdir(exist_ok=True)
@@ -578,14 +603,16 @@ def main():
     patch_js = re.sub(r"^export ", "", (STATIC / "js" / "patch.js").read_text(), flags=re.M)
     page = (template.replace("<!--__META__-->", meta).replace("/*__DATA__*/null", embed_json(data)).replace("/*__HW__*/", hw_js)
             .replace("/*__MAIL__*/", mail_js).replace("/*__DESK__*/", desk_js).replace("/*__PATCH__*/", patch_js))
+    css_name, css_text, fonts = shared_css(template)
     # PN_NO_CSP=1 is only for local testing tools that inject scripts (e.g. an accessibility checker).
-    csp = "" if os.environ.get("PN_NO_CSP") else csp_meta(page)
-    out.write_text('<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n' + csp + page)
-    # Same page without the document skeleton, for publishing as a claude.ai artifact (which adds its own).
+    linked = link_css(page, css_name, css_text)
+    csp = "" if os.environ.get("PN_NO_CSP") else csp_meta(linked)
+    out.write_text('<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n' + csp + linked)
+    # Same page without the document skeleton, for publishing as a claude.ai artifact (which adds its own). It keeps
+    # the stylesheet inline: an artifact is one file.
     DATA_DIR.mkdir(exist_ok=True)
     (DATA_DIR / "artifact.html").write_text(page)
 
-    css_name, css_text, fonts = shared_css(template)
     for old in SITE_DIR.glob("site.*.css"):
         old.unlink()
     (SITE_DIR / css_name).write_text(css_text)
@@ -603,6 +630,9 @@ def main():
     if STATIC.exists():
         # Contents only: copying file metadata fails on macOS when a target file carries the 'compressed' flag.
         shutil.copytree(STATIC, SITE_DIR, dirs_exist_ok=True, copy_function=shutil.copyfile)
+    sw = SITE_DIR / "sw.js"
+    if sw.exists():
+        sw.write_text(sw_with_css(sw.read_text(), css_name))
     (SITE_DIR / ".well-known").mkdir(exist_ok=True)
     (SITE_DIR / ".well-known" / "security.txt").write_text(security_txt(site))
     (SITE_DIR / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url'].rstrip('/')}/sitemap.xml\n")

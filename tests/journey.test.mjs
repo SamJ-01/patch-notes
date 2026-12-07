@@ -223,6 +223,17 @@ test("tiers: private subnets stop the internet; security groups decide inside; t
   assert.equal(wrong().length, 0);
 });
 
+test("part 1 follows the request in network order and names the foundations it assumes", () => {
+  assert.deepEqual(lab1.chapters.map(c => c.id), ["dns", "arp", "route", "nat", "ports", "tiers"]);
+  assert.match(lab1.intro, /office network you built/);
+  const ui = readFileSync(new URL("../static/js/labs/journey.js", import.meta.url), "utf8");
+  assert.match(ui, /Same networking ideas, a different setting/);
+  assert.match(ui, /introduction, not the whole prerequisite/);
+  assert.match(ui, /href="#path-network-engineer"/);
+  assert.match(ui, /DHCP and DNS help devices find their way/);
+  assert.match(ui, /Part 1 followed the request through DNS, ARP, routing, NAT/);
+});
+
 test("part 1 content is consistent and links to part 2", () => {
   assert.equal(lab1.next, "one-request");
   assert.equal(lab.prev, "finding-the-server");

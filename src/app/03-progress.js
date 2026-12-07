@@ -1,7 +1,7 @@
 /* ---------- progress & XP (stored only in this browser) ---------- */
 const PKEY = "patch-notes-progress";
 const RANKS = [[0, "guest"], [100, "intern"], [300, "analyst"], [700, "hunter"], [1500, "responder"], [3000, "root"]];
-const FRESH = () => ({ xp: 0, done: {}, daily: null, streak: 0, lastDaily: null, best: {}, flags: {}, labs: {}, labSteps: {}, paths: {}, terms: {}, read: {}, badges: {}, stack: null, log: [], days: {}, missions: {}, exam: {}, mocks: {}, mockPrefs: {}, examDates: {}, agency: {}, review: {}, pbq: {} });
+const FRESH = () => ({ xp: 0, done: {}, daily: null, streak: 0, lastDaily: null, best: {}, flags: {}, labs: {}, labSteps: {}, paths: {}, terms: {}, read: {}, badges: {}, stack: null, log: [], days: {}, missions: {}, exam: {}, mocks: {}, mockPrefs: {}, examDates: {}, agency: {}, review: {}, pbq: {}, python: {} });
 // Progress is untrusted input: it lives in the browser (anyone can edit it) and can be restored from a file.
 // Keep only known fields of the right type, and coerce the XP history so nothing in it can become HTML.
 function cleanProgress(src) {
@@ -36,6 +36,8 @@ function cleanProgress(src) {
   const record = o => Object.fromEntries(Object.entries(o).filter(([k, v]) => keyOk(k) && plain(v) !== null).slice(0, 5000).map(([k, v]) => [k, plain(v)]));
   const isMap = v => v && typeof v === "object" && !Array.isArray(v);
   for (const k of ["done", "flags", "labs", "paths", "terms", "read", "badges", "days"]) out[k] = record(out[k]);
+  // Python workshop steps (08-python.js): step id -> the date it was first completed. Ids are short lower-case words.
+  out.python = Object.fromEntries(Object.entries(record(out.python)).filter(([k]) => /^[a-z]{1,30}$/.test(k)).slice(0, 50));
   out.missions = Object.fromEntries(Object.entries(out.missions).filter(([k, v]) => keyOk(k) && isMap(v)).map(([k, v]) => [k, record(v)]));
   out.exam = Object.fromEntries(Object.entries(out.exam).filter(([k, v]) => keyOk(k) && isMap(v)).slice(0, 5000)
     .map(([k, v]) => [k, { r: Math.max(0, Math.round(Number(v.r) || 0)), w: Math.max(0, Math.round(Number(v.w) || 0)), last: v.last === 1 ? 1 : 0 }]));
@@ -134,16 +136,23 @@ const BADGE_XP = 20, PATH_XP = 100, LAB_XP = 30;
 // One place decides what's complete: path bonuses and badges are granted here, never twice.
 function pathSteps(p) {
   return p.steps.map(st => {
-    if (st.type === "lesson") return { ...st, label: LESSON[st.id]?.title || st.id, href: "#lesson-" + st.id, done: !!P.done[st.id], kind: "lesson" };
-    if (st.type === "lab") { const l = DATA.labs.find(x => x.id === st.id); return { ...st, label: l ? l.title : st.id, href: "#lab-" + st.id, done: !!P.labs[st.id], kind: "lab" }; }
+    if (st.type === "lesson") return { ...st, label: LESSON[st.id]?.title || st.id, href: "#lesson-" + st.id, done: !!P.done[st.id], kind: "lesson", level: LESSON[st.id]?.level };
+    if (st.type === "lab") { const l = DATA.labs.find(x => x.id === st.id); return { ...st, label: l ? l.title : st.id, href: "#lab-" + st.id, done: !!P.labs[st.id], kind: "lab", level: l?.level }; }
+    if (st.type === "course") { const l = DATA.labs.find(x => x.id === st.id); let done = false; try { done = localStorage.getItem("pn-nb-course-complete-v2") === "1"; } catch {} return { ...st, label: l ? `Guided course: ${l.title}` : st.id, href: "#lab-" + st.id, done, kind: "course", level: l?.level }; }
     if (st.type === "mission") { const m = MISSION(st.id); return { ...st, label: m ? `${m.title} (${m.modes[st.mode]?.label || st.mode} mode)` : st.id, href: "#mission-" + st.id, done: !!(P.missions && P.missions[st.id] && P.missions[st.id][st.mode]), kind: "mission" }; }
     if (st.type === "agency") { const sh = SHIFT(st.id); return { ...st, label: sh ? `PATCH//AGENCY: ${sh.title}` : st.id, href: "#agency-" + st.id, done: !!(P.agency || {})[st.id], kind: "agency" }; }
     if (st.type === "game") return { ...st, label: `Score ${st.min}+ in Phish or Legit`, href: "#play", done: (P.best.phish || 0) >= st.min, kind: "game" };
     if (st.type === "flags") return { ...st, label: `Capture ${st.min} hidden flag${st.min > 1 ? "s" : ""}`, href: "#play", done: count(P.flags) >= st.min, kind: "ctf", flags: true };
-    if (st.type === "path") { const q = DATA.paths.find(x => x.id === st.id); return { ...st, label: q ? q.title : st.id, href: "#path-" + st.id, done: !!P.paths[st.id], kind: "path" }; }
+    // A tool path inside a path says how many stops it holds, so a "26 stops" path isn't quietly 70 (5 Dec audit, A7).
+    if (st.type === "path") { const q = DATA.paths.find(x => x.id === st.id); return { ...st, label: q ? `${q.title} (${q.steps.length} stops)` : st.id, href: "#path-" + st.id, done: !!P.paths[st.id], kind: "path" }; }
     return { ...st, label: st.type, href: "#learn", done: false, kind: st.type };
   });
 }
+// Optional stops (`optional: true` on a step: a side trip such as a whole tool path, or the flag hunt) are shown but
+// don't count: a path's "n of N", its next stop and its completion use the core stops only (5 Dec audit, A7 and E6).
+const coreSteps = steps => steps.filter(st => !st.optional);
+const pathTally = steps => { const core = coreSteps(steps); return { done: core.filter(st => st.done).length, total: core.length }; };
+const nextCore = steps => steps.findIndex(st => !st.done && !st.optional);
 // A SOC shift stays shut until the Linux tool path is finished. Anyone who already worked a shift is let through:
 // the gate is for a first shift, not a lock on progress saved before this path existed.
 // Tool paths run in order. A stop opens when every stop before it is done. A finished stop stays open
@@ -169,7 +178,7 @@ function firstShiftOf(id) {
 }
 function checkProgress() {
   DATA.paths.forEach(p => {
-    if (!P.paths[p.id] && pathSteps(p).every(st => st.done)) {
+    if (!P.paths[p.id] && coreSteps(pathSteps(p)).every(st => st.done)) {
       P.paths[p.id] = todayStr(); gain(PATH_XP, `Path complete: ${p.title}`); toast(`Path complete: ${p.title} · +${PATH_XP} XP`);
       setTimeout(() => celebrate("Path complete!", `${p.title} · +${PATH_XP} XP`), 2400);
     }

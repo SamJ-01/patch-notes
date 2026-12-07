@@ -1,9 +1,3 @@
-VIEWS.systemBuilder = () => {
-  main.innerHTML = '<div class="view"><a class="link-btn" href="#build">← Build</a><div class="empty">Loading System Builder…</div></div>';
-  import("./js/build/system.js").then(mod => {
-    if (parseRoute().path !== "build/system-builder") return;
-    mod.mount(main);
-  }).catch(() => {
-    if (parseRoute().path === "build/system-builder") main.innerHTML = '<div class="view"><a class="link-btn" href="#build">← Build</a><div class="empty">System Builder could not load. Refresh the page and try again.</div></div>';
-  });
-};
+// The System Builder's Build address (#build-system-builder). It is a lab since 5 Dec (audit H6: progress, topic, exam
+// objectives, a path), so this opens the lab, which mounts static/js/build/system.js through static/js/labs/sysbuild.js.
+VIEWS.systemBuilder = () => labView("system-builder");

@@ -279,7 +279,7 @@ test("the shorthand people really type: save, startup, brief, history, descripti
   assert.match(on(net, "S1", "sh run int f0/5").out, /^Building configuration\.\.\.\n\nCurrent configuration : \d+ bytes\n!\ninterface FastEthernet0\/5\n description Reception printer\n( switchport .*\n)* shutdown\nend$/);
   assert.match(on(net, "S1", "sh ip int br").out, /FastEthernet0\/5\s+unassigned\s+YES unset\s+administratively down\s+down/);
   assert.match(on(net, "S1", "sh hist").out, /^  .*\n  sh hist$/s);
-  for (const real of ["sh mac address-table", "sh ver", "sh cdp nei", "sh spanning-tree", "sh vtp status", "sh int status"])
+  for (const real of ["sh mac address-table", "sh ver", "sh cdp nei", "sh vtp status"])
     assert.match(on(net, "S1", real).out, /^\[Simulator: ".+" is a real IOS command, but this lab doesn't model it/, real);
   assert.match(on(net, "S1", "conf t").out, /Enter configuration/);
   assert.match(on(net, "S1", "do sh mac add").out, /real IOS command/, "do reaches the same note");

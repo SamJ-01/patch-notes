@@ -124,6 +124,15 @@ SCENE["write-the-finding"] = { d: [["laptop", 40, 52, 0.5]], g: [["doc", 126, 46
 // The attack path: a PC, a server and the cloud, with the intrusion's route between them.
 SCENE["attack-path"] = { d: [["pc", 34, 56, 0.42], ["server", 100, 56, 0.45], ["cloud", 166, 36, 0.5]], l: [[48, 56, 86, 56], [114, 52, 150, 40]], t: [["T1021 → T1567", 100, 84, "bad"]] };
 SCENE["bits-on-the-wire"] = { d: [["laptop", 34, 52, 0.5], ["laptop", 166, 52, 0.5]], l: [[52, 58, 148, 58]], t: [["0100 1000", 100, 44], ["H", 100, 76, "good"]] };
+// The A+ Core 2 desk labs and the account lab: drawn until they get photos (no image credits, 6 Dec), so none falls back to the network picture.
+Object.assign(SCENE, {
+  "guard-your-account": { d: [["laptop", 44, 52, 0.52], ["phone", 160, 50, 0.5]], g: [["key", 102, 30, 1.2, "good"], ["alert", 184, 22, 0.9, "bad"]], l: [[62, 52, 146, 50]], t: [["one per site", 96, 80], ["2am?", 178, 80, "bad"]] },
+  "install-or-upgrade": { d: [["pc", 50, 52, 0.55]], g: [["cycle", 118, 44, 1.4, "good"], ["chip", 168, 44, 1.2]], l: [[68, 50, 102, 44], [134, 44, 156, 44]], t: [["upgrade · reinstall", 112, 86]] },
+  "windows-settings-desk": { d: [["pc", 48, 52, 0.55]], g: [["doc", 116, 44, 1.4], ["search", 166, 44, 1.3]], l: [[66, 50, 104, 44], [128, 44, 152, 44]], t: [[".pdf.exe", 116, 84, "bad"]] },
+  "mac-desk": { d: [["laptop", 52, 52, 0.58]], g: [["clock", 124, 44, 1.3, "good"], ["lock", 172, 44, 1.2, "good"]], l: [[72, 52, 110, 44]], t: [["Time Machine · FileVault", 112, 86]] },
+  "safe-hands": { d: [["pc", 56, 52, 0.58]], g: [["alert", 120, 40, 1.4, "bad"], ["shield", 170, 42, 1.4, "good"]], l: [[74, 50, 106, 42]], t: [["unplug · ground", 116, 84]] },
+  "ticket-manner": { g: [["users", 52, 44, 1.6], ["doc", 104, 44, 1.4], ["clock", 154, 44, 1.3, "bad"]], l: [[72, 44, 90, 44], [118, 44, 140, 44]], t: [["late · angry · payroll", 104, 84]] },
+});
 SCENE["ssh-brute"] = SCENE["log-detective"];
 SCENE["phish-triage"] = { d: [["attacker", 34, 46, 0.58], ["laptop", 166, 48, 0.55]], g: [["mail", 100, 46, 1.1]], t: [["1 ≠ l", 100, 20, "bad"]], l: [[50, 46, 86, 46], [114, 46, 148, 48]], p: ["M34 46L166 48"], tone: "bad" };
 SCENE["one-request"] = { d: [["phone", 30, 48, 0.62], ["firewall", 100, 48, 0.5], ["server", 168, 46, 0.6]], l: [[42, 48, 84, 48], [116, 48, 154, 46]], t: [["GET 200", 64, 22], ["TLS", 136, 22]], p: ["M30 48L168 46", "M168 46L30 48"] };
@@ -173,7 +182,7 @@ const HEAD_SCENE = {
 SCENE.play = HEAD_SCENE.play;  // the games card on the practise page
 // Card pictures: an illustration where one exists (img/cards/<id>.webp, 2:1, one style, made in batches of six),
 // otherwise the drawn scene. Photos fade in once loaded, in space that's already reserved.
-const CARD_PHOTOS = new Set(["computer-anatomy", "printer-faults", "mobile-faults", "vm-or-cloud", "kit-the-office", "power-on", "no-picture", "sqli-shop", "physical-test", "recon-script", "automation-script", "cleanup-log", "risk-gone-wrong", "which-law-applies", "which-model-fits", "threat-model", "risk", "law", "attack-models", "cyber-essentials-check", "risk-register", "allowed-or-not", "asset-register", "soar-playbook", "firewall-packet", "vishing-call", "dhcp", "dns", "phish-triage", "ssh-brute", "hashing", "permissions",
+const CARD_PHOTOS = new Set(["computer-anatomy", "system-builder", "security-builder", "printer-faults", "mobile-faults", "vm-or-cloud", "kit-the-office", "power-on", "no-picture", "sqli-shop", "physical-test", "recon-script", "automation-script", "cleanup-log", "risk-gone-wrong", "which-law-applies", "which-model-fits", "threat-model", "risk", "law", "attack-models", "cyber-essentials-check", "risk-register", "allowed-or-not", "asset-register", "soar-playbook", "firewall-packet", "vishing-call", "dhcp", "dns", "phish-triage", "ssh-brute", "hashing", "permissions",
   "osi-model", "topologies", "ports-protocols", "subnetting", "tcp-handshake", "cable-wiring",
   "finding-the-server", "one-request", "vlans", "network-builder", "telnet-ssh", "linux-terminal",
   "net-detective", "log-detective", "header-inspector", "cvss-builder", "recon-basics", "play",
@@ -181,6 +190,9 @@ const CARD_PHOTOS = new Set(["computer-anatomy", "printer-faults", "mobile-fault
   "sqli-log", "xss-review", "idor-log", "ransomware-timeline", "malware-tree", "ddos-or-busy", "open-bucket", "cert-check",
   "signin-spray", "typosquat-pr", "cia-incidents", "name-the-control", "map-the-attack", "zero-day-advisory", "breach-clock",
   "advisory-hunt", "prompt-injection", "factory-scan",
+  "bits-on-the-wire", "man-in-the-middle", "three-ways-to-root", "write-the-finding", "talk-to-the-api",
+  "peel-the-payload", "syn-flood", "guard-your-account", "attack-path", "install-or-upgrade",
+  "windows-settings-desk", "mac-desk", "safe-hands", "ticket-manner",
   // Lessons (the Learn page)
   "cia-triad", "frameworks", "phishing", "ransomware", "malware", "zero-day",
   "vuln-management", "supply-chain", "data-breach", "nation-state", "ddos", "ai-security",
@@ -214,7 +226,11 @@ document.addEventListener("mouseover", e => {
 });
 // Practise page: security tracks first, so networking (the biggest track) doesn't bury the rest.
 // Grouped by topic (16 Nov): "Security operations" had grown to 35 items while "Threats" held one.
-const CATEGORY_ORDER = ["SOC & incident response", "Identity & email", "Web & cloud", "Vulnerabilities", "Governance", "Your own evidence", "Cryptography", "Linux", "Python", "Network security", "Networking", "Ethical hacking", "Games"];
+const CATEGORY_ORDER = ["SOC & incident response", "Identity & email", "Web & cloud security", "Security foundations", "Governance & risk", "Your own evidence", "Linux", "Windows", "Python", "Networking & infrastructure", "Penetration testing", "IT support", "Games"];
+// The source taxonomy grew organically. Present one stable learner-facing name for related domains without changing
+// the underlying lab metadata (which is also used by pathways, exams and analytics).
+const PRACTISE_CATEGORY = { "Networking": "Networking & infrastructure", "Network security": "Networking & infrastructure", "Identity": "Identity & email", "Web & cloud": "Web & cloud security", "Vulnerabilities": "Web & cloud security", "Governance": "Governance & risk", "Cryptography": "Security foundations", "Ethical hacking": "Penetration testing" };
+const practiseCategory = cat => PRACTISE_CATEGORY[cat] || cat || "SOC & incident response";
 // "Start here": one pick per track. When a pick is done, the next unfinished item in its track takes its place.
 // "Pick up where you left off": the last lab, mission or shift opened (a per-browser convenience, not progress).
 // Read back as untrusted: only a known activity that isn't finished yet is offered.
@@ -248,6 +264,9 @@ function practiseFeature(lastKey, items, picks, cats) {
 }
 // Easiest first (20 Nov): a newcomer starts on a short guided lab and meets the full SOC shift last, when ready.
 const PRACTISE_PICKS = ["lab:vishing-call", "lab:permissions", "lab:network-builder", "agency:shift-01"];
+// Journeys (review H2, 5 Dec): the career paths in the home page's order (IT Support was missing), then the two optional
+// simulation paths, which had been listed first.
+const PRACTISE_JOURNEYS = ["it-support", "network-engineer", "soc", "attack-defence", "ot-security"];
 const PS = { track: "All", open: {}, unfold: {}, time: "any", todo: false };  // the chosen filters and which tracks are expanded, for this visit
 // Does a practise item pass the length and "not done yet" filters? Tools and games have no length: they count as quick.
 const PRACTISE_TIMES = [["any", "Any length"], ["quick", "10 min or less"], ["mid", "10 to 20 min"], ["long", "Over 20 min"]];
@@ -263,9 +282,9 @@ function practiseItems() {
     { key: "tool:headers-check", cat: "Your own evidence", done: false, html: headerToolCard(), label: "Email header checker", href: "#headers-check", sub: "Tool" },
     { key: "tool:log-search", cat: "Your own evidence", done: false, html: logToolCard(), label: "Log search", href: "#log-search", sub: "Tool" },
     { key: "tool:cvss-decode", cat: "Your own evidence", done: false, html: cvssToolCard(), label: "CVSS decoder", href: "#cvss-decode", sub: "Tool" },
-    ...DATA.missions.map(m => ({ key: `mission:${m.id}`, cat: m.category || "Networking", done: Object.keys((P.missions || {})[m.id] || {}).length === Object.keys(m.modes).length, html: missionCard(m), label: m.title, href: `#mission-${esc(m.id)}`, sub: `Mission · ${m.minutes} min`, min: m.minutes })),
-    ...DATA.labs.map(l => ({ key: `lab:${l.id}`, cat: l.category || "SOC & incident response", done: !!P.labs[l.id], html: labCard(l), label: l.title, href: `#lab-${esc(l.id)}`, sub: `Lab · ${l.minutes} min`, min: l.minutes })),
-    { key: "tool:subnet-calc", cat: "Networking", done: false, html: toolCard(), label: "Subnet calculator", href: "#subnet-calc", sub: "Tool" },
+    ...DATA.missions.map(m => ({ key: `mission:${m.id}`, cat: practiseCategory(m.category || "Networking"), done: Object.keys((P.missions || {})[m.id] || {}).length === Object.keys(m.modes).length, html: missionCard(m), label: m.title, href: `#mission-${esc(m.id)}`, sub: `Mission · ${m.minutes} min`, min: m.minutes })),
+    ...DATA.labs.map(l => ({ key: `lab:${l.id}`, cat: practiseCategory(l.category), done: !!P.labs[l.id], html: labCard(l), label: l.title, href: `#lab-${esc(l.id)}`, sub: `Lab · ${l.minutes} min${l.level ? " · " + l.level : ""}`, min: l.minutes })),
+    { key: "tool:subnet-calc", cat: "Networking & infrastructure", done: false, html: toolCard(), label: "Subnet calculator", href: "#subnet-calc", sub: "Tool" },
     { key: "games", cat: "Games", done: false, html: gamesCard(), label: "Phish or Legit, quizzes and a flag hunt", href: "#play", sub: "Game" },
   ];
 }
@@ -280,9 +299,12 @@ VIEWS.missions = () => {
     .map(p => (p.done ? items.find(i => i.cat === p.cat && !i.done && !PRACTISE_PICKS.includes(i.key)) || p : p))
     .filter(p => !feat || p.key !== feat.key);  // the featured one isn't shown twice
   main.innerHTML = `<div class="view">
-    <div class="view-head"><h1>Practise by doing</h1><p>Missions, labs, Agency shifts and games.</p></div>
+    <div class="view-head"><h1>Practise by doing</h1><p>Missions, labs, Agency shifts and games. Follow a route when you want a connected sequence; browse individual activities when you know what you need.</p></div>
+    <section class="stack pr-journeys" aria-labelledby="pr-journeys-h"><div class="panel-title"><h2 class="eyebrow" id="pr-journeys-h">Follow a learning journey</h2><span class="muted">Connected lessons and practical work</span></div><div class="start-grid">
+      ${PRACTISE_JOURNEYS.map(id => { const p = DATA.paths.find(x => x.id === id); if (!p) return ""; const { done, total } = pathTally(pathSteps(p)); return `<a class="lcard path-card" href="#path-${esc(p.id)}"><span class="eyebrow">${p.optional ? "Optional · simulations" : "Career pathway"}</span><h3>${esc(p.title)}</h3><p>${esc(p.card || p.blurb)}</p><div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></span><span>${done}/${total}</span></div></a>`; }).join("")}
+    </div></section>
     ${featItem && !compact ? `<section class="pr-feature" aria-labelledby="pr-feature-h"><h2 class="eyebrow" id="pr-feature-h">${esc(feat.why)}</h2>${featItem.html.replace(/<\/a>\s*$/, `<span class="start-cta pr-feature-go">${esc(feat.cta)} →</span></a>`)}</section>` : lastActivityHtml()}
-    ${compact ? "" : `<section class="stack pr-start"${PS.track === "All" ? "" : " hidden"}><h2 class="cat-h">Start here: one from each track</h2><div class="lessons">${picks.map(p => p.html).join("")}</div></section>`}
+    ${compact ? "" : `<details class="stack pr-start"${PS.track === "All" ? "" : " hidden"}><summary>Or start in another track <span class="n">${picks.length}</span></summary><div class="lessons">${picks.map(p => p.html).join("")}</div></details>`}
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
       <div class="row pr-tracks" role="group" aria-label="Show a track">${["All", ...cats].map(c => `<button type="button" class="chip" data-t="${esc(c)}" aria-pressed="${PS.track === c}">${esc(c)} <span class="n">${c === "All" ? items.length : items.filter(i => i.cat === c).length}</span></button>`).join("")}</div>
     </div>
@@ -396,7 +418,7 @@ function calcView(h) {
 }
 function labCard(l) {
   return `<a class="lcard art-card" href="#lab-${esc(l.id)}">${cardArt(l.id)}${P.labs[l.id] ? '<span class="done">DONE</span>' : ""}
-    <span class="eyebrow">Lab</span><h3>${esc(l.title)}</h3><p>${esc(l.card || l.skill)}</p><span class="lmeta"><span>${l.minutes} min</span><span>+${LAB_XP} XP</span></span></a>`;
+    <span class="eyebrow">Lab</span><h3>${esc(l.title)}</h3><p>${esc(l.card || l.skill)}</p><span class="lmeta"><span>${l.minutes} min</span>${l.level ? `<span>${esc(l.level)}</span>` : ""}<span>+${LAB_XP} XP</span></span></a>`;
 }
 function missionCard(m) {
   const done = Object.keys((P.missions || {})[m.id] || {});
@@ -454,7 +476,7 @@ VIEWS.agency = () => {
       <ol class="dk-msgs">${DESK.message({ from: next.lead.split(",")[0], role: (next.lead.split(",")[1] || "Shift lead").trim(), at: next.startsAt, photo: next.leadPhoto, html: `<p>${gloss((next.briefing.match(/[^.!?]+[.!?]+/g) || [next.briefing]).slice(0, 2).join(" ").trim(), 2)}</p>` })}</ol></section>
     <section class="panel"><h2>The rota</h2>
       <ol class="ag-rota">${shifts.map(sh => `<li><span class="mono ag-rota-when">${esc(day(sh.date))} · ${esc(sh.startsAt)}</span><b>${esc(sh.client)}</b><span class="muted">${esc(sh.title.split(":")[0])}, ${sh.minutes} min</span>
-        <span class="ag-rota-st">${rec(sh.id) ? `✓ ${rec(sh.id).best} of ${rec(sh.id).total} checks${rec(sh.id).own ? "" : " (guided)"}` : shiftUnlocked(sh.id) ? "Open" : "After shift 1 or Linux"}</span><a class="btn ghost" href="#agency-${esc(shiftUnlocked(sh.id) ? sh.id : firstShiftOf(sh.id))}">${rec(sh.id) ? "Work it again" : shiftUnlocked(sh.id) ? "Clock in" : "Work shift 1 first"}</a></li>`).join("")}
+        <span class="ag-rota-st">${rec(sh.id) ? `✓ ${rec(sh.id).best} of ${rec(sh.id).total} checks${rec(sh.id).own ? "" : " (guided)"}` : shiftUnlocked(sh.id) ? (!worked && sh.id === shifts[0].id ? "Start here" : "Open") : "After shift 1 or Linux"}</span><a class="btn ghost" href="#agency-${esc(shiftUnlocked(sh.id) ? sh.id : firstShiftOf(sh.id))}">${rec(sh.id) ? "Work it again" : shiftUnlocked(sh.id) ? "Clock in" : "Work shift 1 first"}</a></li>`).join("")}
         <li class="ag-rota-soon"><span class="mono ag-rota-when">COMING</span><b>More shifts are being written</b><span class="muted">Each one a new client and new alerts</span></li></ol></section>
     <section class="panel"><h2>How a shift works</h2>
       <ol class="ag-steps">
@@ -533,12 +555,15 @@ function missionView(id) {
 }
 // A lab's safety notes (content/safety.json): "safety": key or [keys]; terminal labs get "Show me how" steps for their kind.
 const labSafety = l => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind })).join("");
-const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli"];  // labs with their own module in static/js/labs/<kind>.js
-function moduleLab(l) {
+const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild"];  // labs with their own module in static/js/labs/<kind>.js
+const simplificationNote = l => l.simplification ? `<details class="tbl simplification"><summary>How this differs from real life</summary><p>${esc(l.simplification)}</p></details>` : "";
+function moduleLab(l, soft = "") {
   // Only a tool path (Linux, Windows, Python) owns its labs; a lab that is also a stop on an exam route stays a tool stop.
+  const guidedPath = DATA.paths.find(p => p.guided && (p.steps || []).some(step => step.id === l.id));
   const toolPath = DATA.paths.find(p => p.tool && (p.steps || []).some(step => step.id === l.id));
-  const backHref = toolPath ? `#path-${esc(toolPath.id)}` : parseRoute().tab === "build" ? "#build" : "#missions";
-  const backLabel = toolPath ? toolPath.title : parseRoute().tab === "build" ? "Build" : "Practise";
+  const ownerPath = guidedPath || toolPath;
+  const backHref = parseRoute().tab === "build" ? "#build" : ownerPath ? `#path-${esc(ownerPath.id)}` : "#missions";
+  const backLabel = parseRoute().tab === "build" ? "Build" : ownerPath ? ownerPath.title : "Practise";
   main.innerHTML = `<div class="view" id="lab-root"><div class="empty">Loading lab…</div></div>`;
   import(`./js/labs/${l.kind === "cmd" ? "terminal" : l.kind}.js`).then(mod => {
     if (parseRoute().path !== "missions/" + l.id) return;
@@ -551,6 +576,12 @@ function moduleLab(l) {
       backLabel,
     });
     topicTop($("lab-root"), pageTopic(l), labStage(l));
+    if (soft) { const head = $("lab-root").querySelector(".view-head"); head ? head.insertAdjacentHTML("afterend", soft) : $("lab-root").insertAdjacentHTML("afterbegin", soft); }
+    // Standard point 5 (5 Dec audit A9): what's simplified is said. Most modules show it themselves; this adds it for those
+    // that don't (the OSI, ports, subnetting, firewall and vishing labs among them).
+    if (!$("lab-root").querySelector(".simplification")) ($("lab-root").querySelector(".nb-lab, .view") || $("lab-root")).insertAdjacentHTML("beforeend", simplificationNote(l));
+    const connections = connectionPanel(l.id, "lab");
+    if (connections) ($("lab-root").querySelector(".nb-lab, .view") || $("lab-root")).insertAdjacentHTML("beforeend", connections);  // labs with their own wrapper (the SQL shop) take it at the end
     // The note sits just above the terminal (where the "is this my real computer?" worry starts), else under the title.
     const notes = labSafety(l), at = $("lab-root").querySelector(".term-grid");
     if (notes) at ? at.insertAdjacentHTML("beforebegin", notes) : $("lab-root").querySelector(".view-head")?.insertAdjacentHTML("afterend", notes);
@@ -663,8 +694,9 @@ const STUCK_LABEL = { hint: "Stuck? Get a hint", where: "Show me where to look",
 const mixLabSteps = l => ({ ...l, steps: l.steps.map((st, i) => st.type === "choice" ? mixOptions(st, seededRand(labSeed(l.id, i))) : st) });
 function labView(id) {
   if (!LAB[id]) return notFound(VIEWS.missions);
-  const gate = toolLabOpen(id);
-  if (!gate.open) return toolLabShut(LAB[id], gate);
+  const gate = toolLabOpen(id), mode = toolGateMode(gate, trailId());
+  if (mode === "shut") return toolLabShut(LAB[id], gate);
+  const soft = mode === "soft" ? softGateHtml(gate) : "";
   const extra = drillOpen(id);
   if (!extra.open) return toolLabShut(LAB[id], extra);
   if (LAB[id]._lazy) {  // its evidence or simulator loads on first open
@@ -675,13 +707,13 @@ function labView(id) {
   }
   const l = LAB[id].steps ? mixLabSteps(LAB[id]) : LAB[id];
   if (l.kind === "cvss") return cvssLab(l);
-  if (MODULE_LABS.includes(l.kind)) return moduleLab(l);
+  if (MODULE_LABS.includes(l.kind)) return moduleLab(l, soft);
   const solved = new Set(P.labSteps[id] || []);
   main.innerHTML = `<div class="view"><article class="article lesson">
     <a class="link-btn" href="#missions">← Practise</a>
-    <header class="lesson-open"><p class="eyebrow">Lab · ${esc(l.track)} · ${l.minutes} min</p><h1>${esc(l.title)}</h1></header>
+    <header class="lesson-open"><p class="eyebrow">Lab · ${esc(l.track)} · ${l.minutes} min${l.level ? " · " + esc(l.level) : ""}</p><h1>${esc(l.title)}</h1></header>
     ${loopStrip(pageTopic(l), labStage(l))}
-    ${labBrief(l)}
+    ${soft}${labBrief(l)}
     ${labSafety(l)}
     ${l.artifact.kind === "headers" ? `<section class="lesson-mail">${MAIL.card({ headers: l.artifact.text, body: l.artifact.body, links: l.artifact.links }, { id: "lab-mail", views: ["message", "original"], org: "halcyonlabs.example", client: true })}</section>` : `<section class="panel screen"><div class="panel-title"><h2>${esc(l.artifact.name)}</h2><span class="muted mono" id="lab-n" style="font-size:0.78rem"></span></div>
       ${l.artifact.tree ? `<div class="row ev-views" role="group" aria-label="How to show the evidence"><button type="button" class="chip" data-ev-view="tree" aria-pressed="true">Tree</button><button type="button" class="chip" data-ev-view="raw" aria-pressed="false">Raw export</button></div><div id="lab-tree"><div class="empty">Drawing the tree…</div></div>` : ""}
@@ -704,13 +736,15 @@ function labView(id) {
         ${l.primer.results ? `<ul class="results">${l.primer.results.map(([w, m, tone]) => `<li class="${esc(tone)}"><b class="mono">${esc(w)}</b>${esc(m)}</li>`).join("")}</ul>` : ""}` : ""}
     </details>` : ""}
     <div class="row"><button class="btn ghost" data-reset-lab="${esc(id)}">↺ Reset answers</button><span class="muted">${P.labs[id] ? `Completed ${esc(P.labs[id])}.` : ""} Related: <a href="#lesson-${esc(l.lesson)}">${esc(LESSON[l.lesson]?.title || l.lesson)}</a></span></div>
+    ${connectionPanel(id, "lab")}
   </article></div>`;
   if (l.visual) mountVisual(l.visual, () => parseRoute().path === "missions/" + id);
   const lines = l.artifact.text.split("\n");
+  let anatomyLine = "", anatomyValue = "";
   const drawLog = () => {
     const f = ($("lab-f")?.value || "").trim().toLowerCase();
     const shown = f ? lines.filter(x => x.toLowerCase().includes(f)) : lines;
-    $("lab-pre").innerHTML = shown.map(x => markText(x, [f])).join("\n") || "(no matching lines)";
+    $("lab-pre").innerHTML = shown.map(x => markText(x, [f, x === anatomyLine ? anatomyValue : ""].filter(Boolean))).join("\n") || "(no matching lines)";
     $("lab-n").textContent = `${shown.length} of ${lines.length} lines`;
   };
   const docBl = isDocView(l) ? docBlocks(l.artifact.text) : null;
@@ -720,8 +754,19 @@ function labView(id) {
   // the rest. Only for logs in a known format; the parts join back to the exact line.
   if ($("lab-anat")) import("./js/labs/anatomy.js").then(m => {
     const r = m.readLine(l.artifact.text), box = $("lab-anat"); if (!r || !box) return;
-    box.innerHTML = `<details class="ln-anat" open><summary><b>Read a line</b> <span class="muted">${esc(r.name)}: every line follows this pattern</span></summary>
-      <div class="ln-parts">${r.parts.filter(p => p[1]).map(([t, lab]) => `<span class="ln-p"><code title="${esc(t)}">${esc(t)}</code><small>${esc(lab)}</small></span>`).join("")}</div></details>`;
+    anatomyLine = r.line;
+    box.innerHTML = `<details class="ln-anat" open><summary><b>Read a line</b> <span class="muted">${esc(r.name)}: select a part to find it in the CLI</span></summary>
+      <div class="ln-parts">${r.parts.map(([t, lab], i) => lab ? `<button type="button" class="ln-p" data-anat-part="${i}" aria-pressed="false" aria-label="Highlight ${esc(lab)}: ${esc(t)}"><code title="${esc(t)}">${esc(t)}</code><small>${esc(lab)}</small></button>` : "").join("")}</div></details>`;
+    box.addEventListener("click", e => {
+      const b = e.target.closest("[data-anat-part]");
+      if (!b) return;
+      const part = r.parts[Number(b.dataset.anatPart)];
+      anatomyValue = anatomyValue === part[0] ? "" : part[0];
+      box.querySelectorAll("[data-anat-part]").forEach(x => x.setAttribute("aria-pressed", String(x === b && !!anatomyValue)));
+      if ($("lab-f") && anatomyValue) $("lab-f").value = "";
+      if ($("lab-pre")) drawLog();
+      if (anatomyValue && $("lab-pre")) $("lab-pre").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
   }).catch(() => {});
   // A process-tree export (artifact.tree) opens drawn as a tree; "Raw export" shows the same text with the grep box.
   const evView = v => { if (!$("lab-tree")) return; $("lab-tree").hidden = v !== "tree"; $("lab-raw").hidden = v === "tree"; document.querySelectorAll("[data-ev-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.evView === v))); };
@@ -933,6 +978,8 @@ function cvssLab(l) {
           <div class="cvss-grid">${keys.map(fs).join("")}</div></section>`).join("")}</div>`; })()}
       <section class="panel score-panel"><div><div class="eyebrow">Your score</div><div class="score-big">${score.toFixed(1)}</div><div class="mono muted">${esc(cvssSeverity(score))} · CVSS:3.1/${esc(vec)}</div></div>
         <div class="stack" style="gap:8px"><button class="btn brand" id="cvss-check">${done.has(cur) ? "Solved ✓" : "Check my vector"}</button><div id="cvss-fb"></div></div></section>
+      ${simplificationNote(l)}
+      ${connectionPanel(l.id, "lab")}
     </article></div>`;
   };
   draw();

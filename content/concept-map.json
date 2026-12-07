@@ -1,0 +1,1617 @@
+{
+  "version": 1,
+  "scope": "site-wide-learning-map",
+  "relationshipTypes": [
+    "requires",
+    "builds_on",
+    "explains",
+    "causes",
+    "prevents",
+    "contrasts_with",
+    "applied_in",
+    "assessed_by"
+  ],
+  "concepts": [
+    {
+      "id": "physical-link",
+      "name": "Physical links and Ethernet frames",
+      "problem": "Before devices can exchange data, the physical link and local Ethernet connection have to work.",
+      "lessonIds": [],
+      "labIds": [
+        "cable-wiring",
+        "bits-on-the-wire",
+        "topologies",
+        "network-builder"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "switching-and-mac-learning",
+          "why": "A working link lets a switch receive frames and learn which device is on each port."
+        },
+        {
+          "type": "explains",
+          "target": "osi-troubleshooting",
+          "why": "A dead cable or failed interface is evidence at the physical end of the troubleshooting ladder."
+        }
+      ],
+      "misconceptions": [
+        "A link light proves the whole network path is working.",
+        "A cable carries IP addresses directly rather than Ethernet signals and frames."
+      ],
+      "scenario": "Start with two devices that cannot communicate; establish whether the link and local connection are sound.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "dhcp",
+          "why": "Rule out the link first: the PC has a working link, so the fault is not the cable."
+        }
+      ]
+    },
+    {
+      "id": "switching-and-mac-learning",
+      "name": "Switching and MAC learning",
+      "problem": "A switch needs to learn where devices are so it can forward local Ethernet frames to the right port.",
+      "lessonIds": [],
+      "labIds": [
+        "network-builder",
+        "topologies",
+        "vlans"
+      ],
+      "relationships": [
+        {
+          "type": "requires",
+          "target": "physical-link",
+          "why": "The switch can only learn from frames arriving over working links."
+        },
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "Local switching is one part of getting traffic to an IP destination."
+        },
+        {
+          "type": "explains",
+          "target": "arp-and-local-neighbours",
+          "why": "ARP resolution and Ethernet forwarding work together on the local network."
+        }
+      ],
+      "misconceptions": [
+        "A switch forwards every frame to every port.",
+        "A MAC address and an IP address identify the same thing."
+      ],
+      "scenario": "Add a switch to the growing office network and observe how it learns device locations.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "dhcp",
+          "why": "Watch a PC with no address find a server by broadcasting, the frames a switch sends out of every port."
+        }
+      ]
+    },
+    {
+      "id": "addressing-and-subnets",
+      "name": "IP addressing and subnets",
+      "problem": "Devices need addresses and a shared view of which destinations are local and which need a router.",
+      "lessonIds": [
+        "network-modern"
+      ],
+      "labIds": [
+        "subnetting",
+        "ipv6-read",
+        "network-builder",
+        "net-detective"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "physical-link",
+          "why": "IP packets still need a working link to leave the device."
+        },
+        {
+          "type": "explains",
+          "target": "arp-and-local-neighbours",
+          "why": "A device resolves the local next-hop address before it can send an Ethernet frame."
+        },
+        {
+          "type": "builds_on",
+          "target": "routing-and-next-hops",
+          "why": "The subnet boundary helps a host decide when to use its default gateway."
+        }
+      ],
+      "misconceptions": [
+        "The default gateway is used for every destination, including local devices.",
+        "The subnet mask is just another address."
+      ],
+      "scenario": "Give each department a valid address plan, then diagnose a duplicate or incorrect address.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "dhcp",
+          "why": "Follow a PC that cannot obtain a valid address and prove whether DHCP is the cause."
+        },
+        {
+          "type": "agency",
+          "id": "shift-01",
+          "why": "Use address and network evidence while separating failed SSH attempts from a linked account compromise."
+        }
+      ]
+    },
+    {
+      "id": "arp-and-local-neighbours",
+      "name": "ARP and local neighbours",
+      "problem": "On IPv4 Ethernet networks, a host needs the next-hop MAC address before it can send a frame locally or to its gateway.",
+      "lessonIds": [],
+      "labIds": [
+        "finding-the-server",
+        "one-request",
+        "man-in-the-middle",
+        "network-builder"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "The host first decides which IP address it needs to reach on the local link."
+        },
+        {
+          "type": "explains",
+          "target": "routing-and-next-hops",
+          "why": "A routed packet is sent to the gateway's MAC address on the local link."
+        },
+        {
+          "type": "contrasts_with",
+          "target": "switching-and-mac-learning",
+          "why": "ARP discovers a neighbour's MAC address; a switch learns which port has seen a source MAC."
+        }
+      ],
+      "misconceptions": [
+        "ARP finds the final remote server's MAC address across the internet.",
+        "The ARP table is the same as a switch MAC address table."
+      ],
+      "scenario": "Follow a request to a remote service and inspect how the client discovers its local next hop.",
+      "practice": []
+    },
+    {
+      "id": "routing-and-next-hops",
+      "name": "Routing and next hops",
+      "problem": "Routers move IP packets between networks by choosing a next hop using the destination address and routing table.",
+      "lessonIds": [
+        "network-modern"
+      ],
+      "labIds": [
+        "finding-the-server",
+        "one-request",
+        "intervlan",
+        "net-detective",
+        "ipv6-read"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "The host and router need correct network prefixes and gateway information."
+        },
+        {
+          "type": "builds_on",
+          "target": "arp-and-local-neighbours",
+          "why": "On Ethernet, the sender still needs the next-hop MAC address for the local link."
+        },
+        {
+          "type": "builds_on",
+          "target": "ports-and-transport",
+          "why": "Once packets reach the right host, transport ports help deliver data to the right service."
+        }
+      ],
+      "misconceptions": [
+        "Routers forward based on TCP/UDP port numbers.",
+        "A default gateway is the destination server."
+      ],
+      "scenario": "Trace a packet across the office gateway and identify where the route stops.",
+      "practice": []
+    },
+    {
+      "id": "ports-and-transport",
+      "name": "Ports and transport",
+      "problem": "IP gets packets to a host; TCP or UDP ports help deliver data to the right application service.",
+      "lessonIds": [],
+      "labIds": [
+        "ports-protocols",
+        "tcp-handshake",
+        "one-request",
+        "telnet-ssh",
+        "port-corridor"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "routing-and-next-hops",
+          "why": "The packet must reach the correct host before its service can respond."
+        },
+        {
+          "type": "builds_on",
+          "target": "application-request-and-dns",
+          "why": "A named service becomes a real request carried over a transport connection."
+        },
+        {
+          "type": "explains",
+          "target": "osi-troubleshooting",
+          "why": "A blocked or closed port can explain why a host is reachable but an application is not."
+        }
+      ],
+      "misconceptions": [
+        "Port 443 is a physical socket.",
+        "TCP and UDP ports identify computers rather than services on a host."
+      ],
+      "scenario": "The server responds to ping but the application still fails; inspect the service and transport evidence.",
+      "practice": []
+    },
+    {
+      "id": "application-request-and-dns",
+      "name": "DNS and the application request",
+      "problem": "Applications use names and protocols; DNS helps locate a service before the request is carried across the network.",
+      "lessonIds": [],
+      "labIds": [
+        "net-detective",
+        "finding-the-server",
+        "one-request"
+      ],
+      "relationships": [
+        {
+          "type": "explains",
+          "target": "ports-and-transport",
+          "why": "A resolved service still needs a transport and destination port."
+        },
+        {
+          "type": "builds_on",
+          "target": "routing-and-next-hops",
+          "why": "The resolved address must be reached through the local and routed network."
+        },
+        {
+          "type": "applied_in",
+          "target": "osi-troubleshooting",
+          "why": "A DNS failure can look like a broken website even when the network path is healthy."
+        }
+      ],
+      "misconceptions": [
+        "DNS carries the website content itself.",
+        "A successful DNS lookup proves the application is available."
+      ],
+      "scenario": "Follow one browser request from a name lookup to a server response.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "dns",
+          "why": "Prove that IP connectivity works while name resolution fails, then verify the resolver fix."
+        }
+      ]
+    },
+    {
+      "id": "osi-troubleshooting",
+      "name": "OSI as a troubleshooting lens",
+      "problem": "The OSI model helps organise evidence from physical connectivity through local delivery, routing, transport and application behaviour.",
+      "lessonIds": [],
+      "labIds": [
+        "osi-model",
+        "net-detective",
+        "slow-network",
+        "change-broke-it"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "physical-link",
+          "why": "Start by checking whether a usable physical connection exists."
+        },
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "IP configuration and subnet boundaries are essential network-layer evidence."
+        },
+        {
+          "type": "builds_on",
+          "target": "ports-and-transport",
+          "why": "Transport and port checks separate host reachability from service availability."
+        },
+        {
+          "type": "applied_in",
+          "target": "application-request-and-dns",
+          "why": "Use the model to distinguish name-resolution, routing, transport and application failures."
+        }
+      ],
+      "misconceptions": [
+        "Every fault belongs neatly to one OSI layer.",
+        "Memorising seven layer names is the same as troubleshooting a real network."
+      ],
+      "scenario": "Diagnose an unfamiliar outage by gathering evidence from the link upwards, without being told which layer is at fault.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "dns",
+          "why": "Work up the layers: the IP answers, names don't, so the fault is DNS, not the network."
+        },
+        {
+          "type": "mission",
+          "id": "dhcp",
+          "why": "Build the chain from a 169.254 address to a Discover with no reply, one layer at a time."
+        }
+      ]
+    },
+    {
+      "id": "segmentation-and-vlans",
+      "name": "Segmentation and VLANs",
+      "problem": "VLANs separate Layer 2 broadcast domains; routing and policy determine how those segments communicate.",
+      "lessonIds": [
+        "network-modern"
+      ],
+      "labIds": [
+        "vlans",
+        "intervlan",
+        "network-builder"
+      ],
+      "relationships": [
+        {
+          "type": "requires",
+          "target": "switching-and-mac-learning",
+          "why": "VLANs build on switched Ethernet and port membership."
+        },
+        {
+          "type": "requires",
+          "target": "addressing-and-subnets",
+          "why": "Each routed VLAN needs a suitable IP subnet and gateway design."
+        },
+        {
+          "type": "builds_on",
+          "target": "routing-and-next-hops",
+          "why": "Inter-VLAN communication needs a Layer 3 routing function."
+        }
+      ],
+      "misconceptions": [
+        "A VLAN is the same thing as an IP subnet, even though they are commonly paired.",
+        "A trunk is simply a faster access port."
+      ],
+      "scenario": "Separate departments on the same switch, then allow only the required traffic between them.",
+      "practice": []
+    },
+    {
+      "id": "wireless-and-radio",
+      "name": "Wireless networks and radio",
+      "problem": "Wi-Fi depends on radio conditions, channel use, signal strength, security and client behaviour, not just an access-point connection.",
+      "lessonIds": [
+        "wireless"
+      ],
+      "labIds": [
+        "wifi-survey",
+        "rogue-or-misconfig"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "Wireless clients still need valid network addressing after joining an access point."
+        },
+        {
+          "type": "contrasts_with",
+          "target": "physical-link",
+          "why": "A wireless association can fail for radio or authentication reasons even when the wired uplink is healthy."
+        },
+        {
+          "type": "applied_in",
+          "target": "osi-troubleshooting",
+          "why": "Use signal, channel, authentication and IP evidence to isolate a wireless fault."
+        }
+      ],
+      "misconceptions": [
+        "A strong signal guarantees good throughput.",
+        "Every unfamiliar access point is malicious."
+      ],
+      "scenario": "Investigate a slow or suspicious wireless network and distinguish interference, configuration and rogue access points.",
+      "practice": []
+    },
+    {
+      "id": "network-operations-and-change",
+      "name": "Network operations and change",
+      "problem": "Networks need baselines, monitoring, controlled changes and recovery plans so faults can be detected and safely resolved.",
+      "lessonIds": [
+        "network-ops"
+      ],
+      "labIds": [
+        "slow-network",
+        "change-broke-it"
+      ],
+      "relationships": [
+        {
+          "type": "requires",
+          "target": "osi-troubleshooting",
+          "why": "Good operations depend on gathering evidence and narrowing the fault before changing anything."
+        },
+        {
+          "type": "applied_in",
+          "target": "segmentation-and-vlans",
+          "why": "A VLAN or routing change needs a planned window, rollback and verification."
+        },
+        {
+          "type": "explains",
+          "target": "wireless-and-radio",
+          "why": "Baseline and monitoring data help distinguish a radio problem from wider network congestion."
+        }
+      ],
+      "misconceptions": [
+        "A change is successful as soon as the configuration command is accepted.",
+        "High bandwidth always means low latency."
+      ],
+      "scenario": "A planned change causes an outage; compare before-and-after evidence, decide whether to roll back and verify recovery.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Check a firewall change against its ticket and maintenance window before escalating it."
+        }
+      ]
+    },
+    {
+      "id": "computer-hardware-and-boot",
+      "name": "Computer hardware and the boot process",
+      "problem": "A computer can only start reliably when its power, firmware, memory, storage and connected components work together.",
+      "lessonIds": [
+        "computer-anatomy"
+      ],
+      "labIds": [
+        "power-on",
+        "no-picture",
+        "safe-hands"
+      ],
+      "relationships": [
+        {
+          "type": "explains",
+          "target": "endpoint-troubleshooting",
+          "why": "Knowing what each component does helps narrow a fault from its symptoms."
+        },
+        {
+          "type": "applied_in",
+          "target": "command-line-foundations",
+          "why": "Once the operating system starts, the command line gives you another way to inspect the machine."
+        }
+      ],
+      "misconceptions": [
+        "The operating system starts before firmware checks the hardware.",
+        "A black screen always means the monitor is faulty."
+      ],
+      "scenario": "A workstation will not start or has no picture; identify which part of the start-up chain the evidence points to.",
+      "practice": []
+    },
+    {
+      "id": "endpoint-troubleshooting",
+      "name": "Endpoint and IT support troubleshooting",
+      "problem": "Support work starts with a symptom, gathers evidence and isolates the component or configuration that explains it.",
+      "lessonIds": [
+        "computer-anatomy"
+      ],
+      "labIds": [
+        "printer-faults",
+        "mobile-faults",
+        "kit-the-office",
+        "vm-or-cloud",
+        "install-or-upgrade",
+        "windows-settings-desk",
+        "mac-desk",
+        "ticket-manner"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "computer-hardware-and-boot",
+          "why": "Hardware roles and start-up behaviour help distinguish component faults from software faults."
+        },
+        {
+          "type": "explains",
+          "target": "network-operations-and-change",
+          "why": "A workstation problem may be local, network-wide or caused by a recent change."
+        },
+        {
+          "type": "applied_in",
+          "target": "windows-command-line",
+          "why": "Windows tools provide useful evidence about accounts, processes, services and network settings."
+        }
+      ],
+      "misconceptions": [
+        "Replacing a part is the first step before checking the symptoms.",
+        "A virtual machine, container and cloud service are interchangeable."
+      ],
+      "scenario": "Triage a mixed queue of workstation, printer, mobile-device and connectivity faults.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "dns",
+          "why": "Take a user's 'the internet is down' call from symptom to a verified fix."
+        },
+        {
+          "type": "mission",
+          "id": "dhcp",
+          "why": "Diagnose a PC that can't get an address before blaming the PC itself."
+        }
+      ]
+    },
+    {
+      "id": "command-line-foundations",
+      "name": "Command-line foundations",
+      "problem": "A shell lets you inspect files, move around the system, search output and combine small commands into useful workflows.",
+      "lessonIds": [
+        "linux"
+      ],
+      "labIds": [
+        "linux-terminal",
+        "tool-make",
+        "tool-read",
+        "tool-head",
+        "tool-grep",
+        "tool-pipe",
+        "tool-find",
+        "tool-who",
+        "tool-wc",
+        "tool-sort",
+        "tool-cut",
+        "win-where",
+        "win-read",
+        "win-go",
+        "win-find",
+        "win-echo",
+        "win-host",
+        "win-who",
+        "win-compare",
+        "win-ps-location",
+        "win-ps-list",
+        "win-ps-read",
+        "win-ps-search",
+        "tool-move",
+        "tool-fix",
+        "tool-cp",
+        "tool-mv",
+        "tool-drill-rm"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "computer-hardware-and-boot",
+          "why": "The shell runs inside an operating system that has started and mounted its filesystems."
+        },
+        {
+          "type": "builds_on",
+          "target": "python-scripting",
+          "why": "Small scripts automate repeated shell and data-handling tasks."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Analysts use shell commands to inspect logs, processes and files during investigations."
+        }
+      ],
+      "misconceptions": [
+        "The terminal and shell are the same thing as the operating system.",
+        "A pipe simply copies the first command's screen output rather than passing data to the next command."
+      ],
+      "scenario": "Start with an empty terminal and learn to navigate, inspect and search files before combining commands.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "ssh-brute",
+          "why": "Read real auth.log lines, then test and reload the SSH configuration from the Ubuntu command line."
+        }
+      ]
+    },
+    {
+      "id": "windows-command-line",
+      "name": "Windows CMD and PowerShell",
+      "problem": "CMD and PowerShell both automate Windows administration, but CMD primarily passes text while PowerShell works with structured objects.",
+      "lessonIds": [],
+      "labIds": [
+        "win-where",
+        "win-read",
+        "win-make",
+        "win-del",
+        "win-ip",
+        "win-find",
+        "win-copy",
+        "win-go",
+        "win-who",
+        "win-echo",
+        "win-host",
+        "win-move",
+        "win-ps-location",
+        "win-ps-list",
+        "win-ps-read",
+        "win-ps-make",
+        "win-ps-network",
+        "win-ps-search",
+        "win-ps-process",
+        "win-ps-services",
+        "win-ps-copy",
+        "win-ps-rename",
+        "win-ps-pipeline",
+        "win-ps-computer",
+        "win-ps-users",
+        "win-ps-events",
+        "win-ps-defender",
+        "win-ps-firewall",
+        "win-compare",
+        "win-drill-find"
+      ],
+      "relationships": [
+        {
+          "type": "requires",
+          "target": "command-line-foundations",
+          "why": "Basic navigation, command structure and file handling make the Windows-specific tools easier to learn."
+        },
+        {
+          "type": "applied_in",
+          "target": "endpoint-troubleshooting",
+          "why": "Use the right Windows command to inspect the device and narrow a support issue."
+        },
+        {
+          "type": "builds_on",
+          "target": "incident-response-and-soc",
+          "why": "PowerShell can collect endpoint and event evidence for security investigations."
+        }
+      ],
+      "misconceptions": [
+        "PowerShell is just a newer spelling of CMD.",
+        "PowerShell pipelines pass plain text in the same way CMD does."
+      ],
+      "scenario": "Complete the same support task in CMD and PowerShell, then compare the output and pipeline behaviour.",
+      "practice": []
+    },
+    {
+      "id": "python-scripting",
+      "name": "Python scripting and control flow",
+      "problem": "A short Python program can turn repeated manual work into a clear, testable sequence of instructions.",
+      "lessonIds": [],
+      "labIds": [
+        "tool-py-write",
+        "tool-py-run",
+        "tool-py-edit",
+        "tool-py-if",
+        "tool-py-else",
+        "tool-py-eq",
+        "tool-py-ne",
+        "tool-py-count",
+        "tool-drill-branch",
+        "automation-script"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "command-line-foundations",
+          "why": "The command line provides the place to run scripts and work with their files."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Scripts can parse repetitive evidence, but analysts still need to validate what the code reports."
+        }
+      ],
+      "misconceptions": [
+        "A script has worked because it was typed, even if it was never run.",
+        "A condition checks the whole value when the code only checks part of it."
+      ],
+      "scenario": "Write, run and debug small programs that use variables, conditions, loops and functions.",
+      "practice": []
+    },
+    {
+      "id": "security-principles-and-controls",
+      "name": "Security principles and controls",
+      "problem": "Security decisions protect confidentiality, integrity and availability by selecting controls that prevent, detect, correct or limit harm.",
+      "lessonIds": [
+        "cia-triad",
+        "security-controls"
+      ],
+      "labIds": [
+        "cia-incidents",
+        "cia-which-pillar",
+        "name-the-control",
+        "controls-what-was-missing",
+        "physical-test",
+        "system-builder",
+        "security-builder"
+      ],
+      "relationships": [
+        {
+          "type": "explains",
+          "target": "threat-modelling-and-attack-paths",
+          "why": "A threat model identifies what could go wrong; controls reduce the likelihood or impact."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "The impact on confidentiality, integrity and availability shapes incident priority and response."
+        },
+        {
+          "type": "builds_on",
+          "target": "identity-and-authentication",
+          "why": "Identity controls are one way to protect systems and data."
+        }
+      ],
+      "misconceptions": [
+        "Confidentiality, integrity and availability are interchangeable outcomes.",
+        "A control is effective simply because it exists on a policy or checklist."
+      ],
+      "scenario": "Classify the impact of an incident, then choose controls that address the actual risk.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Test whether controls really work: a leaver's access, a forgotten MFA exclusion and card data on a share."
+        }
+      ]
+    },
+    {
+      "id": "identity-and-authentication",
+      "name": "Identity, authentication and account security",
+      "problem": "Access decisions depend on who the user is, how they prove it and what they are allowed to do.",
+      "lessonIds": [
+        "identity"
+      ],
+      "labIds": [
+        "guard-your-account",
+        "signin-spray",
+        "zero-trust-decision"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "Identity is a practical control for protecting confidentiality and preventing unauthorised changes."
+        },
+        {
+          "type": "prevents",
+          "target": "social-engineering-and-phishing",
+          "why": "Strong authentication and verification make stolen passwords or urgent requests less likely to become account access."
+        },
+        {
+          "type": "applied_in",
+          "target": "windows-command-line",
+          "why": "Windows account and group tools help administrators inspect local access."
+        }
+      ],
+      "misconceptions": [
+        "MFA makes every login attempt safe.",
+        "A push notification should be approved whenever it appears."
+      ],
+      "scenario": "Investigate a suspicious sign-in and decide whether the account, authentication method or user action is the weak point.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-02",
+          "why": "Connect MFA fatigue, mailbox access and fraudulent supplier-payment changes."
+        },
+        {
+          "type": "mission",
+          "id": "phish-triage",
+          "why": "Trace a lookalike email through stolen credentials, mailbox search and session containment."
+        },
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Find the leaver account and forgotten MFA exclusion behind unauthorised HR access."
+        }
+      ]
+    },
+    {
+      "id": "social-engineering-and-phishing",
+      "name": "Social engineering and phishing",
+      "problem": "Attackers manipulate trust, urgency and authority to persuade people to reveal information or take unsafe actions.",
+      "lessonIds": [
+        "phishing"
+      ],
+      "labIds": [
+        "header-inspector",
+        "vishing-call"
+      ],
+      "relationships": [
+        {
+          "type": "contrasts_with",
+          "target": "identity-and-authentication",
+          "why": "A valid login factor does not prove that the request or person asking for it is legitimate."
+        },
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "Awareness, verification and reporting are controls that reduce social-engineering risk."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Suspicious messages and calls become useful evidence when they are reported and investigated."
+        }
+      ],
+      "misconceptions": [
+        "A message that passes email authentication must be safe.",
+        "A caller who knows internal details is necessarily authorised."
+      ],
+      "scenario": "Inspect a suspicious email or urgent phone call and decide what to verify before acting.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "phish-triage",
+          "why": "Compare reported emails, identify the lookalike domain and trace who clicked."
+        },
+        {
+          "type": "agency",
+          "id": "shift-02",
+          "why": "Follow the mailbox takeover from denied MFA prompts to the payment diversion."
+        }
+      ]
+    },
+    {
+      "id": "malware-and-ransomware",
+      "name": "Malware and ransomware behaviour",
+      "problem": "Malware uses execution, persistence and access to achieve an objective; ransomware may combine data theft with disruption and extortion.",
+      "lessonIds": [
+        "malware",
+        "ransomware"
+      ],
+      "labIds": [
+        "peel-the-payload",
+        "malware-tree",
+        "ransomware-timeline"
+      ],
+      "relationships": [
+        {
+          "type": "explains",
+          "target": "incident-response-and-soc",
+          "why": "Process trees, indicators and attack timelines help responders scope and contain an incident."
+        },
+        {
+          "type": "prevents",
+          "target": "security-principles-and-controls",
+          "why": "Least privilege, application controls and recoverable backups reduce the damage malware can cause."
+        },
+        {
+          "type": "builds_on",
+          "target": "identity-and-authentication",
+          "why": "Stolen credentials are one common route to wider access and persistence."
+        }
+      ],
+      "misconceptions": [
+        "Ransomware only encrypts files and never steals data.",
+        "A suspicious process name alone proves malicious activity."
+      ],
+      "scenario": "Reconstruct an infection from evidence, identify what happened and choose a proportionate first response.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-03",
+          "why": "Correlate endpoint malware, stolen credentials, file-server access and backup deletion."
+        }
+      ]
+    },
+    {
+      "id": "vulnerability-and-patch-management",
+      "name": "Vulnerability and patch management",
+      "problem": "A vulnerability becomes a business risk through exposure, exploitability, affected assets and the time it takes to reduce the risk.",
+      "lessonIds": [
+        "vuln-management",
+        "zero-day"
+      ],
+      "labIds": [
+        "cvss-builder",
+        "validate-findings",
+        "write-the-finding",
+        "cleanup-log",
+        "patch-first",
+        "asset-register",
+        "zero-day-advisory",
+        "zero-day-or-known"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "Patching and remediation are corrective controls that reduce the chance of exploitation."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "An exploited vulnerability may need incident handling as well as remediation."
+        },
+        {
+          "type": "explains",
+          "target": "cloud-security",
+          "why": "Asset ownership and exposure determine which cloud vulnerabilities need attention first."
+        }
+      ],
+      "misconceptions": [
+        "The highest CVSS score is always the first issue to fix.",
+        "A zero-day is simply any vulnerability with a high severity score."
+      ],
+      "scenario": "Prioritise scanner findings using asset importance, exposure, known exploitation and available mitigations.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Distinguish authorised scanner activity from malicious requests using scope and evidence."
+        }
+      ]
+    },
+    {
+      "id": "incident-response-and-soc",
+      "name": "SOC monitoring and incident response",
+      "problem": "A security team turns alerts and raw evidence into a verified incident, then contains, eradicates and recovers without losing the audit trail.",
+      "lessonIds": [
+        "soc",
+        "incident-response"
+      ],
+      "labIds": [
+        "log-detective",
+        "soar-playbook",
+        "advisory-hunt",
+        "ransomware-timeline",
+        "malware-tree",
+        "zero-day-advisory"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "command-line-foundations",
+          "why": "Basic file and log handling helps analysts find relevant evidence."
+        },
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "The incident's business impact and control failures guide response priorities."
+        },
+        {
+          "type": "explains",
+          "target": "malware-and-ransomware",
+          "why": "Endpoint and timeline evidence helps explain how malicious activity progressed."
+        },
+        {
+          "type": "applied_in",
+          "target": "vulnerability-and-patch-management",
+          "why": "A known exploited weakness can require containment, investigation and patching."
+        }
+      ],
+      "misconceptions": [
+        "An alert is proof of a confirmed incident.",
+        "Automation should take every response action without human checks."
+      ],
+      "scenario": "Triage a detection, gather supporting evidence, decide what is confirmed and take a safe response action.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "phish-triage",
+          "why": "Investigate, contain and verify a credential-theft incident."
+        },
+        {
+          "type": "mission",
+          "id": "ssh-brute",
+          "why": "Separate failed-login noise from a successful intrusion and contain it."
+        },
+        {
+          "type": "agency",
+          "id": "shift-01",
+          "why": "Join related alerts across authentication, VPN and server logs."
+        },
+        {
+          "type": "agency",
+          "id": "shift-02",
+          "why": "Reconstruct a business email compromise across identity, mail and payment processes."
+        },
+        {
+          "type": "agency",
+          "id": "shift-03",
+          "why": "Correlate endpoint, server and backup evidence before ransomware executes."
+        },
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Join web, application and cloud events into one customer-data breach."
+        },
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Distinguish a real access incident from authorised testing and compliance findings."
+        }
+      ]
+    },
+    {
+      "id": "cryptography-and-trust",
+      "name": "Cryptography, hashing and certificates",
+      "problem": "Cryptography protects data and verifies identity, but encoding, hashing, encryption and certificate trust solve different problems.",
+      "lessonIds": [
+        "encryption",
+        "certificates"
+      ],
+      "labIds": [
+        "telnet-ssh",
+        "hashing",
+        "encrypted-but-readable",
+        "cert-check",
+        "why-untrusted"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "Encryption and integrity checks support confidentiality and integrity goals."
+        },
+        {
+          "type": "applied_in",
+          "target": "web-application-security",
+          "why": "TLS certificates help clients authenticate the service they are connecting to."
+        },
+        {
+          "type": "contrasts_with",
+          "target": "command-line-foundations",
+          "why": "Encoding changes representation; it does not provide secrecy or access control."
+        }
+      ],
+      "misconceptions": [
+        "Base64 is encryption.",
+        "A hash can be reversed to recover the original file or password."
+      ],
+      "scenario": "Inspect a certificate warning or data sample and choose the cryptographic property that is actually needed.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "phish-triage",
+          "why": "See a valid DKIM signature on a lookalike domain: a signature proves who signed, not that the sender is safe."
+        }
+      ]
+    },
+    {
+      "id": "cloud-security",
+      "name": "Cloud services and cloud security",
+      "problem": "Cloud security depends on service responsibility, identity, network exposure, storage policy and logging across provider and customer boundaries.",
+      "lessonIds": [
+        "cloud"
+      ],
+      "labIds": [
+        "open-bucket"
+      ],
+      "relationships": [
+        {
+          "type": "requires",
+          "target": "identity-and-authentication",
+          "why": "Cloud access is governed by identities, roles and permissions."
+        },
+        {
+          "type": "builds_on",
+          "target": "vulnerability-and-patch-management",
+          "why": "Cloud assets still need ownership, exposure assessment and remediation."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Audit logs and access events help investigate cloud data exposure."
+        }
+      ],
+      "misconceptions": [
+        "The cloud provider is responsible for every security setting.",
+        "A private-looking storage name means its access policy is safe."
+      ],
+      "scenario": "Review a cloud storage policy and audit events to determine who could access data and what happened.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Trace an exposed application key to unauthorised customer-export downloads."
+        }
+      ]
+    },
+    {
+      "id": "web-application-security",
+      "name": "Web application security and access control",
+      "problem": "Web applications must treat input as untrusted and enforce authorisation on the server for every requested object and property.",
+      "lessonIds": [
+        "web-sqli",
+        "web-xss"
+      ],
+      "labIds": [
+        "sqli-log",
+        "sqli-shop",
+        "xss-review"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "cryptography-and-trust",
+          "why": "Secure web traffic needs authenticated endpoints, but TLS does not fix application flaws."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Application logs and request traces help determine whether an attack succeeded."
+        }
+      ],
+      "misconceptions": [
+        "HTTPS prevents SQL injection and broken access control.",
+        "Hiding a button in the browser is sufficient authorisation."
+      ],
+      "scenario": "Inspect a request or application log and distinguish unsafe input handling from missing access checks.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Trace SQL injection and stored XSS evidence through to the cloud data exposure."
+        }
+      ]
+    },
+    {
+      "id": "governance-risk-and-law",
+      "name": "Governance, risk and legal duties",
+      "problem": "Organisations need accountable risk decisions, proportionate frameworks and a clear understanding of the laws and reporting duties that apply.",
+      "lessonIds": [
+        "risk",
+        "frameworks",
+        "law",
+        "data-breach"
+      ],
+      "labIds": [
+        "risk-gone-wrong",
+        "risk-register",
+        "frameworks-which-fits",
+        "cyber-essentials-check",
+        "which-law-applies",
+        "allowed-or-not",
+        "breach-clock"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "Risk treatment chooses controls that protect business objectives and information."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Incident response includes decisions about escalation, evidence and statutory reporting."
+        },
+        {
+          "type": "explains",
+          "target": "supply-chain-security",
+          "why": "Third-party risk needs ownership, due diligence and ongoing review."
+        }
+      ],
+      "misconceptions": [
+        "A framework is a law that guarantees compliance.",
+        "Every data incident is automatically reportable in the same way."
+      ],
+      "scenario": "Assess a business risk or breach, identify the responsible owner and decide what action or notification is required.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Apply incident classification, access-control policy, UK GDPR and PCI DSS in one shift."
+        }
+      ]
+    },
+    {
+      "id": "threat-modelling-and-attack-paths",
+      "name": "Threat modelling and attack paths",
+      "problem": "Threat models help teams identify what an attacker could target, how an attack may progress and where a defence can break the chain.",
+      "lessonIds": [
+        "attack-models",
+        "nation-state",
+        "ddos"
+      ],
+      "labIds": [
+        "attack-path",
+        "which-model-fits",
+        "threat-model",
+        "apt-or-smash-grab",
+        "syn-flood",
+        "ddos-or-busy",
+        "ddos-who-stops-it",
+        "map-the-attack"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "A model is useful when it connects threats to the controls that reduce risk."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "An attack path helps investigators organise evidence and identify what to contain."
+        },
+        {
+          "type": "explains",
+          "target": "web-application-security",
+          "why": "Application weaknesses can provide the initial access or privilege step in an attack path."
+        }
+      ],
+      "misconceptions": [
+        "A framework diagram is a prediction that every attacker follows the same steps.",
+        "A single control can stop every stage of an attack."
+      ],
+      "scenario": "Map a realistic incident to a model, identify the attacker's objective and choose where to disrupt the path.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-03",
+          "why": "Follow one attack path from an infostealer to backup deletion, and find the stage where it was stopped."
+        },
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Join SQL injection, a stolen session and a leaked key into one path to customer data."
+        }
+      ]
+    },
+    {
+      "id": "osint-and-reconnaissance",
+      "name": "OSINT and authorised reconnaissance",
+      "problem": "Reconnaissance gathers information about an organisation and its exposed systems; it must stay within an explicitly authorised scope.",
+      "lessonIds": [
+        "osint"
+      ],
+      "labIds": [
+        "recon-basics",
+        "nmap-read",
+        "recon-script",
+        "what-did-we-leak"
+      ],
+      "relationships": [
+        {
+          "type": "applied_in",
+          "target": "vulnerability-and-patch-management",
+          "why": "An asset inventory and exposed services help teams understand what needs remediation."
+        },
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "IP addressing, ports and network services make scan results understandable."
+        },
+        {
+          "type": "requires",
+          "target": "authorised-testing-and-scope",
+          "why": "Reconnaissance must stay inside an agreed, documented scope."
+        }
+      ],
+      "misconceptions": [
+        "A publicly reachable system is automatically in scope for testing.",
+        "A port scan alone proves that a service is vulnerable."
+      ],
+      "scenario": "Review a defined scope, identify exposed assets and decide which findings are meaningful without crossing the agreed boundary.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Tell an assessor's scan under a signed scope letter from unauthorised probing."
+        },
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Separate the client's approved scanner from an attacker's injection probes."
+        }
+      ]
+    },
+    {
+      "id": "supply-chain-security",
+      "name": "Supply-chain and dependency security",
+      "problem": "Software and service dependencies can introduce risk through compromised maintainers, install scripts, build systems or exposed secrets.",
+      "lessonIds": [
+        "supply-chain"
+      ],
+      "labIds": [
+        "typosquat-pr",
+        "which-dependency"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "vulnerability-and-patch-management",
+          "why": "Dependency findings need ownership, prioritisation and a remediation decision."
+        },
+        {
+          "type": "applied_in",
+          "target": "governance-risk-and-law",
+          "why": "Third-party relationships need due diligence, contractual expectations and ongoing oversight."
+        },
+        {
+          "type": "explains",
+          "target": "incident-response-and-soc",
+          "why": "Build logs and access events help investigate a compromised dependency or pipeline."
+        }
+      ],
+      "misconceptions": [
+        "A package is safe because it has many downloads.",
+        "A lockfile proves that a dependency's source and install scripts are trustworthy."
+      ],
+      "scenario": "Investigate a suspicious dependency change and decide whether the build, secrets or released software may be affected.",
+      "practice": []
+    },
+    {
+      "id": "ot-and-industrial-security",
+      "name": "OT and industrial security",
+      "problem": "Operational technology controls physical processes, so safety and availability can outweigh the normal priority of rapid patching or frequent change.",
+      "lessonIds": [
+        "iot-ot"
+      ],
+      "labIds": [
+        "factory-scan",
+        "ot-patch-window"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "addressing-and-subnets",
+          "why": "Industrial assets still communicate over networks, but protocols and operational constraints differ."
+        },
+        {
+          "type": "contrasts_with",
+          "target": "vulnerability-and-patch-management",
+          "why": "A vulnerable controller may need compensating controls and a planned outage rather than an immediate patch."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Incident decisions must account for physical safety and service continuity."
+        }
+      ],
+      "misconceptions": [
+        "Every industrial device can be patched as soon as a fix exists.",
+        "IT and OT networks have identical safety and availability priorities."
+      ],
+      "scenario": "Review an industrial network scan and choose controls that reduce exposure without putting a physical process at risk.",
+      "practice": []
+    },
+    {
+      "id": "ai-security-and-prompt-injection",
+      "name": "AI security and prompt injection",
+      "problem": "AI systems can be manipulated by untrusted instructions or persuaded to disclose data, so tool access and data boundaries need explicit controls.",
+      "lessonIds": [
+        "ai-security"
+      ],
+      "labIds": [
+        "prompt-injection",
+        "trust-the-ai-output"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "security-principles-and-controls",
+          "why": "Least privilege, data classification and monitoring remain relevant when an AI assistant is involved."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Logs and tool actions help determine whether an AI-related data disclosure or unsafe action occurred."
+        },
+        {
+          "type": "contrasts_with",
+          "target": "social-engineering-and-phishing",
+          "why": "Prompt injection targets the model's instruction handling, while phishing manipulates a person; both exploit misplaced trust."
+        }
+      ],
+      "misconceptions": [
+        "A system prompt is a security boundary.",
+        "An AI answer is trustworthy because it sounds confident."
+      ],
+      "scenario": "Inspect an AI assistant interaction and decide which instruction, data or tool boundary failed.",
+      "practice": []
+    },
+    {
+      "id": "linux-permissions-and-privilege",
+      "name": "Linux permissions and privilege",
+      "problem": "Linux permissions and privilege boundaries decide who can read, change or execute files and which actions require elevated access.",
+      "lessonIds": [
+        "linux"
+      ],
+      "labIds": [
+        "permissions",
+        "who-touched-the-file",
+        "three-ways-to-root",
+        "tool-perms",
+        "tool-ps"
+      ],
+      "relationships": [
+        {
+          "type": "requires",
+          "target": "command-line-foundations",
+          "why": "You need to navigate files and inspect command output before auditing access."
+        },
+        {
+          "type": "explains",
+          "target": "incident-response-and-soc",
+          "why": "File ownership, process identity and authentication logs help explain what changed and who could do it."
+        },
+        {
+          "type": "applied_in",
+          "target": "windows-command-line",
+          "why": "The same least-privilege reasoning applies to local Windows accounts and permissions, even though the tools differ."
+        }
+      ],
+      "misconceptions": [
+        "Read permission on a file is enough if a parent directory blocks traversal.",
+        "Root can safely run every program regardless of its execute bit."
+      ],
+      "scenario": "Audit a Linux host, identify an unsafe permission or privilege path and make the smallest safe correction.",
+      "practice": [
+        {
+          "type": "mission",
+          "id": "ssh-brute",
+          "why": "Investigate the successful SSH login, contain the session and harden password authentication."
+        }
+      ]
+    },
+    {
+      "id": "networking-overview",
+      "name": "Networking basics: the big picture",
+      "problem": "A short orientation to local connections, addressing, routing and services. It introduces the landscape but is not a substitute for the practical foundations in the full pathway.",
+      "lessonIds": [
+        "networking"
+      ],
+      "labIds": [],
+      "relationships": [
+        {
+          "type": "explains",
+          "target": "physical-link",
+          "why": "A network starts with a working link and a way to carry local frames."
+        },
+        {
+          "type": "explains",
+          "target": "addressing-and-subnets",
+          "why": "Devices need addresses and a way to decide whether a destination is local."
+        },
+        {
+          "type": "explains",
+          "target": "routing-and-next-hops",
+          "why": "Traffic for another network needs a next hop."
+        },
+        {
+          "type": "explains",
+          "target": "application-request-and-dns",
+          "why": "A useful network ultimately carries requests to services."
+        }
+      ],
+      "misconceptions": [
+        "Completing this short overview means you are ready for every networking lab."
+      ],
+      "scenario": "Use this as a map of the subject, then build the foundations in the Network Engineer or Network+ pathway.",
+      "practice": []
+    },
+    {
+      "id": "authorised-testing-and-scope",
+      "name": "Authorisation and rules of engagement",
+      "problem": "Security testing must have explicit permission, agreed targets, limits, timing and escalation rules before reconnaissance or exploitation begins.",
+      "lessonIds": [],
+      "labIds": [
+        "scope-roe",
+        "allowed-or-not"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "governance-risk-and-law",
+          "why": "Legal duties and organisational accountability provide the context for written permission."
+        },
+        {
+          "type": "applied_in",
+          "target": "osint-and-reconnaissance",
+          "why": "Every discovery action must stay within the agreed scope."
+        }
+      ],
+      "misconceptions": [
+        "A publicly reachable system is automatically in scope.",
+        "Permission to test one asset includes every connected system."
+      ],
+      "scenario": "Read a rules-of-engagement document, identify what is in scope and decide whether a proposed test is permitted.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "Recognise the in-scope scanner as authorised activity rather than treating every probe as an attack."
+        }
+      ]
+    },
+    {
+      "id": "web-access-control",
+      "name": "Web authorisation and object access",
+      "problem": "A web service must verify on the server that the signed-in user can access the specific object and fields requested.",
+      "lessonIds": [
+        "web-access"
+      ],
+      "labIds": [
+        "talk-to-the-api",
+        "idor-log"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "identity-and-authentication",
+          "why": "The server needs a trustworthy identity before it can decide what that identity may access."
+        },
+        {
+          "type": "builds_on",
+          "target": "web-application-security",
+          "why": "Access checks sit alongside safe input handling and output encoding."
+        },
+        {
+          "type": "applied_in",
+          "target": "incident-response-and-soc",
+          "why": "Request and audit logs help determine whether data was accessed by the wrong account."
+        }
+      ],
+      "misconceptions": [
+        "A hidden button is an access-control check.",
+        "Knowing an object ID is proof that a user owns it."
+      ],
+      "scenario": "Change an API request and determine whether the server checks ownership and permitted fields.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "See how a stolen admin session and missing object-ownership checks compound the incident."
+        }
+      ]
+    },
+    {
+      "id": "virtualisation-and-cloud-models",
+      "name": "Virtual machines, containers and cloud models",
+      "problem": "Virtual machines, containers and cloud service models provide different boundaries, responsibilities and ways to run workloads.",
+      "lessonIds": [],
+      "labIds": [
+        "vm-or-cloud"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "endpoint-troubleshooting",
+          "why": "Support teams need to recognise where a workload runs before choosing how to diagnose it."
+        },
+        {
+          "type": "explains",
+          "target": "cloud-security",
+          "why": "The hosting model changes which security controls the provider manages and which the customer owns."
+        }
+      ],
+      "misconceptions": [
+        "A container is a small virtual machine.",
+        "Moving a workload to the cloud transfers every security responsibility to the provider."
+      ],
+      "scenario": "Choose a suitable hosting model for a workload and identify who manages its security.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-04",
+          "why": "See the customer's side of shared responsibility: the shop's own key and storage permissions exposed its data."
+        }
+      ]
+    },
+    {
+      "id": "network-firewall-controls",
+      "name": "Network firewalls and traffic policy",
+      "problem": "A firewall evaluates traffic against ordered rules so only the required connections are allowed and unwanted traffic is denied.",
+      "lessonIds": [],
+      "labIds": [
+        "firewall-packet",
+        "security-builder"
+      ],
+      "relationships": [
+        {
+          "type": "builds_on",
+          "target": "segmentation-and-vlans",
+          "why": "Traffic policy controls what is allowed between network segments and services."
+        },
+        {
+          "type": "prevents",
+          "target": "threat-modelling-and-attack-paths",
+          "why": "A correctly placed rule can interrupt an attack path or reduce exposed services."
+        }
+      ],
+      "misconceptions": [
+        "A firewall automatically makes every device behind it safe.",
+        "A broad allow rule is harmless when a deny rule exists further down."
+      ],
+      "scenario": "Follow a packet through ordered firewall rules and identify the first rule that decides its fate.",
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-05",
+          "why": "Assess a firewall change against its ticket and maintenance window before escalating."
+        }
+      ]
+    }
+  ]
+}

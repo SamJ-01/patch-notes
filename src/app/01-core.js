@@ -38,6 +38,40 @@ const LESSON = Object.fromEntries(DATA.lessons.map(l => [l.id, l]));
 const TOPIC_NAME = id => (LESSON[id] ? LESSON[id].title.split(" & ")[0].split(" (")[0] : id);
 const dateStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const todayStr = () => dateStr(new Date());
+// Contextual concept links: keep the full relationship model in data, but show only the few links relevant to this page.
+function connectionPanel(entityId, kind) {
+  const map = DATA.conceptMap;
+  if (!map || !Array.isArray(map.concepts)) return "";
+  const field = kind === "lesson" ? "lessonIds" : "labIds";
+  const relevant = map.concepts.filter(c => (c[field] || []).includes(entityId))
+    .sort((a, b) => ((a.lessonIds || []).length + (a.labIds || []).length) - ((b.lessonIds || []).length + (b.labIds || []).length))
+    .slice(0, 1);
+  if (!relevant.length) return "";
+  const byId = Object.fromEntries(map.concepts.map(c => [c.id, c]));
+  const hrefFor = c => {
+    const lesson = (c.lessonIds || []).find(id => !(kind === "lesson" && id === entityId));
+    if (lesson) return "#lesson-" + encodeURIComponent(lesson);
+    const lab = (c.labIds || []).find(id => !(kind === "lab" && id === entityId));
+    return lab ? "#lab-" + encodeURIComponent(lab) : "";
+  };
+  const link = c => { const href = hrefFor(c); return href ? '<a href="' + esc(href) + '">' + esc(c.name) + '</a>' : '<span>' + esc(c.name) + '</span>'; };
+  return '<details class="concept-links panel">' +
+    '<summary class="concept-links-head"><div><p class="eyebrow">Learning connections</p><h2>How this connects</h2></div><span class="muted">Explore ' + relevant.length + ' related ' + (relevant.length === 1 ? 'idea' : 'ideas') + '</span></summary>' +
+    '<div class="concept-links-body"><div class="concept-links-grid">' + relevant.map(c => {
+      const inThisActivity = new Set(relevant.map(x => x.id));
+      const req = (c.relationships || []).filter(r => r.type === "requires" && byId[r.target] && !inThisActivity.has(r.target)).slice(0, 1);
+      const onward = (c.relationships || []).filter(r => ["builds_on", "explains", "applied_in", "prevents", "contrasts_with"].includes(r.type) && byId[r.target]).slice(0, 1);
+      return '<article class="concept-link-item"><h3>' + esc(c.name) + '</h3><p>' + esc(c.problem) + '</p>' +
+        (req.length ? '<div class="concept-link-group"><b>You need first</b><ul>' + req.map(r => '<li>' + link(byId[r.target]) + '<span>' + esc(r.why) + '</span></li>').join("") + '</ul></div>' : '') +
+        (onward.length ? '<div class="concept-link-group"><b>Builds towards / connects to</b><ul>' + onward.map(r => '<li>' + link(byId[r.target]) + '<span>' + esc(r.why) + '</span></li>').join("") + '</ul></div>' : '') +
+        (c.scenario ? '<p class="concept-scenario"><b>Use it:</b> ' + esc(c.scenario) + '</p>' : '') +
+        ((c.practice || []).length ? '<div class="concept-link-group concept-practice"><b>Try it in a mixed scenario</b><ul>' + c.practice.slice(0, 1).map(p => {
+          const href = p.type === "mission" ? "#mission-" + encodeURIComponent(p.id) : p.type === "agency" ? "#agency-" + encodeURIComponent(p.id) : "";
+          const label = p.type === "mission" ? "Mission" : "PATCH//AGENCY shift";
+          return href ? '<li><a href="' + esc(href) + '">' + label + '</a><span>' + esc(p.why) + '</span></li>' : '';
+        }).join("") + '</ul></div>' : '') + '</article>';
+    }).join("") + '</div></div></details>';
+}
 const dayNumber = () => Math.floor(new Date(todayStr() + "T00:00:00Z").getTime() / 864e5);
 function ago(iso) {
   const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));

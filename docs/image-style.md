@@ -8,7 +8,9 @@ The look in one line: **a dark room, one teal light, a real object.** Classy, qu
 - No teal lamp, teal dot, halo or coloured wash. If the light would sit in an odd place, leave the shot dark. A screen may glow only when the screen is the subject.
 - The subject is a real thing: a phone, a terminal, a server cabinet, a door, a keycard. Not an illustrated icon.
 - No people. No readable text, logos or watermarks.
-- One picture per card. Every card has its own since 12 November 2026, and a test keeps it that way. Do not invent a new style for one card.
+- One picture per card, never shared (`CardPictures` test). The 14 labs added since late November received individual photos
+  on 7 December 2026; `CardPhotos.AWAITING_PHOTO` in tests/test_core.py tracks any future cards still awaiting one. A new card
+  must arrive with its photo. Command-line stops show a terminal instead, by design. Do not invent a new style for one card.
 - Teaching diagrams stay as live SVG, not fake screenshots of real tools.
 
 ## Prompt preamble
@@ -46,3 +48,6 @@ the one place people appear. The reference is `static/img/scenes/cia-pharmacy.we
   AI topics), `map-the-attack` (pins joined by thread), and `agency/owen` (now clearly a different man from Tomasz).
   Still blank-paper cards: `nmap-read`, `what-did-we-leak`, `prompt-injection` (they show paper on purpose: a scan printout,
   leaked pages, a hidden-text card).
+- Added (7 Dec, GPT, one image each): the fourteen late-November labs, plus `sqli-log` (a card-catalogue drawer) and
+  `network-builder` (a small switch with four patch leads). The new images follow `docs/card-prompts-7-dec.md`; the two
+  reshoots now have distinct pictures from their previous shared/blurred scenes.

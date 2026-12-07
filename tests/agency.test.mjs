@@ -193,13 +193,29 @@ test("handover needs every alert closed, then ends the shift", () => {
 });
 
 test("debrief: a careful shift passes every check", () => {
-  const { s } = play(perfect);
+  let { s } = play(perfect);
+  for (let guard = 0; guard < 10 && s.requests.some(r => r.status === "pending"); guard++) s = A.wait(shift, s).state;
   const rep = A.handover(shift, s, goodHandover()).events[0].report;
   for (const c of rep.checks) assert.ok(c.ok, `${c.label}: ${c.text}`);
   assert.deepEqual(rep.links, { found: ["a4+a5"], missed: [], wrong: [] });
-  assert.ok(rep.pending.length > 0, "replies still on their way are listed, not lost");
+  assert.equal(rep.pending.length, 0, "the careful run waits for outstanding containment replies");
   assert.equal(rep.note, "Spray got m.okafor; svcbackup2 locked.");
   assert.ok(rep.modelNote);
+});
+
+test("debrief does not count an in-flight containment request as completed", () => {
+  const { s: played } = play(perfect);
+  const s = structuredClone(played);
+  const required = shift.alerts.flatMap(a => a.answer.contain || []);
+  const pending = required.find(ref => s.requests.some(r => r.ref === ref));
+  assert.ok(pending, "the careful run includes a containment request");
+  const request = [...s.requests].reverse().find(r => r.ref === pending);
+  request.status = "pending";
+  const rep = A.handover(shift, s, goodHandover()).events[0].report;
+  const alert = rep.alerts.find(a => (shift.alerts.find(x => x.id === a.id).answer.contain || []).includes(pending));
+  assert.equal(alert.containOk, false, "sent but unanswered is not contained");
+  assert.equal(rep.pending.includes(shift.departments[pending.split(":")[0]].requests.find(r => r.id === pending.split(":")[1])?.label) || rep.pending.length > 0, true);
+  assert.equal(rep.checks.find(c => c.label === "Containment").ok, false);
 });
 
 test("evidence has to be checked: citing it unseen isn't justified, and the debrief says so", () => {
@@ -441,6 +457,7 @@ for (const sh of shifts) test(`${sh.id}: a perfect shift passes every check`, ()
     }
     step(A.wait(sh, s));
   }
+  for (let guard = 0; guard < 20 && s.requests.some(r => r.status === "pending"); guard++) step(A.wait(sh, s));
   const rep = A.handover(sh, s, A.modelHandover(sh)).events[0].report;
   for (const c of rep.checks) assert.ok(c.ok, `${c.label}: ${c.text}`);
 });

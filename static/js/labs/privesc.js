@@ -204,7 +204,10 @@ function cmd(box, toks, root, quiet) {
     case "vim": case "vi": case "nano": case "visudo": case "sudoedit":
       return err(`[Simulator: ${c} is real, but this lab has no editor. To take away a sudoers drop-in rule here, delete its file with sudo rm.]`);
     default: {
-      const win = { dir: "ls", type: "cat", cls: "clear", del: "rm", copy: "cp", ipconfig: "ip a", findstr: "grep" };
+      // dir and type exist on Linux too (GNU dir; bash's type builtin), so they get a Simulator note, not "command not found" (5 Dec audit).
+      if (c === "dir") return err("[Simulator: dir is a real Linux command (GNU's ls -C), but this lab doesn't model it.]", "Use ls -l here: it also shows owners and permissions, which this lab is about.");
+      if (c === "type") return err("[Simulator: type is a bash builtin that says what kind of command a name is; this lab doesn't model it.]", "In Windows, type shows a file. On Linux, read a file with cat.");
+      const win = { cls: "clear", del: "rm", copy: "cp", ipconfig: "ip a", findstr: "grep" };
       if (win[c]) return err(`${c}: command not found`, `${c} is a Windows command. On Linux it's ${win[c]}${["ls", "cat", "clear", "rm"].includes(win[c]) ? "" : " (not in this lab)"}.`);
       if (REAL.includes(c)) return err(`[Simulator: ${c} is a real Linux command, but this lab doesn't model it. Type help to see what it does model.]`);
       return err(`${c}: command not found`, /^[A-Z]/.test(c) && ["Ls", "Cat", "Cd", "Find", "Sudo", "Chmod", "Rm"].includes(c) ? `Linux commands are lower case: ${c.toLowerCase()}.` : "Type help to see the commands this lab models.");

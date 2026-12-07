@@ -215,16 +215,19 @@ document.addEventListener("keydown", e => {
 const CVE_VIEWS = ["cves", "today/stack"];
 // Sections without their own nav tab, and the tab that's highlighted for them.
 const NAV_PARENT = { play: "missions", careers: "progress", review: "progress" };
+// The tab's own name works as an address too (5 Dec audit: #practise, the natural guess, showed the home page).
+const ROUTE_ALIAS = { practise: "missions", practice: "missions", home: "today", exam: "exams", "cve-radar": "cves", radar: "cves" };
 function parseRoute() {
-  const h = (location.hash || "#today").slice(1);
+  const asked = (location.hash || "#today").slice(1), h = ROUTE_ALIAS[asked] || asked;
   if (h === "python") return { tab: "learn", path: "learn/python", draw: VIEWS.python };
   if (h.startsWith("lesson-")) return { tab: "learn", path: "learn/" + h.slice(7), draw: () => lessonView(h.slice(7)) };
   if (h.startsWith("path-")) return { tab: "learn", path: "learn/paths/" + h.slice(5), draw: () => pathView(h.slice(5)) };
   if (h.startsWith("pbq-")) return { tab: "exams", path: "exams/pbq/" + h.slice(4), draw: () => pbqView(h.slice(4)) };
   if (h.startsWith("cert-")) return { tab: "exams", path: "exams/" + h.slice(5), draw: () => certView(h.slice(5)) };
   if (h === "build-network-builder") return { tab: "build", path: "missions/network-builder", draw: () => labView("network-builder") };
-  if (h === "build-system-builder") return { tab: "build", path: "build/system-builder", draw: VIEWS.systemBuilder };
-  if (h === "build-security-builder") return { tab: "build", path: "build/security-builder", draw: VIEWS.securityBuilder };
+  // The builders are labs (5 Dec audit, H6): their Build addresses open the lab, as the Network Builder's does.
+  if (h === "build-system-builder") return { tab: "build", path: "missions/system-builder", draw: VIEWS.systemBuilder };
+  if (h === "build-security-builder") return { tab: "build", path: "missions/security-builder", draw: VIEWS.securityBuilder };
   if (h.startsWith("lab-")) return { tab: "missions", path: "missions/" + h.slice(4), draw: () => labView(h.slice(4)) };
   if (h.startsWith("agency-")) return { tab: "agency", path: "agency/" + h.slice(7), draw: () => agencyView(h.slice(7)) };
   if (h.startsWith("mission-")) return { tab: "missions", path: "missions/" + h.slice(8), draw: () => missionView(h.slice(8)) };
@@ -247,8 +250,8 @@ let lastHash = location.hash;
 function pageName(h) {
   const k = h.slice(1), id = k.slice(k.indexOf("-") + 1);
   if (k === "build-network-builder") return DATA.labs.find(x => x.id === "network-builder")?.title;
-  if (k === "build-system-builder") return "System Builder";
-  if (k === "build-security-builder") return "Security Builder";
+  if (k === "build-system-builder") return DATA.labs.find(x => x.id === "system-builder")?.title;
+  if (k === "build-security-builder") return DATA.labs.find(x => x.id === "security-builder")?.title;
   if (k.startsWith("lesson-")) return LESSON[id]?.title;
   if (k.startsWith("lab-")) return DATA.labs.find(x => x.id === id)?.title;
   if (k.startsWith("mission-")) return MISSION(id)?.title;
@@ -595,8 +598,11 @@ function mountCompanion() {
 function tabEdges() {
   const row = document.querySelector(".mast-inner .tabs-inner"); if (!row) return;
   const over = row.scrollWidth - row.clientWidth > 2;
-  row.classList.toggle("more-left", over && row.scrollLeft > 2);
-  row.classList.toggle("more-right", over && row.scrollLeft < row.scrollWidth - row.clientWidth - 2);
+  const moreLeft = over && row.scrollLeft > 2, moreRight = over && row.scrollLeft < row.scrollWidth - row.clientWidth - 2;
+  row.classList.toggle("more-left", moreLeft);
+  row.classList.toggle("more-right", moreRight);
+  row.closest("nav.tabs")?.classList.toggle("tabs-more-left", moreLeft);
+  row.closest("nav.tabs")?.classList.toggle("tabs-more-right", moreRight);
   if (!row.dataset.edges) { row.dataset.edges = "1"; row.addEventListener("scroll", tabEdges, { passive: true }); addEventListener("resize", tabEdges, { passive: true }); }
 }
 // On phones Patch would sit over the text being read, so he slides away while the page scrolls down and comes back on any

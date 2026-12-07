@@ -179,3 +179,24 @@ test("the usual slips get a plain tip; normal commands get none", () => {
   assert.ok(!sh.isDone({ pipeline: { property: "CPU", operator: ">", value: 10 } }), "the slip doesn't finish the objective");
   for (const ok of ["Get-ChildItem", "Get-Content ticket.txt", "Get-Process | Where-Object {$_.CPU -gt 10}"]) assert.equal(tip(ok), null, ok);
 });
+
+
+test("Windows event-log exercise correlates service state with a timestamped system timeline", () => {
+  const eventsLab = PS.find(l => l.id === "win-ps-events");
+  assert.ok(eventsLab);
+  const task = eventsLab.tasks[0];
+  assert.deepEqual(task.check.ran, ["Get-Service", "Get-WinEvent"]);
+  assert.deepEqual(task.walk.map(step => step[2]), [
+    "Get-Service -Name Spooler",
+    "Get-WinEvent -LogName System -MaxEvents 5"
+  ]);
+  const sh = createPowerShell(eventsLab);
+  assert.ok(!sh.isDone(task.check), "one evidence source alone must not complete the exercise");
+  const service = sh.run(task.walk[0][2]);
+  assert.match(service.out, /Stopped\s+Spooler\s+Print Spooler/);
+  assert.ok(!sh.isDone(task.check));
+  const timeline = sh.run(task.walk[1][2]);
+  assert.match(timeline.out, /08:39[\s\S]*Print Spooler/);
+  assert.ok(sh.isDone(task.check));
+  assert.match(task.found, /do not, by themselves, prove why the service stopped/);
+});

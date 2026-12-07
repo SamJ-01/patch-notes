@@ -87,7 +87,7 @@ test("a PC with a fixed address refuses to renew; release and /all behave like W
   const t2 = office(), c2 = createCli(t2);
   typeAll(c2, "R1", POOL); c2.exec("PC1", "ipconfig /renew");
   const all = c2.exec("PC1", "ipconfig /all").out;
-  for (const re of [/Host Name . . . . . . . . . . . . : PC1/, /DHCP Enabled. . . . . . . . . . . : Yes/, /IPv4 Address. . . . . . . . . . . : 192\.168\.10\.10\(Preferred\)/, /DHCP Server . . . . . . . . . . . : 192\.168\.10\.1/, /DNS Servers . . . . . . . . . . . : 192\.168\.10\.1/, /Physical Address. . . . . . . . . : 00-50-56-[0-9A-F]{2}-[0-9A-F]{2}-[0-9A-F]{2}/])
+  for (const re of [/Host Name . . . . . . . . . . . . : PC1/, /DHCP Enabled. . . . . . . . . . . : Yes/, /IPv4 Address. . . . . . . . . . . : 192\.168\.10\.10\(Preferred\)/, /DHCP Server . . . . . . . . . . . : 192\.168\.10\.1/, /DNS Servers . . . . . . . . . . . : 192\.168\.10\.1/, new RegExp("Physical Address.*: " + M.macOf("PC1"))])
     assert.match(all, re);
   c2.exec("PC1", "ipconfig /release");
   assert.equal(t2.devices.PC1.ip, "");

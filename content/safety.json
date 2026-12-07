@@ -159,5 +159,10 @@
         "At work, get written authorisation and an agreed scope before testing anything."
       ]
     }
+  },
+  "account": {
+    "tone": "good",
+    "title": "Is this safe? Yes.",
+    "text": "Everything you type stays in this page: nothing is sent or saved. Use made-up passwords, never one you really use."
   }
 }

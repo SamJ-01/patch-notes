@@ -60,6 +60,43 @@ test("starter: two PCs on one switch ping each other straight away", () => {
   assert.ok(GOALS.split(topo), "two PCs on one switch in different VLANs");
 });
 
+test("redundant switches scenario demonstrates a blocked alternate and promotes it after a link failure", () => {
+  const { topo } = scenario("redundant");
+  const tree = M.spanningTree(topo, 1);
+  assert.equal(tree.root, "S1");
+  assert.equal(tree.ports["S3:Gi0/2"], "alternate");
+  assert.equal(M.ping(topo, "PC1", "192.168.1.20").result, "ok");
+  topo.devices.S1.ports["Gi0/2"].shutdown = true;
+  assert.equal(M.spanningTree(topo, 1).ports["S3:Gi0/2"], "root");
+  assert.equal(M.ping(topo, "PC1", "192.168.1.20").result, "ok");
+});
+
+test("BPDU Guard scenario loads an edge-port protection failure without cutting the original network", () => {
+  const { topo } = scenario("bpdu-guard");
+  const state = M.bpduGuardState(topo, "S1", "Fa0/2");
+  assert.equal(state.state, "err-disabled");
+  assert.equal(state.peer, "S3");
+  assert.equal(M.spanningTree(topo).links, 2, "the protected second S1-S3 link is excluded");
+  assert.equal(M.ping(topo, "PC1", "192.168.1.30").result, "ok", "the normal uplink still carries traffic");
+});
+
+test("DHCP Snooping scenario blocks the router reply until the server-facing port is trusted", () => {
+  const { topo } = scenario("dhcp-snooping");
+  assert.equal(M.dhcpLease(topo, "PC1").reason, "snooping-untrusted");
+  assert.match(topo.devices.PC1.ip, /^169\.254\./);
+  const cli = createCli(topo);
+  for (const line of ["enable", "configure terminal", "interface gi0/1", "ip dhcp snooping trust", "end"]) {
+    const result = cli.exec("S1", line);
+    assert.equal(!!result.error, false, line + ": " + (result.out || ""));
+  }
+  assert.equal(topo.devices.S1.ports["Gi0/1"].dhcpTrusted, true);
+  assert.equal(topo.devices.S1.ports["Fa0/1"].dhcpTrusted, false);
+  assert.equal(M.dhcpLease(topo, "PC1").ok, true);
+  assert.equal(topo.devices.PC1.ip, "192.168.1.21");
+  assert.match(cli.exec("S1", "show ip dhcp snooping").out, /enabled/);
+  assert.match(cli.exec("S1", "show running-config").out, /ip dhcp snooping trust/);
+});
+
 test("college: each VLAN is cut in two until the uplinks trunk", () => {
   const { topo } = scenario("college");
   assert.notEqual(M.segmentOf(topo, "PC1"), M.segmentOf(topo, "PC4"));

@@ -13,6 +13,18 @@
       "lessons": ["networking", "identity", "linux"]
     },
     {
+      "id": "network-engineer",
+      "name": "Network Engineer",
+      "role": "Network Engineer → Network Specialist",
+      "tagline": "Build, configure and keep business networks running.",
+      "what": "You design, install, configure and troubleshoot the networks that connect an organisation. That can mean switches, routers, wireless, firewalls, network services, monitoring and working out why a service has stopped reaching its users. The work combines practical configuration with careful planning, documentation and change control.",
+      "skills": ["Ethernet, IP addressing and subnetting", "Switching, VLANs and routing", "Cisco-style CLI and network configuration", "Wireless and network services", "Packet analysis and troubleshooting", "Network security and resilience", "Design, documentation and change control"],
+      "certs": ["CompTIA Network+", "Cisco CCNA", "Vendor-specific routing and switching qualifications"],
+      "start": ["Build a small network lab and document every device and connection", "Practise switch and router configuration, then verify it with show commands", "Capture and inspect traffic with Wireshark", "Troubleshoot one fault at a time and record the evidence and fix"],
+      "titles": ["Junior Network Engineer", "Network Support Engineer", "Network Technician", "Network Engineer", "Network Operations Engineer"],
+      "lessons": ["networking", "wireless", "network-ops", "network-modern"]
+    },
+    {
       "id": "soc",
       "name": "SOC Analyst",
       "role": "SOC Analyst",

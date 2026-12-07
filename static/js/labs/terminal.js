@@ -39,8 +39,219 @@ const MAN = {
   cp: "cp source dest: copy a file. The original stays. cp file folder puts the copy inside that folder. This terminal does not copy a folder.",
   mv: "mv source dest: move or rename a file. The original name is gone. This terminal does not move a folder.",
 };
-// Ubuntu's default ~/.bashrc defines these shortcuts.
-const ALIASES = { ll: "ls -alF", la: "ls -A", l: "ls -CF" };
+// Beginner-friendly command lessons shown by help <command> and man <command>.
+// Keep examples runnable in this simulator; explain each part, not just the syntax.
+const TEACH = {
+  ps: `ps - show running processes
+
+A process is a program that is currently running. ps takes a snapshot of the processes the system can see.
+
+Try: ps
+Then: ps aux
+
+What does aux mean?
+  a  include processes belonging to other users
+  u  use a user-oriented table (USER, %CPU, %MEM, and more)
+  x  include processes without a controlling terminal
+
+These letters are the traditional BSD-style options used by Linux's procps ps command. They are not three separate commands.
+
+Read the columns:
+  USER     account running the process
+  PID      process ID, a number identifying this process
+  %CPU     recent share of CPU time
+  %MEM     share of physical memory
+  VSZ      virtual memory size
+  RSS      resident memory currently in RAM
+  TTY      controlling terminal, or ? if there is none
+  STAT     process state
+  START    when it began
+  TIME     CPU time used
+  COMMAND  program and its arguments
+
+To find one process:
+  ps aux | grep sshd
+
+The | pipe sends ps output into grep. grep sshd keeps lines containing the text sshd (the SSH server). The result is easier to scan than the full process list.
+
+Note: grep matches its own line too (grep --color=auto sshd), because it is running while ps takes its snapshot. Check the COMMAND column rather than assuming every matching line is the target.`,
+  grep: `grep - search text for matching lines
+
+grep reads text and prints the lines containing a pattern.
+
+Shape: grep [options] pattern file
+
+Example: grep Failed /var/log/auth.log
+  grep                       the search command
+  Failed                     the text to find
+  /var/log/auth.log           the file to search
+
+Useful options:
+  -i  ignore upper/lower case
+  -n  show each matching line's number
+  -v  show lines that do NOT match
+  -c  print only the number of matching lines
+  -r  search files inside a folder recursively
+
+Quotes keep a phrase together:
+  grep "Failed password" auth.log
+
+A pipe sends one command's output to another:
+  grep Failed auth.log | wc -l
+
+This finds matching lines first, then counts them. The second command receives the first command's output; it does not read the file again.`,
+  pipe: `The pipe character | connects commands
+
+A pipe takes the output from the command on its left and gives it to the command on its right as input.
+
+Example:
+  grep Failed auth.log | wc -l
+
+Step 1: grep reads auth.log and prints only lines containing Failed.
+Step 2: | passes those matching lines onwards.
+Step 3: wc -l counts the lines it receives.
+
+Think of it as a small production line: filter first, count second.
+
+Both sides need a command. "grep Failed auth.log |" is incomplete.`,
+  ls: `ls - list files and folders
+
+Try: ls
+It lists the visible items in your current folder.
+
+Useful options:
+  -a  include hidden names (names beginning with a dot)
+  -l  show a long listing with permissions, owner, size and date
+  -h  show file sizes in a readable form when used with -l
+
+Examples:
+  ls -a
+  ls -l
+  ls -lah /var/log
+
+A path after the options tells ls which folder to list. If you leave it out, ls uses your current folder.`,
+  cd: `cd - change directory (folder)
+
+A directory is another name for a folder. cd changes the terminal's current location.
+
+Examples:
+  cd /var/log   go to /var/log
+  cd ..         go up one folder
+  cd ~          go to your home folder
+  cd            also go home
+  cd -          return to the previous folder
+
+Use pwd afterwards to check where you are. Relative paths start from your current folder; absolute paths start at /, the root of the Linux file system.`,
+  pwd: `pwd - print working directory
+
+The working directory is the folder the terminal is currently using. pwd prints its full path.
+
+Try:
+  pwd
+  cd /var/log
+  pwd
+
+The second result should be /var/log. Commands that use a relative filename look in this folder unless you give them another path.`,
+  cat: `cat - display a file's contents
+
+cat prints a file's text directly in the terminal.
+
+Example:
+  cat notes.txt
+
+You can give it more than one filename. cat joins their contents together. It does not edit the file.
+
+For a very long file, use less to read it a screen at a time. This simulator prints the whole file for less, so paging is simplified.`,
+  find: `find - search for files and folders by name
+
+Shape: find starting-folder -name pattern
+
+Example:
+  find / -name backup.sh
+
+  find       search the file system
+  /          start at the root folder
+  -name      match the item's name
+  backup.sh  the name to look for
+
+Use quotes around patterns containing * so the shell does not expand them first:
+  find / -name "*.log"
+
+* means any number of characters. Searching from / can take longer on a real machine; narrow the starting folder when you can.`,
+  chmod: `chmod - change file permissions
+
+Linux permissions control who can read (r), write (w) or execute (x) a file.
+
+Example:
+  chmod +x backup.sh
+
+This adds execute permission. It does not run the script; it only allows it to be run.
+
+Numeric permissions use three digits: owner, group, everyone else.
+  4 = read, 2 = write, 1 = execute
+  7 = 4+2+1 = rwx
+  5 = 4+1   = r-x
+  4         = r--
+
+Example: chmod 755 backup.sh gives the owner rwx and everyone else r-x.
+
+Be careful: changing permissions can expose files or prevent programs from working.`,
+  wc: `wc - count lines, words or bytes
+
+wc reports counts from a file or from input sent through a pipe.
+
+Options:
+  -l  count lines
+  -w  count words
+  -c  count bytes
+
+Examples:
+  wc -l auth.log
+  grep Failed auth.log | wc -l
+
+In the second example, grep supplies only matching lines and wc -l counts those lines. The number is a count, not the matching text itself.`,
+  head: `head - show the beginning of a file or input
+
+By default, head prints the first 10 lines.
+
+Examples:
+  head auth.log
+  head -n 3 auth.log
+  grep Failed auth.log | head -n 3
+
+-n 3 means show three lines. With a pipe, head takes the first three lines produced by the command on its left.`,
+  tail: `tail - show the end of a file or input
+
+By default, tail prints the last 10 lines. This is useful because new log entries are usually added at the end.
+
+Examples:
+  tail auth.log
+  tail -n 5 auth.log
+
+On a real Linux system, tail -f auth.log keeps watching and prints new lines as they arrive. This simulator does not keep a live file open.`,
+  wget: `wget - download a file from a URL
+
+wget is a real Linux command-line downloader. It requests a URL and saves the response as a file.
+
+Example:
+  wget https://example.com/file.zip
+
+This lab does not simulate wget downloads. In the "What is running?" scenario, wget appears in the process list because the web server's account, www-data, is downloading a script. You are identifying that running process, not starting a download.
+
+In that lab, use ps aux to list processes, then grep wget to narrow the output.`,
+};
+const HELP_INDEX = [
+  "Navigation: pwd, cd, ls",
+  "Read and search: cat, less, head, tail, grep, find",
+  "Process and system: ps, whoami, id",
+  "Files and permissions: touch, mkdir, cp, mv, rm, chmod",
+  "Text and pipelines: echo, wc, sort, uniq, cut, awk, sed",
+  "Other: history, clear, man",
+];
+
+// Ubuntu's default ~/.bashrc defines ll, la and l. dir is a real GNU coreutils command: ls -C in columns (5 Dec
+// audit: it was answered "command not found" with a Windows tip, but Ubuntu has it).
+const ALIASES = { ll: "ls -alF", la: "ls -A", l: "ls -CF", dir: "ls -C" };
 // Real commands this terminal doesn't model: say so, rather than "command not found", which suggests they don't exist.
 const REAL = ["nano", "vi", "vim", "top", "htop", "kill", "uname", "df", "du", "free", "ip", "ifconfig", "ping", "ssh", "scp", "curl", "wget",
   "apt", "apt-get", "systemctl", "journalctl", "chown", "chgrp", "tar", "zip", "unzip", "who", "w", "last", "which", "file", "stat", "diff", "tr", "tee",
@@ -209,12 +420,13 @@ export function createShell(lab) {
     state.history.push(raw);
     const segs = splitPipes(raw).map(x => x.trim());
     if (segs.some(x => !x)) return err("bash: syntax error near unexpected token `|'");
+    state.pipeline = segs;
     let res = null;
     for (let i = 0; i < segs.length; i++) {
       res = exec(segs[i], i ? res.out : null, i < segs.length - 1);
       if (res.error || res.clear) return res;
     }
-    if (segs.length > 1) log({ cmd: "pipe", cmds: segs.map(x => tokenize(x)[0]) });
+    if (segs.length > 1) log({ cmd: "pipe", cmds: segs.map(x => tokenize(x)[0]), segments: segs, out: res.out });
     return res;
   }
 
@@ -247,7 +459,7 @@ export function createShell(lab) {
     if (cmd === "more") cmd = "less";
     const flags = args.filter(a => /^-[a-zA-Z]+$/.test(a)).join("").replace(/-/g, "");
     const words = args.filter(a => !/^-[a-zA-Z]+$/.test(a));
-    if (args.includes("--help") && MAN[cmd]) return { out: `Usage: ${MAN[cmd]}\n[Simulator: a short version of the real --help text. man ${cmd} says the same.]` };
+    if (args.includes("--help") && (TEACH[cmd] || MAN[cmd])) return { out: TEACH[cmd] || `Usage: ${MAN[cmd]}\nThis is a short simulator reference, not the full manual.` };
 
     // Running a program by path: ./script.sh or /opt/backup/backup.sh
     if (cmd.includes("/")) {
@@ -262,12 +474,38 @@ export function createShell(lab) {
     }
 
     switch (cmd) {
-      case "help": return { out: "Commands: " + Object.keys(MAN).join(", ") + "\nRun a script by its path, e.g. ./backup.sh. Type man <command> for details." };
-      case "man": return words[0] && MAN[words[0]] ? { out: MAN[words[0]] } : err(`No manual entry for ${words[0] || "(nothing)"}`);
+      case "help": {
+        if (words[0]) {
+          const name = words[0].toLowerCase();
+          if (TEACH[name]) return { out: TEACH[name] };
+          if (MAN[name]) return { out: `${MAN[name]}\n\nTry "help ${name}" or "man ${name}" for a fuller explanation.\nExample: ${name} --help` };
+          if (REAL.includes(name)) return { out: `${name} is a real Linux command, but this learning terminal does not simulate it.\n\nFor example, wget downloads files from a URL. This lab may show wget in process output, but cannot run a real download.\n\nTry help ps to learn how to inspect running processes.` };
+          return err(`No help available for ${name}. Type help to see the commands this terminal supports.`);
+        }
+        return { out: `Commands you can practise\n\n${HELP_INDEX.join("\n")}\n\nType help <command> to learn what it does, what its options mean and how to use it.\nExample: help ps\n\nType help pipe to learn how | connects commands. Run a command with --help for its quick reference.` };
+      }
+      case "man": return words[0] && (TEACH[words[0].toLowerCase()] || MAN[words[0].toLowerCase()])
+        ? { out: TEACH[words[0].toLowerCase()] || MAN[words[0].toLowerCase()] }
+        : err(`No manual entry for ${words[0] || "(nothing)"}. Try help for the supported commands.`);
       case "pwd": log({ cmd }); return { out: state.cwd };
       case "whoami": log({ cmd }); return { out: user };
       case "id": log({ cmd }); return { out: `uid=1000(${user}) gid=1000(${user}) groups=1000(${user})` };
       case "echo": return { out: words.join(" ") };
+      case "type": {  // bash's builtin, as on Ubuntu 22.04 (usrmerge: commands live in /usr/bin; .bashrc colours ls and grep)
+        if (!words.length) return { out: "" };
+        const BUILT = ["cd", "pwd", "echo", "history", "type", "help", "exit", "export", "alias", "kill"];
+        const COLOUR = { ls: "ls --color=auto", grep: "grep --color=auto" };
+        const lines = [], miss = [];
+        for (const w of words) {
+          if (COLOUR[w]) lines.push(`${w} is aliased to \`${COLOUR[w]}'`);
+          else if (w === "dir") lines.push("dir is /usr/bin/dir");
+          else if (ALIASES[w]) lines.push(`${w} is aliased to \`${ALIASES[w]}'`);
+          else if (BUILT.includes(w)) lines.push(`${w} is a shell builtin`);
+          else if (MAN[w] || REAL.includes(w) || ["sudo", "python3"].includes(w)) lines.push(`${w} is /usr/bin/${w}`);
+          else miss.push(`bash: type: ${w}: not found`);
+        }
+        return miss.length ? { out: [...lines, ...miss].join("\n"), error: true } : { out: lines.join("\n") };
+      }
       case "history": return { out: state.history.map((h, i) => `${String(i + 1).padStart(4)}  ${h}`).join("\n") };
       case "clear": return { out: "", clear: true };
       case "sudo": return err(`${user} is not in the sudoers file. This incident will be reported.`);
@@ -424,8 +662,18 @@ export function createShell(lab) {
           "root         640  0.0  0.1  12300  1800 ?        Ss   Oct14   0:00 /usr/sbin/sshd",
           "analyst     1450  0.0  0.1  14820  3200 pts/0    Ss   08:47   0:00 -bash",
         ];
+        // Like real ps: the list includes ps itself and, in a pipeline, the commands running beside it (grep shows as
+        // Ubuntu's default alias, grep --color=auto). That is why the help warns that grep can match its own line.
+        const top = Math.max(...rows.slice(1).map(r => Number(r.split(/\s+/)[1]) || 0));
+        const mine = (pid, stat, command) => `${user.padEnd(8)} ${String(pid).padStart(7)}  0.0  0.0  10072  3412 pts/0    ${stat.padEnd(4)} 08:52   0:00 ${command}`;
+        const pipe = (state.pipeline || []).length > 1 ? state.pipeline : [];
+        const own = pipe.map((seg, i) => { const t = tokenize(seg); return mine(top + 52 + i, i ? "S+" : "R+", t[0] === "grep" ? ["grep", "--color=auto", ...t.slice(1)].join(" ") : t.join(" ")); });
         log({ cmd: "ps" });
-        return { out: rows.join("\n") };
+        if (!args.length) {  // bare ps: only this terminal's processes, in ps's short layout (procps-ng)
+          const short = [...rows.slice(1), ...(own.length ? own : [mine(top + 52, "R+", "ps")])].map(r => r.split(/\s+/)).filter(f => f[6] === "pts/0");
+          return { out: ["    PID TTY          TIME CMD", ...short.map(f => `${f[1].padStart(7)} ${f[6].padEnd(8)} 00:00:00 ${f[10].replace(/^-/, "")}`)].join("\n") };
+        }
+        return { out: [...rows, ...(own.length ? own : [mine(top + 52, "R+", ["ps", ...args].join(" "))])].join("\n") };
       }
       case "sed": {
         // One form only: sed -i 's/old/new/' file. Anything else is refused rather than half-done.
@@ -522,7 +770,19 @@ export function createShell(lab) {
     if (check.read) return ev.some(e => e.cmd === "cat" && e.path === check.read);
     if (check.cwd) return state.cwd === check.cwd;
     if (check.grep) return ev.some(e => e.cmd === "grep" && e.path === check.grep.file && e.matched > 0 && (e.ci ? check.grep.match.toLowerCase().includes(e.pattern.toLowerCase()) || e.pattern.toLowerCase().includes(check.grep.match.toLowerCase()) : e.pattern.includes(check.grep.match)));
-    if (check.piped) return ev.some(e => e.cmd === "pipe" && check.piped.every((c, i) => e.cmds[i] === c));
+    if (check.piped) {
+      const usedPipe = ev.some(e => e.cmd === "pipe" && e.cmds.length === check.piped.length && check.piped.every((c, i) => e.cmds[i] === c));
+      if (!usedPipe) return false;
+      if (check.pipedCount !== undefined) {
+        return ev.some(e => {
+          if (e.cmd !== "pipe" || e.out !== String(check.pipedCount) || e.segments?.length !== 2) return false;
+          const [search, counter] = e.segments.map(tokenize);
+          return search[0] === "grep" && search[1] === check.pipedPattern && search.some(arg => resolve(arg) === check.pipedFile)
+            && counter[0] === "wc" && counter.includes("-l");
+        });
+      }
+      return true;
+    }
     if (check.found) return ev.some(e => e.cmd === "find" && e.found.includes(check.found));
     if (check.tried) return ev.some(e => e.cmd === "exec" && e.path === check.tried);
     if (check.executed) return ev.some(e => e.cmd === "exec" && e.path === check.executed && e.ok);
@@ -536,7 +796,14 @@ export function createShell(lab) {
       if ((spec.has || []).some(s => !src.includes(s))) return false;
       return ev.some(e => e.cmd === "python3" && e.path === spec.path && e.ok && e.out === spec.out && e.src === src);
     }
-    if (check.ps) return ev.some(e => e.cmd === "pipe" && e.cmds[0] === "ps" && e.cmds[1] === "grep") && ev.some(e => e.cmd === "grep" && e.pattern === check.ps && e.matched > 0);
+    if (check.ps) return ev.some(e => {
+      if (e.cmd !== "pipe" || e.cmds.join("|") !== "ps|grep|grep" || e.segments?.length !== 3) return false;
+      const [list, search, exclude] = e.segments.map(tokenize);
+      return list[0] === "ps" && search[0] === "grep" && search.includes(check.ps)
+        && exclude[0] === "grep" && exclude.includes("-v") && exclude.includes("grep")
+        && e.out.split("\n").some(line => line.includes(check.ps))
+        && !e.out.split("\n").some(line => line.includes("grep"));
+    });
     if (check.tail) return ev.some(e => e.cmd === "tail" && e.path === check.tail.file && e.n === check.tail.n);
     if (check.head) return ev.some(e => e.cmd === "head" && e.path === check.head.file && e.n === check.head.n);
     if (check.wc) return ev.some(e => e.cmd === "wc" && e.path === check.wc.file && e.n === check.wc.n);
@@ -580,14 +847,20 @@ export function createShell(lab) {
   // Failsafes: bash's own error says what failed, not why. explain() adds one plain line for the usual slips, or null.
   // Call it straight after run(line) returned res (it reads the state as it is now). Pure; tested in tests/walk.test.mjs.
   const KNOWN = [...Object.keys(MAN), ...Object.keys(ALIASES), ...REAL];
-  const WINDOWS = { dir: "ls", cls: "clear", type: "cat", copy: "cp", del: "rm", move: "mv", ipconfig: "ip a", md: "mkdir", "cd..": "cd ..", findstr: "grep" };
+  const WINDOWS = { cls: "clear", copy: "cp", del: "rm", move: "mv", ipconfig: "ip a", md: "mkdir", "cd..": "cd ..", findstr: "grep" };
+  // PowerShell habits (5 Dec audit): the same kind of tip as Windows commands, not a bare "command not found".
+  const POWERSHELL = { "get-childitem": "ls", "get-content": "cat", "set-location": "cd", "get-location": "pwd", "get-process": "ps aux",
+    "select-string": "grep", "copy-item": "cp", "move-item": "mv", "remove-item": "rm", "new-item": "touch (a file) or mkdir (a folder)",
+    "clear-host": "clear", "get-netipconfiguration": "ip a", "write-output": "echo", "measure-object": "wc" };
   const near = (a, b) => { if (Math.abs(a.length - b.length) > 1 || a === b) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)); };
   function explain(line, res) {
     const raw = String(line).trim(); if (!raw || !res || !res.error) return null;
     const msg = res.out || "", toks = tokenize(splitPipes(raw)[0] || ""), cmd = toks[0] || "", here = short(state.cwd);
     if (/syntax error near unexpected token `\|'/.test(msg)) return "A pipe needs a command on both sides, for example grep Failed auth.log | wc -l.";
+    if (cmd.toLowerCase() === "type") return "In Windows, type shows a file. In bash, type says what kind of command a name is. To read a file on Linux, use cat.";
     if (/command not found/.test(msg)) {
       if (WINDOWS[cmd.toLowerCase()]) return `${cmd} is a Windows command. On Linux it's ${WINDOWS[cmd.toLowerCase()]}.`;
+      if (POWERSHELL[cmd.toLowerCase()]) return `${cmd} is a PowerShell command. In this Linux terminal (bash) it's ${POWERSHELL[cmd.toLowerCase()]}.`;
       if (cmd !== cmd.toLowerCase() && KNOWN.includes(cmd.toLowerCase())) return `Linux commands are lower case, and so are most file names: type ${cmd.toLowerCase()}.`;
       const f = node(resolve(cmd)); if (f && f.type === "file") return `bash doesn't run programs from the folder you're in unless you say so. Type ./${cmd} (./ means "in this folder").`;
       const guess = Object.keys(MAN).find(k => near(cmd, k)); if (guess) return `Did you mean ${guess}?`;
@@ -740,13 +1013,13 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
           '<text x="' + x + '" y="85" text-anchor="middle" font-size="20" font-weight="700" fill="' + ink + '">' + esc(bit) + '</text>';
       }).join("");
       const status = mode[8] === "r" ? ["Everyone else can still read it", "var(--bad)"] : ["Everyone else's read permission is removed", "var(--good)"];
-      host.innerHTML = '<svg viewBox="0 0 680 142" role="img" aria-label="File permissions: ' + esc(mode.slice(0,3)) + ' for you, ' + esc(mode.slice(3,6)) + ' for the group, and ' + esc(mode.slice(6,9)) + ' for everyone else" width="100%" height="auto">' +
+      host.innerHTML = '<svg viewBox="0 0 680 142" role="img" aria-label="File permissions: ' + esc(mode.slice(0,3)) + ' for you, ' + esc(mode.slice(3,6)) + ' for the group, and ' + esc(mode.slice(6,9)) + ' for everyone else" width="100%">' +
         '<g font-family="inherit" font-size="12" font-weight="700" fill="var(--muted)" text-anchor="middle">' +
         labels.map((label, i) => '<text x="' + centres[i] + '" y="35">' + label + '</text>').join("") + '</g>' + cells +
         '<text x="340" y="127" text-anchor="middle" font-size="13" font-weight="600" fill="' + status[1] + '">' + status[0] + '</text></svg>';
     } else if (diagram.kind === "pipe") {
       const counted = sh.state.events.some(e => e.cmd === "pipe" && e.cmds && e.cmds[0] === "grep" && e.cmds[1] === "wc");
-      host.innerHTML = '<svg viewBox="0 0 640 156" role="img" aria-label="A pipe sends grep failed lines into wc minus l, which counts them" width="100%" height="auto">' +
+      host.innerHTML = '<svg viewBox="0 0 640 156" role="img" aria-label="A pipe sends grep failed lines into wc minus l, which counts them" width="100%">' +
         '<rect x="24" y="22" width="220" height="108" rx="12" fill="none" stroke="var(--brand)" stroke-width="2"/>' +
         '<text x="134" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">grep</text>' +
         '<text x="134" y="88" text-anchor="middle" font-size="13" fill="var(--muted)">the Failed lines</text>' +
@@ -762,7 +1035,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         { x: 230, title: "GATEWAY", name: "Default route", address: shown ? "192.168.1.1" : "?", colour: "var(--brand)" },
         { x: 448, title: "PRINTER", name: "Network device", address: "No address", colour: "var(--muted)" },
       ];
-      host.innerHTML = '<svg viewBox="0 0 648 142" role="img" aria-label="PC-04 ' + (shown ? "192.168.1.50" : "address unknown") + ', gateway ' + (shown ? "192.168.1.1" : "address unknown") + ', printer has no address shown" width="100%" height="auto">' +
+      host.innerHTML = '<svg viewBox="0 0 648 142" role="img" aria-label="PC-04 ' + (shown ? "192.168.1.50" : "address unknown") + ', gateway ' + (shown ? "192.168.1.1" : "address unknown") + ', printer has no address shown" width="100%">' +
         '<path d="M198 66 H224 M214 57 L224 66 L214 75 M416 66 H442 M432 57 L442 66 L432 75" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
         nodes.map(n => '<rect x="' + n.x + '" y="12" width="188" height="108" rx="11" fill="none" stroke="' + n.colour + '" stroke-width="2"/>' +
           '<text x="' + (n.x + 94) + '" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">' + n.title + '</text>' +
@@ -807,7 +1080,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     ? `<span class="pm-seg"><b>${esc(t)}</b><i>${esc(l)}</i></span>` : `<span class="pm-seg t-sep" aria-hidden="true"><b>${esc(t)}</b></span>`).join("");
     $("t-pr-note").textContent = `~ means your home folder (${lab.home}). $ turns into # when you're root.`; };
   const drawCmd = (line, example) => {
-    $("t-cmd-note").textContent = example ? "An example. Run a command and yours is taken apart here." : "Your last command:";
+    $("t-cmd-note").textContent = example ? "An example. Run a command and yours is taken apart here. Type help <command> to learn it." : "Your last command. Type help <command> to learn more.";
     $("t-cmd").innerHTML = readCommand(line).map(([t, l]) => `<span class="ln-p"><code title="${esc(t)}">${esc(t)}</code><small>${esc(l)}</small></span>`).join("");
   };
   drawCmd(isCmd ? "type ticket.txt" : isPowerShell ? "Get-Location" : 'grep "Failed password" /var/log/auth.log', true);
@@ -860,6 +1133,6 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     });
   }
 
-  print(`<div class="muted">Welcome to ${esc(lab.host)}. Type <b>help</b> to list commands. ↑/↓ for history, Tab to complete names.</div>`);
+  print(`<div class="muted">Welcome to ${esc(lab.host)}. Type <b>help</b> for a command map, then <b>help ps</b> (or another command) to learn what it does, its options and examples. ↑/↓ for history, Tab to complete names.</div>`);
   ps(); renderTasks(); g.draw(); drawToolDiagram();
 }

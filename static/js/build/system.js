@@ -11,12 +11,25 @@ const BASE = {
 export function createSystemState() { return JSON.parse(JSON.stringify(BASE)); }
 export function evaluateSystem(state) {
   return [
-    { id: "guest", label: "Disable the Guest account", done: state.users.guest === false },
-    { id: "firewall", label: "Enable Windows Firewall", done: state.services.firewall === true },
-    { id: "defender", label: "Enable Microsoft Defender", done: state.services.defender === true },
-    { id: "remote", label: "Disable Remote Desktop when it is not required", done: state.services.remote === false },
-    { id: "incident", label: "Give the analyst read-only access to incident.log", done: state.files.incident.analyst === "read" },
-    { id: "payroll", label: "Keep the analyst out of payroll.csv", done: state.files.payroll.analyst === "none" }
+    // `why` is shown once an objective is met, `hint` when a check finds it isn't (5 Dec audit, H6).
+    { id: "guest", label: "Disable the Guest account", done: state.users.guest === false,
+      why: "A shared account with no owner can't be traced to a person, so nobody is accountable for what it does.",
+      hint: "Look under User accounts: which account belongs to nobody in particular?" },
+    { id: "firewall", label: "Enable Windows Firewall", done: state.services.firewall === true,
+      why: "The host firewall still protects the laptop on hotel or home Wi-Fi, where the office firewall can't.",
+      hint: "One of the System services filters network connections. Is it running?" },
+    { id: "defender", label: "Enable Microsoft Defender", done: state.services.defender === true,
+      why: "Endpoint protection catches known malware and suspicious behaviour that a firewall never sees.",
+      hint: "One of the System services is the antivirus. Turn it on." },
+    { id: "remote", label: "Disable Remote Desktop when it is not required", done: state.services.remote === false,
+      why: "Every service you don't need is one less way in. Remote Desktop is a common target for password guessing.",
+      hint: "The analyst works at this desk. Which service lets people sign in from elsewhere?" },
+    { id: "incident", label: "Give the analyst read-only access to incident.log", done: state.files.incident.analyst === "read",
+      why: "Evidence must not change. Read only lets the analyst investigate without being able to alter the log.",
+      hint: "Under File permissions, the analyst needs to read incident.log but never change it." },
+    { id: "payroll", label: "Keep the analyst out of payroll.csv", done: state.files.payroll.analyst === "none",
+      why: "Least privilege: staff pay isn't part of an analyst's job, so they get no access at all.",
+      hint: "Does an incident analyst need staff pay details? Set their access to match." }
   ];
 }
 export function testSystemAccess(state, user, file, action) {
@@ -38,12 +51,12 @@ function cloneState(raw) {
   return state;
 }
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-export function mount(root) {
+export function mount(root, lab = null, { onComplete = () => {}, backHref = "#build", backLabel = "Build" } = {}) {
   const KEY = "pn-system-builder-v1";
   let state = createSystemState();
   try { state = cloneState(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { state = createSystemState(); }
   root.innerHTML = `<div class="view sb-view">
-    <a class="link-btn" href="#build">← Build</a>
+    <a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
     <header class="view-head"><p class="eyebrow">BUILD · OPERATING SYSTEMS</p><h1>System Builder</h1>
       <p>Configure a fictional workstation. Manage accounts, protect services, set file access and test what each user can do. Changes stay in this browser simulation.</p></header>
     <section class="panel sb-machine"><div><p class="eyebrow">SIMULATED WORKSTATION</p><h2>WS-04</h2><p>Windows 11 Pro · 64-bit · IT Support</p></div>
@@ -83,7 +96,7 @@ export function mount(root) {
       <section class="panel sb-panel sb-task"><div class="sb-panel-head"><div><p class="eyebrow">YOUR OBJECTIVE</p><h2>Secure the workstation</h2></div><span class="sb-count">6 CHECKS</span></div>
         <p>You're preparing WS-04 for an analyst. Apply the least-privilege principle and make sure core protections are running.</p>
         <ul class="sb-check-list" id="sb-check-list">
-          ${evaluateSystem(state).map(item => `<li class="sb-check-row" data-check="${item.id}"><span class="sb-check-mark">○</span><span>${esc(item.label)}</span><b>Pending</b></li>`).join("")}
+          ${evaluateSystem(state).map(item => `<li class="sb-check-row" data-check="${item.id}"><span class="sb-check-mark">○</span><span>${esc(item.label)}<small class="sb-why" hidden>${esc(item.why)}</small></span><b>Pending</b></li>`).join("")}
         </ul>
         <div class="sb-actions"><button class="btn brand" id="sb-check">Check configuration</button><button class="btn ghost" id="sb-reset">Reset system</button></div>
         <p id="sb-feedback" class="sb-feedback" aria-live="polite">Make the changes, then check your configuration.</p>
@@ -104,6 +117,7 @@ export function mount(root) {
       row.classList.toggle("is-done", item.done);
       row.querySelector(".sb-check-mark").textContent = item.done ? "✓" : "○";
       row.querySelector("b").textContent = item.done ? "Done" : "Pending";
+      row.querySelector(".sb-why").hidden = !item.done;
     }
   }
   function syncControls() {
@@ -116,9 +130,11 @@ export function mount(root) {
   root.querySelectorAll("[data-file][data-user]").forEach(el => el.addEventListener("change", () => { state.files[el.dataset.file][el.dataset.user] = el.value; save(); renderChecks(); }));
   $("sb-check").addEventListener("click", () => {
     const checks = evaluateSystem(state), complete = checks.filter(item => item.done).length;
-    $("sb-feedback").textContent = complete === checks.length
+    const next = checks.find(item => !item.done);
+    $("sb-feedback").textContent = !next
       ? "Workstation secured. All six objectives are met. Try the access tester to verify the permissions you set."
-      : complete + " of " + checks.length + " objectives met. Review the unfinished items and try again.";
+      : complete + " of " + checks.length + " objectives met. Next: " + next.label + ". Hint: " + next.hint;
+    if (!next) onComplete();
   });
   $("sb-reset").addEventListener("click", () => {
     state = createSystemState(); save(); syncControls(); renderChecks();

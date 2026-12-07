@@ -60,6 +60,43 @@ test("terminal: navigation, reading and errors behave like bash", () => {
   assert.match(sh.run("rm /etc/passwd").out, /Permission denied/);
 });
 
+test("terminal: help teaches command purpose, options, output and pipelines", () => {
+  const sh = term.createShell(lab("linux-terminal")), run = c => sh.run(c).out;
+  const index = run("help");
+  assert.match(index, /Type help <command>/);
+  assert.match(index, /Navigation: pwd, cd, ls/);
+  const ps = run("help ps");
+  assert.match(ps, /A process is a program that is currently running/);
+  assert.match(ps, /a  include processes belonging to other users/);
+  assert.match(ps, /u  use a user-oriented table/);
+  assert.match(ps, /x  include processes without a controlling terminal/);
+  assert.match(ps, /PID      process ID/);
+  assert.match(ps, /ps aux \| grep sshd/);
+  // 5 Dec audit: the taught example printed nothing here. It must work in the lab that teaches it, and show grep's own
+  // line as real ps does (the help warns about it).
+  const found = run("ps aux | grep sshd").split("\n");
+  assert.equal(found.length, 2);
+  assert.match(found[0], /\/usr\/sbin\/sshd$/);
+  assert.match(found[1], /grep --color=auto sshd$/);
+  assert.match(run("man ps"), /A process is a program/);
+  assert.match(run("ps --help"), /A process is a program/);
+  assert.match(run("help grep"), /-i  ignore upper\/lower case/);
+  assert.match(run("help pipe"), /output from the command on its left/);
+  assert.match(run("help wget"), /does not simulate wget downloads/);
+  assert.match(run("help not-a-command"), /No help available/);
+});
+
+test("terminal: ps lists by PID, includes itself, and bare ps uses the short layout", () => {
+  const sh = term.createShell(lab("tool-ps")), run = c => sh.run(c).out;
+  const rows = run("ps aux").split("\n").slice(1), pids = rows.map(r => Number(r.split(/\s+/)[1]));
+  assert.deepEqual(pids, [...pids].sort((a, b) => a - b), "rows in PID order");
+  assert.match(rows.at(-1), / ps aux$/, "ps sees itself");
+  assert.match(run("ps aux | grep wget"), /^www-data\s+\d+ .* wget http:\/\/203\.0\.113\.45\/x\.sh$/m, "the download runs as the web server's account, as the help says");
+  assert.match(term.createShell(lab("tool-ps")).run("help wget").out, /www-data/);
+  assert.equal(run("ps").split("\n")[0], "    PID TTY          TIME CMD");
+  assert.ok(!/www-data/.test(run("ps")), "bare ps shows only this terminal's processes");
+});
+
 test("terminal: grep, find, chmod and running a script", () => {
   const sh = term.createShell(lab("linux-terminal"));
   const failed = sh.run('grep "Failed password" /var/log/auth.log').out.split("\n");
@@ -247,7 +284,7 @@ test("nettools: tools reflect the simulated network and complete the objectives"
   assert.ok(!sh.run("ping 192.168.1.1").error, "the gateway is up");
   assert.ok(!sh.run("ping 8.8.8.8").error, "the internet is reachable");
   assert.match(sh.run("nslookup www.example.com").out, /timed out/i, "the configured DNS server is down");
-  assert.match(sh.run("nslookup www.example.com 8.8.8.8").out, /93\.184\.216\.34/, "a working DNS server resolves it");
+  assert.match(sh.run("nslookup www.example.com 8.8.8.8").out, /203\.0\.113\.80/, "a working DNS server resolves it");
   assert.match(sh.run("cat notes.txt").out, /dns01/);
   for (const t of L.tasks) assert.ok(sh.isDone(t.check), t.id);
 });
@@ -399,7 +436,7 @@ test("Linux terminal: the shorthand people really type", () => {
   assert.match(run("awk '{print $1}' /var/log/auth.log").out, /^Oct\n/);
   assert.match(run(`awk '{x++} END {print x}' /var/log/auth.log`).out, /^\[Simulator: this terminal's awk only prints fields/);
   assert.equal(run("less /etc/passwd").out, run("cat /etc/passwd").out);
-  assert.match(run("ls --help").out, /^Usage: ls/);
+  assert.match(run("ls --help").out, /Useful options:[\s\S]*-a  include hidden names/);
   assert.match(run("ps aux").out, /sshd/);
   assert.match(run("top").out, /^\[Simulator: top is a real Linux command/);
   assert.match(run("frobnicate").out, /^frobnicate: command not found/);
@@ -483,4 +520,36 @@ test("subnet readAddress splits the 32 bits into the network part and the host p
   assert.match(r.host.text, /6 host bits: which device on it \(62 usable\)/);
   assert.match(readAddress("10.0.0.1", 32).host.text, /no host bits/);
   assert.match(readAddress("10.0.0.1", 31).host.text, /1 host bit:/);
+});
+
+test("terminal: a pipeline is not complete unless it searches the right log and counts the expected matches", () => {
+  for (const id of ["linux-terminal", "tool-pipe"]) {
+    const L = lab(id), task = L.tasks.find(t => t.check?.piped), sh = term.createShell(L);
+    assert.ok(task, `${id} has a pipeline task`);
+    sh.run("grep Missing /var/log/auth.log | wc -l");
+    assert.ok(!sh.isDone(task.check), `${id}: a zero-match search must not pass`);
+    const wrong = term.createShell(L);
+    wrong.run("grep Failed /var/log/syslog | wc -l");
+    assert.ok(!wrong.isDone(task.check), `${id}: searching a different file must not pass`);
+    const splitEvidence = term.createShell(L);
+    splitEvidence.run("grep Failed /var/log/auth.log");
+    splitEvidence.run("grep Missing /var/log/auth.log | wc -l");
+    assert.ok(!splitEvidence.isDone(task.check), `${id}: evidence from separate commands must not combine`);
+    const correct = term.createShell(L);
+    assert.equal(correct.run("grep Failed /var/log/auth.log | wc -l").out, "4");
+    assert.ok(correct.isDone(task.check), `${id}: the four matching auth.log lines are counted`);
+  }
+});
+
+test("Linux process search filters out grep matching itself", () => {
+  const L = lab("tool-ps"), task = L.tasks[0];
+  const raw = term.createShell(L);
+  const rawResult = raw.run("ps aux | grep wget").out.split("\n");
+  assert.equal(rawResult.length, 2, "the process search can match wget and grep itself");
+  const filtered = term.createShell(L);
+  const result = filtered.run("ps aux | grep wget | grep -v grep").out.split("\n");
+  assert.equal(result.length, 1);
+  assert.match(result[0], /wget http:\/\/203\.0\.113\.45\/x\.sh/);
+  assert.ok(filtered.isDone(task.check));
+  assert.ok(!raw.isDone(task.check), "the unfiltered two-command pipeline must not pass");
 });

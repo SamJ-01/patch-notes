@@ -17,7 +17,7 @@
   "url": "https://www.comptia.org/en/certifications/a/core-2-v15/"
  },
  "reviewed": "2026-11-26",
- "note": "CompTIA's 36 Core 2 (220-1202) objectives in four weighted domains, each with the labs, missions and shifts that practise it, and honest gaps. Titles are short summaries. macOS, Windows installation and settings, safety and customer service are questions only. It's preparation, not a guarantee of passing, and the practice questions are original, not real exam questions.",
+ "note": "CompTIA's 36 Core 2 (220-1202) objectives in four weighted domains, each with the labs, missions and shifts that practise it, and honest gaps. Titles are short summaries. macOS, Windows installation and settings, safety and customer service are practised as short ticket labs, without a live system. It's preparation, not a guarantee of passing, and the practice questions are original, not real exam questions.",
  "domains": [
   {
    "id": "1.0",
@@ -27,23 +27,38 @@
     {
      "id": "1.1",
      "title": "Common OS types, filesystems and life cycles",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Windows, macOS, Linux, ChromeOS and mobile OSs, NTFS, FAT32, exFAT, ext4 and APFS, and end of life are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "install-or-upgrade"
+      }
+     ],
+     "gap": "End of support and NTFS, exFAT, ext4 and GPT choices are practised on a build sheet; ChromeOS, mobile OSs, APFS and the wider life cycle are only in questions."
     },
     {
      "id": "1.2",
      "title": "OS installations and upgrades",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Boot methods, clean install vs upgrade, GPT vs MBR and image deployment are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "install-or-upgrade"
+      }
+     ],
+     "gap": "In-place upgrade vs clean install, edition upgrades, GPT and image deployment are practised; boot methods (USB, PXE, network) and partition details are only in questions."
     },
     {
      "id": "1.3",
      "title": "Windows editions",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Home, Pro and Enterprise features (BitLocker, domain join, gpedit, RDP host) and upgrade paths are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "install-or-upgrade"
+      }
+     ],
+     "gap": "A Home to Pro upgrade for domain join and BitLocker is practised; Enterprise features, gpedit and RDP host are only in questions."
     },
     {
      "id": "1.4",
@@ -115,9 +130,14 @@
     {
      "id": "1.6",
      "title": "Windows settings",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Control Panel and Settings (power, File Explorer options, Windows Update, privacy) are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "windows-settings-desk"
+      }
+     ],
+     "gap": "File Explorer options (extensions, hidden items), power settings and storage are practised as desk tickets; Windows Update, privacy and the full Control Panel are only in questions. No live Settings app."
     },
     {
      "id": "1.7",
@@ -146,9 +166,14 @@
     {
      "id": "1.8",
      "title": "macOS features and tools",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Finder, Time Machine, FileVault, Keychain and .dmg/.pkg installs are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "mac-desk"
+      }
+     ],
+     "gap": "Time Machine, FileVault, Keychain, .dmg installs, Gatekeeper, Spotlight, Disk Utility and Force Quit are practised as desk tickets; .pkg installs, Mission Control and the rest are only in questions. No live macOS."
     },
     {
      "id": "1.9",
@@ -188,16 +213,30 @@
     {
      "id": "1.10",
      "title": "Installing applications",
-     "coverage": "none",
-     "activities": [],
-     "gap": "32-bit vs 64-bit, hardware requirements and distribution methods are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "install-or-upgrade"
+      },
+      {
+       "type": "lab",
+       "id": "windows-settings-desk"
+      }
+     ],
+     "gap": "32-bit vs 64-bit, RAM requirements and mounting an ISO are practised; other distribution methods are only in questions."
     },
     {
      "id": "1.11",
      "title": "Cloud productivity tools",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Email, storage sync, collaboration tools, identity sync and licence assignment are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "windows-settings-desk"
+      }
+     ],
+     "gap": "Storage sync, licence assignment and identity synchronisation are practised as tickets; email and collaboration tools are only in questions."
     }
    ]
   },
@@ -250,6 +289,10 @@
       {
        "type": "lab",
        "id": "win-ps-firewall"
+      },
+      {
+       "type": "lab",
+       "id": "system-builder"
       }
      ],
      "gap": "Local accounts, Defender and the firewall are practised at the prompt; BitLocker, NTFS vs share permissions, UAC and Active Directory tasks are only in questions."
@@ -349,6 +392,14 @@
       {
        "type": "lab",
        "id": "permissions"
+      },
+      {
+       "type": "lab",
+       "id": "system-builder"
+      },
+      {
+       "type": "lab",
+       "id": "security-builder"
       }
      ],
      "gap": "Default passwords, least privilege and patching are checked against Cyber Essentials; BIOS passwords, AutoRun and lockout policy are only in questions."
@@ -534,16 +585,26 @@
     {
      "id": "4.4",
      "title": "Safety procedures",
-     "coverage": "none",
-     "activities": [],
-     "gap": "ESD, electrical and personal safety are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "safe-hands"
+      }
+     ],
+     "gap": "ESD straps, power supplies, the fuser, toner, swollen batteries and lifting are practised as job notes; electrical fire safety and cable management are only in questions."
     },
     {
      "id": "4.5",
      "title": "Environmental impacts and controls",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Safety data sheets, disposal, UPS, surge protection, temperature and humidity are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "safe-hands"
+      }
+     ],
+     "gap": "Safety data sheets, battery disposal and a UPS for power dips are practised; temperature, humidity and ventilation are only in questions."
     },
     {
      "id": "4.6",
@@ -568,9 +629,14 @@
     {
      "id": "4.7",
      "title": "Communication and professionalism",
-     "coverage": "none",
-     "activities": [],
-     "gap": "Customer service and professionalism are only in questions."
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "ticket-manner"
+      }
+     ],
+     "gap": "Plain language, punctuality, confidentiality, an upset user, expectations, distractions, follow-up and licensing are practised as situations; there is no spoken role play."
     },
     {
      "id": "4.8",

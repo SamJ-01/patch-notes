@@ -3,9 +3,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSecurityState, evaluateSecurity, testSecurityTraffic } from "../static/js/build/security.js";
 
-test("new security scenarios retain HTTPS and start with seven hardening gaps", () => {
+// 5 Dec audit (H6): HTTPS used to show as met before the learner did anything. Rules now count only once the firewall
+// that enforces them is on, so a new scenario starts at 0 of 8.
+test("new security scenarios start with nothing met, and rules count only with the firewall on", () => {
   const state = createSecurityState();
-  assert.equal(evaluateSecurity(state).filter(item => item.done).length, 1);
+  assert.equal(evaluateSecurity(state).filter(item => item.done).length, 0);
+  state.rules.rdp = "block";
+  assert.equal(evaluateSecurity(state).find(item => item.id === "rdp").done, false, "a block rule with the firewall off blocks nothing");
+  state.controls.firewall = true;
+  assert.deepEqual(evaluateSecurity(state).filter(item => item.done).map(item => item.id), ["firewall", "https", "rdp"]);
+});
+
+test("every objective in both builders has a short why and a hint that don't give each other away", async () => {
+  const { createSystemState, evaluateSystem } = await import("../static/js/build/system.js");
+  for (const item of [...evaluateSecurity(createSecurityState()), ...evaluateSystem(createSystemState())]) {
+    assert.ok(item.why && item.why.split(" ").length <= 25, `${item.id}: a short why`);
+    assert.ok(item.hint && item.hint.split(" ").length <= 25, `${item.id}: a short hint`);
+    assert.doesNotMatch(item.why + item.hint, /—/);
+  }
 });
 
 test("a complete hardening baseline satisfies all eight objectives", () => {

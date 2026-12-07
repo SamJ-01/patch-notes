@@ -16,11 +16,18 @@
 
 export const SWITCH_PORTS = [...Array.from({ length: 24 }, (_, i) => `Fa0/${i + 1}`), "Gi0/1", "Gi0/2"];
 export const ROUTER_PORTS = ["G0/0", "G0/1", "G0/2"];
-export const freshPort = () => ({ mode: "dynamic auto", access: 1, voice: null, native: 1, allowed: null, shutdown: false });
-export const makeSwitch = (extra = {}) => ({ kind: "switch", vlans: { 1: "default" }, ports: Object.fromEntries(SWITCH_PORTS.map(p => [p, freshPort()])), ...extra });
+export const freshPort = () => ({ mode: "dynamic auto", access: 1, voice: null, native: 1, allowed: null, shutdown: false, portfast: false, bpduGuard: false, dhcpTrusted: false });
+export const makeSwitch = (extra = {}) => ({ kind: "switch", vlans: { 1: "default" }, dhcpSnooping: { enabled: false, vlans: [] }, ports: Object.fromEntries(SWITCH_PORTS.map(p => [p, freshPort()])), ...extra });
 export const makePc = (extra = {}) => ({ kind: "pc", ip: "", mask: "255.255.255.0", gw: "", ...extra });
 export const makeRouter = (extra = {}) => ({ kind: "router", ports: Object.fromEntries(ROUTER_PORTS.map(p => [p, { shutdown: false, subs: [] }])), ...extra });
 export const portsOf = dev => (dev.kind === "pc" ? ["NIC"] : Object.keys(dev.ports));
+
+// Stable locally administered-looking addresses for this teaching simulator. These are fictional identifiers,
+// not hardware addresses. Keep the format consistent with Windows ipconfig /all output.
+export function macOf(id) {
+  const n = [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  return `02-00-${((n >>> 24) & 255).toString(16).padStart(2, "0")}-${((n >>> 16) & 255).toString(16).padStart(2, "0")}-${((n >>> 8) & 255).toString(16).padStart(2, "0")}-${(n & 255).toString(16).padStart(2, "0")}`.toUpperCase();
+}
 
 // ---------- IPv4
 export function ipNum(ip) {
@@ -57,7 +64,15 @@ const peer = (topo, dev, port) => {
   return null;
 };
 export const linkOf = (topo, dev, port) => topo.links.find(l => (l.a[0] === dev && l.a[1] === port) || (l.b[0] === dev && l.b[1] === port)) || null;
-const isUp = (topo, dev, port) => { const d = topo.devices[dev]; return d.kind === "pc" || !d.ports[port]?.shutdown; };
+// Bounded BPDU Guard teaching rule: a PortFast/edge port with BPDU Guard enabled is err-disabled while
+// connected to another switch. No BPDU frames are exchanged and this model does not latch err-disable after removal.
+export function bpduGuardState(topo, sw, port) {
+  const p = topo.devices[sw]?.ports?.[port], other = peer(topo, sw, port);
+  if (!p?.portfast || !p.bpduGuard || p.shutdown || !other || topo.devices[other[0]]?.kind !== "switch") return null;
+  if (topo.devices[other[0]].ports[other[1]]?.shutdown) return null;
+  return { state: "err-disabled", peer: other[0], reason: "BPDU Guard on " + sw + " " + port + " detected a switch connection from " + other[0] + "." };
+}
+const isUp = (topo, dev, port) => { const d = topo.devices[dev]; return d.kind === "pc" || (!d.ports[port]?.shutdown && !bpduGuardState(topo, dev, port)); };
 // DTP: a link trunks if either end is "trunk" and the other isn't "access", or one end is "desirable" and the
 // other is dynamic. Two "dynamic auto" ends (the default) never trunk. Only switches speak DTP.
 export function opMode(topo, sw, port) {
@@ -88,6 +103,66 @@ function egress(topo, sw, port, v) {
   return v === p.access ? { tagged: false } : null;
 }
 
+// A deliberately bounded per-VLAN spanning-tree teaching model. Equal link costs are used; bridge priority
+// (lower wins) and stable device/port names break ties. This is not a BPDU timer/state-machine implementation.
+export function spanningTree(topo, vlan = 1) {
+  const switches = Object.keys(topo.devices).filter(id => topo.devices[id].kind === "switch" && hasVlan(topo, id, vlan)).sort();
+  const links = topo.links.filter(l => {
+    const [a, b] = [l.a, l.b];
+    if (topo.devices[a[0]]?.kind !== "switch" || topo.devices[b[0]]?.kind !== "switch") return false;
+    if (!isUp(topo, ...a) || !isUp(topo, ...b)) return false;
+    const ea = egress(topo, a[0], a[1], vlan), eb = egress(topo, b[0], b[1], vlan);
+    if (!ea || !eb) return false;
+    const ia = ea.tagged ? taggedInto(topo, b[0], b[1], vlan) : untaggedInto(topo, b[0], b[1]);
+    const ib = eb.tagged ? taggedInto(topo, a[0], a[1], vlan) : untaggedInto(topo, a[0], a[1]);
+    return ia === vlan && ib === vlan;
+  });
+  const priority = id => Number(topo.devices[id].priority ?? 32768);
+  const bridgeOrder = (a, b) => priority(a) - priority(b) || a.localeCompare(b);
+  const root = switches.slice().sort(bridgeOrder)[0] ?? null;
+  const distance = {}, parentLink = {};
+  if (root) {
+    distance[root] = 0;
+    const queue = [root];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const l of links) {
+        const next = l.a[0] === cur ? l.b[0] : l.b[0] === cur ? l.a[0] : null;
+        if (next && distance[next] == null) { distance[next] = distance[cur] + 1; queue.push(next); }
+      }
+    }
+  }
+  const roles = {};
+  for (const l of links) {
+    const [a, b] = [l.a, l.b], A = a[0], B = b[0];
+    if (distance[A] == null || distance[B] == null) continue;
+    if (A === root) { roles[`${A}:${a[1]}`] = "designated"; roles[`${B}:${b[1]}`] = "root"; continue; }
+    if (B === root) { roles[`${B}:${b[1]}`] = "designated"; roles[`${A}:${a[1]}`] = "root"; continue; }
+    const cmp = distance[A] - distance[B] || bridgeOrder(A, B) || a[1].localeCompare(b[1]);
+    roles[`${cmp < 0 ? A : B}:${cmp < 0 ? a[1] : b[1]}`] = "designated";
+    roles[`${cmp < 0 ? B : A}:${cmp < 0 ? b[1] : a[1]}`] = "alternate";
+  }
+  // A switch can have several equal-cost paths to the root. Select one root port deterministically and
+  // mark any other non-designated parallel path alternate.
+  for (const id of switches) {
+    if (id === root || distance[id] == null) continue;
+    const candidates = links.filter(l => (l.a[0] === id && distance[l.b[0]] === distance[id] - 1) || (l.b[0] === id && distance[l.a[0]] === distance[id] - 1))
+      .sort((x, y) => { const xo = x.a[0] === id ? x.b : x.a, yo = y.a[0] === id ? y.b : y.a; return bridgeOrder(xo[0], yo[0]) || xo[1].localeCompare(yo[1]) || (x.a[0] === id ? x.a[1] : x.b[1]).localeCompare(y.a[0] === id ? y.a[1] : y.b[1]); });
+    if (candidates.length) {
+      const chosen = candidates[0], local = chosen.a[0] === id ? chosen.a : chosen.b;
+      roles[`${id}:${local[1]}`] = "root";
+      for (const l of candidates.slice(1)) { const end = l.a[0] === id ? l.a : l.b; roles[`${id}:${end[1]}`] = "alternate"; }
+    }
+  }
+  const ports = {};
+  for (const l of links) for (const [id, port] of [l.a, l.b]) ports[`${id}:${port}`] = roles[`${id}:${port}`] || "designated";
+  return { vlan, root, distance, ports, links: links.length, note: "Simplified STP: equal link costs, deterministic root/port selection, no BPDU timers or protocol state machine." };
+}
+const stpForLink = (topo, link, vlan) => {
+  const stp = spanningTree(topo, vlan);
+  return stp.ports[`${link.a[0]}:${link.a[1]}`] !== "alternate" && stp.ports[`${link.b[0]}:${link.b[1]}`] !== "alternate";
+}
+
 // Every place a frame can be: a VLAN on a switch ("sw:S1:10"), a PC ("pc:PC1") or a router subinterface
 // ("r:R1:G0/0:10", "r:R1:G0/0:-" for untagged). Segments are the connected groups of these.
 const key = { sw: (s, v) => `sw:${s}:${v}`, pc: id => `pc:${id}`, r: (id, port, tag) => `r:${id}:${port}:${tag ?? "-"}` };
@@ -101,12 +176,14 @@ function edges(topo) {
       : d.kind === "router" ? d.ports[port].subs.map(s => ({ tag: s.tag ?? null, k: key.r(id, port, s.tag) })) : null;
     if (da.kind === "switch" && db.kind === "switch") {
       for (const v of Object.keys(da.vlans).map(Number)) {
+        if (!stpForLink(topo, l, v)) continue;
         const e = egress(topo, A[0], A[1], v);
         if (!e) continue;
         const into = e.tagged ? taggedInto(topo, B[0], B[1], v) : untaggedInto(topo, B[0], B[1]);
         if (into != null) out.push([key.sw(A[0], v), key.sw(B[0], into), l]);
       }
       for (const v of Object.keys(db.vlans).map(Number)) {
+        if (!stpForLink(topo, l, v)) continue;
         const e = egress(topo, B[0], B[1], v);
         if (!e) continue;
         const into = e.tagged ? taggedInto(topo, A[0], A[1], v) : untaggedInto(topo, A[0], A[1]);
@@ -323,6 +400,82 @@ export function route(topo, from, to, seg = segments(topo)) {
   return path;
 }
 
+// Record source-MAC learning on each switch a frame crosses. This is deliberately a small educational model:
+// it learns on a successful same-broadcast-domain PC exchange, but does not yet simulate individual frames,
+// flooding timers, ageing, STP states or packet loss. Returns the entries learned by this exchange.
+export function learnMacExchange(topo, from, to) {
+  const seg = segments(topo), a = seg.of[`pc:${from}`], b = seg.of[`pc:${to}`];
+  if (a == null || a !== b) return [];
+  const path = route(topo, from, to, seg);
+  if (path.length < 3 || path.some(id => topo.devices[id]?.kind === "router")) return [];
+  const vlanFor = sw => seg.segments[a].vlans.find(v => seg.of[`sw:${sw}:${v}`] === a);
+  const portTo = (sw, peerId) => {
+    const link = topo.links.find(l => (l.a[0] === sw && l.b[0] === peerId) || (l.b[0] === sw && l.a[0] === peerId));
+    return link ? (link.a[0] === sw ? link.a[1] : link.b[1]) : null;
+  };
+  const learned = [];
+  const learnDirection = (ids, source) => {
+    for (let i = 1; i < ids.length - 1; i++) {
+      const sw = ids[i]; if (topo.devices[sw]?.kind !== "switch") continue;
+      const port = portTo(sw, ids[i - 1]), vlan = vlanFor(sw);
+      if (!port || vlan == null) continue;
+      topo.macTables ||= {}; topo.macTables[sw] ||= [];
+      const mac = macOf(source), table = topo.macTables[sw];
+      const old = table.find(x => x.mac === mac && x.vlan === vlan);
+      if (old) old.port = port;
+      else table.push({ vlan, mac, port, type: "DYNAMIC" });
+      learned.push({ switch: sw, vlan, mac, port, source });
+    }
+  };
+  learnDirection(path, from);
+  learnDirection(path.slice().reverse(), to);
+  return learned;
+}
+export function macTable(topo, sw) {
+  return (topo.macTables?.[sw] || []).filter(x => topo.devices[sw]?.vlans?.[x.vlan] != null)
+    .slice().sort((a, b) => a.vlan - b.vlan || a.mac.localeCompare(b.mac));
+}
+// Explain destination handling on each switch along a same-VLAN path. First exchange: unknown destination flood;
+// after learning: known unicast. This is a compact teaching trace, not a timed/frame-level packet simulator.
+// Resolve a PC's Layer 2 next hop. Local destinations resolve to that host; remote destinations resolve
+// to the configured default gateway, never directly to the remote server's MAC address.
+export function resolveArp(topo, pcId, destinationIp) {
+  const pc = topo.devices[pcId];
+  if (!pc || pc.kind !== "pc" || ipNum(destinationIp) == null) return { ok: false, reason: "Invalid PC or destination." };
+  const local = sameNet(pc.ip, destinationIp, pc.mask), nextHopIp = local ? destinationIp : pc.gw;
+  if (!nextHopIp) return { ok: false, reason: "The destination is remote and no default gateway is configured." };
+  const seg = segments(topo), here = seg.of["pc:" + pcId];
+  const owner = owners(topo, nextHopIp).find(x => seg.of[x.key] === here);
+  if (!owner) return { ok: false, nextHopIp, local, reason: "No device on " + pcId + "'s local broadcast domain answers for " + nextHopIp + "." };
+  const mac = owner.router ? macOf(owner.id + ":" + owner.port + ":" + (owner.tag ?? "native")) : macOf(owner.id);
+  topo.arpCaches ||= {}; topo.arpCaches[pcId] ||= [];
+  const cache = topo.arpCaches[pcId], old = cache.find(x => x.ip === nextHopIp);
+  if (old) Object.assign(old, { mac, type: "dynamic" });
+  else cache.push({ ip: nextHopIp, mac, type: "dynamic" });
+  return { ok: true, local, nextHopIp, mac, owner: owner.id, cacheHit: !!old };
+}
+export function arpTable(topo, pcId) {
+  return (topo.arpCaches?.[pcId] || []).slice().sort((a, b) => ipNum(a.ip) - ipNum(b.ip));
+}
+
+export function macForwardTrace(topo, from, to) {
+  const seg = segments(topo), a = seg.of[`pc:${from}`], b = seg.of[`pc:${to}`];
+  if (a == null || a !== b) return [];
+  const path = route(topo, from, to, seg);
+  if (path.length < 3 || path.some(id => topo.devices[id]?.kind === "router")) return [];
+  const events = [], dst = macOf(to);
+  for (let i = 1; i < path.length - 1; i++) {
+    const sw = path[i]; if (topo.devices[sw]?.kind !== "switch") continue;
+    const vlan = seg.segments[a].vlans.find(v => seg.of[`sw:${sw}:${v}`] === a);
+    const link = topo.links.find(l => (l.a[0] === sw && l.b[0] === path[i - 1]) || (l.b[0] === sw && l.a[0] === path[i - 1]));
+    const ingress = link ? (link.a[0] === sw ? link.a[1] : link.b[1]) : null;
+    const entry = (topo.macTables?.[sw] || []).find(x => x.vlan === vlan && x.mac === dst);
+    if (entry && entry.port !== ingress) events.push({ switch: sw, vlan, action: "unicast", ingress, egress: entry.port, destination: dst });
+    else events.push({ switch: sw, vlan, action: "flood", ingress, egress: portsInVlan(topo, sw, vlan).filter(p => p !== ingress), destination: dst });
+  }
+  return events;
+}
+
 // ---------- DHCP (29 Nov): a router hands out addresses from pools, as Cisco IOS does.
 // router.dhcp = { pools: { NAME: { network, mask, gw, dns } }, excluded: [[from, to]], bindings: { ip: pcId } }
 export const makeDhcp = () => ({ pools: {}, excluded: [], bindings: {} });
@@ -365,6 +518,18 @@ export function dhcpLease(topo, pcId) {
   const server = dhcpServer(topo, pcId);
   const fail = reason => { const n = [...pcId].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); Object.assign(pc, { ip: `169.254.${1 + (n % 254)}.${1 + ((n >>> 8) % 254)}`, mask: "255.255.0.0", gw: "", dns: "", dhcp: true, server: "" }); return { ok: false, reason }; };
   if (!server) return fail("no-server");
+  // Bounded DHCP Snooping teaching rule: every snooping-enabled switch on the client-to-server path
+  // must receive the server reply on a trusted ingress port. No DHCP packets or option-82 data are simulated.
+  const path = route(topo, pcId, server.router);
+  for (let i = 1; i < path.length - 1; i++) {
+    const id = path[i], serverSide = path[i + 1], sw = topo.devices[id];
+    if (sw?.kind !== "switch") continue;
+    const seg = segments(topo), vlan = vlanOf(topo, pcId, seg);
+    if (!sw.dhcpSnooping?.enabled || !(sw.dhcpSnooping.vlans || []).includes(vlan)) continue;
+    const link = topo.links.find(l => (l.a[0] === id && l.b[0] === serverSide) || (l.b[0] === id && l.a[0] === serverSide));
+    const ingress = link && (link.a[0] === id ? link.a[1] : link.b[1]);
+    if (!ingress || !sw.ports[ingress]?.dhcpTrusted) return fail("snooping-untrusted");
+  }
   const ip = dhcpNextIp(topo, server, pcId);
   if (!ip) return fail("full");
   const p = topo.devices[server.router].dhcp.pools[server.pool];

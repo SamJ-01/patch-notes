@@ -1,9 +1,3 @@
-VIEWS.securityBuilder = () => {
-  main.innerHTML = '<div class="view"><a class="link-btn" href="#build">← Build</a><div class="empty">Loading Security Builder…</div></div>';
-  import("./js/build/security.js").then(mod => {
-    if (parseRoute().path !== "build/security-builder") return;
-    mod.mount(main);
-  }).catch(() => {
-    if (parseRoute().path === "build/security-builder") main.innerHTML = '<div class="view"><a class="link-btn" href="#build">← Build</a><div class="empty">Security Builder could not load. Refresh the page and try again.</div></div>';
-  });
-};
+// The Security Builder's Build address (#build-security-builder). It is a lab since 5 Dec (audit H6: progress, topic,
+// exam objectives, a path), so this opens the lab, which mounts static/js/build/security.js through static/js/labs/secbuild.js.
+VIEWS.securityBuilder = () => labView("security-builder");

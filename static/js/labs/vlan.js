@@ -67,7 +67,7 @@ const prefixMask = p => (p >= 0 && p <= 32 ? [24, 16, 8, 0].map(b => Math.floor(
 const UNMODELLED_SHOW = { arp: "ARP table", cdp: "CDP information", clock: "Display the system clock", flash: "display information about flash: file system",
   logging: "Show the contents of logging buffers", "mac-address-table": "MAC forwarding table", mac: "MAC configuration", users: "Display information about terminal lines",
   version: "System hardware and software status" };
-const SWITCH_UNMODELLED = { "spanning-tree": "Spanning tree topology", vtp: "VTP information" };
+const SWITCH_UNMODELLED = { vtp: "VTP information" };
 const unmodelledShow = extra => Object.fromEntries(Object.entries({ ...UNMODELLED_SHOW, ...extra }).map(([k, h]) => [k, N(h, { $rest: N("Arguments") })]));
 // Saving the configuration: write [memory] and copy running-config startup-config, in privileged mode.
 const SAVE = {
@@ -77,12 +77,17 @@ const SAVE = {
 const SHOW = (priv) => N("Show running system information", {
   ...unmodelledShow(SWITCH_UNMODELLED),
   history: N("Display the session command history"),
+  "spanning-tree": N("Spanning tree information"),
   interfaces: N("Interface status and configuration", { trunk: N("Show interface trunk information"), status: N("Show interface line status"), switchport: N("Show interface switchport information"), $port: N("Interface name", { switchport: N("Show interface switchport information") }) }),
-  ip: N("IP information", { interface: N("IP interface status and configuration", { brief: N("Brief summary of IP status and configuration") }) }, false),
+  ip: N("IP information", { interface: N("IP interface status and configuration", { brief: N("Brief summary of IP status and configuration") }), dhcp: N("DHCP Snooping information", { snooping: N("DHCP Snooping status") }) }, false),
   ...(priv ? { "running-config": N("Current operating configuration", { interface: N("Show interface configuration", { $port: N("Interface name") }, false) }), "startup-config": N("Contents of startup configuration") } : {}),
   vlan: N("VTP VLAN status", { brief: N("VTP all VLAN status in brief") }),
 }, false);
 const VLAN_ARG = { $vlan: N("VLAN ID of the VLAN") };
+const SPANNING = no => N("Spanning tree interface settings", {
+  portfast: N("Enable PortFast on this interface"),
+  bpduguard: N("Enable BPDU Guard", { enable: N("Enable BPDU Guard"), disable: N("Disable BPDU Guard") }, false),
+}, false);
 const SWITCHPORT = (no) => N("Set switching mode characteristics", {
   access: N("Set access mode characteristics of the interface", { vlan: N("Set VLAN when interface is in access mode", no ? {} : VLAN_ARG, no) }, false),
   ...(no ? {} : { mode: N("Set trunking mode of the interface", { access: N("Set trunking mode to ACCESS unconditionally"), dynamic: N("Set trunking mode to dynamically negotiate access or trunk mode", { auto: N("Set trunking mode dynamic negotiation parameter to AUTO"), desirable: N("Set trunking mode dynamic negotiation parameter to DESIRABLE") }, false), trunk: N("Set trunking mode to TRUNK unconditionally") }, false) }),
@@ -101,14 +106,16 @@ const GRAMMAR = {
     ...COMMON,
     hostname: N("Set system's network name", { $word: N("This system's network name") }, false),
     interface: N("Select an interface to configure", { range: N("interface range command", { $rest: N("Interfaces, e.g. fa0/1 - 4, fa0/7") }, false), $port: N("Interface name") }, false),
-    no: N("Negate a command or set its defaults", { vlan: N("Vlan commands", { $vlans: N("ISL VLAN IDs 1-1005") }, false) }, false),
+    ip: N("Global IP configuration subcommands", { dhcp: N("DHCP Snooping configuration", { snooping: N("Enable DHCP Snooping", { vlan: N("Enable DHCP Snooping on VLANs", { $vlans: N("VLAN list") }, false) }) }, false) }, false),
+    no: N("Negate a command or set its defaults", { ip: N("Global IP configuration subcommands", { dhcp: N("DHCP Snooping configuration", { snooping: N("Disable DHCP Snooping", { vlan: N("Disable DHCP Snooping on VLANs", { $vlans: N("VLAN list") }, false) }, false) }, false) }, false), vlan: N("Vlan commands", { $vlans: N("ISL VLAN IDs 1-1005") }, false) }, false),
     vlan: N("Vlan commands", { $vlans: N("ISL VLAN IDs 1-1005") }, false),
   },
   vlan: { ...COMMON, name: N("Ascii name of the VLAN", { $word: N("The ascii name for the VLAN") }, false) },
   if: {
     ...COMMON, description: N("Interface specific description", { $rest: N("Up to 240 characters describing this interface") }, false),
-    mls: MLS(false), shutdown: N("Shutdown the selected interface"), switchport: SWITCHPORT(false),
-    no: N("Negate a command or set its defaults", { description: N("Interface specific description"), mls: MLS(true), shutdown: N("Shutdown the selected interface"), switchport: SWITCHPORT(true) }, false),
+    "ip": N("Interface IP configuration", { "dhcp": N("DHCP Snooping configuration", { "snooping": N("DHCP Snooping interface trust", { trust: N("Trust DHCP server traffic on this interface") }) }) }, false),
+    mls: MLS(false), shutdown: N("Shutdown the selected interface"), switchport: SWITCHPORT(false), "spanning-tree": SPANNING(false),
+    no: N("Negate a command or set its defaults", { description: N("Interface specific description"), ip: N("Interface IP configuration", { dhcp: N("DHCP Snooping configuration", { snooping: N("DHCP Snooping interface trust", { trust: N("Remove DHCP Snooping trust") }) }) }, false), mls: MLS(true), shutdown: N("Shutdown the selected interface"), switchport: SWITCHPORT(true), "spanning-tree": SPANNING(true) }, false),
   },
 };
 GRAMMAR.range = GRAMMAR.if;
@@ -291,6 +298,32 @@ export function createCli(topo) {
   const historyOut = dev => ({ out: st(dev).history.slice(-10).map(h => `  ${h}`).join("\n") });
 
   // ---------- IOS output
+  function showMacTable(s) {
+    const rows = M.macTable(topo, s);
+    const head = ["          Mac Address Table", "-------------------------------------------", "Vlan    Mac Address       Type        Ports"];
+    if (!rows.length) return [...head, "----    -----------       --------    -----", "[No dynamically learned addresses yet.]"].join("\n");
+    return [...head, "----    ----------------- --------    -----", ...rows.map(x => `${pad(x.vlan, 8)}${pad(x.mac, 18)}${pad(x.type, 12)}${x.port}`), `\n${rows.length} dynamic address${rows.length === 1 ? "" : "es"} learned`].join("\n");
+  }
+  function showSpanningTree(s) {
+    const vlan = 1, tree = M.spanningTree(topo, vlan);
+    if (!tree.root) return "[Simulator: no active switch topology for VLAN " + vlan + ".]";
+    const rows = [
+      "VLAN" + vlan + " spanning tree enabled (simplified teaching model)",
+      "Root bridge: " + tree.root + " (priority " + (topo.devices[tree.root].priority ?? 32768) + ")",
+      "This switch: " + s + (s === tree.root ? " (root bridge)" : " (root path distance " + (tree.distance[s] ?? "unreachable") + ")"),
+      "", pad("Port", 10) + pad("Role", 13) + "State",
+    ];
+    for (const [port, cfg] of Object.entries(sw(s).ports)) {
+      const peer = peerOf(s, port);
+      if (!peer || kind(peer[0]) !== "switch") continue;
+      const role = tree.ports[s + ":" + port];
+      if (!role) continue;
+      rows.push(pad(port, 10) + pad(role, 13) + (role === "alternate" ? "blocking" : "forwarding"));
+    }
+    if (rows.length === 4) rows.push("No active switch-to-switch ports.");
+    rows.push("", "[Simplified: equal link costs and immediate recalculation. No BPDUs, timers, port-state transitions or RSTP convergence are simulated.]");
+    return rows.join("\n");
+  }
   function showVlanBrief(s) {
     const S = sw(s), rows = ["VLAN Name                             Status    Ports", "---- -------------------------------- --------- -------------------------------"];
     const ids = Object.keys(S.vlans).map(Number).sort((x, y) => x - y);
@@ -333,6 +366,25 @@ export function createCli(topo) {
       "[Simulator: the rest of this output (private VLANs, pruning, capture and so on) is left out.]",
     ].join("\n");
   }
+  function showDhcpSnooping(s) {
+    const S = sw(s), cfg = S.dhcpSnooping || { enabled: false, vlans: [] };
+    const vlans = cfg.vlans || [];
+    const rows = ["Switch DHCP snooping is " + (cfg.enabled && vlans.length ? "enabled" : "disabled"),
+      "DHCP snooping is configured on following VLANs:", vlans.length ? compress(vlans) : "none",
+      "", "DHCP snooping trust state:", pad("Interface", 14) + "Trust", ...PORTS.filter(p => S.ports[p].dhcpTrusted).map(p => pad(p, 14) + "yes"),
+      ...(!PORTS.some(p => S.ports[p].dhcpTrusted) ? ["[No trusted ports configured.]"] : []),
+      "", "[Simplified teaching model: DHCP replies are checked against trusted ingress ports; packets, rate limits and option 82 are not simulated.]"];
+    return rows.join("\n");
+  }
+  function showInterfacesStatus(s) {
+    const S = sw(s), rows = [pad("Port", 12) + pad("Name", 16) + pad("Status", 18) + pad("Vlan", 7) + "Duplex Speed Type"];
+    for (const p of PORTS) {
+      const x = S.ports[p], peer = peerOf(s, p), guard = M.bpduGuardState(topo, s, p);
+      const status = x.shutdown ? "disabled" : guard ? "err-disabled" : peer ? "connected" : "notconnect";
+      rows.push(pad(p, 12) + pad((x.desc || "").slice(0, 15), 16) + pad(status, 18) + pad(String(x.access ?? 1), 7) + "auto auto 10/100/1000BaseTX");
+    }
+    return rows.join("\n");
+  }
   function showIpBriefSwitch(s) {
     const S = sw(s), rows = [`${pad("Interface", 23)}${pad("IP-Address", 16)}${pad("OK?", 4)}${pad("Method", 7)}${pad("Status", 22)}Protocol`];
     for (const p of PORTS) {
@@ -341,9 +393,14 @@ export function createCli(topo) {
     }
     return [...rows, "[Simulator: the management interface (Vlan1) isn't modelled, so it's left out.]"].join("\n");
   }
-  const SWITCH_SHOWS = "show vlan brief, show interfaces trunk, show interfaces <port> switchport, show ip interface brief, show running-config, show startup-config, show history";
+  const SWITCH_SHOWS = "show vlan brief, show mac-address-table, show spanning-tree, show interfaces status, show interfaces trunk, show interfaces <port> switchport, show ip interface brief, show running-config, show startup-config, show history";
   function showRun(s) {
     const S = sw(s), out = ["Building configuration...", "", "[Simulator: only the hostname and interfaces are shown. VLANs 1-1005 live in vlan.dat, not here.]", "!", `hostname ${s}`, "!"];
+    if (S.dhcpSnooping?.enabled) {
+      out.push("ip dhcp snooping");
+      if (S.dhcpSnooping.vlans?.length) out.push("ip dhcp snooping vlan " + compress(S.dhcpSnooping.vlans));
+      out.push("!");
+    }
     for (const p of PORTS) {
       const x = S.ports[p];
       out.push(`interface ${longName(p)}`);
@@ -353,6 +410,9 @@ export function createCli(topo) {
       if (x.allowed) out.push(` switchport trunk allowed vlan ${compress(x.allowed) || "none"}`);
       if (x.mode !== "dynamic auto") out.push(` switchport mode ${x.mode}`);
       if (x.voice) out.push(` switchport voice vlan ${x.voice}`);
+      if (x.portfast) out.push(" spanning-tree portfast");
+      if (x.bpduGuard) out.push(" spanning-tree bpduguard enable");
+      if (x.dhcpTrusted) out.push(" ip dhcp snooping trust");
       if (x.trust) out.push(" mls qos trust cos");
       if (x.shutdown) out.push(" shutdown");
       out.push("!");
@@ -403,7 +463,9 @@ export function createCli(topo) {
   }
   function run(s, path, args, line, words) {
     const S = sw(s), C = st(s);
-    if (/^show (arp|cdp|clock|flash|logging|mac-address-table|mac|users|version|spanning-tree|vtp)( |$)/.test(path) || path === "show interfaces status") return unmodelled(line, SWITCH_SHOWS);
+    if (path === "show mac-address-table") return { out: showMacTable(s) };
+    if (path === "show spanning-tree") return { out: showSpanningTree(s) };
+    if (/^show (arp|cdp|clock|flash|logging|mac|users|version|vtp)( |$)/.test(path)) return unmodelled(line, SWITCH_SHOWS);
     const each = fn => C.ctx.forEach(p => fn(S.ports[p], p));
     const create = (v, kind) => (hasVlan(s, v) ? "" : ((S.vlans[v] = `VLAN${String(v).padStart(4, "0")}`), `% ${kind} VLAN does not exist. Creating vlan ${v}`));
     // Ports only go in VLANs 2 to 1001 here: 1002-1005 are the reserved Token Ring/FDDI VLANs, and 1006+ need VTP transparent mode.
@@ -429,6 +491,8 @@ export function createCli(topo) {
       case "show vlan brief": return { out: showVlanBrief(s) };
       case "show vlan": return { out: "[Simulator: the full \"show vlan\" table isn't modelled. Use show vlan brief: it shows each VLAN's name, status and ports.]" };
       case "show interfaces trunk": return { out: showTrunk(s) };
+      case "show interfaces status": return { out: showInterfacesStatus(s) };
+      case "show ip dhcp snooping": return { out: showDhcpSnooping(s) };
       case "show interfaces": case "show interfaces $port": return { out: "[Simulator: interface counters aren't modelled. Try show interfaces trunk, or show interfaces fa0/11 switchport.]" };
       case "show interfaces $port switchport": return { out: showSwitchport(s, args[0]) };
       case "show interfaces switchport": return { out: "[Simulator: every port's switchport details at once isn't modelled. Name one port: show interfaces fa0/11 switchport]" };
@@ -442,6 +506,10 @@ export function createCli(topo) {
       case "description $rest": each(p => { p.desc = args[0].slice(0, 240); }); return { out: "" };
       case "no description": each(p => { delete p.desc; }); return { out: "" };
       case "hostname $word": return { out: `[Simulator: switch names are fixed here (${s}).]` };
+      case "ip dhcp snooping": S.dhcpSnooping.enabled = true; return { out: "" };
+      case "no ip dhcp snooping": S.dhcpSnooping.enabled = false; return { out: "" };
+      case "ip dhcp snooping vlan $vlans": S.dhcpSnooping.vlans = args[0]; return { out: "" };
+      case "no ip dhcp snooping vlan $vlans": S.dhcpSnooping.vlans = S.dhcpSnooping.vlans.filter(v => !args[0].includes(v)); return { out: "" };
       case "vlan $vlans": {
         const ext = args[0].filter(v => v > 1005);
         if (ext.length) return { out: `Extended VLAN(s) not allowed in current VTP mode.\n%Failed to commit extended VLAN(s) changes.`, error: true };
@@ -495,6 +563,12 @@ export function createCli(topo) {
         return { out: "" };
       }
       case "no switchport trunk allowed vlan": each(p => { p.allowed = null; }); return { out: "" };
+      case "ip dhcp snooping trust": each(p => { p.dhcpTrusted = true; }); return { out: "" };
+      case "no ip dhcp snooping trust": each(p => { p.dhcpTrusted = false; }); return { out: "" };
+      case "spanning-tree portfast": each(p => { p.portfast = true; }); return { out: "" };
+      case "no spanning-tree portfast": each(p => { p.portfast = false; }); return { out: "" };
+      case "spanning-tree bpduguard enable": each(p => { p.bpduGuard = true; }); return { out: "" };
+      case "spanning-tree bpduguard disable": case "no spanning-tree bpduguard enable": each(p => { p.bpduGuard = false; }); return { out: "" };
       case "mls qos trust cos": each(p => { p.trust = true; }); return { out: "" };
       case "no mls qos trust": case "no mls qos trust cos": each(p => { p.trust = false; }); return { out: "" };
       case "shutdown": case "no shutdown": {
@@ -804,6 +878,11 @@ export function createCli(topo) {
   }
 
   // ---------- Windows PCs: ping results come from the model, printed the way Windows prints them
+  function showArp(id) {
+    const rows = M.arpTable(topo, id), pc = sw(id);
+    return ["\nInterface: " + pc.ip + " --- 0xb", "  Internet Address      Physical Address      Type",
+      ...(rows.length ? rows.map(x => "  " + pad(x.ip, 22) + pad(x.mac, 22) + x.type) : ["  No ARP entries found."])].join("\n");
+  }
   function pcLine(id, line) {
     const pc = sw(id), words = line.trim().split(/\s+/).filter(Boolean);
     if (!words.length) return { out: "" };
@@ -829,13 +908,20 @@ export function createCli(topo) {
       }
       ran.push(`${id}:ipconfig${opt === "/all" ? " /all" : ""}`);
       if (opt === "/all") {
-        const n = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), mac = `00-50-56-${(((n >>> 16) & 255).toString(16).padStart(2, "0") + "-" + ((n >>> 8) & 255).toString(16).padStart(2, "0") + "-" + (n & 255).toString(16).padStart(2, "0")).toUpperCase()}`;
+        const mac = M.macOf(id);
         return { out: `\nWindows IP Configuration\n\n   Host Name . . . . . . . . . . . . : ${id}\n   Primary Dns Suffix  . . . . . . . :\n   Node Type . . . . . . . . . . . . : Hybrid\n   IP Routing Enabled. . . . . . . . : No\n   WINS Proxy Enabled. . . . . . . . : No\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . :\n   Description . . . . . . . . . . . : Ethernet Controller\n   Physical Address. . . . . . . . . : ${mac}\n   DHCP Enabled. . . . . . . . . . . : ${pc.dhcp ? "Yes" : "No"}\n   Autoconfiguration Enabled . . . . : Yes\n${pc.ip ? `   ${apipa ? "Autoconfiguration IPv4 Address. . " : "IPv4 Address. . . . . . . . . . . "}: ${pc.ip}(Preferred)\n   Subnet Mask . . . . . . . . . . . : ${pc.mask}\n` : ""}   Default Gateway . . . . . . . . . : ${pc.gw || ""}\n${pc.dhcp && pc.server ? `   DHCP Server . . . . . . . . . . . : ${pc.server}\n` : ""}${pc.dns ? `   DNS Servers . . . . . . . . . . . : ${pc.dns}\n` : ""}` };
       }
       return { out: brief() };
     }
+    if (cmd === "arp") {
+      const arg = (words[1] || "").toLowerCase();
+      ran.push(id + ":arp" + (arg ? " " + arg : ""));
+      if (arg === "-a" || !arg) return { out: showArp(id) };
+      if (arg === "-d" && (words[2] === "*" || !words[2])) { delete topo.arpCaches?.[id]; return { out: "The ARP entry deletion completed." }; }
+      return { out: "\nUsage: arp -a [inet_addr] [-N if_addr]\n       arp -d inet_addr [if_addr]\n[Simulator: use arp -a to view the cache or arp -d * to clear it.]", error: true };
+    }
     if (cmd === "hostname") return { out: id };
-    if (["tracert", "arp", "nslookup", "netstat", "getmac", "route", "pathping", "nbtstat", "net", "systeminfo"].includes(cmd))
+    if (["tracert", "netstat", "getmac", "route", "pathping", "nbtstat", "net", "systeminfo"].includes(cmd))
       return { out: `[Simulator: ${cmd} is a real Windows command, but these PCs only model ipconfig, ping and hostname.]`, error: true };
     if (cmd !== "ping") return { out: `'${words[0]}' is not recognized as an internal or external command,\noperable program or batch file.`, error: true };
     // Windows ping options: -n count, -t (until Ctrl+C), -a, -4, and -l size / -w timeout, which take a value.
@@ -852,6 +938,9 @@ export function createCli(topo) {
     if (!ip) return { out: "\nUsage: ping [-t] [-a] [-n count] [-l size] target_name\n[Simulator: try ping followed by an IP address, e.g. ping 10.10.10.14]", error: true };
     if (M.ipNum(ip) == null) return { out: `Ping request could not find host ${ip}. Please check the name and try again.`, error: true };
     const r = M.ping(topo, id, ip), to = M.owners(topo, ip)[0]?.id;
+    const arp = r.result === "ok" ? M.resolveArp(topo, id, ip) : null;
+    const ethernet = r.result === "ok" && to && kind(to) === "pc" && M.sameNet(pc.ip, ip, pc.mask) ? M.macForwardTrace(topo, id, to) : [];
+    if (r.result === "ok" && to && kind(to) === "pc" && M.sameNet(pc.ip, ip, pc.mask)) M.learnMacExchange(topo, id, to);
     const head = `\nPinging ${ip} with 32 bytes of data:`, four = l => `${l}\n`.repeat(shown);
     const note = forever ? "[Simulator: -t pings until you press Ctrl+C; four are shown.]\n" : count > 10 ? `[Simulator: ${count} pings asked for; the first 10 are shown.]\n` : "";
     const stats = (rx, rtt) => `${note}\nPing statistics for ${ip}:\n    Packets: Sent = ${shown}, Received = ${rx}, Lost = ${shown - rx} (${Math.floor((shown - rx) * 100 / shown)}% loss),${rtt ? "\nApproximate round trip times in milli-seconds:\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms" : ""}`;
@@ -866,7 +955,13 @@ export function createCli(topo) {
     for (const a of r.acl || []) { const e = a.seq != null && topo.acls[a.name]?.find(x => x.seq === a.seq); if (e) e.matches = (e.matches || 0) + shown; }
     const withAcl = Object.values(topo.devices).some(d => d.kind === "router" && Object.values(d.ports).some(p => p.subs.some(x => x.aclIn)));
     pings.push({ from: id, to: to || ip, ok: r.result === "ok", vlan: M.vlanOf(topo, id), result: r.result, reason: r.reason, blocked: !!r.blocked, withAcl });
-    return { out: `${head}\n${body}`, ping: r };
+    const trace = ethernet.length ? `\n\n[Simulator: simplified Ethernet forwarding trace]\n${ethernet.map(e => e.action === "flood"
+      ? `${e.switch} VLAN ${e.vlan}: destination unknown; flood out ${e.egress.join(", ") || "no other active ports"} (not ${e.ingress}).`
+      : `${e.switch} VLAN ${e.vlan}: destination known; forward from ${e.ingress} to ${e.egress}.`).join("\n")}\n[The reply teaches the reverse source MACs; this trace summarises the request direction.]` : "";
+    const arpNote = arp?.ok ? "\n[Simulator: ARP " + (arp.cacheHit ? "cache hit" : "resolved") + ". " +
+      (arp.local ? "Local destination " + ip : "Remote destination " + ip + "; resolve the default gateway " + arp.nextHopIp) +
+      " -> " + arp.mac + " (" + arp.owner + ").]" : "";
+    return { out: `${head}\n${body}${arpNote}${trace}`, ping: r };
   }
 
   // A line is a reusable configuration step if, in the mode it ran in, it resolves to a command that changes

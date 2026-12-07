@@ -220,6 +220,9 @@ class Feeds(unittest.TestCase):
         self.assertEqual(news.clean("<p>Hello <b>world</b></p>"), "Hello world")
         self.assertEqual(news.clean("one two three four", words=2), "one two…")
         self.assertEqual(news.clean("it�s"), "it's")
+        for marker in ("[...]", "[…]", " […] ", "…", "(...)"):
+            self.assertEqual(news.clean(marker), "", "a bare read-more marker is no snippet")
+        self.assertEqual(news.clean("Patch now […]"), "Patch now […]", "a real snippet keeps its marker")
 
     def test_topic_patterns_compile_and_match(self):
         self.assertTrue(news.TOPIC_RE["ransomware"].search("LockBit ransomware hits retailer"))
@@ -236,6 +239,12 @@ class Feeds(unittest.TestCase):
         self.assertTrue(news.NOT_NEWS.search("ISC Stormcast For Tuesday, October 13th"))
         self.assertTrue(news.NOT_NEWS.search("Friday Squid Blogging: I Caught a Squid"))
         self.assertFalse(news.NOT_NEWS.search("Squid proxy vulnerability patched"))
+        self.assertTrue(news.NOT_NEWS.search("NordVPN Black Friday Deal: Get 78% off VPN plans in 2026"))
+        self.assertTrue(news.NOT_NEWS.search("Password manager 60% off this week"))
+        self.assertFalse(news.NOT_NEWS.search("CrowdStrike Makes AI Security Push With Blockbuster Zscaler Deal"))
+        self.assertFalse(news.NOT_NEWS.search("Ransomware gang demands 100% of the ransom up front"))
+        self.assertFalse(news.NOT_NEWS.search("Black Friday phishing scams surge as shoppers hunt bargains"))
+        self.assertFalse(news.NOT_NEWS.search("Fake coupon sites steal card details"))
 
 
 class PageGeneration(unittest.TestCase):
@@ -587,7 +596,19 @@ class PracticePages(unittest.TestCase):
         page = build.with_csp(build.practice_page(lab, links, "", {"url": "https://example.com/"}))
         self.assertIn(f'<link rel="stylesheet" href="../{name}">', page)
         self.assertLess(len(page), 20_000, "no inline copy of the stylesheet")
-        self.assertIn("style-src 'self'", page, "the page's policy allows the linked stylesheet")
+
+    def test_app_page_links_the_stylesheet_and_the_worker_stores_it(self):
+        """5 Dec audit A3: the app page links site.<hash>.css (cached between visits) instead of inlining 500 KB, and
+        the service worker lists that file in CORE so the page keeps its styles offline after one visit."""
+        template = build.assemble_template()
+        name, text, _ = build.shared_css(template)
+        page = build.link_css(template, name, text)
+        self.assertIn(f'<link rel="stylesheet" href="{name}">', page)
+        self.assertNotIn(text[:2000], page)
+        self.assertLess(len(page), len(template) - len(text) + 200)
+        sw = build.sw_with_css((ROOT / "static" / "sw.js").read_text(), name)
+        self.assertRegex(sw, r'const CORE = \[[^\]]*"' + re.escape(name) + r'"')
+        self.assertIn("style-src 'self'", build.csp_meta(page), "the page's policy allows the linked stylesheet")
 
     def test_sitemap_lists_the_practice_pages(self):
         smap = ET.fromstring(build.sitemap(content("lessons.json"), {"url": "https://example.com/"}, self.items))
@@ -825,9 +846,9 @@ class FeedbackForm(unittest.TestCase):
             self.assertIn('name="_gotcha"', page, "the form needs Formspree's honeypot against spam bots")
             self.assertNotIn("@", post, "the endpoint must not contain an email address: it ships in the public page")
             self.assertRegex(post, r"^https://formspree\.io/f/[A-Za-z0-9]+$", "feedback posts to a Formspree form ID")
-            # The Python workshop fetches Pyodide's packages from jsDelivr (25 Nov), so that CDN is the one other origin allowed.
-            self.assertIn(f"connect-src 'self' https://cdn.jsdelivr.net {build.feedback_origin()};", build.csp_meta("<p></p>"),
-                          "the security policy must allow exactly the Pyodide CDN and the feedback relay's origin")
+            # The Python workshop fetches Pyodide from one pinned jsDelivr folder (5 Dec), the one other source allowed.
+            self.assertIn(f"connect-src 'self' {build.PYODIDE_SRC} {build.feedback_origin()};", build.csp_meta("<p></p>"),
+                          "the security policy must allow exactly the pinned Pyodide folder and the feedback relay's origin")
             self.assertEqual(build.feedback_origin(), "https://formspree.io")
             self.assertIn("DATA.site.feedbackPost", page, "the form must post to the configured endpoint")
             self.assertIn("AbortSignal.timeout(", page, "a stalled relay must not leave the form stuck on Sending")
@@ -839,6 +860,70 @@ class FeedbackForm(unittest.TestCase):
             form = ROOT / ".github" / "ISSUE_TEMPLATE" / re.search(r"template=([\w.-]+)", url).group(1)
             self.assertTrue(form.exists(), form.name)
             self.assertIn("public", form.read_text(), "the form must warn that issues are public")
+
+
+class ThirdPartyCode(unittest.TestCase):
+    """A security site shouldn't run code it hasn't pinned (review H4, 5 Dec). The code editor is served from this
+    site; the Python engine is the only third-party code, allowed by its versioned folder only, its loader checked
+    by an integrity hash."""
+
+    def test_only_the_pinned_python_engine_comes_from_elsewhere(self):
+        import re
+        policy = build.csp_meta("<script>x</script>")
+        self.assertRegex(build.PYODIDE_SRC, r"^https://cdn\.jsdelivr\.net/pyodide/v\d+\.\d+\.\d+/full/$")
+        for part in ("script-src", "connect-src"):
+            sources = re.search(part + r" ([^;]*);", policy).group(1).split()
+            outside = [s for s in sources if s.startswith("https://") and s != build.PYODIDE_SRC]
+            if part == "connect-src":
+                outside.remove(build.feedback_origin())
+            self.assertEqual(outside, [], f"{part} must not allow a whole third-party host")
+        self.assertNotIn("jsdelivr", build.FONT_SOURCES, "styles come from this site only")
+        page = build.assemble_template()
+        hosts = set(re.findall(r"https://cdn\.[a-z.]+/[^\"'` ]*", page))
+        self.assertEqual({h for h in hosts if not h.startswith(build.PYODIDE_SRC)}, set(),
+                         "load third-party files from static/vendor instead")
+        self.assertIn(f'const PYODIDE="{build.PYODIDE_SRC}"', page, "08-python.js and build.py must name the same folder")
+        self.assertRegex(page, r'PYODIDE_SRI="sha384-[A-Za-z0-9+/]{64}"')
+        self.assertIn("s.integrity=PYODIDE_SRI", page)
+        vendor = ROOT / "static" / "vendor" / "codemirror-5.65.16"
+        for f in ("lib/codemirror.min.js", "lib/codemirror.min.css", "theme/material-darker.min.css",
+                  "mode/python/python.min.js", "addon/edit/matchbrackets.min.js", "addon/edit/closebrackets.min.js", "LICENSE"):
+            self.assertTrue((vendor / f).exists(), f)
+            if f != "LICENSE":
+                self.assertIn(f, page, "every vendored file is one the workshop loads")
+
+
+class KeptApart(unittest.TestCase):
+    """Private preview addresses must never reach the public repository (5 Dec audit, A1). Every tracked file that
+    publish.py copies to production is checked for a workers.dev or pages.dev address."""
+
+    def test_no_preview_address_in_a_published_file(self):
+        import fnmatch
+        import importlib.util
+        import re
+        import subprocess
+        spec = importlib.util.spec_from_file_location("publish", ROOT / "scripts" / "publish.py")
+        publish = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publish)
+        try:
+            files = subprocess.run(["git", "ls-files"], cwd=ROOT, text=True, capture_output=True, check=True).stdout.split()
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("not a git checkout")
+        address = re.compile(r"[a-z0-9-]+\.(?:workers|pages)\.dev", re.I)
+        leaks = []
+        for f in files:
+            if any(fnmatch.fnmatch(f, k) for k in publish.KEEP_APART):
+                continue
+            path = ROOT / f
+            if not path.is_file() or path.suffix in {".webp", ".png", ".jpg", ".mp3", ".woff2", ".ico", ".db"}:
+                continue
+            try:
+                text = path.read_text()
+            except UnicodeDecodeError:
+                continue
+            if address.search(text):
+                leaks.append(f)
+        self.assertEqual(leaks, [], "move the address out, or add the file to KEEP_APART in scripts/publish.py")
 
 
 class PageAssembly(unittest.TestCase):
@@ -1076,7 +1161,8 @@ class ContentIntegrity(unittest.TestCase):
         for exam, p in routes.items():
             mapped = {(a["type"], a["id"]) for d in certs[exam]["domains"] for o in d["objectives"] for a in o["activities"]}
             for st in p["steps"]:
-                self.assertIn((st["type"], st["id"]), mapped, f"{p['id']}: {st['type']} {st['id']} isn't mapped to {exam}")
+                key = ("lab", st["id"]) if st["type"] == "course" else (st["type"], st["id"])  # a guided course is a lab's
+                self.assertIn(key, mapped, f"{p['id']}: {st['type']} {st['id']} isn't mapped to {exam}")
             self.assertEqual(len(p["steps"]), len({(st["type"], st["id"]) for st in p["steps"]}), f"{p['id']}: a stop twice")
 
     def test_quiz_and_paths_reference_real_things(self):
@@ -1100,7 +1186,7 @@ class ContentIntegrity(unittest.TestCase):
                 if p.get("drill"):
                     self.assertIn(p["drill"], self.labs, f"{p['id']}: drill")
                     self.assertNotIn(p["drill"], [s.get("id") for s in p["steps"]], f"{p['id']}: the drill is not a stop")
-                self.assertIn(step["type"], ("lesson", "lab", "mission", "agency", "game", "flags", "path"), p["id"])
+                self.assertIn(step["type"], ("lesson", "course", "lab", "mission", "agency", "game", "flags", "path"), p["id"])
 
     def test_lab_answers_are_in_the_evidence(self):
         # Labs with their own module (MODULE_LABS in the app) have their own tests in tests/*.test.mjs.
@@ -1174,6 +1260,26 @@ class CardPhotos(unittest.TestCase):
             self.assertTrue(f.exists(), i)
             data = f.read_bytes()
             self.assertEqual(data[:4], b"RIFF"); self.assertEqual(data[8:12], b"WEBP")
+
+    # 6 Dec (the owner's screenshot): "Guard your account" showed the network drawing, because a card with no photo and
+    # no drawn scene of its own fell back to SCENE.networking. Command-line stops show a terminal instead (TOOL_PROMPT).
+    # The 7 Dec photo batch filled all fourteen missing labs; future additions still need their own picture.
+    AWAITING_PHOTO = set()
+
+    def test_every_card_has_its_own_picture(self):
+        js = (ROOT / "src" / "app" / "07-labs.js").read_text()
+        photos = set(re.findall(r'"([\w-]+)"', re.search(r"const CARD_PHOTOS = new Set\(\[(.*?)\]\)", js, re.S).group(1)))
+        photos |= set(re.findall(r'"([\w-]+)": "[\w-]+"', re.search(r"const PHOTO_ALIAS = \{(.*?)\}", js, re.S).group(1)))
+        start, end = js.index("const SCENE = {"), js.index("function sceneSvg(")
+        drawn = set(re.findall(r'^\s+"?([\w-]+)"?: \{', js[start:end], re.M)) | set(re.findall(r'SCENE\["([\w-]+)"\] =', js[start:end]))
+        tool = re.compile(r"^(tool-|win-)")
+        cards = [x["id"] for x in json.loads((ROOT / "content" / "labs.json").read_text())]
+        cards += [x["id"] for x in json.loads((ROOT / "content" / "lessons.json").read_text())]
+        cards += [json.loads(f.read_text())["id"] for f in (ROOT / "content" / "missions").glob("*.json")]
+        no_photo = sorted(c for c in cards if c not in photos and not tool.match(c))
+        self.assertEqual([c for c in no_photo if c not in drawn], [], "these cards would show the network drawing")
+        self.assertEqual(sorted(set(no_photo) - self.AWAITING_PHOTO), [], "a new card needs a photo (docs/image-style.md)")
+        self.assertEqual(sorted(self.AWAITING_PHOTO - set(no_photo)), [], "photographed now: take it off AWAITING_PHOTO")
 
 
 class OfflineApp(unittest.TestCase):
@@ -1281,6 +1387,41 @@ class LabDepth(unittest.TestCase):
             for st in lab.get("steps", []):
                 self.assertTrue(st.get("hint") and st.get("where") and st.get("explain"), f"{lid}: each step needs hint, where, explain")
 
+    # 5 Dec audit A9: the interactive labs (no console, no question steps) were reviewed against the standard on 19 and 30
+    # Nov (docs/lab-depth-standard.md) but nothing held them there. Each is listed with the test file that checks its help
+    # (hints, wrong-move notes, guided route) and a marker that file must contain (its module, or the rule it tests).
+    INTERACTIVE = {
+        "osi-model": ("labs.test.mjs", "labs/osi.js"), "topologies": ("labs.test.mjs", "labs/topology.js"),
+        "ports-protocols": ("labs.test.mjs", "labs/ports.js"), "subnetting": ("hints.test.mjs", "subnetHints"),
+        "cable-wiring": ("hints.test.mjs", "labs/wiring.js"), "port-corridor": ("hints.test.mjs", "labs/corridor.js"),
+        "tcp-handshake": ("labs.test.mjs", "labs/handshake.js"), "telnet-ssh": ("labs.test.mjs", "labs/wiretap.js"),
+        "bits-on-the-wire": ("guided.test.mjs", "labs/bits.js"), "man-in-the-middle": ("guided.test.mjs", "labs/mitm.js"),
+        "syn-flood": ("guided.test.mjs", "labs/synflood.js"), "peel-the-payload": ("guided.test.mjs", "labs/peel.js"),
+        "attack-path": ("guided.test.mjs", "labs/attackpath.js"), "write-the-finding": ("guided.test.mjs", "labs/finding.js"),
+        "power-on": ("guided.test.mjs", "labs/pcpower.js"), "no-picture": ("pcfault.test.mjs", "labs/pcfault.js"),
+        "finding-the-server": ("journey.test.mjs", "labs/journey.js"), "one-request": ("journey.test.mjs", "labs/journey.js"),
+        "network-builder": ("netbuilder-hints.test.mjs", "applyMove"), "hashing": ("hashing.test.mjs", "labs/hashing.js"),
+        "cvss-builder": ("page.test.mjs", "CVSS_CLUES"), "sqli-shop": ("sqli.test.mjs", "nextMove"),
+        "talk-to-the-api": ("api.test.mjs", "nextMove"), "guard-your-account": ("account.test.mjs", "labs/account.js"),
+        "cia-incidents": ("sort.test.mjs", "labs/sort.js"), "name-the-control": ("sort.test.mjs", "labs/sort.js"),
+        "frameworks-which-fits": ("sort.test.mjs", "labs/sort.js"), "controls-what-was-missing": ("sort.test.mjs", "labs/sort.js"),
+        "firewall-packet": ("firewall.test.mjs", "hintFor"), "vishing-call": ("vishing.test.mjs", "labs/vishing.js"),
+        "system-builder": ("system-builder.test.mjs", "build/system.js"), "security-builder": ("security-builder.test.mjs", "build/security.js"),
+    }
+
+    def test_interactive_labs_are_held_to_the_standard(self):
+        data = json.loads((ROOT / "content" / "labs.json").read_text())
+        labs = {l["id"]: l for l in (data["labs"] if isinstance(data, dict) else data)}
+        console = set(self.DEEP_LABS) | {i for i in labs if i.startswith(self.DEEP_PREFIXES)}
+        interactive = sorted(i for i, l in labs.items() if not l.get("steps") and i not in console)
+        self.assertEqual(interactive, sorted(self.INTERACTIVE), "list a new interactive lab here once it meets the standard")
+        for lid, (test_file, marker) in self.INTERACTIVE.items():
+            lab = labs[lid]
+            self.assertTrue(lab.get("intro") and lab.get("simplification"), f"{lid}: why first, and what's simplified")
+            self.assertIn(marker, (ROOT / "tests" / test_file).read_text(), f"{lid}: {test_file} should test {marker}")
+        # Every module lab shows its simplification: in the module, or added by moduleLab when the module doesn't.
+        self.assertIn('querySelector(".simplification")', (ROOT / "src" / "app" / "07-labs.js").read_text())
+
 
 class Coherence(unittest.TestCase):
     """The journey reads as one site (20 Nov, the owner: "coherent from beginning to end"): one name per job, every job
@@ -1308,6 +1449,7 @@ class Coherence(unittest.TestCase):
         self.careers = json.loads((ROOT / "content" / "careers.json").read_text())["paths"]
         p = json.loads((ROOT / "content" / "paths.json").read_text())
         self.paths = p["paths"] if isinstance(p, dict) else p
+        self.labs = {x["id"]: x for x in json.loads((ROOT / "content" / "labs.json").read_text())}
 
     def test_one_name_per_job(self):
         names = {c["id"]: c["name"] for c in self.careers}
@@ -1328,6 +1470,84 @@ class Coherence(unittest.TestCase):
             self.assertTrue(any(p.get("career") == c["id"] for p in self.paths), f"{c['id']} has a learning path")
         self.assertIn('id: "awareness"', roles, "and a start for newcomers")
 
+    def test_lesson_curriculum_categories_cover_every_lesson_in_order(self):
+        lessons = json.loads((ROOT / "content" / "lessons.json").read_text())
+        expected = {
+            "IT foundations": ["computer-anatomy", "linux"],
+            "Networking": ["networking", "wireless", "network-modern", "network-ops"],
+            "Security foundations": ["cia-triad", "security-controls", "identity", "encryption", "certificates"],
+            "Threats & attacks": ["attack-models", "phishing", "malware", "ransomware", "ddos", "zero-day", "supply-chain", "nation-state", "iot-ot", "ai-security", "data-breach"],
+            "Defence & operations": ["vuln-management", "cloud", "soc", "incident-response"],
+            "Web & application security": ["web-sqli", "web-xss", "web-access"],
+            "Governance & risk": ["risk", "frameworks", "law"],
+            "Security investigations": ["osint"],
+        }
+        self.assertEqual({l["id"] for l in lessons}, set(sum(expected.values(), [])), "every lesson belongs to exactly one planned subject area")
+        for track, ids in expected.items():
+            actual = {l["id"] for l in lessons if l["track"] == track}
+            self.assertEqual(actual, set(ids), f"{track}: category membership")
+        learn = (ROOT / "src" / "app" / "06-learn.js").read_text()
+        for track, ids in expected.items():
+            match = re.search(r'"' + re.escape(track) + r'"\s*:\s*\[([^\]]*)\]', learn)
+            self.assertIsNotNone(match, f"{track}: ordered in the Learn catalogue")
+            actual_order = re.findall(r'"([a-z0-9-]+)"', match.group(1))
+            self.assertEqual(actual_order, ids, f"{track}: deliberate learner-facing order")
+
+    def test_network_engineer_path_is_a_connected_existing_asset_journey(self):
+        p = next(x for x in self.paths if x["id"] == "network-engineer")
+        self.assertEqual(p["title"], "Path to Network Engineer")
+        self.assertEqual(p["career"], "network-engineer")
+        self.assertTrue(p.get("guided"), "the networking career route reveals one next stop at a time")
+        self.assertEqual(p["leadsTo"].get("exam"), "network-plus")
+        known = {"lesson": {l["id"] for l in json.loads((ROOT / "content" / "lessons.json").read_text())},
+                 "course": set(self.labs), "lab": set(self.labs),
+                 "mission": {json.loads(f.read_text())["id"] for f in (ROOT / "content" / "missions").glob("*.json")}}
+        for st in p["steps"]:
+            self.assertIn(st["id"], known[st["type"]], f"unknown {st['type']} step {st['id']}")
+        self.assertEqual(p["steps"][0], {"type": "lesson", "id": "networking"})
+        self.assertEqual(p["steps"][1], {"type": "course", "id": "network-builder"})
+        last = p["steps"][-1]
+        self.assertEqual(last["type"], "lab")
+        self.assertEqual(self.labs[last["id"]].get("stage"), "diagnose", "the path ends with a real diagnostic case")
+        for lesson_id in ("networking", "wireless", "network-modern", "network-ops"):
+            lesson = next(x for x in json.loads((ROOT / "content" / "lessons.json").read_text()) if x["id"] == lesson_id)
+            self.assertIn("network-engineer", lesson["job"]["roles"])
+
+    def test_specialist_unplaced_labs_are_integrated_after_their_teaching(self):
+        by_id = {p["id"]: p for p in self.paths}
+        def ids(path): return [(s.get("type"), s.get("id")) for s in by_id[path]["steps"]]
+        self.assertLess(ids("network-engineer").index(("lab", "bits-on-the-wire")), ids("network-engineer").index(("lab", "topologies")))
+        self.assertLess(ids("network-engineer").index(("lesson", "network-modern")), ids("network-engineer").index(("lab", "zero-trust-decision")))
+        self.assertLess(ids("soc").index(("lesson", "linux")), ids("soc").index(("lesson", "soc")))
+        self.assertLess(ids("soc").index(("path", "linux")), ids("soc").index(("lesson", "soc")))
+        self.assertLess(ids("soc").index(("lesson", "soc")), ids("soc").index(("lab", "win-ps-users")))
+        self.assertLess(ids("soc").index(("lab", "win-ps-users")), ids("soc").index(("lab", "win-ps-process")))
+        self.assertLess(ids("soc").index(("lab", "win-ps-process")), ids("soc").index(("lab", "win-ps-events")))
+        self.assertLess(ids("soc").index(("lab", "win-ps-events")), ids("soc").index(("lab", "win-ps-defender")))
+        self.assertLess(ids("soc").index(("lab", "win-ps-defender")), ids("soc").index(("lab", "log-detective")))
+        support_ids = ids("it-support")
+        self.assertEqual(len(support_ids), len(set(support_ids)), "IT Support must not repeat the same activity")
+        self.assertLess(ids("it-support").index(("lab", "kit-the-office")), ids("it-support").index(("lesson", "networking")))
+        self.assertLess(ids("it-support").index(("lab", "mobile-faults")), ids("it-support").index(("lesson", "networking")))
+        self.assertLess(ids("it-support").index(("path", "windows")), ids("it-support").index(("lab", "printer-faults")))
+        self.assertLess(ids("it-support").index(("lab", "printer-faults")), ids("it-support").index(("lab", "permissions")))
+        self.assertLess(ids("soc").index(("lesson", "nation-state")), ids("soc").index(("lab", "apt-or-smash-grab")))
+        self.assertLess(ids("pentest").index(("lab", "scope-roe")), ids("pentest").index(("lesson", "linux")))
+        self.assertLess(ids("pentest").index(("path", "linux")), ids("pentest").index(("lesson", "osint")))
+        self.assertLess(ids("pentest-plus").index(("lab", "linux-terminal")), ids("pentest-plus").index(("lab", "recon-script")))
+        self.assertLess(ids("pentest-plus").index(("lab", "recon-script")), ids("pentest-plus").index(("lab", "automation-script")))
+        self.assertLess(ids("pentest-plus").index(("lab", "permissions")), ids("pentest-plus").index(("lab", "three-ways-to-root")))
+        self.assertLess(ids("pentest").index(("lesson", "osint")), ids("pentest").index(("lab", "what-did-we-leak")))
+        self.assertLess(ids("cloud").index(("lesson", "supply-chain")), ids("cloud").index(("lab", "which-dependency")))
+        self.assertLess(ids("cloud").index(("lesson", "certificates")), ids("cloud").index(("lab", "why-untrusted")))
+        self.assertLess(ids("cloud").index(("lesson", "vuln-management")), ids("cloud").index(("lab", "zero-day-or-known")))
+        self.assertLess(ids("grc").index(("lesson", "risk")), ids("grc").index(("lab", "risk-gone-wrong")))
+        self.assertLess(ids("grc").index(("lesson", "law")), ids("grc").index(("lab", "which-law-applies")))
+        self.assertLess(ids("linux").index(("lab", "linux-terminal")), ids("linux").index(("lab", "tool-move")))
+        ot = by_id["ot-security"]
+        self.assertTrue(ot.get("optional"))
+        self.assertEqual([(s["type"], s["id"]) for s in ot["steps"]], [("lesson", "iot-ot"), ("lab", "factory-scan"), ("lab", "ot-patch-window")])
+
     def test_every_path_walks_learn_practise_investigate(self):
         """A lesson is always followed by something to do before the next lesson, and every path ends on a realistic
         case (a mission or an Agency shift), so no path is a reading list (20 Nov: three were)."""
@@ -1344,7 +1564,84 @@ class Coherence(unittest.TestCase):
             for a, b in zip(steps, steps[1:] + [{"type": "end"}]):
                 if a["type"] == "lesson":
                     self.assertNotIn(b["type"], ("lesson", "end"), f"{p['id']}: {a['id']} needs practice before {b.get('id', 'the end')}")
-            self.assertIn(steps[-1]["type"], ("mission", "agency"), f"{p['id']}: ends on a realistic case")
+            last = steps[-1]
+            final_case = last["type"] in ("mission", "agency") or (last["type"] == "lab" and self.labs.get(last["id"], {}).get("stage") == "diagnose")
+            self.assertTrue(final_case, f"{p['id']}: ends on a realistic case or a dedicated Diagnose lab")
+
+    def test_routes_after_the_full_audit(self):
+        """5 Dec full audit: Security+ practises each lesson and ends on a shift (E2); the Network Builder course is on
+        Network+, A+ Core 1 and IT Support as well as Network Engineer (E5); IT Support's whole tool paths are optional
+        side trips after a first stop of each (A7); the flag hunt is optional (E6); every Diagnose lab is on a path."""
+        by_id = {p["id"]: p for p in self.paths}
+        sec = by_id["security-plus"]["steps"]
+        for a, b in zip(sec, sec[1:] + [{"type": "end"}]):
+            if a["type"] == "lesson":
+                self.assertNotIn(b["type"], ("lesson", "end"), f"security-plus: practise {a['id']} before moving on")
+        self.assertEqual(sec[-1]["type"], "agency")
+        for pid in ("network-plus", "a-plus-core-1", "it-support", "network-engineer"):
+            self.assertIn({"type": "course", "id": "network-builder"}, by_id[pid]["steps"], pid)
+        it = by_id["it-support"]["steps"]
+        self.assertTrue(all(st.get("optional") for st in it if st["type"] == "path"), "tool paths are side trips")
+        self.assertIn({"type": "lab", "id": "linux-terminal"}, it)
+        self.assertIn({"type": "lab", "id": "win-where"}, it)
+        self.assertTrue(all(st.get("optional") for p in self.paths for st in p["steps"] if st["type"] == "flags"))
+        for p in self.paths:
+            for st in p["steps"]:
+                self.assertIn(st.get("optional", False), (True, False), f"{p['id']}: optional is true or absent")
+            if not p.get("tool"):
+                self.assertTrue(any(not st.get("optional") for st in p["steps"]), p["id"])
+        on_a_path = {st.get("id") for p in self.paths for st in p["steps"]} | {p["drill"] for p in self.paths if p.get("drill")}
+        self.assertEqual(sorted(set(self.labs) - on_a_path), [], "every lab is a stop (or a tool path's drill) somewhere")
+
+    def test_every_lab_has_a_level_and_paths_climb(self):
+        """5 Dec audit E3: every lab has a level, like lessons, so cards and paths can show the climb. Tool path stops are
+        Beginner. A career or exam path opens on a Beginner stop, and never drops back to a Beginner lab on a topic it has
+        already taken to Intermediate (a new topic starting at Beginner is fine). Optional simulations are exempt."""
+        lessons = json.loads((ROOT / "content" / "lessons.json").read_text())
+        lessons = {l["id"]: l for l in (lessons["lessons"] if isinstance(lessons, dict) else lessons)}
+        tool_stops = {st["id"] for p in self.paths if p.get("tool") for st in p["steps"]}
+        for lab_id, lab in self.labs.items():
+            self.assertIn(lab.get("level"), ("Beginner", "Intermediate"), lab_id)
+            if lab_id in tool_stops:
+                self.assertEqual(lab["level"], "Beginner", lab_id)
+        def topic_level(st):
+            if st["type"] == "lesson":
+                return st["id"], lessons[st["id"]]["level"]
+            if st["type"] in ("lab", "course"):
+                return self.labs[st["id"]].get("lesson"), self.labs[st["id"]]["level"]
+            return None, None
+        for p in self.paths:
+            if p.get("tool") or p.get("optional"):
+                continue
+            self.assertEqual(topic_level(p["steps"][0])[1], "Beginner", f"{p['id']} opens on a Beginner stop")
+            reached = set()
+            for st in p["steps"]:
+                topic, level = topic_level(st)
+                if st["type"] in ("lab", "course") and level == "Beginner":
+                    self.assertNotIn(topic, reached, f"{p['id']}: {st['id']} drops back to Beginner on {topic}")
+                if level == "Intermediate":
+                    reached.add(topic)
+
+    def test_big_topics_group_their_labs(self):
+        """5 Dec audit E1: a lab page lists the other experiments in its topic, so a topic with more than ten puts each in
+        a `group` (the page then lists only that group). A group is a real sub-topic: two or more labs of one lesson."""
+        own = {}
+        for lab_id, lab in self.labs.items():
+            if lab.get("stage") != "diagnose":
+                if lab.get("lesson"):  # tool path stops have no topic strip
+                    own.setdefault(lab["lesson"], []).append(lab)
+        for lesson, labs in own.items():
+            groups = {}
+            for lab in labs:
+                if lab.get("group"):
+                    groups.setdefault(lab["group"], []).append(lab["id"])
+            for g, ids in groups.items():
+                self.assertGreaterEqual(len(ids), 2, f"{lesson}: group {g!r} has one lab")
+            if len(labs) > 10:
+                self.assertEqual([l["id"] for l in labs if not l.get("group")], [], f"{lesson}: {len(labs)} labs, so each needs a group")
+        for lab in self.labs.values():
+            if lab.get("group"):
+                self.assertNotEqual(lab.get("stage"), "diagnose", f"{lab['id']}: only Experiment labs are grouped")
 
     def test_every_lesson_says_who_uses_it_at_work(self):
         """Each lesson has "On the job": real roles from careers.json that have a path, and a short plain line."""
@@ -1357,6 +1654,23 @@ class Coherence(unittest.TestCase):
             self.assertTrue(set(j["roles"]) <= jobs, f"{l['id']}: unknown job {set(j['roles']) - jobs}")
             self.assertLessEqual(len(j["text"].split()), 40, f"{l['id']}: keep it short")
             self.assertNotIn("—", j["text"])
+
+    def test_attack_defence_is_an_optional_learn_then_attack_then_defend_route(self):
+        p = next(x for x in self.paths if x["id"] == "attack-defence")
+        ids = [(s["type"], s["id"]) for s in p["steps"]]
+        self.assertTrue(p.get("optional"), "the simulation route must not become a core career prerequisite")
+        self.assertEqual(ids[:4], [("lesson", "networking"), ("lab", "finding-the-server"), ("lab", "man-in-the-middle"), ("lab", "tcp-handshake")])
+        self.assertEqual(len(ids), 22)
+        self.assertLess(ids.index(("lab", "tcp-handshake")), ids.index(("lab", "one-request")))
+        self.assertLess(ids.index(("lab", "one-request")), ids.index(("lesson", "ddos")))
+        self.assertLess(ids.index(("lab", "finding-the-server")), ids.index(("lab", "man-in-the-middle")), "normal ARP must be taught before ARP spoofing")
+        self.assertLess(ids.index(("lab", "man-in-the-middle")), ids.index(("lab", "tcp-handshake")))
+        self.assertLess(ids.index(("lesson", "ddos")), ids.index(("lab", "syn-flood")))
+        self.assertLess(ids.index(("lesson", "wireless")), ids.index(("lab", "rogue-or-misconfig")))
+        self.assertLess(ids.index(("lesson", "web-sqli")), ids.index(("lab", "sqli-shop")))
+        self.assertLess(ids.index(("lesson", "web-xss")), ids.index(("lab", "xss-review")))
+        self.assertEqual(ids[-1], ("lab", "attack-path"), "finish with a cumulative diagnostic incident, not another quiz")
+        self.assertEqual(p.get("leadsTo", {}).get("paths"), ["soc"])
 
     def test_every_path_leads_somewhere(self):
         """A finished path points to what comes next: the exam route that fits the job, or the next job path; and every

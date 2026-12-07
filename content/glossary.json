@@ -6964,5 +6964,70 @@
    "UI"
   ],
   "short": "The part of software people see and use: screens, buttons and menus."
+ },
+ {
+  "id": "ext4",
+  "term": "ext4",
+  "kind": "Technology",
+  "aliases": [
+   "ext4"
+  ],
+  "short": "The usual file system on Linux disks. Windows can't read it without extra software.",
+  "see": [
+   "ntfs"
+  ]
+ },
+ {
+  "id": "filevault",
+  "term": "FileVault",
+  "kind": "Technology",
+  "aliases": [
+   "FileVault"
+  ],
+  "short": "macOS's built-in full-disk encryption: a lost Mac's files can't be read without the password or recovery key.",
+  "see": [
+   "bitlocker"
+  ]
+ },
+ {
+  "id": "gatekeeper",
+  "term": "Gatekeeper",
+  "kind": "Technology",
+  "aliases": [
+   "Gatekeeper"
+  ],
+  "short": "A macOS check that blocks apps that aren't from the App Store or signed by a known developer, unless you allow them."
+ },
+ {
+  "id": "sds",
+  "term": "Safety data sheet (SDS)",
+  "kind": "Process",
+  "aliases": [
+   "SDS",
+   "safety data sheet",
+   "MSDS"
+  ],
+  "short": "The supplier's sheet for a chemical product: its hazards, safe handling and storage, first aid, spills and disposal.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "fuser",
+  "term": "Fuser (printer)",
+  "kind": "Hardware",
+  "aliases": [
+   "fuser"
+  ],
+  "short": "The heated rollers in a laser printer that melt toner onto the paper. It runs at around 200°C, so let it cool before touching.",
+  "lesson": "computer-anatomy"
+ },
+ {
+  "id": "in-place-upgrade",
+  "term": "In-place upgrade vs clean install",
+  "kind": "Process",
+  "aliases": [
+   "in-place upgrade",
+   "clean install"
+  ],
+  "short": "An in-place upgrade installs a newer OS over the old one and keeps files, apps and settings; a clean install wipes the disk and starts fresh."
  }
 ]

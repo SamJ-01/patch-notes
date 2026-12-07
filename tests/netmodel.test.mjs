@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as M from "../static/js/net/model.js";
+import * as V from "../static/js/net/view.js";
 
 // A small builder: switches, PCs (ip/mask/gw), and links.
 function net({ switches = [], pcs = {}, routers = {}, links = [] }) {
@@ -128,4 +129,81 @@ test("connect picks sensible ports, refuses impossible links, and remove cleans 
   assert.equal(M.nextId(t, "PC"), "PC2");
   M.removeDevice(t, "S1");
   assert.equal(t.links.length, 0);
+});
+
+test("STP triangle elects a deterministic root and blocks one redundant port", () => {
+  const t = net({ switches: ["S1", "S2", "S3"], pcs: { PC1: pc("10.0.0.11"), PC2: pc("10.0.0.12") }, links: [
+    ["S1", "Gi0/1", "S2", "Gi0/1"], ["S1", "Gi0/2", "S3", "Gi0/1"], ["S2", "Gi0/2", "S3", "Gi0/2"],
+    ["PC1", "NIC", "S2", "Fa0/1"], ["PC2", "NIC", "S3", "Fa0/1"],
+  ] });
+  const stp = M.spanningTree(t, 1);
+  assert.equal(stp.root, "S1");
+  assert.equal(stp.ports["S1:Gi0/1"], "designated");
+  assert.equal(stp.ports["S2:Gi0/1"], "root");
+  assert.equal(stp.ports["S2:Gi0/2"], "designated");
+  assert.equal(stp.ports["S3:Gi0/2"], "alternate");
+  assert.equal(M.ping(t, "PC1", "10.0.0.12").result, "ok", "the forwarding tree still connects both hosts");
+  assert.deepEqual(M.route(t, "PC1", "PC2"), ["PC1", "S2", "S1", "S3", "PC2"], "the alternate S2-S3 link is excluded from the forwarding path");
+});
+
+test("STP recalculates after a forwarding link fails and promotes the alternate path", () => {
+  const t = net({ switches: ["S1", "S2", "S3"], pcs: { PC1: pc("10.0.0.11"), PC2: pc("10.0.0.12") }, links: [
+    ["S1", "Gi0/1", "S2", "Gi0/1"], ["S1", "Gi0/2", "S3", "Gi0/1"], ["S2", "Gi0/2", "S3", "Gi0/2"],
+    ["PC1", "NIC", "S2", "Fa0/1"], ["PC2", "NIC", "S3", "Fa0/1"],
+  ] });
+  assert.equal(M.spanningTree(t).ports["S3:Gi0/2"], "alternate");
+  t.devices.S1.ports["Gi0/2"].shutdown = true;
+  const after = M.spanningTree(t);
+  assert.equal(after.ports["S3:Gi0/2"], "root");
+  assert.equal(M.ping(t, "PC1", "10.0.0.12").result, "ok", "connectivity survives on the remaining path");
+});
+
+test("STP leaves a loop-free tree forwarding and does not invent a root port when disconnected", () => {
+  const tree = net({ switches: ["S1", "S2", "S3"], links: [["S1", "Gi0/1", "S2", "Gi0/1"], ["S2", "Gi0/2", "S3", "Gi0/1"]] });
+  const stp = M.spanningTree(tree);
+  assert.equal(stp.root, "S1");
+  assert.equal(stp.ports["S2:Gi0/1"], "root");
+  assert.equal(stp.ports["S2:Gi0/2"], "designated");
+  assert.equal(stp.ports["S3:Gi0/1"], "root");
+  const isolated = net({ switches: ["S1", "S2", "S3"], links: [["S1", "Gi0/1", "S2", "Gi0/1"]] });
+  const split = M.spanningTree(isolated);
+  assert.equal(split.root, "S1");
+  assert.equal(split.distance.S3, undefined);
+  assert.equal(split.ports["S3:Gi0/1"], undefined);
+});
+
+test("bridge priority wins root election before the stable switch-name tie-break", () => {
+  const t = net({ switches: ["S1", "S2"] , links: [["S1", "Gi0/1", "S2", "Gi0/1"]] });
+  t.devices.S2.priority = 4096;
+  assert.equal(M.spanningTree(t).root, "S2");
+});
+
+test("network diagram marks the alternate STP link as blocked without hiding the physical cable", () => {
+  const t = net({ switches: ["S1", "S2", "S3"], links: [
+    ["S1", "Gi0/1", "S2", "Gi0/1"], ["S1", "Gi0/2", "S3", "Gi0/1"], ["S2", "Gi0/2", "S3", "Gi0/2"],
+  ] });
+  const layout = { S1: [150, 100], S2: [450, 100], S3: [300, 350] };
+  const svg = V.svg(t, { layout, width: 600, height: 450 });
+  assert.match(svg, /nv-link[^>]*stp-blocked/);
+  assert.match(svg, /nv-wire stp-blocked/);
+  assert.match(svg, /ALT · VLAN 1/);
+  assert.equal((svg.match(/nv-link/g) || []).length, 3, "all three physical links remain visible");
+});
+
+
+test("DHCP Snooping blocks server replies on an untrusted ingress and permits a trusted uplink", () => {
+  const t = net({ switches: ["S1"], pcs: { PC1: M.makePc({ dhcp: true }) }, routers: { R1: { "G0/0": [{ tag: null, ip: "192.168.1.1", mask: "255.255.255.0" }] } },
+    links: [["R1", "G0/0", "S1", "Gi0/1"], ["PC1", "NIC", "S1", "Fa0/1"]] });
+  t.devices.R1.dhcp = M.makeDhcp();
+  t.devices.R1.dhcp.pools.LAN = { network: "192.168.1.0", mask: "255.255.255.0", gw: "192.168.1.1", dns: "" };
+  t.devices.S1.dhcpSnooping = { enabled: true, vlans: [1] };
+  const blocked = M.dhcpLease(t, "PC1");
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, "snooping-untrusted");
+  assert.match(t.devices.PC1.ip, /^169\.254\./, "Windows falls back to a link-local address");
+  t.devices.S1.ports["Gi0/1"].dhcpTrusted = true;
+  const allowed = M.dhcpLease(t, "PC1");
+  assert.equal(allowed.ok, true);
+  assert.equal(allowed.ip, "192.168.1.2");
+  assert.equal(t.devices.S1.ports["Fa0/1"].dhcpTrusted, false, "client-facing port remains untrusted");
 });

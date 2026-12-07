@@ -11,7 +11,7 @@ const scenario = id => expand(lab.scenarios.find(s => s.id === id).network).topo
 
 test("ping: the hint walks from an empty canvas to the ping, one concrete step at a time", () => {
   const topo = { devices: {}, links: [] };
-  assert.match(nextStep(topo, [], "ping").text, /Add a switch/);
+  assert.match(nextStep(topo, [], "ping").text, /Add a switch: select \+ Switch in the toolbar above the network diagram/);
   topo.devices.S1 = M.makeSwitch();
   assert.match(nextStep(topo, [], "ping").text, /Add 2 more PCs/);
   topo.devices.PC1 = M.makePc(); topo.devices.PC2 = M.makePc();

@@ -8,9 +8,13 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 
+// The build adds the current stylesheet (site.<hash>.css) to CORE. Older ones are dropped here, so each release
+// doesn't leave another copy behind.
+const oldCss = c => c.keys().then(reqs => Promise.all(reqs.filter(r => /\/site\.[0-9a-f]{10}\.css$/.test(new URL(r.url).pathname)
+  && !CORE.some(f => new URL(f, self.location).href === r.url)).map(r => c.delete(r))));
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("pn-offline-") && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => caches.open(CACHE)).then(oldCss).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", e => {

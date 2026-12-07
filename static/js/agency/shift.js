@@ -263,7 +263,7 @@ export function debrief(shift, state) {
     const c = state.closed[a.id] || { verdict: "", severity: "", evidence: [], related: [] }, ans = a.answer;
     const contain = (ans.contain || []).map(ref => {
       const st = [...state.requests].reverse().find(r => r.ref === ref)?.status || "";
-      return { ref, label: label(ref), status: st, ok: st === "done" || st === "pending" };
+      return { ref, label: label(ref), status: st, ok: st === "done" };
     });
     const h = state.handover || { status: {}, summary: {} };
     return {

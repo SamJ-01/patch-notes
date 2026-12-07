@@ -47,7 +47,9 @@ const PRIO = {
 const WKEY = "patch-notes-watch";
 const RS = { q: "", prio: "all", onlyNew: false, onlyWatch: false, sort: "priority", shown: 10, watch: null };
 try { const w = JSON.parse(localStorage.getItem(WKEY)); if (Array.isArray(w)) RS.watch = w; } catch (e) {}
-if (!RS.watch) RS.watch = DATA.meta.watchlist.slice();
+// A visitor's watchlist starts empty (5 Dec audit): the owner's own list (watchlist.txt) matched a third of a week's
+// CVEs for someone who had chosen nothing. Its terms are offered as one-tap suggestions instead.
+if (!RS.watch) RS.watch = [];
 const saveWatch = () => { try { localStorage.setItem(WKEY, JSON.stringify(RS.watch)); } catch (e) {} };
 
 function hay(c) {
@@ -174,7 +176,11 @@ VIEWS.cves = () => {
     if (b.dataset.toggle) RS[b.dataset.toggle] = !RS[b.dataset.toggle];
     RS.shown = 10; drawRadar();
   });
-  $("rwatch").addEventListener("click", e => { const rm = e.target.closest("[data-rm]"); if (!rm) return; RS.watch.splice(Number(rm.dataset.rm), 1); saveWatch(); drawRadar(); });
+  $("rwatch").addEventListener("click", e => {
+    const add = e.target.closest("[data-wadd]");
+    if (add) { if (!RS.watch.includes(add.dataset.wadd)) RS.watch.push(add.dataset.wadd); saveWatch(); drawRadar(); return; }
+    const rm = e.target.closest("[data-rm]"); if (!rm) return; RS.watch.splice(Number(rm.dataset.rm), 1); saveWatch(); drawRadar();
+  });
   $("rwatch").addEventListener("submit", e => {
     e.preventDefault(); const v = $("rwi").value.trim().toLowerCase();
     if (v && !RS.watch.includes(v)) { RS.watch.push(v); saveWatch(); }
@@ -194,7 +200,9 @@ function drawRadar() {
   $("glance").innerHTML = tiles.map(t => `<button class="tile" data-key="${t.key}" aria-pressed="${t.key === "watch" ? RS.onlyWatch : (!RS.onlyWatch && RS.prio === t.key)}" style="--tile:${t.c};--tile-tint:${t.t}"><span class="n">${t.n.toLocaleString()}</span><span class="what">${esc(t.what)}</span><span class="why">${esc(t.why)}</span></button>`).join("");
   $("rchips").innerHTML = [["all", "All"], ...Object.entries(PRIO).map(([k, v]) => [k, v.label])].map(([k, l]) => `<button class="chip" data-prio="${k}" aria-pressed="${RS.prio === k}">${l}</button>`).join("") +
     `<button class="chip" data-toggle="onlyNew" aria-pressed="${RS.onlyNew}">New since last update</button><button class="chip" data-toggle="onlyWatch" aria-pressed="${RS.onlyWatch}">Watchlist only</button>`;
-  $("rwatch").innerHTML = `<span>Your watchlist:</span>` + RS.watch.map((t, i) => `<span class="wterm">${esc(t)}<button data-rm="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join("") +
+  const suggest = (DATA.meta.watchlist || []).filter(t => !RS.watch.includes(t));
+  $("rwatch").innerHTML = `<span>Your watchlist:</span>` + (RS.watch.length ? "" : `<span class="muted">empty</span>`) + RS.watch.map((t, i) => `<span class="wterm">${esc(t)}<button data-rm="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join("") +
+    (suggest.length && RS.watch.length < 3 ? `<span class="wsuggest"><span class="muted">Try:</span>${suggest.map(t => `<button type="button" class="chip" data-wadd="${esc(t)}" aria-label="Add ${esc(t)} to your watchlist">+ ${esc(t)}</button>`).join("")}</span>` : "") +
     (stackItems().length ? `<span>+ your stack (${stackItems().length}) <a href="#stack">edit</a></span>` : `<a href="#stack">+ add your stack</a>`) + `<form class="inline-form"><label class="sr" for="rwi">Add a vendor or product</label><input id="rwi" placeholder="add vendor/product" autocomplete="off"><button type="submit">Add</button></form>`;
   drawRadarList();
 }

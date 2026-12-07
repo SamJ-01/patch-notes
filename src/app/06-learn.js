@@ -1,7 +1,22 @@
 /* LEARN */
 const LS = { track: "All", level: "All", gq: "" };
 // Tracks in learning order; any new track in lessons.json is added at the end rather than dropped.
-const LESSON_TRACKS = [...new Set(["Foundations", "Threats", "Defence", "Web attacks", ...DATA.lessons.map(l => l.track)])];
+const LESSON_TRACKS = [...new Set(["IT foundations", "Networking", "Security foundations", "Threats & attacks", "Defence & operations", "Web & application security", "Governance & risk", "Security investigations", ...DATA.lessons.map(l => l.track)])];
+// Lesson order is deliberate within each subject area, not an accident of JSON file order.
+const LESSON_ORDER = {
+  "IT foundations": ["computer-anatomy", "linux"],
+  "Networking": ["networking", "wireless", "network-modern", "network-ops"],
+  "Security foundations": ["cia-triad", "security-controls", "identity", "encryption", "certificates"],
+  "Threats & attacks": ["attack-models", "phishing", "malware", "ransomware", "ddos", "zero-day", "supply-chain", "nation-state", "iot-ot", "ai-security", "data-breach"],
+  "Defence & operations": ["vuln-management", "cloud", "soc", "incident-response"],
+  "Web & application security": ["web-sqli", "web-xss", "web-access"],
+  "Governance & risk": ["risk", "frameworks", "law"],
+  "Security investigations": ["osint"]
+};
+const LEARN_LESSONS = LESSON_TRACKS.flatMap(t => {
+  const rank = new Map((LESSON_ORDER[t] || []).map((id, i) => [id, i]));
+  return DATA.lessons.filter(l => l.track === t).slice().sort((a, b) => (rank.get(a.id) ?? 999) - (rank.get(b.id) ?? 999));
+});
 
 // How the Learn, Practise and Exams catalogues are shown: illustrated cards (default) or a compact one-line list.
 // A per-viewer convenience kept in this browser only, not scored progress (so no FRESH()/cleanProgress change).
@@ -27,27 +42,36 @@ function learnMap(lessons, done, tracks) {
   const next = stops.find(x => x.next)?.next || null;
   return { stops, next, done: stops.reduce((n, x) => n + x.done, 0), total: stops.reduce((n, x) => n + x.total, 0) };
 }
+// Two ways in (review E4, 5 Dec): the intro's "Start with the basics" is the home page's (security, from phishing); the
+// map's first lesson is the IT start (inside a computer). Each says who it is for, so a fresh learner isn't given two
+// different "Start" answers.
+const shortTitle = t => String(t).split(":")[0];
 VIEWS.learn = () => {
   const LEVEL_ORDER = ["Beginner", "Intermediate", "Advanced"];
-  const levels = ["All", ...LEVEL_ORDER.filter(lv => DATA.lessons.some(l => l.level === lv))];
+  const levels = ["All", ...LEVEL_ORDER.filter(lv => LEARN_LESSONS.some(l => l.level === lv))];
   const compact = viewMode() === "compact";
-  const map = learnMap(DATA.lessons, P.done, LESSON_TRACKS), nextL = map.next && DATA.lessons.find(l => l.id === map.next);
+  const map = learnMap(LEARN_LESSONS, P.done, LESSON_TRACKS), nextL = map.next && DATA.lessons.find(l => l.id === map.next);
   const mapHtml = () => `<section class="lmap" aria-labelledby="lmap-h">
       <div class="lmap-head"><div><h2 id="lmap-h">Your map</h2><p class="muted">${map.done} of ${map.total} lessons done${LS.track === "All" ? "" : ` · showing ${esc(LS.track)}`}</p></div>
-        ${nextL ? `<a class="btn brand" href="#lesson-${esc(nextL.id)}">${map.done ? "Next" : "Start"}: ${esc(nextL.title)} →</a>` : `<a class="btn brand" href="#missions">Every lesson done: practise →</a>`}</div>
+        ${nextL ? `<a class="btn brand" href="#lesson-${esc(nextL.id)}">${map.done ? `Next: ${esc(nextL.title)}` : `New to IT? ${esc(shortTitle(nextL.title))}`} →</a>` : `<a class="btn brand" href="#missions">Every lesson done: practise →</a>`}</div>
       <ol class="lmap-route" id="ltracks" aria-label="Topic areas: choose one to show only its lessons">${map.stops.map(x => `<li><button type="button" class="lmap-stop${x.done === x.total ? " full" : ""}" data-t="${esc(x.track)}" aria-pressed="${LS.track === x.track}">
         <b>${esc(x.track)}</b><span class="lmap-n">${x.done} of ${x.total}</span>
         <span class="lmap-dots" aria-hidden="true">${x.dots.map(d => `<i class="${d.done ? "on" : d.id === map.next ? "next" : ""}" title="${esc(d.title)}"></i>`).join("")}</span></button></li>`).join("")}</ol>
     </section>`;
-  const pathRow = p => { const steps = pathSteps(p), done = steps.filter(s => s.done).length;
-    return listRow("#path-" + esc(p.id), p.title.replace(/^Path to /, ""), `${done} of ${steps.length}`, P.paths[p.id]); };
+  const pathRow = p => { const { done, total } = pathTally(pathSteps(p));
+    return listRow("#path-" + esc(p.id), p.title.replace(/^Path to /, ""), `${done} of ${total}`, P.paths[p.id]); };
+  const careerPaths = DATA.paths.filter(p => !p.exam && !p.tool && !p.optional && p.id !== "awareness");
+  const simulationPaths = DATA.paths.filter(p => p.optional);
+  const pathCards = paths => paths.map(p => { const r = ROLES.find(x => x.id === p.id); return r ? roleCard(r) : pathCard(p); }).join("");
   main.innerHTML = `<div class="view">
     <div class="view-head"><h1>The concepts behind the headlines</h1>
-      <p class="muted learn-start">New? <a href="#path-awareness" data-trail="awareness">Start with the basics</a>. Not sure which job? <a href="#careers">Compare the five jobs</a>.</p>
+      <p class="muted learn-start">New to security? <a href="#path-awareness" data-trail="awareness">Start with the basics</a>. Not sure which job? <a href="#careers">Compare the six jobs</a>.</p>
     </div>
     ${mapHtml()}
-    <section class="stack" style="gap:12px"><div class="panel-title"><h2 class="eyebrow" style="font-size:0.8rem">Learning paths</h2><span class="muted" style="font-size:0.85rem">Finish a path for +${PATH_XP} XP and a badge</span></div>
-      ${(ps => compact ? `<div class="learn-list">${ps.map(pathRow).join("")}</div>` : `<div class="roles"><div class="start-grid">${ps.map(p => { const r = ROLES.find(x => x.id === p.id); return r ? roleCard(r) : pathCard(p); }).join("")}</div></div>`)(DATA.paths.filter(p => !p.exam && !p.tool))}</section>
+    <section class="stack learn-career-paths" style="gap:12px"><div class="panel-title"><h2 class="eyebrow">Career paths</h2><span class="muted" style="font-size:0.85rem">Six guided paths · finish one for +${PATH_XP} XP and a badge</span></div>
+      ${compact ? `<div class="learn-list">${careerPaths.map(pathRow).join("")}</div>` : `<div class="roles"><div class="start-grid">${pathCards(careerPaths)}</div></div>`}</section>
+    ${simulationPaths.length ? `<section class="stack optional-paths" aria-labelledby="optional-paths-h"><div class="panel-title"><h2 class="eyebrow" id="optional-paths-h" style="font-size:0.8rem">Optional simulations</h2><span class="muted" style="font-size:0.85rem">Contained scenarios for extra practice</span></div>
+      ${compact ? `<div class="learn-list">${simulationPaths.map(pathRow).join("")}</div>` : `<div class="optional-path-grid">${pathCards(simulationPaths)}</div>`}</section>` : ""}
     ${toolCards()}
     <div class="row lessons-bar" id="lessons-top"><h2 class="cat-h" id="lessons-h">${LS.track === "All" ? "All lessons" : esc(LS.track)}</h2><button type="button" class="link-btn" id="lessons-all"${LS.track === "All" ? " hidden" : ""}>Show all topics</button>${levels.length > 2 ? `<div class="row level-filter" id="llevels" role="group" aria-label="Filter lessons by level"><span class="eyebrow level-lead">Level</span>${levels.map(lv => `<button class="chip chip-sm" data-l="${esc(lv)}" aria-pressed="${LS.level === lv}">${esc(lv)}</button>`).join("")}</div>` : ""}${viewToggle()}</div>
     <div class="stack" id="lgrid" style="gap:30px"></div>
@@ -64,9 +88,9 @@ VIEWS.learn = () => {
   const lvOK = l => LS.level === "All" || l.level === LS.level;
   const drawGrid = () => {
     // Cards keep the illustrated catalogue; compact is a dense one-line list per track. Filtered by track and level.
-    const shown = LESSON_TRACKS.filter(t => (LS.track === "All" || LS.track === t) && DATA.lessons.some(l => l.track === t && lvOK(l)));
+    const shown = LESSON_TRACKS.filter(t => (LS.track === "All" || LS.track === t) && LEARN_LESSONS.some(l => l.track === t && lvOK(l)));
     $("lgrid").innerHTML = shown.length
-      ? shown.map(t => { const items = DATA.lessons.filter(l => l.track === t && lvOK(l));
+      ? shown.map(t => { const items = LEARN_LESSONS.filter(l => l.track === t && lvOK(l));
           return `<section class="stack" style="gap:${compact ? 0 : 12}px">${LS.track === "All" ? `<h2 class="cat-h">${esc(t)}</h2>` : ""}${compact ? `<div class="learn-list">${items.map(row).join("")}</div>` : `<div class="lessons">${(f => items.map(l => card(l, l === f)).join(""))(items.find(l => !P.done[l.id]))}</div>`}</section>`; }).join("")
       : `<p class="muted" style="padding:6px 0">No ${LS.level === "All" ? "" : esc(LS.level.toLowerCase()) + " "}lessons in this track yet. Try another level or track.</p>`;
   };
@@ -86,15 +110,15 @@ VIEWS.learn = () => {
   drawGrid();
 };
 function pathCard(p) {
-  const steps = pathSteps(p), done = steps.filter(s => s.done).length;
+  const { done, total } = pathTally(pathSteps(p));
   return `<a class="lcard path-card" href="#path-${esc(p.id)}">${P.paths[p.id] ? '<span class="done">DONE</span>' : ""}<h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p>
-    <div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(done / steps.length * 100)}%"></i></span><span>${done}/${steps.length}</span></div></a>`;
+    <div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></span><span>${done}/${total}</span></div></a>`;
 }
 // Every stop says which step of the site's rhythm it is, in the words the home page's "How Patch Notes works" strip uses
 // (20 Nov): Learn (a lesson), Practise (a lab, the game, the flag hunt), Investigate (a mission or an Agency shift).
-const STAGE_OF = { lesson: "learn", lab: "practise", game: "practise", ctf: "practise", path: "practise", mission: "investigate", agency: "investigate" };
+const STAGE_OF = { lesson: "learn", course: "practise", lab: "practise", game: "practise", ctf: "practise", path: "practise", mission: "investigate", agency: "investigate" };
 const STAGE_NAME = { learn: "Learn", practise: "Practise", investigate: "Investigate" };
-const KIND_NAME = { lesson: "lesson", lab: "lab", game: "game", ctf: "flag hunt", path: "tool path", mission: "mission", agency: "Agency shift" };
+const KIND_NAME = { lesson: "lesson", course: "guided course", lab: "lab", game: "game", ctf: "flag hunt", path: "tool path", mission: "mission", agency: "Agency shift" };
 // Where a path leads (20 Nov): the job it's for, in a line, and the next step: the exam route that fits it and, for
 // the beginner and IT Support paths, the job path to take next. Every career path has `leadsTo` (tested).
 // A path can lead to one exam (`exam`) or several in order (`exams`: IT Support leads to A+ Core 1, then Network+).
@@ -110,26 +134,27 @@ function leadsToHtml(p, career) {
 }
 function pathView(id) {
   const p = DATA.paths.find(x => x.id === id); if (!p) return notFound(VIEWS.learn);
-  const steps = pathSteps(p), done = steps.filter(s => s.done).length;
+  const steps = pathSteps(p), { done, total } = pathTally(steps), extras = steps.length - total;
   const career = p.career && DATA.careers.paths.find(c => c.id === p.career);
   const locked = p.after && !P.paths[p.after];
   const need = locked && DATA.paths.find(x => x.id === p.after);
   const shiftShut = st => st.kind === "agency" && !shiftUnlocked(st.id);
   const held = steps.some(shiftShut);
-  const openAt = i => toolStopOpen(steps.map(s => !!s.done), i, !!p.tool, !locked);
-  const nextI = steps.findIndex((st, i) => !st.done && openAt(i) && !shiftShut(st));
+  const openAt = i => toolStopOpen(steps.map(s => !!s.done), i, !!(p.tool || p.guided), !locked);
+  const nextI = steps.findIndex((st, i) => !st.done && !st.optional && openAt(i) && !shiftShut(st));
   const keepOn = steps.some(s => s.done);
   main.innerHTML = `<div class="view"><article class="article">
     <a class="link-btn" href="#learn">← Learn</a>
-    <div class="stack" style="gap:8px"><div class="eyebrow">Learning path · ${done}/${steps.length} done</div><h1>${esc(p.title)}</h1><p class="hook">${esc(p.blurb)}</p></div>
+    <div class="stack" style="gap:8px"><div class="eyebrow">${p.optional ? "Optional learning path" : "Learning path"} · ${done}/${total} done${extras ? ` · ${extras} optional` : ""}</div><h1>${esc(p.title)}</h1><p class="hook">${esc(p.blurb)}</p></div>
     ${locked ? `<p class="muted">This path stays shut until you finish <a href="#path-${esc(need.id)}">${esc(need.title)}</a>. The stops are listed so you can see what is coming.</p>` : ""}
     ${!locked && held ? `<p class="muted">The Agency shifts stay shut until you finish <a href="#path-linux">Linux</a>.</p>` : ""}
-    ${p.tool && !locked && nextI >= 0 ? `<p class="muted">One stop at a time. The next one opens when this one is done.</p><p><a class="btn brand" href="${steps[nextI].href}">${keepOn ? "Continue" : "Start"}: ${esc(steps[nextI].label)} →</a></p>` : ""}
-    <div class="progress"><span class="trk" aria-hidden="true" style="flex-basis:100%"><i style="width:${Math.round(done / steps.length * 100)}%"></i></span></div>
+    ${(p.tool || p.guided) && !locked && nextI >= 0 ? `<p class="muted">One stop at a time. The next one opens when this one is done.</p><p><a class="btn brand" href="${steps[nextI].href}">${keepOn ? "Continue" : "Start"}: ${esc(steps[nextI].label)} →</a></p>` : ""}
+    <div class="progress"><span class="trk" aria-hidden="true" style="flex-basis:100%"><i style="width:${Math.round(done / total * 100)}%"></i></span></div>
+    ${p.id === "python" ? `<p class="muted">New to Python? The <a href="#python">Python workshop</a> teaches it in nine short lessons with a real editor (${pyDone()} of ${PY_TOPICS.length} done). This path then puts it to work at a terminal.</p>` : ""}
     <ol class="steps" data-trail="${esc(p.id)}">${steps.map((st, i) => {
       const shut = locked || shiftShut(st) || !openAt(i);
       const now = i === nextI;
-      return `<li class="${st.done ? "got" : ""}${now ? " now" : ""}"><span class="st">${i + 1}${st.done ? '<span class="st-tick" aria-hidden="true">✓</span><span class="sr-only"> (done)</span>' : now ? '<span class="sr-only"> (now)</span>' : ""}</span><span class="stack" style="gap:2px"><span class="eyebrow st-stage st-${STAGE_OF[st.kind] || "learn"}">${esc((STAGE_NAME[STAGE_OF[st.kind]] || "Learn") + " · " + (KIND_NAME[st.kind] || st.kind))}</span>${shut ? `<span>${esc(st.label)}</span>` : `<a href="${st.href}"${st.flags ? ' data-play-mode="flags"' : st.kind === "game" ? ' data-play-mode="phish"' : ""}>${esc(st.label)}</a>`}</span></li>`;
+      return `<li class="${st.done ? "got" : ""}${now ? " now" : ""}${st.optional ? " opt" : ""}"><span class="st">${i + 1}${st.done ? '<span class="st-tick" aria-hidden="true">✓</span><span class="sr-only"> (done)</span>' : now ? '<span class="sr-only"> (now)</span>' : ""}</span><span class="stack" style="gap:2px"><span class="eyebrow st-stage st-${STAGE_OF[st.kind] || "learn"}">${esc((STAGE_NAME[STAGE_OF[st.kind]] || "Learn") + " · " + (KIND_NAME[st.kind] || st.kind) + (st.level === "Intermediate" ? " · Intermediate" : "") + (st.optional ? " · optional side trip" : ""))}</span>${shut ? `<span>${esc(st.label)}</span>` : `<a href="${st.href}"${st.flags ? ' data-play-mode="flags"' : st.kind === "game" ? ' data-play-mode="phish"' : ""}>${esc(st.label)}</a>`}</span></li>`;
     }).join("")}</ol>
     ${leadsToHtml(p, career)}
     <p class="muted">${P.paths[p.id] ? `Completed on ${esc(P.paths[p.id])}. Nice work.` : `Finish every step to earn <strong>+${PATH_XP} XP</strong> and the Pathfinder badge.`}${career ? ` See the <a href="#careers">${esc(career.name || career.role)}</a> career guide.` : ""}</p>
@@ -173,6 +198,18 @@ function drillOpen(id) {
   if (!p) return { open: true };
   if ((P.labs || {})[id] || P.paths[p.id]) return { open: true, path: p };
   return { open: false, path: p, reason: "drill" };
+}
+// A tool path keeps its order for someone walking it (its route bar is on). Reached any other way (an exam route, an
+// exam page, Practise, a link), a stop opens with a "recommended first" note instead of a locked page (5 Dec audit:
+// the A+ Core 2 route stopped at stop 2, and 23 of its exam page's labs were locked). Drills stay shut until their path is done.
+function toolGateMode(gate, trail) {
+  if (gate.open) return "open";
+  if (gate.reason === "drill" || !gate.path) return "shut";
+  return trail === gate.path.id ? "shut" : "soft";
+}
+function softGateHtml(gate) {
+  const need = gate.reason === "stop" ? gate.need : { href: "#path-" + gate.needId, label: gate.needTitle };
+  return `<p class="soft-gate" role="note"><b>Recommended first:</b> <a href="${esc(need.href)}">${esc(need.label)}</a>, earlier in the ${esc(gate.path.title)} path. You can try this one now, but it may use commands taught there.</p>`;
 }
 function toolLabShut(lab, gate) {
   const back = gate.path;
@@ -507,15 +544,19 @@ const LOOP_META = { understand: ["Understand", "the idea"], experiment: ["Experi
 // Most labs are the Experiment stage; a lab marked `stage: "diagnose"` is a work-it-out case that fills the Diagnose
 // stage instead (for topics with no mission or shift), so the loop stays complete without a packet simulator.
 const labStage = x => (x && x.stage === "diagnose") ? "diagnose" : "experiment";
-function topicStages(lessonId) {
+// A topic with many labs gives them a `group` (networking: four of them). On a lab in a group of two or more, the
+// Experiment stage counts and lists only that group, so a lab doesn't open on "0/15" (5 Dec audit E1).
+const labGroup = (labs, here) => { const id = /^#lab-(.+)$/.exec(here || "")?.[1], g = labs.find(x => x.id === id)?.group;
+  return g && labs.filter(x => x.group === g).length > 1 ? g : ""; };
+function topicStages(lessonId, here = "") {
   const l = LESSON[lessonId]; if (!l) return [];
   const stages = [{ key: "understand", status: P.done[lessonId] ? "done" : "now", href: "#lesson-" + lessonId }];
   // A lab or mission belongs to its own lesson and to any it lists in `also`; a shift to the lessons it lists. Own ones first.
   const mine = list => list.filter(x => x.lesson === lessonId).concat(list.filter(x => x.lesson !== lessonId && (x.also || []).includes(lessonId)));
-  const labs = mine(DATA.labs).filter(x => labStage(x) === "experiment");
+  const all = mine(DATA.labs).filter(x => labStage(x) === "experiment"), group = labGroup(all, here), labs = group ? all.filter(x => x.group === group) : all;
   // Each stage keeps its items ({ href, title, done }), so a stage with several can list them all (loopItems).
   if (labs.length) { const items = labs.map(x => ({ href: "#lab-" + x.id, title: x.title, done: !!P.labs[x.id] })), d = items.filter(i => i.done).length, nx = items.find(i => !i.done) || items[0];
-    stages.push({ key: "experiment", status: d === items.length ? "done" : d ? "part" : "open", href: nx.href, count: items.length > 1 ? `${d}/${items.length}` : "", items }); }
+    stages.push({ key: "experiment", status: d === items.length ? "done" : d ? "part" : "open", href: nx.href, count: items.length > 1 ? `${d}/${items.length}` : "", items, group }); }
   const faults = [...mine(DATA.missions).map(m => ({ href: "#mission-" + m.id, title: m.title, done: count((P.missions || {})[m.id]) > 0 })),
     ...(DATA.agency || []).filter(sh => (sh.lessons || []).includes(lessonId)).map(sh => ({ href: "#agency-" + sh.id, title: `PATCH//AGENCY: ${sh.title}`, done: !!(P.agency || {})[sh.id] })),
     ...mine(DATA.labs).filter(x => labStage(x) === "diagnose").map(x => ({ href: "#lab-" + x.id, title: x.title, done: !!P.labs[x.id] }))];
@@ -529,7 +570,8 @@ function topicStages(lessonId) {
 }
 // The horizontal stage strip. `current` is the stage the learner is on now (not a link).
 function loopStrip(lessonId, current, label = "This topic's steps") {
-  const stages = topicStages(lessonId); if (!stages.length) return "";
+  const here = location.hash.replace(/^#build-/, "#lab-");  // the Build tab opens a lab under its own address
+  const stages = topicStages(lessonId, here); if (!stages.length) return "";
   // No numbers: a route's stops are numbered, and these are steps within one topic, so they mustn't look like stops.
   const mark = s => (s.status === "done" ? '<span aria-hidden="true">✓</span><span class="sr-only">(done)</span>' : "");
   const node = s => { const [label, sub] = LOOP_META[s.key], here = s.key === current;
@@ -540,7 +582,7 @@ function loopStrip(lessonId, current, label = "This topic's steps") {
   const onRoute = trailStop(trailSteps(), "#lesson-" + lessonId);
   return `<div class="loopwrap"><p class="${onRoute ? "eyebrow loop-eyebrow" : "sr-only"}">${onRoute ? "Go deeper on this topic (optional)" : "This topic, step by step"}</p>
     <nav class="looptrack" aria-label="${esc(label)}">${stages.map(node).join('<span class="loop-arr" aria-hidden="true">→</span>')}</nav>
-    ${loopItems(stages.find(s => s.key === current), location.hash, label)}</div>`;
+    ${loopItems(stages.find(s => s.key === current), here, label)}</div>`;
 }
 // On a stage with several items (Experiment 1/2, say), list them all under the strip, the one you're on marked, with a
 // link to the next: otherwise the only way to the others was to leave the stage and come back.
@@ -548,19 +590,21 @@ function loopItems(stage, here, label = "This topic's steps") {
   const items = stage?.items || []; if (items.length < 2) return "";
   const at = items.findIndex(i => i.href === here);
   const what = { experiment: "experiments", diagnose: "cases" }[stage.key] || "items";
-  const name = label === "This topic's steps" ? `All ${what} in this topic` : `${esc(label)}: all ${what}`;  // the done card repeats the strip
+  const where = stage.group ? `in ${esc(stage.group)}` : "in this topic";
+  const name = label === "This topic's steps" ? `All ${what} ${where}` : `${esc(label)}: all ${what}`;  // the done card repeats the strip
+  const of = stage.group ? ` ${where}` : "";
   const chip = i => i.href === here ? `<span class="chip on" aria-current="page">${i.done ? "✓ " : ""}${esc(i.title)}</span>`
     : `<a class="chip" href="${esc(i.href)}">${i.done ? '<span aria-hidden="true">✓ </span><span class="sr-only">(done) </span>' : ""}${esc(i.title)}</a>`;
   // In list order, wrapping round, so Next always leads somewhere.
   const prev = at >= 0 ? items[(at - 1 + items.length) % items.length] : null, next = at >= 0 ? items[(at + 1) % items.length] : items.find(i => !i.done) || items[0];
-  if (items.length <= 4) return `<nav class="loop-items" aria-label="${name}"><span class="loop-items-h">All ${items.length} ${what}:</span>
+  if (items.length <= 4) return `<nav class="loop-items" aria-label="${name}"><span class="loop-items-h">All ${items.length} ${what}${of}:</span>
     ${items.map(chip).join("")}${next && next.href !== here ? `<a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>` : ""}</nav>`;
   const done = items.filter(i => i.done).length;
   return `<nav class="loop-items long" aria-label="${name}">
     ${prev ? `<a class="btn ghost" href="${esc(prev.href)}" aria-label="Previous: ${esc(prev.title)}">‹ Previous</a>` : ""}
     <span class="loop-pos">${at >= 0 ? `${at + 1} of ${items.length}` : `${items.length} ${what}`}<span class="muted"> · ${done} done</span></span>
     <a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>
-    <details class="loop-all"><summary>All ${items.length} ${what}</summary><div class="loop-all-list">${items.map(chip).join("")}</div></details></nav>`;
+    <details class="loop-all"><summary>All ${items.length} ${what}${of}</summary><div class="loop-all-list">${items.map(chip).join("")}</div></details></nav>`;
 }
 // The same strip at the top of a lab, mission or "Prove it" page, under its title, with that page's stage lit. A lab or
 // mission that serves several topics shows the one you came from (the last lesson you opened), else its own.
@@ -592,12 +636,14 @@ document.addEventListener("click", e => { if (!e.target.closest("[data-to-top]")
 // What to do after finishing something: the next unfinished step of a learning path that includes it
 // (paths already in progress first), otherwise practice for a lesson or the lesson behind a lab.
 const pathRank = p => (P.paths[p.id] ? -1 : pathSteps(p).some(st => st.done) ? 1 : 0);
+// Optional side trips are never offered as "next": they stay on the path page for anyone who wants them.
 // The first unfinished step after this one; only when everything after it is done, an earlier one that was skipped.
 // (Taking the first unfinished step overall sent a learner back and forth between two lessons they hadn't finished.)
 const afterInPath = (steps, type, id) => {
   const i = steps.findIndex(st => st.type === type && st.id === id);
-  const ahead = steps.slice(i + 1).find(st => !st.done);
-  return ahead ? { step: ahead, back: false } : (s => s && { step: s, back: true })(steps.slice(0, i).find(st => !st.done));
+  const todo = st => !st.done && !st.optional;
+  const ahead = steps.slice(i + 1).find(todo);
+  return ahead ? { step: ahead, back: false } : (s => s && { step: s, back: true })(steps.slice(0, i).find(todo));
 };
 function nextStep(type, id) {
   const on = trailId(), paths = DATA.paths.filter(p => p.steps.some(st => st.type === type && st.id === id))
@@ -726,13 +772,17 @@ function jobBlock(l, seen) {
   return `<section class="job-block" id="l-job" tabindex="-1" aria-labelledby="l-job-h"><h2 id="l-job-h">On the job</h2><p>${gloss(l.job.text, 3, seen)}</p>
     <div class="row job-roles"><span class="eyebrow">Jobs that use it</span>${roles}</div></section>`;
 }
+// Some multi-part guided journeys belong in a learning path, not the lesson's quick-practice list.
+function lessonPracticeLabs(id, labs) {
+  return labs.filter(x => (x.lesson === id || (x.also || []).includes(id)) && !x.hideFromLessonPractice);
+}
 function lessonView(id) {
   const l = LESSON[id]; if (!l) return notFound(VIEWS.learn);
   const internal = l.practice.url.startsWith("#");
   const ours = x => x.lesson === id || (x.also || []).includes(id);
   const practice = [...DATA.missions.filter(ours).map(m => ({ kind: "Mission", href: "#mission-" + m.id, title: m.title, sub: m.card || m.summary, min: m.minutes, done: count((P.missions || {})[m.id]) > 0 })),
     ...(DATA.agency || []).filter(sh => (sh.lessons || []).includes(id)).map(sh => ({ kind: "Agency shift", href: "#agency-" + sh.id, title: sh.title, sub: sh.card || sh.summary, min: sh.minutes, done: !!(P.agency || {})[sh.id] })),
-    ...DATA.labs.filter(ours).map(x => ({ kind: "Lab", href: "#lab-" + x.id, title: x.title, sub: x.card || x.skill, min: x.minutes, done: !!P.labs[x.id] }))];
+    ...lessonPracticeLabs(id, DATA.labs).map(x => ({ kind: "Lab", href: "#lab-" + x.id, title: x.title, sub: x.card || x.skill, min: x.minutes, done: !!P.labs[x.id] }))];
   const lseen = new Set([id]);
   const lede = ledeOf(l.what);
   const scene = l.diagram?.scene === "stage" || l.diagram?.scene === "screens";
@@ -776,6 +826,7 @@ function lessonView(id) {
     </section>
     <section class="doc panel" id="lcheck"><div class="panel-title"><h2>Check yourself</h2><span class="eyebrow" id="lcheck-n">${P.done[id] ? '<span style="color:var(--good)">Completed</span>' : `${l.checks.length} questions`}</span></div><div class="stack" id="lcheck-body"></div></section>
     <div id="lnext">${nextStepCard("lesson", id)}</div>
+    ${connectionPanel(id, "lesson")}
     ${toTopButton()}
   </article></div>`;
   if (showDiagram) import("./js/flow.js").then(f => { if (parseRoute().path === "learn/" + id && $("lflow")) f.mount($("lflow"), l.diagram); })

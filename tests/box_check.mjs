@@ -5,7 +5,9 @@ import { createServer } from "node:http"; import { readFileSync, existsSync } fr
 const { chromium } = createRequire(import.meta.url)("playwright");
 const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png" };
 const s = createServer((q, r) => { let f = join("site", normalize(decodeURIComponent(q.url.split("?")[0]))); if (f.endsWith("/")) f += "index.html"; if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[extname(f)] || "application/octet-stream" }); r.end(readFileSync(f)); }).listen(0);
-const base = `http://localhost:${s.address().port}/`, b = await chromium.launch();
+const base = `http://localhost:${s.address().port}/`;
+const exe = ["/opt/pw-browsers/chromium/chrome-linux/chrome", "/opt/pw-browsers/chromium-1194/chrome-linux/chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"].find(existsSync);
+const b = await chromium.launch(exe ? { executablePath: exe } : {});
 const p0 = await b.newPage(); await p0.goto(base);
 const routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "agency", "exams", "progress", "play", "careers", "feedback", "news", "cve-radar", "review", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
   DATA.lessons.forEach(x => r.push("lesson-" + x.id)); DATA.labs.forEach(x => r.push("lab-" + x.id)); DATA.missions.forEach(x => r.push("mission-" + x.id)); DATA.certs.forEach(x => r.push("cert-" + x.id));

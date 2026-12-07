@@ -38,24 +38,42 @@ const PY_HELP = {
 // Has the exercise been done? Pure: the code, its output, whether that exact code ran without error, what was typed at an
 // input() prompt, and whether the Debugging error was seen. Tested with every PY_HELP answer.
 function pyCheck(id, { code = "", output = "", ran = false, inputValue = "", debugSeen = false } = {}) {
-  const hasOutput = Boolean(output.trim()) && output !== "Program finished with no output.";
+  const lines = output.trim().split(/\r?\n/).map(line => line.trim());
   const cityMatch = code.match(/city\s*=\s*["']([^"']+)["']/);
   if (!ran) return false;
-  if (id === "hello") return /print\s*\(\s*["']Hello,\s*world!["']\s*\)/.test(code) && output.includes("Hello, world!");
+  if (id === "hello") return /print\s*\(\s*["']Hello,\s*world!["']\s*\)/.test(code) && output.trim() === "Hello, world!";
   if (id === "variables") return Boolean(cityMatch) && /print\s*\(\s*city\s*\)/.test(code) && output.trim() === cityMatch[1];
-  if (id === "input") return /name\s*=\s*input\s*\(/.test(code) && /print\s*\([^)]*\bname\b[^)]*\)/.test(code) && Boolean(inputValue.trim()) && output.includes(inputValue);
-  if (id === "conditions") return /score\s*=\s*72/.test(code) && /if\s+score\s*>=\s*50/.test(code) && /else\s*:/.test(code) && output.includes("Pass");
-  if (id === "loops") return /for\s+\w+\s+in\s+range\s*\(\s*1\s*,\s*6\s*\)/.test(code) && /(^|\n)1(\n|$)/.test(output) && /(^|\n)5(\n|$)/.test(output);
-  if (id === "functions") return /def\s+double\s*\(/.test(code) && /return\s+(?!_{2,})\S/.test(code) && /print\s*\(\s*double\s*\(\s*6\s*\)\s*\)/.test(code) && /12/.test(output);
-  if (id === "lists") return /devices\s*=\s*\[/.test(code) && /for\s+\w+\s+in\s+devices\s*:\s+print\s*\(/.test(code) && hasOutput;
-  if (id === "dictionaries") return /device\s*=\s*\{/.test(code) && /device\s*\[\s*["']hostname["']\s*\]/.test(code) && /print\s*\(/.test(code) && hasOutput;
-  if (id === "errors") return debugSeen && /number\s*=\s*10/.test(code) && /text\s*=\s*["']5["']/.test(code) && /int\s*\(\s*text\s*\)/.test(code) && /number\s*\+\s*int\s*\(\s*text\s*\)/.test(code) && /print\s*\(/.test(code) && /15/.test(output);
+  if (id === "input") return /name\s*=\s*input\s*\(/.test(code) && /print\s*\(\s*["']Hello["']\s*,\s*name\s*\)/.test(code) && Boolean(inputValue.trim()) && output.trim() === `Hello ${inputValue}`;
+  if (id === "conditions") return /score\s*=\s*72/.test(code) && /if\s+score\s*>=\s*50/.test(code) && /else\s*:/.test(code) && lines.length === 1 && lines[0] === "Pass";
+  if (id === "loops") return /for\s+\w+\s+in\s+range\s*\(\s*1\s*,\s*6\s*\)/.test(code) && lines.join(",") === "1,2,3,4,5";
+  if (id === "functions") return /def\s+double\s*\(/.test(code) && /return\s+number\s*\*\s*2/.test(code) && /print\s*\(\s*double\s*\(\s*6\s*\)\s*\)/.test(code) && output.trim() === "12";
+  if (id === "lists") return /devices\s*=\s*\[\s*["']laptop["']\s*,\s*["']router["']\s*,\s*["']server["']\s*\]/.test(code) && /for\s+\w+\s+in\s+devices\s*:\s+print\s*\(\s*\w+\s*\)/.test(code) && lines.join(",") === "laptop,router,server";
+  if (id === "dictionaries") return /device\s*=\s*\{[^}]*["']hostname["']\s*:\s*["']WEB-01["']/.test(code) && /print\s*\(\s*device\s*\[\s*["']hostname["']\s*\]\s*\)/.test(code) && output.trim() === "WEB-01";
+  if (id === "errors") return debugSeen && /number\s*=\s*10/.test(code) && /text\s*=\s*["']5["']/.test(code) && /int\s*\(\s*text\s*\)/.test(code) && /number\s*\+\s*int\s*\(\s*text\s*\)/.test(code) && /print\s*\(/.test(code) && output.trim() === "15";
   return false;
 }
+// Python workshop progress lives in saved progress (P.python: step id -> date first done), so it is exported, restored
+// and counted like every other activity (5 Dec audit, H3). It used to sit in its own key, pn-python-completed
+// ({ id: true }); pyMigrate moves those steps across once (pure, tested), and the old key is then removed.
+const PY_XP = 10;
+function pyMigrate(old, done, today) {
+  const out = { ...done };
+  if (!old || typeof old !== "object" || Array.isArray(old)) return out;
+  for (const [id] of PY_TOPICS) if (old[id] === true && !out[id]) out[id] = today;
+  return out;
+}
+{
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem("pn-python-completed") || "null"); } catch (e) { old = null; }
+  if (old) { P.python = pyMigrate(old, P.python || {}, todayStr()); saveP(); }
+  try { localStorage.removeItem("pn-python-completed"); } catch (e) {}
+}
+const pyDone = () => PY_TOPICS.filter(([id]) => (P.python || {})[id]).length;
+
 VIEWS.python = () => {
   main.innerHTML = `<div class="view py-workshop">
     <a class="link-btn" href="#learn">← Learn</a>
-    <header class="view-head"><div class="eyebrow">Programming foundations · Interactive course</div><h1>Python, from zero</h1><p>Learn Python by writing it, running it, breaking it and fixing it. This is a real Python runtime in your browser — not a pretend code animation.</p></header>
+    <header class="view-head"><div class="eyebrow">Programming foundations · Interactive course</div><h1>Python, from zero</h1><p>Learn Python by writing it, running it, breaking it and fixing it. This is a real Python runtime in your browser, not a pretend code animation.</p></header>
     <div class="py-runtime panel"><span class="live-dot"></span><b id="py-status">Preparing Python runtime…</b><span class="muted">CPython via Pyodide</span></div>
     <div class="py-layout">
       <aside class="py-lessons panel"><h2>Course</h2><div class="py-progress"><div class="row"><span id="py-progress-label">0 of 9 steps complete</span><b id="py-progress-count">0%</b></div><div class="py-progress-track"><span id="py-progress-fill"></span></div></div><div id="py-topic-list">${PY_TOPICS.map(([id,n,t,d])=>`<button class="py-topic" data-topic="${id}"><span class="py-topic-number">${n}</span><b>${t}</b><small>${d}</small><span class="py-topic-status" aria-label="Not completed">○</span></button>`).join("")}</div></aside>
@@ -69,10 +87,10 @@ VIEWS.python = () => {
         <section class="panel py-task"><div class="eyebrow">YOUR TURN</div><h3 id="py-task-title">Write your first line</h3><p id="py-task">Type a print() statement that displays Hello, world! Then run your code.</p><p class="py-type-first"><b>Type it yourself:</b> The editor starts empty. Read the lesson, write the Python code, then run it. Stuck? Hints come in three steps: the idea, the shape of the code, then the answer.</p><div class="py-help" id="py-help" aria-live="polite"></div><button class="btn ghost" id="py-hint">Show a hint</button><button class="btn brand" id="py-check">Check my exercise</button><p id="py-feedback" aria-live="polite"></p></section>
       </section>
     </div>
-    <p class="muted py-footnote">Runs locally in your browser after the Python engine loads. The first visit needs an internet connection to download the runtime. Your code is not sent to PATCH//NOTES.</p>
+    <p class="py-next panel" id="py-next" hidden><b>Workshop done.</b> Use it at the prompt: the <a href="#path-python">Python tool path</a> has you read, change and write scripts in a terminal.</p>
+    <p class="muted py-footnote">Practise at a terminal too: the <a href="#path-python">Python tool path</a>. Runs locally in your browser after the Python engine loads. The first visit needs an internet connection to download the runtime. Your code is not sent to PATCH//NOTES.</p>
   </div>`;
-  let helpLevel=0, current="hello", lastRun="", lastRunOk=false, lastInputValue="", debugSeen=false, completed={}, editor=null;
-  try{completed=JSON.parse(localStorage.getItem("pn-python-completed")||"{}")||{};}catch(e){completed={};}
+  let helpLevel = 0, current = "hello", lastRun = "", lastRunOk = false, lastInputValue = "", debugSeen = false, editor = null;
   const $p=id=>document.getElementById(id);
   const lessons={
     hello:["Hello, world!","A program is a set of instructions. Python runs them from top to bottom.","print() displays information. Text goes inside quotation marks.","Write your first line","Type a print() statement that displays Hello, world!, then run your code.","Write print(\"Hello, world!\") and notice the brackets and quotation marks."],
@@ -85,20 +103,27 @@ VIEWS.python = () => {
     dictionaries:["Dictionaries","A dictionary stores values under keys. It is useful for related information such as a device hostname, IP address and status.","Read a value with device[\"hostname\"]. Keys are case-sensitive.","Read a record","Create a dictionary with a hostname key and print its value.","device = {\"hostname\": \"WEB-01\"}"],
     errors:["Debugging","Errors are part of programming. Read the last line of a traceback first: it names the exception and explains what went wrong. Then use the line number to find the code that caused it.","TypeError means an operation received the wrong type. ValueError means a value was unsuitable. NameError means a name is not defined. Fix one thing at a time, then run the program again.","Find and fix a bug","First type number = 10 and text = \"5\", then try print(number + text). Run it and read the TypeError. Fix the calculation by converting text to an integer, then run it again. Your final output should be 15.","Use int(text) inside the calculation: number + int(text)."]
   };
-  async function loadEditor(){
-    const addStyle=href=>new Promise((resolve,reject)=>{const l=document.createElement("link");l.rel="stylesheet";l.href=href;l.onload=resolve;l.onerror=reject;document.head.appendChild(l);});
-    await Promise.all([
-      addStyle("https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css"),
-      addStyle("https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.min.css")
-    ]);
-    if(window.CodeMirror){editor=window.CodeMirror.fromTextArea($p("py-code"),{mode:"python",theme:"material-darker",lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,screenReaderLabel:"Python code editor. Tab indents; press Escape to leave the editor.",extraKeys:{"Ctrl-Enter":run,"Cmd-Enter":run,"Tab":cm=>cm.replaceSelection("    ","end"),"Esc":()=>$p("py-run").focus()}});return;}
-    await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("The code editor could not load. You can still use the plain editor."));document.head.appendChild(s);});
-    await Promise.all([
-      new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);}),
-      new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);}),
-      new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);})
-    ]);
-    editor=window.CodeMirror.fromTextArea($p("py-code"),{mode:"python",theme:"material-darker",lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,screenReaderLabel:"Python code editor. Tab indents; press Escape to leave the editor.",extraKeys:{"Ctrl-Enter":run,"Cmd-Enter":run,"Tab":cm=>cm.replaceSelection("    ","end"),"Esc":()=>$p("py-run").focus()}});
+  // The editor is served from this site (static/vendor), so only the Python engine comes from a third party.
+  // The Python engine (Pyodide) is too large to serve from here (about 14 MB), so it comes from jsDelivr, pinned:
+  // the loader is checked against its hash (the same file as the npm release), and the page's security policy
+  // (build.py PYODIDE_SRC) allows only this one versioned folder, not the whole CDN.
+  const PYODIDE="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/", PYODIDE_SRI="sha384-90so5tCKvl0xs9agU29IMKlAVzhfzFX7QO//YxQkRhJG58bBZrFN+2ZTRB026X5X";
+  const CM="vendor/codemirror-5.65.16/";
+  const addScript=src=>new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+  const makeEditor = () => window.CodeMirror.fromTextArea($p("py-code"), {
+    mode: "python", theme: "material-darker", lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+    matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity,
+    screenReaderLabel: "Python code editor. Tab indents; press Escape to leave the editor.",
+    extraKeys: { "Ctrl-Enter": run, "Cmd-Enter": run, "Tab": cm => cm.replaceSelection("    ", "end"), "Esc": () => $p("py-run").focus() },
+  });
+  async function loadEditor() {
+    const addStyle = href => new Promise((resolve, reject) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.onload = resolve; l.onerror = reject; document.head.appendChild(l); });
+    await Promise.all([addStyle(CM + "lib/codemirror.min.css"), addStyle(CM + "theme/material-darker.min.css")]);
+    if (!window.CodeMirror) {
+      await addScript(CM + "lib/codemirror.min.js").catch(() => { throw new Error("The code editor could not load. You can still use the plain editor."); });
+      await Promise.all(["mode/python/python.min.js", "addon/edit/matchbrackets.min.js", "addon/edit/closebrackets.min.js"].map(f => addScript(CM + f)));
+    }
+    editor = makeEditor();
   }
   function getCode(){return editor?editor.getValue():$p("py-code").value;}
   // Hint levels for the current exercise (PY_HELP): each press of the hint button shows one more, ending on the answer.
@@ -111,32 +136,39 @@ VIEWS.python = () => {
     const b=$p("py-hint");b.hidden=helpLevel>=3;b.textContent=helpLevel===0?"Show a hint":helpLevel===1?"Another hint":"Show me the answer";
   }
   function setCode(value){if(editor){editor.setValue(value);editor.clearHistory();}else $p("py-code").value=value;}
-  function updateProgress(){
-    const total=PY_TOPICS.length;
-    const count=PY_TOPICS.filter(topic=>completed[topic[0]]===true).length;
-    const percent=Math.round(count/total*100);
-    $p("py-progress-label").textContent=count+" of "+total+" steps complete";
-    $p("py-progress-count").textContent=percent+"%";
-    $p("py-progress-fill").style.width=percent+"%";
-    $p("py-topic-list").querySelectorAll("[data-topic]").forEach(button=>{
-      const done=completed[button.dataset.topic]===true;
-      const status=button.querySelector(".py-topic-status");
-      if(status){status.textContent=done?"✓":"○";status.setAttribute("aria-label",done?"Completed":"Not completed");}
-      button.classList.toggle("completed",done);
+  function updateProgress() {
+    const total = PY_TOPICS.length, count = pyDone(), percent = Math.round(count / total * 100);
+    $p("py-progress-label").textContent = `${count} of ${total} steps complete`;
+    $p("py-progress-count").textContent = percent + "%";
+    $p("py-progress-fill").style.width = percent + "%";
+    $p("py-topic-list").querySelectorAll("[data-topic]").forEach(button => {
+      const done = !!(P.python || {})[button.dataset.topic];
+      const status = button.querySelector(".py-topic-status");
+      if (status) { status.textContent = done ? "✓" : "○"; status.setAttribute("aria-label", done ? "Completed" : "Not completed"); }
+      button.classList.toggle("completed", done);
     });
-    try{localStorage.setItem("pn-python-completed",JSON.stringify(completed));}catch(e){}
+    $p("py-next").hidden = count < total;
   }
-  function choose(id){
-    current=id;if(id==="errors")debugSeen=false; const l=lessons[id]; $p("py-count").textContent="LESSON "+String(PY_TOPICS.findIndex(x=>x[0]===id)+1).padStart(2,"0")+" / 09";
-    $p("py-title").textContent=l[0];$p("py-desc").textContent=l[1];$p("py-teach").textContent=l[2];$p("py-task-title").textContent=l[3];$p("py-task").textContent=l[4];helpLevel=0;drawHelp();$p("py-feedback").textContent="";
-    $p("py-code").value="";if(editor)setCode("");$p("py-output").textContent="Your program output will appear here.";$p("py-topic-list").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===id));updateProgress();
+  function choose(id) {
+    current = id;
+    if (id === "errors") debugSeen = false;
+    const l = lessons[id];
+    $p("py-count").textContent = "LESSON " + String(PY_TOPICS.findIndex(x => x[0] === id) + 1).padStart(2, "0") + " / 09";
+    $p("py-title").textContent = l[0]; $p("py-desc").textContent = l[1]; $p("py-teach").textContent = l[2];
+    $p("py-task-title").textContent = l[3]; $p("py-task").textContent = l[4];
+    helpLevel = 0; drawHelp();
+    $p("py-feedback").textContent = "";
+    $p("py-code").value = ""; if (editor) setCode("");
+    $p("py-output").textContent = "Your program output will appear here.";
+    $p("py-topic-list").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.topic === id));
+    updateProgress();
   }
   async function runtime(){
     if(pyRuntime)return pyRuntime;
     if(pyLoading)return pyLoading;
     pyLoading=(async()=>{ $p("py-status").textContent="Downloading Python engine…";
-      if(!window.loadPyodide){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";s.onload=resolve;s.onerror=()=>reject(new Error("Could not load Python engine. Check your connection and try again."));document.head.appendChild(s);});}
-      pyRuntime=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"});
+      if(!window.loadPyodide){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=PYODIDE+"pyodide.js";s.integrity=PYODIDE_SRI;s.crossOrigin="anonymous";s.onload=resolve;s.onerror=()=>reject(new Error("Could not load Python engine. Check your connection and try again."));document.head.appendChild(s);});}
+      pyRuntime=await loadPyodide({indexURL:PYODIDE});
       pyRuntime.setStdout({batched:s=>appendOutput(s)});pyRuntime.setStderr({batched:s=>appendOutput(s)});
       $p("py-status").textContent="Python ready · code runs in your browser";return pyRuntime;
     })().catch(e=>{$p("py-status").textContent="Python could not start";appendOutput(e.message);pyLoading=null;throw e;});
@@ -165,21 +197,40 @@ finally:
       lastRunOk=false;
       const message=String(e);
       appendOutput(message);
-      if(current==="errors"&&/TypeError/.test(message)&&/number\s*=\s*10/.test(code)&&/text\s*=\s*["']5["']/.test(code)&&/number\s*\+\s*text/.test(code)){debugSeen=true;$p("py-feedback").textContent="Good — you reproduced the TypeError. Convert the text to an integer, then run the corrected calculation.";}
+      if(current==="errors"&&/TypeError/.test(message)&&/number\s*=\s*10/.test(code)&&/text\s*=\s*["']5["']/.test(code)&&/number\s*\+\s*text/.test(code)){debugSeen=true;$p("py-feedback").textContent="Good: you reproduced the TypeError. Convert the text to an integer, then run the corrected calculation.";}
       const match=message.match(/<student>.*line (\d+)/);
       if(match&&editor){const line=Math.max(0,Number(match[1])-1);editor.addLineClass(line,"background","py-error-line");editor.setCursor({line,ch:0});editor.focus();}
     }
     finally{$p("py-run").disabled=false;$p("py-run").textContent="▶ Run code";}
   }
-  $p("py-topic-list").addEventListener("click",e=>{const b=e.target.closest("[data-topic]");if(b)choose(b.dataset.topic);});
-  $p("py-run").addEventListener("click",run);$p("py-reset").addEventListener("click",()=>{setCode("");$p("py-feedback").textContent="Editor cleared. Write your solution from the beginning.";});
-  $p("py-clear").addEventListener("click",()=>$p("py-output").textContent="");$p("py-hint").addEventListener("click",()=>{helpLevel=Math.min(3,helpLevel+1);drawHelp();});
-  $p("py-help").addEventListener("click",e=>{const b=e.target.closest("[data-use]");if(!b)return;const h=PY_HELP[current];setCode(b.dataset.use==="first"?h.first:h.answer);$p("py-feedback").textContent=b.dataset.use==="first"?"It's in the editor. Run it and read the error, then use the answer.":"It's in the editor. Run it, then check the exercise. Next time, try typing it.";editor?editor.focus():$p("py-code").focus();});
-  $p("py-check").addEventListener("click",()=>{
-    const code=getCode(), output=$p("py-output").textContent, ran=lastRun===code&&lastRunOk;
-    const ok=pyCheck(current,{code,output,ran,inputValue:lastInputValue,debugSeen});
-    $p("py-feedback").textContent=ok?"Step complete. Your latest code ran and produced the expected result.":current==="errors"&&!debugSeen?"First run the broken calculation and inspect the TypeError. Then fix it and run the corrected code.":current==="errors"&&debugSeen&&!ran?"Now correct the calculation and run it again.":ran?"Not quite yet. Check the task, code and output, then try again.":"Run your latest code first, inspect the output, then check the exercise.";
-    if(ok){completed[current]=true;updateProgress();}
+  $p("py-topic-list").addEventListener("click", e => { const b = e.target.closest("[data-topic]"); if (b) choose(b.dataset.topic); });
+  $p("py-run").addEventListener("click", run);
+  $p("py-reset").addEventListener("click", () => { setCode(""); $p("py-feedback").textContent = "Editor cleared. Write your solution from the beginning."; });
+  $p("py-clear").addEventListener("click", () => { $p("py-output").textContent = ""; });
+  $p("py-hint").addEventListener("click", () => { helpLevel = Math.min(3, helpLevel + 1); drawHelp(); });
+  $p("py-help").addEventListener("click", e => {
+    const b = e.target.closest("[data-use]"); if (!b) return;
+    const h = PY_HELP[current], broken = b.dataset.use === "first";
+    setCode(broken ? h.first : h.answer);
+    $p("py-feedback").textContent = broken ? "It's in the editor. Run it and read the error, then use the answer." : "It's in the editor. Run it, then check the exercise. Next time, try typing it.";
+    (editor || $p("py-code")).focus();
   });
-  choose("hello");updateProgress();loadEditor().catch(e=>{$p("py-status").textContent="Python ready · basic editor mode";appendOutput(e.message);});runtime().catch(()=>{});
+  $p("py-check").addEventListener("click", () => {
+    const code = getCode(), output = $p("py-output").textContent, ran = lastRun === code && lastRunOk;
+    const ok = pyCheck(current, { code, output, ran, inputValue: lastInputValue, debugSeen });
+    $p("py-feedback").textContent = ok ? "Step complete. Your latest code ran and produced the expected result."
+      : current === "errors" && !debugSeen ? "First run the broken calculation and inspect the TypeError. Then fix it and run the corrected code."
+      : current === "errors" && !ran ? "Now correct the calculation and run it again."
+      : ran ? "Not quite yet. Check the task, code and output, then try again."
+      : "Run your latest code first, inspect the output, then check the exercise.";
+    if (ok) {
+      if (P.python[current]) saveP();
+      else { P.python[current] = todayStr(); award(PY_XP, `Python workshop: ${lessons[current][0]}`); }
+      updateProgress();
+    }
+  });
+  // Open on the first lesson not yet done.
+  choose((PY_TOPICS.find(([id]) => !(P.python || {})[id]) || PY_TOPICS[0])[0]);
+  loadEditor().catch(e => { $p("py-status").textContent = "Python ready · basic editor mode"; appendOutput(e.message); });
+  runtime().catch(() => {});
 };

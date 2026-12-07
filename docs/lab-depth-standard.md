@@ -94,3 +94,9 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
     each topology's `looks`), osi-model (`layerNote`: what the layer you picked does), ports-protocols (`pickNote`: what
     the port or protocol you picked really is), network-builder (a Hint per goal, in the builder's own words) and
     cvss-builder (a clue question per wrong metric, `CVSS_CLUES`, never the value). Tested in firewall.test and labs.test.
+- Held (5 Dec, audit A9): every interactive lab (33) is now in `LabDepth.INTERACTIVE`, each with the test file that checks its
+  help, and the list must match the labs (a new interactive lab fails until it's added). Each has an intro and a
+  `simplification`; eight had none (OSI, topologies, ports, subnetting, TCP handshake, Telnet vs SSH, wiring, CVSS) and now
+  say what they simplify. Twelve modules never showed their note (the five with one written: corridor, firewall, vishing and
+  both builders), so `moduleLab` adds it when the module doesn't. The CVSS clue questions are tested (one per metric, a
+  question, never a value label). Still by review, not test: the per-lab feedback wording itself.

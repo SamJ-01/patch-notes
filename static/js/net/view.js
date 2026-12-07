@@ -16,14 +16,19 @@ const ART = { switch: 1.3, pc: 1.05, router: 1.15 };  // how large its drawing i
 function linkSvg(topo, l, pos, seg, focus) {
   const [x1, y1] = pos[l.a[0]], [x2, y2] = pos[l.b[0]];
   const carried = M.carried(topo, l, seg);
+  const switchLink = topo.devices[l.a[0]].kind === "switch" && topo.devices[l.b[0]].kind === "switch";
+  const vlanIds = switchLink ? Object.keys(topo.devices[l.a[0]].vlans).map(Number).filter(v => v in topo.devices[l.b[0]].vlans) : [];
+  const roles = vlanIds.map(v => ({ vlan: v, a: M.spanningTree(topo, v).ports[l.a[0] + ":" + l.a[1]], b: M.spanningTree(topo, v).ports[l.b[0] + ":" + l.b[1]] }));
+  const blocked = roles.filter(r => r.a === "alternate" || r.b === "alternate");
+  const bpduBlocked = switchLink && (!!M.bpduGuardState(topo, l.a[0], l.a[1]) || !!M.bpduGuardState(topo, l.b[0], l.b[1]));
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len, ny = (x2 - x1) / len, gap = 4.5;
   const dim = focus != null && !carried.includes(focus) ? " dim" : "";
   const trunk = topo.devices[l.a[0]].kind === "switch" && topo.devices[l.b[0]].kind === "switch" && M.opMode(topo, ...l.a) === "trunk";
   const lines = carried.length
     ? carried.map((s, i) => { const o = (i - (carried.length - 1) / 2) * gap; return `<line class="nv-wire ${segClass(s)}" x1="${x1 + nx * o}" y1="${y1 + ny * o}" x2="${x2 + nx * o}" y2="${y2 + ny * o}"/>`; }).join("")
-    : `<line class="nv-wire dead" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    : `<line class="nv-wire ${bpduBlocked ? "bpdu-blocked" : blocked.length ? "stp-blocked" : "dead"}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const tag = trunk ? `<text class="nv-tag" x="${mx - nx * 16}" y="${my - ny * 16 + 3}" text-anchor="middle">trunk</text>` : "";
+  const tag = `${trunk ? `<text class="nv-tag" x="${mx - nx * 16}" y="${my - ny * 16 + 3}" text-anchor="middle">trunk</text>` : ""}${blocked.map((r, i) => `<text class="nv-stp-tag" x="${mx - nx * (i * 13)}" y="${my - ny * (i * 13) + 16}" text-anchor="middle">ALT · VLAN ${r.vlan}</text>`).join("")}${bpduBlocked ? `<text class="nv-bpdu-tag" x="${mx}" y="${my + 28}" text-anchor="middle">BPDU GUARD · ERR-DISABLED</text>` : ""}`;
   // Port names sit just off the wire, a fixed distance from their device, on the side away from the bundle.
   // A switch port cabled to a PC is labelled halfway along its cable, where cables have fanned out.
   const ends = [[l.a, x1, y1, 1, l.b], [l.b, x2, y2, -1, l.a]];
@@ -36,7 +41,7 @@ function linkSvg(topo, l, pos, seg, focus) {
   }).join("");
   // The cable itself lies dark on the floor; the coloured wires are the networks it carries.
   const bed = `<line class="nv-bed" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-width:${7 + gap * Math.max(0, carried.length - 1)}"/>`;
-  return `<g class="nv-link${dim}">${bed}${lines}${tag}${ports}</g>`;
+  return `<g class="nv-link${dim}${blocked.length ? " stp-blocked" : ""}"${blocked.length ? ` aria-label="STP alternate, blocking port on VLAN ${blocked.map(r => r.vlan).join(", ")}"` : ""}>${bed}${lines}${tag}${ports}</g>`;
 }
 
 function deviceSvg(topo, id, [x, y], seg, opts) {

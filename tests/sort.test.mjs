@@ -34,4 +34,10 @@ test("every sort lab is complete: real bins, a why and hint per card, a note for
   }
   const cia = sorts.find(l => l.id === "cia-incidents");
   assert.deepEqual(cia.cards.map(c => c.bins.join("+")), ["c", "a", "i", "i", "c+a"]);
+  for (const id of ["name-the-control", "controls-what-was-missing", "frameworks-which-fits"]) {
+    const lab = sorts.find(l => l.id === id);
+    assert.ok(lab, `${id} is a card sort`);
+    assert.ok(lab.cards.length >= 4, `${id}: enough cards to sort`);
+    assert.ok(lab.cards.every(c => c.bins.length === 1), `${id}: one bin each, so the incident wording stays on the CIA lab`);
+  }
 });

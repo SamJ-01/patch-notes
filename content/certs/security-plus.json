@@ -382,6 +382,14 @@
       {
        "type": "lab",
        "id": "name-the-control"
+      },
+      {
+       "type": "lab",
+       "id": "system-builder"
+      },
+      {
+       "type": "lab",
+       "id": "security-builder"
       }
      ]
     }
@@ -663,6 +671,10 @@
       {
        "type": "lab",
        "id": "wifi-survey"
+      },
+      {
+       "type": "lab",
+       "id": "security-builder"
       }
      ]
     },
