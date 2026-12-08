@@ -1,4 +1,4 @@
-**First read [AI_CONTEXT.md](AI_CONTEXT.md)** for what is in progress, and [docs/image-style.md](docs/image-style.md) before changing a picture.
+**Read [docs/image-style.md](docs/image-style.md)** before changing a picture. Work in progress lives in the private development repository.
 
 # Patch Notes: notes for Claude
 
