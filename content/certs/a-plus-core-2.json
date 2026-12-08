@@ -78,7 +78,7 @@
        "id": "win-ps-events"
       }
      ],
-     "gap": "Processes, services and event logs are practised at the PowerShell prompt; Task Manager, Device Manager, Disk Management and the other consoles are only in questions."
+     "gap": "Processes, services and event logs are practised at the PowerShell prompt; the graphical consoles (Task Manager, Device Manager, Disk Management and others) are chosen for real jobs in a performance-based question, not used live."
     },
     {
      "id": "1.5",
@@ -446,7 +446,7 @@
        "id": "cyber-essentials-check"
       }
      ],
-     "gap": "Encryption, firewall rules and default passwords are practised; UPnP, port forwarding and guest networks are only in questions."
+     "gap": "Encryption, firewall rules and default passwords are practised, and a performance-based question sets up a SOHO router (WPS, UPnP, remote admin, guest network, firmware); port forwarding is only in questions."
     },
     {
      "id": "2.11",
@@ -564,7 +564,7 @@
        "id": "change-broke-it"
       }
      ],
-     "gap": "An unapproved change that broke things is investigated; change types, freezes and change boards are mostly in questions."
+     "gap": "An unapproved change that broke things is investigated, and a performance-based question puts a managed change in order; change types and freezes are only in questions."
     },
     {
      "id": "4.3",
@@ -580,7 +580,7 @@
        "id": "shift-03"
       }
      ],
-     "gap": "Backups targeted before ransomware are seen in evidence; full, incremental and differential backups, GFS and 3-2-1 are only in questions."
+     "gap": "Backups targeted before ransomware are seen in evidence, and a performance-based question names full, incremental, differential, synthetic, GFS and 3-2-1; no backup is run or restored live."
     },
     {
      "id": "4.4",

@@ -451,6 +451,8 @@ for (const sh of shifts) test(`${sh.id}: a perfect shift passes every check`, ()
   // Close the first-wave alerts right, so late alerts arrive, then repeat until all are in.
   for (let guard = 0; guard < 5 && sh.alerts.some(a => !s.arrived.includes(a.id) || !(a.id in s.closed)); guard++) {
     for (const [id, src] of Object.entries(sh.sources)) if (src.kind === "email" && A.sourcesOpen(sh, s).includes(id)) for (const e of src.emails) step(A.openEmail(sh, s, id, e.id));
+    // A late alert can bring logs of its own (shift-06's EDR and DNS): search them once they open.
+    for (const [id, src] of Object.entries(sh.sources)) if (src.kind !== "email" && A.sourcesOpen(sh, s).includes(id)) for (const f of src.findings || []) if (!s.found.includes(f.id)) step(A.search(sh, s, id, f.match));
     for (const a of sh.alerts.filter(x => s.arrived.includes(x.id) && !(x.id in s.closed))) {
       for (const ref of a.answer.contain) step(A.ask(sh, s, ref, s.found[0]));
       step(A.close(sh, s, a.id, A.modelClose(sh, a.id, s)));

@@ -137,6 +137,270 @@
      "why": "robocopy copies folder trees robustly, with retries and mirroring."
     }
    ]
+  },
+  {
+   "id": "ac-pbq-tools",
+   "kind": "match",
+   "objectives": [
+    "1.4",
+    "3.1"
+   ],
+   "minutes": 6,
+   "title": "Pick the Windows tool",
+   "scenario": "You support an office of Windows 11 Pro PCs. Nine jobs came in today. Choose the built-in tool you'd open for each one.",
+   "prompt": "Choose the tool for each job.",
+   "choices": [
+    "Event Viewer",
+    "Task Manager",
+    "Device Manager",
+    "Disk Management",
+    "Services",
+    "Resource Monitor",
+    "Performance Monitor",
+    "Task Scheduler",
+    "System Configuration",
+    "Local Users and Groups",
+    "Registry Editor",
+    "Certificate Manager"
+   ],
+   "items": [
+    {
+     "id": "crash",
+     "text": "Find out what Windows recorded when the PC restarted itself last night",
+     "answer": "Event Viewer",
+     "why": "Event Viewer's System log records the unexpected shutdown and the error that came before it."
+    },
+    {
+     "id": "frozen",
+     "text": "Close a program that has stopped responding",
+     "answer": "Task Manager",
+     "why": "Task Manager's End task stops a frozen app without restarting the PC."
+    },
+    {
+     "id": "driver",
+     "text": "Go back to the graphics driver that worked before yesterday's update",
+     "answer": "Device Manager",
+     "why": "The adapter's Driver tab in Device Manager has Roll Back Driver."
+    },
+    {
+     "id": "newdisk",
+     "text": "Initialise and format a second drive that doesn't show in File Explorer",
+     "answer": "Disk Management",
+     "why": "A new drive must be initialised and given a partition and letter before Explorer shows it."
+    },
+    {
+     "id": "spooler",
+     "text": "Make the Print Spooler start on its own at boot",
+     "answer": "Services",
+     "why": "A service's startup type (Automatic, Manual, Disabled) is set in Services."
+    },
+    {
+     "id": "files",
+     "text": "See which program is writing to which file on the disk right now",
+     "answer": "Resource Monitor",
+     "why": "Resource Monitor's Disk tab lists each process with the files it is reading and writing."
+    },
+    {
+     "id": "trend",
+     "text": "Record CPU and memory use to a file over a whole working day",
+     "answer": "Performance Monitor",
+     "why": "A Performance Monitor data collector set logs counters over time for later review."
+    },
+    {
+     "id": "weekly",
+     "text": "Run a clean-up script every Friday at 18:00",
+     "answer": "Task Scheduler",
+     "why": "Task Scheduler runs a program on a schedule or trigger, with no one logged in if needed."
+    },
+    {
+     "id": "safe",
+     "text": "Set the PC to start in safe mode on its next restart",
+     "answer": "System Configuration",
+     "why": "msconfig's Boot tab has Safe boot, which applies until you clear it."
+    },
+    {
+     "id": "admin",
+     "text": "Add a member of staff to the local Administrators group",
+     "answer": "Local Users and Groups",
+     "why": "lusrmgr.msc manages local accounts and groups. Pro has it; Home editions don't."
+    }
+   ]
+  },
+  {
+   "id": "ac-pbq-soho",
+   "kind": "match",
+   "objectives": [
+    "2.10",
+    "2.3"
+   ],
+   "minutes": 6,
+   "title": "Secure a small office router",
+   "scenario": "A two-dentist practice has a new SOHO router and wireless access point. Staff use laptops and a card machine; patients want Wi-Fi in the waiting room. Choose each setting.",
+   "prompt": "Choose the setting for each item.",
+   "choices": [
+    "WPA3-Personal",
+    "WPA2-Personal with TKIP",
+    "WEP",
+    "Open, no password",
+    "Enabled",
+    "Disabled",
+    "Change to a long, unique password",
+    "Keep the printed default",
+    "A separate guest network, isolated from staff devices",
+    "The staff network, with the password on the wall",
+    "Update now and check for updates regularly",
+    "Only update if something breaks"
+   ],
+   "items": [
+    {
+     "id": "staff",
+     "text": "Encryption on the staff wireless network",
+     "answer": "WPA3-Personal",
+     "why": "WPA3-Personal (SAE) resists offline password guessing. TKIP and WEP are broken."
+    },
+    {
+     "id": "admin",
+     "text": "The router's admin password",
+     "answer": "Change to a long, unique password",
+     "why": "Default admin passwords are published and are the first thing an attacker tries."
+    },
+    {
+     "id": "wps",
+     "text": "Wi-Fi Protected Setup (WPS)",
+     "answer": "Disabled",
+     "why": "WPS's PIN can be guessed in hours, which gives away the network password."
+    },
+    {
+     "id": "upnp",
+     "text": "Universal Plug and Play (UPnP)",
+     "answer": "Disabled",
+     "why": "UPnP lets any device on the network open ports through the router without asking."
+    },
+    {
+     "id": "remote",
+     "text": "Remote management from the internet",
+     "answer": "Disabled",
+     "why": "An admin page reachable from the internet invites password guessing and exploits."
+    },
+    {
+     "id": "guest",
+     "text": "Patients' Wi-Fi in the waiting room",
+     "answer": "A separate guest network, isolated from staff devices",
+     "why": "Guest isolation gives patients internet access without reaching staff laptops or the card machine."
+    },
+    {
+     "id": "firmware",
+     "text": "Router firmware",
+     "answer": "Update now and check for updates regularly",
+     "why": "Firmware updates fix router vulnerabilities, which attackers scan the internet for."
+    }
+   ]
+  },
+  {
+   "id": "ac-pbq-backup",
+   "kind": "match",
+   "objectives": [
+    "4.3"
+   ],
+   "minutes": 5,
+   "title": "Name the backup method",
+   "scenario": "An accountancy firm is reviewing how it backs up its file server. Match each description to the backup type or practice it describes.",
+   "prompt": "Choose the term for each description.",
+   "choices": [
+    "Full",
+    "Incremental",
+    "Differential",
+    "Synthetic full",
+    "3-2-1 rule",
+    "Grandfather-father-son",
+    "Test restore",
+    "Snapshot",
+    "Mirror"
+   ],
+   "items": [
+    {
+     "id": "full",
+     "text": "Copies every selected file, every time it runs",
+     "answer": "Full",
+     "why": "A full backup is complete on its own, but takes the longest and uses the most space."
+    },
+    {
+     "id": "inc",
+     "text": "Copies only what changed since the last backup of any kind",
+     "answer": "Incremental",
+     "why": "Incrementals are small and quick, but a restore needs the last full plus every incremental since."
+    },
+    {
+     "id": "diff",
+     "text": "Copies everything that changed since the last full backup",
+     "answer": "Differential",
+     "why": "A differential grows each day, but a restore needs only the last full plus the latest differential."
+    },
+    {
+     "id": "synth",
+     "text": "Builds a new full backup on the backup server from the last full and later incrementals",
+     "answer": "Synthetic full",
+     "why": "A synthetic full doesn't read the source server again, so it doesn't slow it down."
+    },
+    {
+     "id": "rule",
+     "text": "Three copies of the data, on two kinds of media, one of them off-site",
+     "answer": "3-2-1 rule",
+     "why": "Copies in different places and on different media survive a fire, a theft or ransomware."
+    },
+    {
+     "id": "gfs",
+     "text": "Daily, weekly and monthly backup sets, each kept for a different length of time",
+     "answer": "Grandfather-father-son",
+     "why": "GFS rotation gives recent daily restore points and older monthly ones without keeping every day."
+    },
+    {
+     "id": "test",
+     "text": "Prove that last night's backup can actually bring files back",
+     "answer": "Test restore",
+     "why": "A backup that has never been restored from is an assumption, not a backup."
+    }
+   ]
+  },
+  {
+   "id": "ac-pbq-change",
+   "kind": "order",
+   "objectives": [
+    "4.2"
+   ],
+   "minutes": 5,
+   "title": "Make a change the managed way",
+   "scenario": "The firm wants its accounting software upgraded to the new version on all 30 PCs. Put the change management steps in order, from first to last.",
+   "steps": [
+    {
+     "text": "Fill in the change request: purpose, scope, date and time, affected systems",
+     "why": "The request says what will change, why, where and when, so others can judge it."
+    },
+    {
+     "text": "Analyse the risk and impact, and write a rollback plan",
+     "why": "Knowing what could go wrong, and how to undo it, comes before anyone approves it."
+    },
+    {
+     "text": "Test the upgrade in a sandbox",
+     "why": "A test copy shows problems before real users meet them, and the results support the request."
+    },
+    {
+     "text": "Get approval from the change advisory board",
+     "why": "The board weighs the risk against the benefit and agrees the timing."
+    },
+    {
+     "text": "Make the change in the agreed maintenance window",
+     "why": "An agreed window means users expect it and fewer people are affected."
+    },
+    {
+     "text": "Confirm end-user acceptance",
+     "why": "The people who use the software confirm it works for their real tasks."
+    },
+    {
+     "text": "Document the change and close the request",
+     "why": "The record shows what changed and when, for future troubleshooting and audits."
+    }
+   ]
   }
  ]
 }

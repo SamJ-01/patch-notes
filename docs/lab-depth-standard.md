@@ -100,3 +100,14 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
   say what they simplify. Twelve modules never showed their note (the five with one written: corridor, firewall, vishing and
   both builders), so `moduleLab` adds it when the module doesn't. The CVSS clue questions are tested (one per metric, a
   question, never a value label). Still by review, not test: the per-lab feedback wording itself.
+- Question labs, 7 Dec (all 61, 347 questions): every question has a `hint` and a `where` (278 were added), so "Stuck?"
+  always starts with a nudge and "Show me where" lights the exact line; `LabQuestionHelp` checks the hint is short and
+  never contains the answer, and the where is on one line of that lab's own evidence. Every lab (all 156) now has a
+  `simplification`: 47 question labs had none, most saying "simulated" in the evidence without saying what was left out
+  (`test_every_lab_says_what_it_simplifies`). Question labs never showed the "How this differs from real life" fold, even
+  the 14 that had a note; `completeLab` now does, and the smoke signature checks it on `#lab-sqli-log`. Labs that show how an attack is done carry an amber note that doing it for
+  real needs permission (new notes `attacklog`, `physical`, `flood`, `intercept`; `SafetyNotes.ATTACK_LABS`), and the
+  hashing lab says to use made-up passwords. Two content slips fixed on the way: one IDOR invoice had two owners, and the
+  asset register called Halstead & Rowe solicitors (the shift has them as accountants, about 80 staff). The finish is
+  shared by every lab (`showDoneCard`: the skill, "Where this leaves the topic", a computed next step), so labs need no
+  `next` of their own; the three drills end on "All missions and labs", as they are side tasks.

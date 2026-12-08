@@ -212,6 +212,10 @@
       {
        "type": "lab",
        "id": "vishing-call"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
       }
      ]
     },
@@ -279,6 +283,10 @@
       {
        "type": "lab",
        "id": "talk-to-the-api"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
       }
      ],
      "gap": "Web, zero-day and AI-related flaws are taught, and three labs read the evidence SQL injection, XSS and IDOR leave behind; memory-safety bugs and hardware flaws aren't covered, and there's no hands-on exploitation (deliberately)."
@@ -351,6 +359,10 @@
       {
        "type": "lab",
        "id": "peel-the-payload"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
       }
      ]
     },
@@ -605,6 +617,10 @@
       {
        "type": "lab",
        "id": "write-the-finding"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
       }
      ]
     },
@@ -773,6 +789,10 @@
       {
        "type": "lab",
        "id": "attack-path"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
       }
      ]
     },
@@ -848,6 +868,10 @@
       {
        "type": "lab",
        "id": "peel-the-payload"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
       }
      ]
     }

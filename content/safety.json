@@ -164,5 +164,33 @@
     "tone": "good",
     "title": "Is this safe? Yes.",
     "text": "Everything you type stays in this page: nothing is sent or saved. Use made-up passwords, never one you really use."
+  },
+  "attacklog": {
+    "tone": "warn",
+    "title": "Safe here. For real it needs permission.",
+    "text": "Made-up companies, real attacks. Trying them on a site or account you don't own, without written permission, can be a crime under the Computer Misuse Act 1990.",
+    "more": {
+      "summary": "Where to practise for real",
+      "items": [
+        "Run a deliberately vulnerable app on your own computer, such as OWASP Juice Shop.",
+        "Use free training labs made for it, such as PortSwigger's Web Security Academy.",
+        "At work, get written authorisation and an agreed scope before testing anything."
+      ]
+    }
+  },
+  "physical": {
+    "tone": "warn",
+    "title": "Reading this is fine. Doing it for real needs permission.",
+    "text": "Trying doors, badges or tailgating at a real building needs written permission from someone entitled to give it. Without it, it can be trespass or worse. Here you only read the notes."
+  },
+  "flood": {
+    "tone": "warn",
+    "title": "Safe here. For real it needs permission.",
+    "text": "The flood here is a simulation in your browser. Flooding a server or network you don't own, even briefly, can be a crime under the Computer Misuse Act 1990."
+  },
+  "intercept": {
+    "tone": "warn",
+    "title": "Safe here. On a real network it needs permission.",
+    "text": "The network here is a simulation. Spoofing ARP or reading other people's traffic without permission can be a crime under the Computer Misuse Act and the Investigatory Powers Act."
   }
 }

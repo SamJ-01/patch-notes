@@ -507,6 +507,17 @@ class SafetyNotes(unittest.TestCase):
                 self.assertIn("sim", keys, f"{lab['id']} has a command line: say it's a simulator")
                 self.assertTrue(self.NOTES["sim"]["how"].get(lab["kind"]), f"no Show me how steps for {lab['kind']}")
 
+    # Labs that show how an attack is done (7 Dec): each carries an amber note that doing it for real needs permission.
+    ATTACK_LABS = {"sqli-shop", "sqli-log", "xss-review", "idor-log", "signin-spray", "prompt-injection", "typosquat-pr",
+                   "talk-to-the-api", "physical-test", "syn-flood", "man-in-the-middle", "recon-basics", "nmap-read",
+                   "validate-findings", "recon-script", "automation-script", "factory-scan", "what-did-we-leak"}
+
+    def test_attack_labs_say_doing_it_for_real_needs_permission(self):
+        labs = {l["id"]: l for l in content("labs.json")}
+        for lab_id in self.ATTACK_LABS:
+            keys = [labs[lab_id]["safety"]] if isinstance(labs[lab_id].get("safety"), str) else labs[lab_id].get("safety", [])
+            self.assertTrue(any(self.NOTES[k]["tone"] == "warn" for k in keys), f"{lab_id}: say doing it for real needs permission")
+
     def test_agency_public_addresses_are_documentation_ranges(self):
         """Backs the note "the public IP addresses come from ranges kept for examples"."""
         import ipaddress
@@ -1358,6 +1369,38 @@ class WrongAnswerNotes(unittest.TestCase):
                         self.assertTrue(n and len(n) <= 220 and "\u2014" not in n, f"{lid} step {k} option {j}: a short note, no em dash")
                         right = st["options"][st["answer"]].lower()
                         self.assertFalse(len(right) >= 8 and right in n.lower(), f"{lid} step {k} option {j}: a note says why it's wrong, never what's right")
+
+
+class LabQuestionHelp(unittest.TestCase):
+    """docs/lab-depth-standard.md, 7 Dec: every question in every evidence or document lab has the first two rungs of
+    help. A `hint` nudges (where to look or what to compare, never the answer) and a `where` is the exact text "Show me
+    where" finds in that lab's own evidence. Before this, 241 questions had no hint, so Stuck? went straight to ruling
+    options out or the answer."""
+
+    def test_every_lab_question_has_a_hint_and_a_where(self):
+        labs = json.loads((ROOT / "content" / "labs.json").read_text())
+        asked = 0
+        for lab in labs:
+            steps = [s for s in lab.get("steps", []) if "q" in s]
+            if not steps:
+                continue
+            lines = [x.lower() for x in str(lab.get("artifact", {}).get("text", "")).split("\n")]
+            for k, st in enumerate(steps):
+                asked += 1
+                where, hint = st.get("where"), st.get("hint")
+                self.assertTrue(hint and len(hint) <= 160 and "\u2014" not in hint, f"{lab['id']} step {k}: a short hint, no em dash")
+                answers = [st["options"][st["answer"]]] if st.get("type", "choice") == "choice" else st.get("answers", [])
+                for a in answers:
+                    self.assertFalse(len(a) >= 4 and a.lower() in hint.lower(), f"{lab['id']} step {k}: the hint gives the answer away")
+                self.assertTrue(where and any(where.lower() in x for x in lines), f"{lab['id']} step {k}: '{where}' isn't on one line of the evidence")
+        self.assertGreaterEqual(asked, 340)
+
+    def test_every_lab_says_what_it_simplifies(self):
+        """Standard point 5: anything simplified says so in `simplification` (the "How this differs from real life" fold).
+        47 question labs had none on 7 Dec; most said "simulated" in the evidence, but not what was left out."""
+        for lab in json.loads((ROOT / "content" / "labs.json").read_text()):
+            note = lab.get("simplification", "")
+            self.assertTrue(len(note) >= 20 and "\u2014" not in note, f"{lab['id']}: say what it simplifies")
 
 
 class LabDepth(unittest.TestCase):

@@ -736,6 +736,7 @@ function labView(id) {
         ${l.primer.results ? `<ul class="results">${l.primer.results.map(([w, m, tone]) => `<li class="${esc(tone)}"><b class="mono">${esc(w)}</b>${esc(m)}</li>`).join("")}</ul>` : ""}` : ""}
     </details>` : ""}
     <div class="row"><button class="btn ghost" data-reset-lab="${esc(id)}">↺ Reset answers</button><span class="muted">${P.labs[id] ? `Completed ${esc(P.labs[id])}.` : ""} Related: <a href="#lesson-${esc(l.lesson)}">${esc(LESSON[l.lesson]?.title || l.lesson)}</a></span></div>
+    ${simplificationNote(l)}
     ${connectionPanel(id, "lab")}
   </article></div>`;
   if (l.visual) mountVisual(l.visual, () => parseRoute().path === "missions/" + id);

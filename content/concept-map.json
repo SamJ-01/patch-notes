@@ -928,6 +928,11 @@
           "type": "agency",
           "id": "shift-04",
           "why": "Distinguish authorised scanner activity from malicious requests using scope and evidence."
+        },
+        {
+          "type": "agency",
+          "id": "shift-06",
+          "why": "Order a week's scan findings by known exploitation and exposure, not CVSS alone, and handle a zero-day that has no patch."
         }
       ]
     },
@@ -1319,7 +1324,13 @@
         "A lockfile proves that a dependency's source and install scripts are trustworthy."
       ],
       "scenario": "Investigate a suspicious dependency change and decide whether the build, secrets or released software may be affected.",
-      "practice": []
+      "practice": [
+        {
+          "type": "agency",
+          "id": "shift-06",
+          "why": "Spot a validly signed vendor update that beacons to a lookalike domain, and contain it before confirming with the supplier."
+        }
+      ]
     },
     {
       "id": "ot-and-industrial-security",

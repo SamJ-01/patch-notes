@@ -129,7 +129,7 @@ const SIGNATURE = {
   "#lab-tool-head": ["#t-now", "#t-tasks li", "#t-in"],
   "#lab-net-detective": ["#t-now", "#t-now [data-nowhint]", "#t-tasks li", "#nd-links .nd-link"],
   "#lab-recon-basics": ["#t-now", ".scope-note", "#t-tasks li"],
-  "#lab-sqli-log": [".ln-anat .ln-p"],
+  "#lab-sqli-log": [".ln-anat .ln-p", ".simplification", ".safe-note[data-safe=\"attacklog\"]"],
   "#lab-permissions": ["#pm-anat .pm-big", "#pm-now [data-nowhint]", "#pm-matrix table", ".pm-bits", "#pm-tasks li"],
   "#lab-network-builder": ["main svg"],
   "#lab-finding-the-server": [".jr-foundations", ".jr-foundation-note", '.jr-foundation-links a[href="#path-network-engineer"]', '.jr-foundation-links a[href="#lesson-networking"]', '.jr-foundation-links a[href="#build-network-builder"]'],
@@ -219,6 +219,40 @@ await journey("a newcomer gets one start on Practise and named starts on Learn",
   if (!/^new to it\?/i.test((await learn.locator(".lmap-head .btn").innerText()).trim())) problems.push("#learn: a fresh learner's map button should say who it is for");
   if (!/New to security\?/.test(await learn.locator(".learn-start").innerText())) problems.push("#learn: the basics link should say who it is for");
   await learn.close();
+});
+
+await journey("on a phone Patch never stands over something to press or read", async () => {
+  for (const route of ["#missions", "#learn", "#lab-vlans", "#lesson-phishing", "#progress"]) {
+    const page = await open(route, 390, "dark", null);
+    await page.waitForTimeout(900);
+    for (const at of ["top", "end"]) {
+      if (at === "end") { await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(700); }
+      const under = await page.evaluate(() => {
+        const el = document.querySelector(".pn-companion"); if (!el || el.matches(".pn-peek, .pn-tucked")) return [];
+        const pr = el.querySelector(".pn-co-figure").getBoundingClientRect(), out = new Set();
+        const meets = r => r.right > pr.left + 4 && r.left < pr.right - 4 && r.bottom > pr.top + 4 && r.top < pr.bottom - 4;
+        for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const fy of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+          const hit = document.elementsFromPoint(pr.left + pr.width * fx, pr.top + pr.height * fy).find(n => !el.contains(n)); if (!hit) continue;
+          const press = hit.closest("a, button, input, select, textarea, summary, label");
+          const text = [...hit.childNodes].some(n => { if (n.nodeType !== 3 || !n.textContent.trim()) return false; const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].some(meets); });
+          if (press || text) out.add((press || hit).textContent.trim().slice(0, 40));
+        }
+        return [...out];
+      });
+      if (under.length) problems.push(`${route} @390 ${at}: Patch stands over ${JSON.stringify(under)}`);
+    }
+    await page.close();
+  }
+  // Where he would cover a card he peeks from the edge, and the sliver still opens his menu.
+  const page = await open("#missions", 390, "dark", null);
+  await page.waitForTimeout(900);
+  if (!(await page.locator(".pn-companion.pn-peek").count())) problems.push("#missions @390: Patch should peek beside the journey cards");
+  else {
+    const fig = await page.locator(".pn-co-figure").boundingBox();
+    await page.mouse.click(fig.x + 8, fig.y + 30);
+    if (!(await page.locator(".pn-companion.open .pn-co-acts button").count())) problems.push("#missions @390: tapping the peeking Patch should open his menu");
+  }
+  await page.close();
 });
 
 await journey("a new visitor can clock in to the first shift", async () => {

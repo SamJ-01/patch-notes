@@ -1,0 +1,1047 @@
+{
+ "id": "shift-06",
+ "job": {
+  "roles": [
+   "soc",
+   "it-support",
+   "network-engineer"
+  ],
+  "text": "A SOC analyst hunts back through the logs when an advisory lands. IT support and network engineers own the patching, the rebuild and the gateway itself."
+ },
+ "title": "Evening shift: Kell & Ashby",
+ "agency": "Lanternfield Security Operations",
+ "client": "Kell & Ashby Architects",
+ "date": "Thursday 3 December",
+ "startsAt": "17:30",
+ "minutes": 25,
+ "xp": 120,
+ "summary": "Yesterday evening a VPN vendor warned of a flaw with no patch. Kell & Ashby's gateway was hit hours later, before the workaround went on. Tonight: what did the attacker leave behind, what gets patched first, and why is a signed update calling a new domain?",
+ "card": "A VPN flaw with no patch, a scan to prioritise and an update that phones home",
+ "lessons": [
+  "zero-day",
+  "vuln-management",
+  "supply-chain",
+  "incident-response",
+  "soc"
+ ],
+ "briefing": "Evening. Yesterday at 18:00 Corvid warned that its Edge VPN gateway has a flaw being exploited, with no patch until 9 December. Kell & Ashby run one. Their IT supplier, Nettlecombe IT, put the workaround on this morning, and our new detection has just run back over the last two days. There's also this week's scan to prioritise. The clock only moves when you do something.",
+ "lead": "Morgan, shift lead",
+ "leadPhoto": "img/agency/morgan.webp",
+ "handedOverBy": "the day shift",
+ "next": {
+  "href": "#lab-zero-day-advisory",
+  "label": "No patch yet: read a zero-day advisory"
+ },
+ "simplification": "Simplified simulation: a real shift has far more traffic. The gateway, Windows, firewall, scan, remote management, EDR and DNS logs are generic SIEM exports written for this shift, though the Windows event IDs (4624, 5140) are real. Corvid Edge, CRV-2026-014, Draftwell, Fernway Forms and Platen are made up, as are their scores. Department replies are scripted. All people and companies are fictional.",
+ "costs": {
+  "search": 1,
+  "request": 2,
+  "close": 3,
+  "wait": 5
+ },
+ "sources": {
+  "gateway": {
+   "name": "VPN gateway log: vpn.kellashby.example (SIEM export)",
+   "about": "Sign-ins, web portal requests and admin changes on Kell & Ashby's Corvid Edge VPN gateway. Generic format, simplified for this shift.",
+   "icon": "route",
+   "lines": [
+    "2026-12-02 08:58:41 app=corvid event=vpn_login user=h.brennan src=198.51.100.23 assigned=10.8.0.12 mfa=passed result=success",
+    "2026-12-02 21:47:03 app=corvid event=portal_request src=198.51.100.212 method=POST uri=/portal/auth/sso status=200 size=8.1KB",
+    "2026-12-02 21:47:09 app=corvid event=portal_request src=198.51.100.212 method=GET uri=/portal/res/lang.php status=200 size=31B",
+    "2026-12-02 21:49:31 app=corvid event=admin_change op=user_add user=corvid-sync role=vpn_user auth=local by=system admin_session=none",
+    "2026-12-03 02:13:44 app=corvid event=vpn_login user=corvid-sync src=198.51.100.212 assigned=10.8.0.44 mfa=not_enrolled result=success",
+    "2026-12-03 03:02:10 app=corvid event=vpn_logout user=corvid-sync assigned=10.8.0.44 duration=48m bytes_to_client=2.1GB",
+    "2026-12-03 08:52:19 app=corvid event=vpn_login user=h.brennan src=198.51.100.23 assigned=10.8.0.12 mfa=passed result=success",
+    "2026-12-03 09:41:07 app=corvid event=config_change op=import file=crv-2026-014-mitigation.xml by=n.okoro@nettlecombe.example ticket=CHG-2240 result=success",
+    "2026-12-03 09:41:30 app=corvid event=portal_status component=sso state=disabled"
+   ],
+   "findings": [
+    {
+     "id": "exploit-post",
+     "match": "uri=/portal/auth/sso status=200 size=8.1KB",
+     "finding": "At 21:47 yesterday, under four hours after the advisory, 198.51.100.212 sent an 8.1 KB POST to the portal's sign-in page, the part the advisory says is vulnerable."
+    },
+    {
+     "id": "webshell-get",
+     "match": "uri=/portal/res/lang.php",
+     "finding": "Six seconds later the same address fetched /portal/res/lang.php and got a reply: the attacker trying out something they'd just put there."
+    },
+    {
+     "id": "local-account",
+     "match": "op=user_add user=corvid-sync",
+     "finding": "At 21:49 a local VPN account, corvid-sync, was created with no admin signed in to the gateway."
+    },
+    {
+     "id": "attacker-vpn",
+     "match": "user=corvid-sync src=198.51.100.212",
+     "finding": "At 02:13 corvid-sync signed in to the VPN from 198.51.100.212, the address that attacked the portal, without MFA, and was given 10.8.0.44."
+    },
+    {
+     "id": "download",
+     "match": "bytes_to_client=2.1GB",
+     "finding": "corvid-sync's session lasted 48 minutes and pulled 2.1 GB down the VPN."
+    },
+    {
+     "id": "mitigation-late",
+     "match": "file=crv-2026-014-mitigation.xml",
+     "finding": "The mitigation went on at 09:41 this morning (CHG-2240): about 12 hours after the attack."
+    }
+   ]
+  },
+  "fs01": {
+   "name": "Windows security log: ks-fs01 (SIEM export)",
+   "about": "Network logons and share access on the studio's file server, from Windows Security events 4624 and 5140. Simplified for this shift.",
+   "icon": "server",
+   "lines": [
+    "2026-12-03 02:15:03 app=winsec host=ks-fs01 event=4624 logon_type=3 account=KELLASHBY\\svc-vpnldap src=10.8.0.44 result=success",
+    "2026-12-03 02:15:09 app=winsec host=ks-fs01 event=5140 account=KELLASHBY\\svc-vpnldap share=\\\\*\\Projects src=10.8.0.44",
+    "2026-12-03 08:55:11 app=winsec host=ks-fs01 event=4624 logon_type=3 account=KELLASHBY\\h.brennan src=10.8.0.12 result=success",
+    "2026-12-03 08:55:14 app=winsec host=ks-fs01 event=5140 account=KELLASHBY\\h.brennan share=\\\\*\\Admin src=10.8.0.12"
+   ],
+   "findings": [
+    {
+     "id": "svc-logon",
+     "match": "account=KELLASHBY\\svc-vpnldap src=10.8.0.44 result=success",
+     "finding": "At 02:15 the service account svc-vpnldap logged on to ks-fs01 over the network from 10.8.0.44 (event 4624, type 3)."
+    },
+    {
+     "id": "projects-share",
+     "match": "share=\\\\*\\Projects src=10.8.0.44",
+     "finding": "It then opened the Projects share, where the studio keeps its clients' drawings (event 5140)."
+    }
+   ]
+  },
+  "firewall": {
+   "name": "Internal firewall: VPN to servers (SIEM export)",
+   "about": "Connections from the VPN address pool to the studio's servers. Generic format, simplified for this shift.",
+   "icon": "shield",
+   "lines": [
+    "2026-12-03 02:14:58 app=fw rule=vpn-to-servers src=10.8.0.44 dst=ks-dc01 port=389 action=allow",
+    "2026-12-03 02:15:02 app=fw rule=vpn-to-servers src=10.8.0.44 dst=ks-fs01 port=445 action=allow",
+    "2026-12-03 03:01:55 app=fw rule=vpn-to-servers src=10.8.0.44 dst=ks-fs01 port=445 action=close bytes_to_vpn=2.1GB",
+    "2026-12-03 08:55:10 app=fw rule=vpn-to-servers src=10.8.0.12 dst=ks-fs01 port=445 action=allow"
+   ],
+   "findings": [
+    {
+     "id": "fs-transfer",
+     "match": "action=close bytes_to_vpn=2.1GB",
+     "finding": "The file share connection from 10.8.0.44 closed at 03:01 having sent 2.1 GB to the VPN address."
+    }
+   ]
+  },
+  "scan": {
+   "name": "Vulnerability scan: weekly (SIEM export)",
+   "about": "This week's scan of Kell & Ashby's systems, with how severe, how likely to be exploited, and how exposed each one is. Simplified.",
+   "icon": "log",
+   "lines": [
+    "2026-12-03 14:02:11 app=vulnscan host=vpn.kellashby.example finding=\"Corvid Edge 9.2.5: CRV-2026-014, command injection in the web portal\" cvss=10.0 kev=yes epss=0.94 exposure=internet fix=\"none yet: 9.2.7 due 9 Dec; mitigation applied 3 Dec\"",
+    "2026-12-03 14:03:40 app=vulnscan host=www.kellashby.example finding=\"Fernway Forms 3.1.0: unauthenticated file upload\" cvss=8.8 kev=yes epss=0.71 exposure=internet fix=\"update to 3.1.4\"",
+    "2026-12-03 14:05:02 app=vulnscan host=ks-print01 finding=\"Platen Print Manager 2.4: code execution through the admin page\" cvss=9.8 kev=no epss=0.02 exposure=internal fix=\"update to 2.6\"",
+    "2026-12-03 14:06:15 app=vulnscan host=ks-fs01 finding=\"TLS 1.0 enabled on the backup agent port\" cvss=5.3 kev=no epss=0.01 exposure=internal fix=\"turn off TLS 1.0\""
+   ],
+   "findings": [
+    {
+     "id": "web-kev",
+     "match": "Fernway Forms 3.1.0",
+     "finding": "The website's Fernway Forms plug-in has a file upload flaw: CVSS 8.8, on the KEV list (exploited in the wild), facing the internet, and fixed by updating to 3.1.4."
+    },
+    {
+     "id": "print-internal",
+     "match": "Platen Print Manager 2.4",
+     "finding": "The print server's flaw scores higher (CVSS 9.8), but it's internal only, not known to be exploited, and EPSS puts the chance at 2%."
+    },
+    {
+     "id": "gateway-nofix",
+     "match": "fix=\"none yet",
+     "finding": "The gateway's flaw has no fix yet: 9.2.7 is due on 9 December, so the mitigation is all there is."
+    }
+   ]
+  },
+  "rmm": {
+   "name": "Remote management log: Nettlecombe IT (SIEM export)",
+   "about": "Jobs Kell & Ashby's IT supplier runs on the studio's machines through its remote management tool. Generic format, simplified.",
+   "icon": "app",
+   "lines": [
+    "2026-12-03 01:00:02 app=rmm job=\"Monthly patching: servers\" ticket=CHG-2231 by=nettlecombe-scheduler targets=\"ks-fs01, ks-dc01\" status=started",
+    "2026-12-03 01:12:40 app=rmm job=\"Monthly patching: servers\" host=ks-fs01 updates=4 reboot=yes status=rebooting",
+    "2026-12-03 01:31:05 app=rmm job=\"Monthly patching: servers\" host=ks-dc01 updates=3 reboot=yes status=rebooting",
+    "2026-12-03 01:44:18 app=rmm job=\"Monthly patching: servers\" ticket=CHG-2231 status=completed hosts_ok=2"
+   ],
+   "findings": [
+    {
+     "id": "patch-job",
+     "match": "host=ks-fs01 updates=4 reboot=yes",
+     "finding": "Nettlecombe's monthly patching job (CHG-2231) installed updates and restarted ks-fs01 at 01:12 and ks-dc01 at 01:31, then finished cleanly."
+    }
+   ]
+  },
+  "edr": {
+   "name": "EDR timeline: CAD workstations (SIEM export)",
+   "about": "What the endpoint detection tool saw on the four CAD workstations: installs, loaded modules, connections and new processes. Simplified.",
+   "icon": "log",
+   "lines": [
+    "2026-12-03 16:51:20 app=edr process=DraftwellUpdater.exe action=update_installed product=Draftwell version=4.2.1 hosts=\"KS-CAD01, KS-CAD02, KS-CAD03, KS-CAD04\" signer=\"Draftwell Software Ltd\" signature=valid",
+    "2026-12-03 16:53:02 app=edr host=KS-CAD03 process=Draftwell.exe action=module_load module=dwsync.dll signer=\"Draftwell Software Ltd\" signature=valid first_seen=2026-12-03",
+    "2026-12-03 16:53:05 app=edr host=KS-CAD03 process=Draftwell.exe action=network_connect dst=cdn.draftwell-sync.example port=443",
+    "2026-12-03 17:20:31 app=edr process=Draftwell.exe action=network_connect dst=cdn.draftwell-sync.example port=443 hosts=4 count=104 interval=60s",
+    "2026-12-03 17:22:09 app=edr host=KS-CAD03 process=Draftwell.exe action=process_create child=\"cmd.exe /c whoami /all & net group \\\"Domain Admins\\\" /domain\""
+   ],
+   "findings": [
+    {
+     "id": "new-dll",
+     "match": "module=dwsync.dll",
+     "finding": "Version 4.2.1 brought a new module, dwsync.dll, never seen before today. It's validly signed by Draftwell."
+    },
+    {
+     "id": "beacon",
+     "match": "hosts=4 count=104 interval=60s",
+     "finding": "Since the update, Draftwell.exe on all four CAD workstations has connected to cdn.draftwell-sync.example every 60 seconds: 104 times so far."
+    },
+    {
+     "id": "recon-cmd",
+     "match": "net group \\\"Domain Admins\\\"",
+     "finding": "At 17:22 Draftwell.exe on KS-CAD03 started cmd.exe to run whoami /all and list the Domain Admins group: an attacker looking around, not a drawing tool."
+    }
+   ]
+  },
+  "dns": {
+   "name": "DNS log: studio resolver (SIEM export)",
+   "about": "Names the studio's computers looked up, with when each domain was first seen. Generic format, simplified for this shift.",
+   "icon": "globe",
+   "lines": [
+    "2026-12-03 09:12:03 app=dns client=KS-CAD03 query=updates.draftwell.example type=A answer=203.0.113.90 domain_age=9y",
+    "2026-12-03 16:50:58 app=dns client=KS-CAD03 query=updates.draftwell.example type=A answer=203.0.113.90 domain_age=9y",
+    "2026-12-03 16:53:04 app=dns client=KS-CAD03 query=cdn.draftwell-sync.example type=A answer=192.0.2.150 domain_age=21d first_seen=2026-12-03"
+   ],
+   "findings": [
+    {
+     "id": "young-domain",
+     "match": "query=cdn.draftwell-sync.example",
+     "finding": "cdn.draftwell-sync.example was registered 21 days ago and first looked up today. Draftwell's real update server has been around for nine years."
+    }
+   ]
+  },
+  "notes": {
+   "name": "Client notes: Kell & Ashby",
+   "about": "What Lanternfield knows about this client: contacts, systems, suppliers and this week's planned work.",
+   "lines": [
+    "Client: Kell & Ashby Architects, about 60 staff in one studio. Contact: Hollie Brennan, practice manager, on call until 20:00. IT supplier: Nettlecombe IT.",
+    "Remote access: Corvid Edge 9.2.5 VPN gateway, vpn.kellashby.example (203.0.113.30). Staff sign in with their directory account and MFA. Nobody should create local accounts on it.",
+    "The gateway checks VPN passwords against the directory with the service account svc-vpnldap. Its password is stored on the gateway, and it has no reason to log on anywhere else.",
+    "CRV-2026-014 (Corvid, 2 Dec 18:00): exploited flaw in the web portal, no patch until 9.2.7 on 9 Dec. Mitigation applied by Nettlecombe on 3 Dec at 09:41 (CHG-2240). Integrity checker: not run yet.",
+    "CHG-2231: Nettlecombe's monthly server patching, first Thursday of the month, 01:00 to 03:00. Servers restart during it.",
+    "Patching policy: internet-facing systems with a known exploited flaw (KEV) within 48 hours; everything else within 14 days. Nettlecombe can patch one system out of hours tonight.",
+    "Draftwell: the CAD plug-in the architects use, on KS-CAD01 to 04. It updates itself from updates.draftwell.example. No other Draftwell addresses are expected."
+   ],
+   "findings": [
+    {
+     "id": "no-local",
+     "match": "Nobody should create local accounts",
+     "finding": "Staff use directory accounts with MFA on the VPN. Nobody should create local accounts on the gateway."
+    },
+    {
+     "id": "svc-stored",
+     "match": "Its password is stored on the gateway",
+     "finding": "svc-vpnldap's password is stored on the gateway, and the account has no reason to log on to anything else."
+    },
+    {
+     "id": "no-integrity",
+     "match": "Integrity checker: not run yet",
+     "finding": "The mitigation went on this morning, but nobody has run Corvid's integrity checker to look for a compromise."
+    },
+    {
+     "id": "chg-2231",
+     "match": "CHG-2231: Nettlecombe's monthly server patching",
+     "finding": "CHG-2231 is Nettlecombe's planned monthly patching: first Thursday, 01:00 to 03:00, with server restarts."
+    },
+    {
+     "id": "patch-policy",
+     "match": "known exploited flaw (KEV) within 48 hours",
+     "finding": "Policy: internet-facing systems with a known exploited (KEV) flaw are patched within 48 hours. Only one system can be patched tonight."
+    },
+    {
+     "id": "draftwell-host",
+     "match": "No other Draftwell addresses are expected",
+     "finding": "Draftwell only ever updates from updates.draftwell.example. No other Draftwell addresses are expected."
+    }
+   ]
+  }
+ },
+ "alerts": [
+  {
+   "id": "a1",
+   "ref": "SOC-40701",
+   "title": "Exploit pattern on the VPN gateway's web portal",
+   "time": "21:47",
+   "severity": "critical",
+   "arrives": {
+    "at": 0
+   },
+   "detection": "Our new detection for Corvid CRV-2026-014, run back over the last 48 hours, matched an oversized POST to /portal/auth/sso from 198.51.100.212 yesterday at 21:47.",
+   "seeItAtWork": {
+    "kind": "zeroday",
+    "label": "See a zero-day's timeline, from first use to the patch"
+   },
+   "guide": {
+    "hints": [
+     "Search the gateway log for the address in the alert. What did it do straight after the POST?",
+     "Search for corvid-sync. Who created it, and should anyone create local accounts? Then check when the mitigation went on.",
+     "The attack came hours before the workaround, and left a file and an account. A mitigation stops new attacks; it doesn't remove what's already there. Take the gateway offline, check it, and tell Hollie."
+    ],
+    "searches": [
+     [
+      "gateway",
+      "198.51.100.212"
+     ],
+     [
+      "gateway",
+      "corvid-sync"
+     ],
+     [
+      "gateway",
+      "mitigation"
+     ],
+     [
+      "notes",
+      "local accounts"
+     ]
+    ]
+   },
+   "sources": [
+    "gateway",
+    "notes"
+   ],
+   "requests": [
+    "netops:patch-gateway",
+    "netops:integrity-check",
+    "netops:isolate-gateway",
+    "client:report-incident"
+   ],
+   "evidence": [
+    {
+     "findings": [
+      "exploit-post",
+      "webshell-get"
+     ],
+     "text": "Gateway log: an 8.1 KB POST to the portal's sign-in page from 198.51.100.212 at 21:47, then a request for /portal/res/lang.php",
+     "supports": true,
+     "required": true,
+     "why": "This is the attack the advisory describes, landing on the exact page it names, followed by a file the attacker had just planted."
+    },
+    {
+     "findings": [
+      "local-account",
+      "no-local"
+     ],
+     "text": "Two minutes later a local VPN account, corvid-sync, was created with no admin signed in",
+     "supports": true,
+     "required": true,
+     "why": "Nobody should create local accounts, and no admin was there to do it: the attacker gave themselves a way back in."
+    },
+    {
+     "findings": [
+      "mitigation-late"
+     ],
+     "text": "The mitigation went on at 09:41 today, about 12 hours after the attack",
+     "supports": true,
+     "required": false,
+     "why": "The workaround came too late to stop this. It closes the hole, but anything already left behind is still there."
+    },
+    {
+     "findings": [
+      "unexpected-files"
+     ],
+     "text": "Integrity checker: two files that aren't part of Corvid Edge in the portal folder",
+     "supports": true,
+     "required": false,
+     "why": "Proof of what was left behind, and why the gateway has to be rebuilt rather than trusted."
+    },
+    {
+     "text": "The mitigation is applied now, so the gateway is safe",
+     "supports": false,
+     "required": false,
+     "why": "A mitigation stops new exploitation. It doesn't remove a planted file or an account the attacker already made."
+    }
+   ],
+   "answer": {
+    "verdict": "act",
+    "severity": [
+     "critical",
+     "high"
+    ],
+    "related": [
+     "a2"
+    ],
+    "contain": [
+     "netops:isolate-gateway",
+     "client:report-incident"
+    ],
+    "status": "escalated",
+    "summaries": [
+     "Incident: CRV-2026-014 exploited on vpn.kellashby.example at 21:47 yesterday from 198.51.100.212, 12 hours before the mitigation (CHG-2240). The attacker planted /portal/res/lang.php and created a local VPN account, corvid-sync. Gateway taken off the internet for a rebuild; Hollie told. Same intrusion as SOC-40702.",
+     "Exploit attempt on the VPN portal. The mitigation is now applied, so no further action.",
+     "Exploit attempt on the VPN portal. Asked Network Ops to install the patch."
+    ],
+    "summary": 0,
+    "why": "A zero-day has no patch, so a mitigation is the only defence, and it only protects you from the moment it goes on. Here the attack came first. The question stops being 'are we protected?' and becomes 'what did they leave?': a planted file and a backdoor account. Take the gateway offline and rebuild it."
+   }
+  },
+  {
+   "id": "a2",
+   "ref": "SOC-40702",
+   "title": "Service account logged on to the file server from a VPN address",
+   "time": "02:15",
+   "severity": "high",
+   "arrives": {
+    "at": 0
+   },
+   "detection": "KELLASHBY\\svc-vpnldap, an account only the VPN gateway uses, logged on to ks-fs01 over the network from 10.8.0.44 and opened the Projects share.",
+   "guide": {
+    "hints": [
+     "Who had 10.8.0.44 at 02:15? The gateway log hands out VPN addresses: search it for 10.8.0.44.",
+     "corvid-sync can't log on to Windows by itself. Which account did, and where is that account's password kept? The client notes will tell you.",
+     "Whoever broke into the gateway took the service account's password from it. Disable corvid-sync, reset svc-vpnldap, and link this to SOC-40701."
+    ],
+    "searches": [
+     [
+      "gateway",
+      "10.8.0.44"
+     ],
+     [
+      "fs01",
+      "svc-vpnldap"
+     ],
+     [
+      "notes",
+      "svc-vpnldap"
+     ],
+     [
+      "firewall",
+      "10.8.0.44"
+     ]
+    ]
+   },
+   "sources": [
+    "fs01",
+    "gateway",
+    "firewall",
+    "notes"
+   ],
+   "requests": [
+    "identity:disable-corvid-sync",
+    "identity:reset-svc-ldap",
+    "endpoint:isolate-fs01",
+    "client:report-incident"
+   ],
+   "evidence": [
+    {
+     "findings": [
+      "svc-logon",
+      "projects-share"
+     ],
+     "text": "Windows log: svc-vpnldap logged on to ks-fs01 from 10.8.0.44 at 02:15 and opened the Projects share",
+     "supports": true,
+     "required": true,
+     "why": "A gateway-only account reaching into the file server, at 2am, to the folder with clients' drawings."
+    },
+    {
+     "findings": [
+      "attacker-vpn"
+     ],
+     "text": "Gateway log: 10.8.0.44 was given to corvid-sync, signing in from 198.51.100.212, the address that attacked the portal",
+     "supports": true,
+     "required": true,
+     "why": "Ties the file server logon to the attacker: same address, through the account they created."
+    },
+    {
+     "findings": [
+      "svc-stored"
+     ],
+     "text": "Client notes: svc-vpnldap's password is stored on the gateway and it has no reason to log on elsewhere",
+     "supports": true,
+     "required": false,
+     "why": "Explains how they had a Windows password at all: it was sitting on the box they broke into."
+    },
+    {
+     "findings": [
+      "download",
+      "fs-transfer"
+     ],
+     "text": "2.1 GB went from the file server down the VPN before the session ended at 03:02",
+     "supports": true,
+     "required": false,
+     "why": "Suggests the attacker copied project files out, which the client needs to know."
+    },
+    {
+     "text": "svc-vpnldap is a trusted service account, so its logon is normal",
+     "supports": false,
+     "required": false,
+     "why": "Trusted for directory lookups from the gateway. Logging on to the file server from a VPN address is the opposite of normal for it."
+    }
+   ],
+   "answer": {
+    "verdict": "act",
+    "severity": [
+     "high",
+     "critical"
+    ],
+    "related": [
+     "a1"
+    ],
+    "contain": [
+     "identity:disable-corvid-sync",
+     "identity:reset-svc-ldap"
+    ],
+    "status": "escalated",
+    "summaries": [
+     "Incident: corvid-sync (made by the attacker on the gateway) signed in from 198.51.100.212 at 02:13 as 10.8.0.44, then used svc-vpnldap, whose password was stored on the gateway, to open \\\\ks-fs01\\Projects. 2.1 GB went down the VPN by 03:02. corvid-sync disabled, svc-vpnldap reset and limited. Same intrusion as SOC-40701.",
+     "svc-vpnldap logged on to the file server. It's a service account, so this is expected. No action.",
+     "Unusual logon on ks-fs01. Isolated the file server until morning."
+    ],
+    "summary": 0,
+    "why": "Attackers who take over an edge device take what's stored on it, and service account passwords are a favourite. Cut off both ways back in: the account they made and the password they took. Isolating the file server would stop the whole studio working and wouldn't remove either."
+   }
+  },
+  {
+   "id": "a3",
+   "ref": "SOC-40703",
+   "title": "Weekly scan: four vulnerabilities to prioritise",
+   "time": "14:06",
+   "severity": "medium",
+   "arrives": {
+    "at": 0
+   },
+   "detection": "This week's scan found four vulnerabilities, two rated critical. Nettlecombe can patch one system out of hours tonight: which one?",
+   "guide": {
+    "hints": [
+     "Don't sort by CVSS alone. For each finding, check: is it known to be exploited (KEV), how likely is that (EPSS), and can the internet reach it?",
+     "The gateway has no fix to install, so it can't be tonight's patch. Of the rest, the client's patching policy says which has a 48-hour deadline.",
+     "The website's flaw is exploited in the wild and faces the internet: patch that tonight. The print server is internal and unlikely to be hit, so it goes in the normal 14 days."
+    ],
+    "searches": [
+     [
+      "scan",
+      "kev=yes"
+     ],
+     [
+      "scan",
+      "Platen"
+     ],
+     [
+      "notes",
+      "patching policy"
+     ]
+    ]
+   },
+   "sources": [
+    "scan",
+    "notes"
+   ],
+   "requests": [
+    "client:patch-web01",
+    "client:patch-print01"
+   ],
+   "evidence": [
+    {
+     "findings": [
+      "web-kev"
+     ],
+     "text": "Scan: the website's Fernway Forms flaw is on the KEV list, faces the internet and has a fix (3.1.4)",
+     "supports": true,
+     "required": true,
+     "why": "Being exploited right now, reachable by anyone, and fixable tonight: the strongest case for going first."
+    },
+    {
+     "findings": [
+      "patch-policy"
+     ],
+     "text": "Policy: internet-facing KEV flaws are patched within 48 hours",
+     "supports": true,
+     "required": true,
+     "why": "The client's own rule puts the website on the clock, whatever the CVSS score."
+    },
+    {
+     "findings": [
+      "print-internal"
+     ],
+     "text": "Print server: CVSS 9.8, but internal only, not known exploited, EPSS 2%",
+     "supports": true,
+     "required": false,
+     "why": "Severe if hit, but much less likely to be hit soon. It goes in the normal 14-day cycle."
+    },
+    {
+     "findings": [
+      "gateway-nofix"
+     ],
+     "text": "The gateway has no fix yet, so the mitigation is all there is until 9 December",
+     "supports": true,
+     "required": false,
+     "why": "The worst score on the list, but there's nothing to install. Its risk is handled by SOC-40701."
+    },
+    {
+     "text": "Patch the print server first: it has the highest score of the ones with a fix",
+     "supports": false,
+     "required": false,
+     "why": "CVSS measures how bad a flaw is, not how likely it is to be used against you. Exploitation and exposure decide the order."
+    }
+   ],
+   "answer": {
+    "verdict": "noharm",
+    "severity": [
+     "high",
+     "medium"
+    ],
+    "related": [],
+    "contain": [
+     "client:patch-web01"
+    ],
+    "status": "escalated",
+    "summaries": [
+     "Prioritised: tonight's patch is Fernway Forms 3.1.4 on www.kellashby.example (KEV, internet-facing, 48-hour policy). Platen Print Manager on ks-print01 (CVSS 9.8, internal, EPSS 2%) and TLS 1.0 on ks-fs01 go in the 14-day cycle. The gateway has no fix until 9 December; see SOC-40701.",
+     "Patch the print server tonight: it has the highest CVSS score with a fix available.",
+     "Four findings. Logged them for next month's patching."
+    ],
+    "summary": 0,
+    "why": "Vulnerability management is ordering, because there's never time to fix everything at once. CVSS says how bad a flaw could be; KEV says it's being used now; EPSS estimates how likely that is; exposure says who can reach it. A known-exploited flaw on the internet beats a higher score inside."
+   }
+  },
+  {
+   "id": "a4",
+   "ref": "SOC-40704",
+   "title": "Two servers restarted outside working hours",
+   "time": "01:31",
+   "severity": "low",
+   "arrives": {
+    "at": 0
+   },
+   "detection": "ks-fs01 restarted at 01:12 and ks-dc01 at 01:31. Nobody was signed in to either server.",
+   "guide": {
+    "hints": [
+     "Check the remote management log. Did anything start just before the restarts?",
+     "It's the first Thursday of the month: look up CHG-2231 in the client notes. Planned patching, in its window, restarts servers. Close it as legitimate."
+    ],
+    "searches": [
+     [
+      "rmm",
+      "reboot=yes"
+     ],
+     [
+      "notes",
+      "CHG-2231"
+     ]
+    ]
+   },
+   "sources": [
+    "rmm",
+    "notes"
+   ],
+   "requests": [
+    "endpoint:isolate-fs01"
+   ],
+   "evidence": [
+    {
+     "findings": [
+      "patch-job"
+     ],
+     "text": "Remote management log: Nettlecombe's patching job (CHG-2231) restarted ks-fs01 at 01:12 and ks-dc01 at 01:31",
+     "supports": true,
+     "required": true,
+     "why": "The restarts line up exactly with a patch job that installed updates."
+    },
+    {
+     "findings": [
+      "chg-2231"
+     ],
+     "text": "Client notes: CHG-2231 is the monthly patching, first Thursday, 01:00 to 03:00, with restarts",
+     "supports": true,
+     "required": true,
+     "why": "Planned, in its window, on the right night: routine maintenance."
+    },
+    {
+     "text": "Servers restarting at night with nobody signed in means someone is attacking them",
+     "supports": false,
+     "required": false,
+     "why": "Patching is done at night precisely so nobody is signed in. Check the change calendar first."
+    }
+   ],
+   "answer": {
+    "verdict": "legit",
+    "severity": [
+     "low"
+    ],
+    "related": [],
+    "contain": [],
+    "status": "closed",
+    "summaries": [
+     "Planned maintenance: Nettlecombe's monthly patching (CHG-2231, first Thursday 01:00 to 03:00) installed updates and restarted ks-fs01 at 01:12 and ks-dc01 at 01:31. Completed cleanly. No action.",
+     "Unexplained night-time restarts. Isolated the file server to be safe.",
+     "Servers restarted at night: possible ransomware. Escalated to the client."
+    ],
+    "summary": 0,
+    "why": "A supplier's planned work, in its window and on its ticket, is the most common source of odd-looking activity at night. The change calendar is your first search."
+   }
+  },
+  {
+   "id": "a5",
+   "ref": "SOC-40705",
+   "title": "Signed software update contacting a new domain",
+   "time": "17:28",
+   "severity": "high",
+   "arrives": {
+    "closed": 2,
+    "at": 20
+   },
+   "detection": "Since this afternoon's Draftwell 4.2.1 update, Draftwell.exe on the CAD workstations keeps connecting to cdn.draftwell-sync.example, a domain first seen today.",
+   "guide": {
+    "hints": [
+     "What did the 4.2.1 update add, and where does Draftwell.exe connect now? Search the EDR timeline for draftwell-sync.",
+     "Is draftwell-sync one of Draftwell's addresses? Check the client notes and the DNS log. Then see what Draftwell.exe started on KS-CAD03 at 17:22.",
+     "A signed update from a real supplier, calling a brand-new domain every minute and running reconnaissance commands: a supply chain attack. Isolate the four workstations, block the domain, and ask Draftwell."
+    ],
+    "searches": [
+     [
+      "edr",
+      "draftwell-sync"
+     ],
+     [
+      "edr",
+      "dwsync.dll"
+     ],
+     [
+      "edr",
+      "Domain Admins"
+     ],
+     [
+      "dns",
+      "draftwell-sync"
+     ],
+     [
+      "notes",
+      "Draftwell"
+     ]
+    ]
+   },
+   "sources": [
+    "edr",
+    "dns",
+    "notes"
+   ],
+   "requests": [
+    "endpoint:isolate-cad",
+    "netops:block-domain",
+    "servicedesk:call-draftwell"
+   ],
+   "evidence": [
+    {
+     "findings": [
+      "beacon"
+     ],
+     "text": "EDR: since the update, Draftwell.exe on all four CAD workstations connects to cdn.draftwell-sync.example every 60 seconds",
+     "supports": true,
+     "required": true,
+     "why": "A steady heartbeat to one domain from every machine with the update: software checking in for instructions."
+    },
+    {
+     "findings": [
+      "draftwell-host"
+     ],
+     "text": "Client notes: Draftwell only updates from updates.draftwell.example",
+     "supports": true,
+     "required": true,
+     "why": "So draftwell-sync isn't the supplier's address, however similar the name."
+    },
+    {
+     "findings": [
+      "young-domain"
+     ],
+     "text": "DNS: cdn.draftwell-sync.example was registered 21 days ago and first looked up today",
+     "supports": true,
+     "required": false,
+     "why": "A new lookalike domain, set up just before the update shipped."
+    },
+    {
+     "findings": [
+      "recon-cmd",
+      "new-dll"
+     ],
+     "text": "EDR: Draftwell.exe started cmd.exe to run whoami /all and list the Domain Admins",
+     "supports": true,
+     "required": false,
+     "why": "A drawing tool has no reason to ask who the domain admins are. Someone is looking around through it."
+    },
+    {
+     "findings": [
+      "vendor-pulled"
+     ],
+     "text": "Draftwell support: 4.2.1 has been pulled after their build system was broken into",
+     "supports": true,
+     "required": false,
+     "why": "The supplier confirms it: the update was tampered with before it was signed."
+    },
+    {
+     "text": "The update and its new module are validly signed by Draftwell, so they're safe",
+     "supports": false,
+     "required": false,
+     "why": "A signature proves who built and signed the file, not that nobody tampered with their build first. That's exactly how a supply chain attack gets past you."
+    }
+   ],
+   "answer": {
+    "verdict": "act",
+    "severity": [
+     "high",
+     "critical"
+    ],
+    "related": [],
+    "contain": [
+     "endpoint:isolate-cad",
+     "netops:block-domain"
+    ],
+    "status": "escalated",
+    "summaries": [
+     "Incident (supply chain): the Draftwell 4.2.1 update installed at 16:51 added dwsync.dll, signed by Draftwell, which beacons every 60 s to cdn.draftwell-sync.example (21 days old, not a Draftwell address) from KS-CAD01 to 04, and ran whoami and net group on KS-CAD03. Draftwell has pulled 4.2.1. Workstations isolated, domain blocked; Hollie to plan a rebuild.",
+     "A Draftwell update connecting to a Draftwell-named domain. The update is validly signed, so no action.",
+     "Draftwell is phoning home. Asked the user to uninstall the plug-in."
+    ],
+    "summary": 0,
+    "why": "In a supply chain attack you trust the supplier and the supplier was compromised, so their signature arrives on the attacker's code. Judge the behaviour, not the badge: a new domain, a heartbeat and reconnaissance commands. Contain first, then confirm with the vendor."
+   }
+  }
+ ],
+ "departments": {
+  "identity": {
+   "name": "Identity & Access",
+   "contact": {
+    "name": "Priya Raman",
+    "role": "Identity & Access",
+    "photo": "img/agency/priya.webp"
+   },
+   "requests": [
+    {
+     "id": "disable-corvid-sync",
+     "label": "Disable corvid-sync, the local account on the VPN gateway",
+     "minutes": 5,
+     "replies": [
+      {
+       "when": {
+        "attached": ""
+       },
+       "minutes": 3,
+       "outcome": "asks",
+       "text": "Local accounts on the gateway belong to Nettlecombe, so I need something on the record before I touch one. What makes this one bad?"
+      },
+      {
+       "outcome": "done",
+       "text": "Disabled, and its session is gone. It was the only local account on there. Nettlecombe say they never made it."
+      }
+     ]
+    },
+    {
+     "id": "reset-svc-ldap",
+     "label": "Reset svc-vpnldap's password and stop it logging on to anything but the domain controllers",
+     "minutes": 8,
+     "replies": [
+      {
+       "when": {
+        "attached": ""
+       },
+       "minutes": 3,
+       "outcome": "asks",
+       "text": "If I change svc-vpnldap, nobody can sign in to the VPN until the gateway has the new password. What's the reason?"
+      },
+      {
+       "outcome": "done",
+       "text": "Reset to a long random password, and it can now only log on to the domain controllers. With the gateway offline the VPN is down anyway; Nettlecombe will put the new password on the rebuilt one."
+      }
+     ]
+    }
+   ]
+  },
+  "netops": {
+   "name": "Network Operations",
+   "contact": {
+    "name": "Tomasz Nowak",
+    "role": "Network Operations",
+    "photo": "img/agency/tomasz.webp"
+   },
+   "requests": [
+    {
+     "id": "patch-gateway",
+     "label": "Install the patch for CRV-2026-014 on the gateway",
+     "minutes": 4,
+     "replies": [
+      {
+       "outcome": "refused",
+       "text": "There's no patch to install: 9.2.7 isn't out until 9 December, which is what makes this a zero-day. I can run Corvid's integrity checker instead, or take the gateway off the internet."
+      }
+     ]
+    },
+    {
+     "id": "integrity-check",
+     "label": "Run Corvid's integrity checker on the gateway",
+     "minutes": 10,
+     "replies": [
+      {
+       "outcome": "done",
+       "text": "Checker failed: two files in /var/www/portal/res/ that aren't part of Corvid Edge, lang.php and .cache.php, both written at 21:47 yesterday. That box isn't ours any more.",
+       "finding": {
+        "id": "unexpected-files",
+        "finding": "Integrity checker: two files that aren't part of Corvid Edge, lang.php and .cache.php in /var/www/portal/res/, written at 21:47 yesterday."
+       }
+      }
+     ]
+    },
+    {
+     "id": "isolate-gateway",
+     "label": "Take the VPN gateway off the internet until it's rebuilt",
+     "minutes": 6,
+     "replies": [
+      {
+       "when": {
+        "attached": ""
+       },
+       "minutes": 3,
+       "outcome": "asks",
+       "text": "Sixty people use that VPN, and some work from home tonight. What have you got that says it's compromised, not just exposed?"
+      },
+      {
+       "outcome": "done",
+       "text": "Done, the gateway's internet side is shut. Nettlecombe will rebuild it from Corvid's clean image with the mitigation and new credentials, and move to 9.2.7 when it's out. Home workers are on their laptops' offline files tonight."
+      }
+     ]
+    },
+    {
+     "id": "block-domain",
+     "label": "Block cdn.draftwell-sync.example and its address at the firewall and DNS",
+     "minutes": 4,
+     "replies": [
+      {
+       "outcome": "done",
+       "text": "Blocked: the name returns nothing on the studio's resolver and 192.0.2.150 is dropped at the edge. updates.draftwell.example still works, so nothing else breaks."
+      }
+     ]
+    }
+   ]
+  },
+  "endpoint": {
+   "name": "Endpoint & Email Security",
+   "contact": {
+    "name": "Elliot Marsh",
+    "role": "Endpoint & Email Security",
+    "photo": "img/agency/elliot.webp"
+   },
+   "requests": [
+    {
+     "id": "isolate-cad",
+     "label": "Isolate the four CAD workstations, KS-CAD01 to 04",
+     "minutes": 5,
+     "replies": [
+      {
+       "when": {
+        "attached": ""
+       },
+       "minutes": 3,
+       "outcome": "asks",
+       "text": "Those are the architects' main machines and they've got a deadline. What makes you think it's more than a chatty update?"
+      },
+      {
+       "outcome": "done",
+       "text": "All four isolated: only the EDR can talk to them now. I've grabbed dwsync.dll from KS-CAD03 for analysis. They'll need rebuilding on 4.2.0."
+      }
+     ]
+    },
+    {
+     "id": "isolate-fs01",
+     "label": "Isolate the file server, ks-fs01",
+     "minutes": 5,
+     "replies": [
+      {
+       "outcome": "done",
+       "text": "Done, ks-fs01 is isolated. Heads up: that's every project file in the studio, so nobody can open a drawing until we release it.",
+       "cost": "Isolated the studio's only file server. It cut off every project file without removing the attacker's account or the stolen password, which is how they got in."
+      }
+     ]
+    }
+   ]
+  },
+  "servicedesk": {
+   "name": "Service Desk",
+   "contact": {
+    "name": "Grace Adeyemi",
+    "role": "Service Desk",
+    "photo": "img/agency/grace.webp"
+   },
+   "requests": [
+    {
+     "id": "call-draftwell",
+     "label": "Call Draftwell's support line about version 4.2.1",
+     "minutes": 12,
+     "replies": [
+      {
+       "outcome": "done",
+       "text": "Got through to Draftwell. They pulled 4.2.1 an hour ago: someone got into their build system and slipped code into the release before it was signed. They're emailing customers tonight and say to go back to 4.2.0.",
+       "finding": {
+        "id": "vendor-pulled",
+        "finding": "Draftwell support: 4.2.1 was pulled an hour ago. Their build system was broken into and code added before signing."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "client": {
+   "name": "Hollie Brennan (Kell & Ashby)",
+   "contact": {
+    "name": "Hollie Brennan",
+    "role": "Client: Kell & Ashby practice manager"
+   },
+   "requests": [
+    {
+     "id": "report-incident",
+     "label": "Report an incident: the VPN gateway was broken into and project files were read",
+     "minutes": 10,
+     "replies": [
+      {
+       "outcome": "done",
+       "text": "Thank you. I'm telling the partners now. Some project files hold clients' home addresses and plans, so I'll speak to our data protection lead about the ICO, and I've asked Nettlecombe to start the rebuild tonight."
+      }
+     ]
+    },
+    {
+     "id": "patch-web01",
+     "label": "Ask Hollie to have Nettlecombe update Fernway Forms on the website tonight",
+     "minutes": 6,
+     "replies": [
+      {
+       "when": {
+        "attached": ""
+       },
+       "minutes": 3,
+       "outcome": "asks",
+       "text": "Tonight's slot was meant for the print server, it's the highest score. Why the website instead?"
+      },
+      {
+       "outcome": "done",
+       "text": "Booked. Nettlecombe will update the contact form plug-in to 3.1.4 at 22:00, and the print server goes in next week's window."
+      }
+     ]
+    },
+    {
+     "id": "patch-print01",
+     "label": "Ask Hollie to have Nettlecombe patch the print server tonight",
+     "minutes": 6,
+     "replies": [
+      {
+       "outcome": "done",
+       "text": "Booked for 22:00. That uses tonight's only slot, so the website's contact form waits until next week.",
+       "cost": "Spent the only out-of-hours slot on an internal print server unlikely to be attacked, leaving an internet-facing flaw that's being exploited now for another week."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "handover": {
+  "links": "SOC-40701 and SOC-40702 were one intrusion: the gateway was exploited before the mitigation went on, the attacker made corvid-sync and took svc-vpnldap's password from the gateway, then used both to reach the file server.",
+  "model": "Real incident (zero-day): CRV-2026-014 was exploited on vpn.kellashby.example at 21:47 on 2 December from 198.51.100.212, 12 hours before Nettlecombe's mitigation (CHG-2240). The attacker planted files in /var/www/portal/res/, created a local VPN account (corvid-sync), and at 02:13 used it with svc-vpnldap's password, taken from the gateway, to open \\\\ks-fs01\\Projects; 2.1 GB went down the VPN. Gateway off the internet for a rebuild, corvid-sync disabled, svc-vpnldap reset and limited, Hollie told (data protection lead assessing). Second incident (supply chain): the signed Draftwell 4.2.1 update beacons to cdn.draftwell-sync.example and ran reconnaissance on KS-CAD03; Draftwell has pulled it. CAD01 to 04 isolated, domain blocked. Scan: Fernway Forms on the website patched tonight (KEV, internet-facing); the print server goes in the 14-day cycle. Noise: CHG-2231 restarts. Next shift: confirm the rebuild uses new credentials, watch for 198.51.100.212 and draftwell-sync, and move the gateway to 9.2.7 on 9 December."
+ }
+}

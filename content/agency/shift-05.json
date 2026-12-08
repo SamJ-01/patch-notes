@@ -146,8 +146,8 @@
    "name": "Firewall change log: warehouse (SIEM export)",
    "about": "Changes made to the warehouse firewall's rules, with who made them and on which change ticket. Generic format, simplified for this shift.",
    "lines": [
-    "2026-11-24 09:12:03 app=fw device=wh-fw01 op=rule_delete rule=\"Allow RDP from any to wh-pc07 port 3389\" by=t.kowalski ticket=CHG-1187",
-    "2026-11-24 09:12:40 app=fw device=wh-fw01 op=commit by=t.kowalski ticket=CHG-1187 result=success"
+    "2026-11-24 09:12:03 app=fw device=wh-fw01 op=rule_delete rule=\"Allow RDP from any to wh-pc07 port 3389\" by=t.nowak ticket=CHG-1187",
+    "2026-11-24 09:12:40 app=fw device=wh-fw01 op=commit by=t.nowak ticket=CHG-1187 result=success"
    ],
    "findings": [
     {
@@ -427,7 +427,7 @@
     "closed": 2,
     "at": 15
    },
-   "detection": "A rule was deleted and the configuration committed on wh-fw01 by t.kowalski.",
+   "detection": "A rule was deleted and the configuration committed on wh-fw01 by t.nowak.",
    "guide": {
     "hints": [
      "Open the firewall change log. Which rule went, who removed it and on which ticket?",
@@ -487,9 +487,9 @@
     "contain": [],
     "status": "closed",
     "summaries": [
-     "Planned change: t.kowalski removed the internet-facing Remote Desktop rule on wh-fw01 at 09:12 under CHG-1187, approved by Dana for 09:00 to 10:00. A security fix before the assessment; no action.",
+     "Planned change: t.nowak removed the internet-facing Remote Desktop rule on wh-fw01 at 09:12 under CHG-1187, approved by Dana for 09:00 to 10:00. A security fix before the assessment; no action.",
      "Unexpected firewall change during the audit. Rolled it back to be safe.",
-     "Firewall tampering by t.kowalski. Escalated to the client."
+     "Firewall tampering by t.nowak. Escalated to the client."
     ],
     "summary": 0,
     "why": "Change management is a control too: the ticket, the approval and the window are what let you tell a planned fix from tampering. This one closes a hole Cyber Essentials would fail."
@@ -704,7 +704,7 @@
   "netops": {
    "name": "Network Operations",
    "contact": {
-    "name": "Tomasz Kowalski",
+    "name": "Tomasz Nowak",
     "role": "Network Operations",
     "photo": "img/agency/tomasz.webp"
    },

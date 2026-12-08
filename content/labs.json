@@ -2016,6 +2016,8 @@
     ],
     "answer": 1,
     "explain": "The method: identify the problem, establish a theory, test it, plan and carry out the fix, verify it works, then document what you found. Guessing first (a restart) can hide the evidence.",
+    "hint": "Before touching anything, what do you need to know about the problem? Think of the method's first step.",
+    "where": "Calls choppy, bookings slow",
     "notes": [
      "A restart first can wipe the evidence (counters reset, queues empty) and tells you nothing about the cause.",
      null,
@@ -2034,6 +2036,7 @@
     ],
     "answer": 1,
     "explain": "Split the path in half. A fast, clean reply from the gateway rules out the PC, its cable and the switch, so the problem is between the office router and the booking system.",
+    "hint": "Which part of the path does a ping to the gateway test, and which part does it leave out?",
     "where": "Reply from 10.40.0.1: bytes=32 time<1ms TTL=255",
     "notes": [
      "It only proves the first hop works. The booking system is further out, so the fault could be anywhere past the router.",
@@ -2064,6 +2067,7 @@
     ],
     "answer": 1,
     "explain": "Jitter is variation in latency. Voice and video need packets to arrive evenly, so jitter makes calls choppy even when most packets arrive. A baseline (what normal looks like) is what lets you spot it.",
+    "hint": "Compare the 15:12 times with the steady 10:05 baseline. What do you call latency that keeps changing?",
     "where": "Maximum = 352ms",
     "notes": [
      "Throughput is how much data gets through each second, not how much the delay varies.",
@@ -2094,6 +2098,7 @@
     ],
     "answer": 1,
     "explain": "txload is how busy sending is, out of 255: 251 is about 98% of the 20 Mbps upload. That's congestion. A full queue explains all three symptoms at once. (The real output has more counters; it's shortened here.)",
+    "hint": "txload is out of 255. How full is the upload, and what happens to packets once the queue is full?",
     "where": "txload 251/255",
     "notes": [
      "A bad cable shows input errors and CRC errors. These counters describe a link that's simply too busy.",
@@ -2125,6 +2130,8 @@
     ],
     "answer": 1,
     "explain": "Remove the cause, and use QoS (quality of service) so calls always jump the queue. Then verify: ping again at 15:00 and compare with the baseline. Finally document it, and raise a change to move the backup.",
+    "hint": "Remove the cause you found, then think how to keep calls first in line when the link is busy.",
+    "where": "CHG-0412",
     "notes": [
      "The PCs aren't the bottleneck. The router's upload is full every afternoon.",
      null,
@@ -2143,6 +2150,7 @@
     ],
     "answer": 1,
     "explain": "The gateway is one hop away, so this never touches the internet link. A good Wi-Fi link to the gateway should be a few milliseconds, steady, with no loss. Next: check its signal and channel (overlapping channels, microwaves and thick walls all cause this).",
+    "hint": "The gateway is one hop away. Does this ping ever reach the internet link?",
     "where": "Reply from 10.40.0.1: bytes=32 time=96ms TTL=255",
     "notes": [
      "At 10:07 the internet link is quiet, and these pings only go one hop, to the gateway. The internet link isn't involved.",
@@ -2202,7 +2210,8 @@
     ],
     "caption": "Ping times bounce between 2 ms and 96 ms. That swing is jitter, and it points at the Wi-Fi link, not the internet."
    }
-  }
+  },
+  "simplification": "Windows 10 ping and tracert, and Cisco IOS 15 show interfaces cut off after the 5 minute rates (the real command goes on with packet and error counters). The times and counters are made up but agree with each other."
  },
  {
   "id": "ipv6-read",
@@ -2280,6 +2289,7 @@
     ],
     "answer": 1,
     "explain": "Every network card has its own fe80 address, and the same fe80 address could exist on two segments. The zone ID (here interface 12) says which card to send through.",
+    "hint": "The same fe80 address can exist on every segment. What would Windows need to know to send to one?",
     "where": "%12",
     "notes": [
      "Subnet size is the prefix length, written after a slash (/64), not after a %.",
@@ -2299,6 +2309,7 @@
     ],
     "answer": 1,
     "explain": "The PC only needs to reach the router on its own segment, so a link-local gateway is standard. The second line, 10.40.0.1, is the IPv4 gateway.",
+    "hint": "How far does the PC need to reach to hand its traffic to the router?",
     "where": "Default Gateway . . . . . . . . . : fe80::1%12",
     "notes": [
      "A gateway only has to be reachable on the PC's own segment. Does that need a global address?",
@@ -2328,6 +2339,7 @@
     ],
     "answer": 1,
     "explain": "A fixed address can follow a laptop around the internet. Windows uses a temporary address for connections it starts, and keeps the stable one for things that connect in.",
+    "hint": "Think about what one fixed address would let websites do over time.",
     "where": "Temporary IPv6 Address",
     "notes": [
      "DHCP doesn't leave temporary addresses behind. Windows makes them itself, for privacy.",
@@ -2347,6 +2359,7 @@
     ],
     "answer": 1,
     "explain": "Dual stack runs both versions side by side, the usual approach while the internet moves to IPv6. Tunnelling wraps one inside the other, and NAT64 translates between them.",
+    "hint": "Count the IP versions configured on the one Ethernet card.",
     "where": "IPv4 Address",
     "notes": [
      "Tunnelling wraps one protocol inside the other. Here both run side by side, unwrapped.",
@@ -2366,6 +2379,8 @@
     ],
     "answer": 1,
     "explain": "NAT hid devices as a side effect, but it was never a security control. With IPv6, a stateful firewall does that job on purpose.",
+    "hint": "NAT hid devices as a side effect. What does that job on purpose?",
+    "where": "2001:db8:4a1:10::25",
     "notes": [
      "NAT hid devices as a side effect. With IPv6 every device is reachable unless something stops it.",
      null,
@@ -2379,7 +2394,8 @@
     "label": "RFC 5952: how to write IPv6 addresses",
     "url": "https://www.rfc-editor.org/rfc/rfc5952"
    }
-  ]
+  ],
+  "simplification": "Windows 10 ipconfig without /all. Some PCs also list tunnel adapters such as Teredo; this one has none. The addresses use 2001:db8::/32, the range kept for documentation."
  },
  {
   "id": "tcp-handshake",
@@ -3178,7 +3194,8 @@
      "DAI On, then Clear the ARP caches, then Send forged ARP replies (they're dropped), then Visit a website."
     ]
    }
-  ]
+  ],
+  "safety": "intercept"
  },
  {
   "id": "cable-wiring",
@@ -3286,6 +3303,7 @@
     ],
     "answer": 1,
     "explain": "Same name, different security and an unknown BSSID: a classic evil twin, hoping staff devices will connect and type their passwords. The strongest signal often belongs to the fake, because it's close to its victims.",
+    "hint": "Put the two Ashgrove-Staff entries side by side and compare their Authentication lines.",
     "where": "WPA2-Personal",
     "notes": [
      "Signal strength proves nothing: a fake is often the stronger one, because it sits close to its victims. Compare the security settings instead.",
@@ -3305,6 +3323,7 @@
     ],
     "answer": 1,
     "explain": "2.4 GHz channels are 5 MHz apart but 20 MHz wide. Only 1, 6 and 11 don't overlap, so the printer should move to one of those.",
+    "hint": "On 2.4 GHz only three channels sit clear of each other. Is 4 one of them?",
     "where": "Channel            : 4",
     "notes": [
      "Channels 1 to 13 are all allowed in the UK. The problem is overlap, not the law.",
@@ -3324,6 +3343,7 @@
     ],
     "answer": 1,
     "explain": "Channels 1 to 13 are 2.4 GHz, and 36 is the first common 5 GHz channel. Windows 10's netsh doesn't print the band, so the channel tells you. 5 GHz is faster and less crowded, with shorter range.",
+    "hint": "2.4 GHz channels run from 1 to 13. Where does 36 fall?",
     "where": "Channel            : 36",
     "notes": [
      "2.4 GHz channels run from 1 to 13, so 36 is well past them.",
@@ -3353,6 +3373,8 @@
     ],
     "answer": 1,
     "explain": "Enterprise mode gives each person their own login, which is right. The impostor is the problem: find it by signal strength, and remind staff that their device should never ask for their password on a network that looks like the staff one. Hiding the SSID doesn't secure anything: devices still announce it.",
+    "hint": "One staff network is set up properly and one shouldn't be there at all. Which needs action?",
+    "where": "WPA2-Enterprise",
     "notes": [
      "An open network sends everything unencrypted, and a captive portal only asks for a login after you've joined. Staff traffic would be readable.",
      null,
@@ -3366,7 +3388,8 @@
     "label": "Wi-Fi Alliance: Wi-Fi security (WPA3)",
     "url": "https://www.wi-fi.org/discover-wi-fi/security"
    }
-  ]
+  ],
+  "simplification": "Windows 10 netsh output; Windows 11 adds a Band line under each BSSID. The BSSIDs are made up (real access points start with the maker's prefix). A scan only shows what the laptop can hear from where it stands."
  },
  {
   "id": "vlans",
@@ -6876,7 +6899,8 @@
     "url": "https://shattered.io/"
    }
   ],
-  "card": "MD5, SHA-1, salts and slow hashes"
+  "card": "MD5, SHA-1, salts and slow hashes",
+  "safety": "account"
  },
  {
   "id": "log-detective",
@@ -6933,6 +6957,7 @@
     ],
     "answer": 1,
     "explain": "The sudo lines show backup running wget to fetch x.sh from the attacker's IP, then executing it as root. Assume full compromise of web-01.",
+    "hint": "Read the sudo lines after 02:19:47. What did backup fetch, and as which user did it run?",
     "where": "sudo",
     "notes": [
      "Read the sudo lines after the login again: they did far more than look around.",
@@ -6951,6 +6976,8 @@
     ],
     "answer": 1,
     "explain": "Contain first: stop the attacker's access and spread, but keep the evidence. 198.51.100.7 was just a user mistyping a password before logging in normally.",
+    "hint": "Stop the access and the spread, but keep what you'll need to investigate. Is 198.51.100.7 really the attacker?",
+    "where": "session opened for user backup",
     "notes": [
      "198.51.100.7 failed twice and then logged in normally: someone mistyping a password. The attacker is elsewhere.",
      null,
@@ -6963,7 +6990,8 @@
   "card": "Find the attack in a Linux auth log",
   "also": [
    "incident-response"
-  ]
+  ],
+  "simplification": "Ubuntu 22.04 auth.log lines, cut down to the ones that matter. A real log also has disconnect and PAM authentication failure lines for each attempt, and Ubuntu 24.04 writes full ISO dates instead."
  },
  {
   "id": "header-inspector",
@@ -6998,6 +7026,7 @@
     ],
     "answer": 1,
     "explain": "The Received and Return-Path lines show mail-x7-delivery.example. The From line is just text the sender typed, and it's trivial to fake.",
+    "hint": "The From line is typed by the sender. Read the Received and Return-Path lines instead.",
     "where": "mail-x7-delivery.example",
     "notes": [
      "That's the From line, which the sender types and can fake. Follow the Received and Return-Path lines instead.",
@@ -7017,6 +7046,7 @@
     ],
     "answer": 2,
     "explain": "SPF checks whether the sending server is allowed to send for that domain. spf=fail means it isn't.",
+    "hint": "Find spf= in Authentication-Results.",
     "where": "spf=",
     "notes": [
      "Read the Authentication-Results line again: the SPF result isn't pass.",
@@ -7044,6 +7074,7 @@
     ],
     "answer": 1,
     "explain": "DMARC failing means the message didn't prove it came from northvalebank.example. Combined with urgency and a mismatched Reply-To, it's phishing.",
+    "hint": "Add it up: SPF and DMARC results, the Reply-To, and the 12-hour deadline in the subject.",
     "where": "dmarc=",
     "notes": [
      "A real bank alert would pass DMARC. This one failed it, has a Reply-To on another domain, and pushes a 12-hour deadline.",
@@ -7094,7 +7125,8 @@
      "warn"
     ]
    ]
-  }
+  },
+  "simplification": "A cut-down set of headers. A real message has more Received lines and other headers, such as a DKIM-Signature when it is signed. The bank, domains and people are fictional."
  },
  {
   "id": "cvss-builder",
@@ -7346,6 +7378,7 @@
     ],
     "answer": 1,
     "explain": "203.0.113.64/26 covers .64 to .127, and it's listed as out of scope: the client doesn't own it, so they can't authorise it. Tell your contact; don't touch it.",
+    "hint": "Work out which /26 block .70 falls in, then find that block in the rules.",
     "where": "203.0.113.64/26",
     "notes": [
      "Sharing the first three numbers doesn't put an address in scope. Check which ranges the rules list as out of scope.",
@@ -7375,6 +7408,7 @@
     ],
     "answer": 1,
     "explain": "The window is evenings and nights only, probably to keep the tenants' portal running smoothly during the day. Outside it, testing isn't authorised.",
+    "hint": "Look under WHEN. Is it the day or the time of day that limits you?",
     "where": "19:00 to 07:00",
     "notes": [
      "The days are right, but the rules set the hours too. Check the testing window.",
@@ -7394,6 +7428,7 @@
     ],
     "answer": 2,
     "explain": "Guessing staff passwords could lock real people out and touch their data. The rules give you portal-test-01 and portal-test-02 to test logins safely.",
+    "hint": "Look under HOW for what the rules say about staff accounts and logins.",
     "where": "test accounts",
     "notes": [
      "Spraying staff accounts could lock real people out of their work. Check what the rules give you for testing logins.",
@@ -7413,6 +7448,7 @@
     ],
     "answer": 1,
     "explain": "A screenshot proves the problem without taking personal data away. Copying it would make you a data breach. This is also critical enough to phone in straight away.",
+    "hint": "Look under HOW for personal data. What proves the problem without taking the data away?",
     "where": "screenshots",
     "notes": [
      "Any copy, even encrypted, takes personal data away from the client: that would make you the data breach.",
@@ -7443,6 +7479,7 @@
     ],
     "answer": 1,
     "explain": "The client can't authorise testing of systems it doesn't own, and only the person named in the rules can change the scope, in writing. An email from someone else isn't authorisation.",
+    "hint": "Who owns those servers, and who does the rules say can change the scope, and how?",
     "where": "in writing",
     "notes": [
      "The client can't authorise testing systems it doesn't own, so adding the range isn't theirs to approve.",
@@ -7457,7 +7494,8 @@
     "label": "PTES: the Penetration Testing Execution Standard (pre-engagement)",
     "url": "http://www.pentest-standard.org/index.php/Pre-engagement"
    }
-  ]
+  ],
+  "simplification": "A short rules of engagement. Real ones also cover insurance, data handling, reporting and named contacts for each system, and both sides sign them. The client and tester are fictional."
  },
  {
   "id": "nmap-read",
@@ -7527,6 +7565,7 @@
     ],
     "answer": 1,
     "explain": "-Pn skips the \"is it up?\" check, useful when hosts ignore pings. That's why 203.0.113.12 shows as up even though nothing answered.",
+    "hint": "Nmap normally checks a host is up before scanning it. What does this option change about that?",
     "where": "-Pn",
     "notes": [
      "Scanning every port is -p- (all 65,535). -Pn changes a different part of the scan.",
@@ -7557,6 +7596,7 @@
     ],
     "answer": 1,
     "explain": "Plain FTP sends the username and password unencrypted. SFTP (over SSH) or FTPS would protect them.",
+    "hint": "Which of the three services is the old one with no encryption of its own?",
     "where": "21/tcp",
     "notes": [
      "SSH encrypts everything, logins included.",
@@ -7576,6 +7616,7 @@
     ],
     "answer": 2,
     "explain": "SMB is for file sharing inside a network. Exposed to the internet it invites password guessing and has a history of wormable flaws: WannaCry spread through SMB in 2017.",
+    "hint": "Which of these services is meant for sharing files inside an office, not across the internet?",
     "where": "445/tcp",
     "notes": [
      "HTTPS is exactly what a public website should offer.",
@@ -7606,6 +7647,7 @@
     ],
     "answer": 1,
     "explain": "The 1000 most common ports gave no response at all. That doesn't prove nothing runs there: a firewall may only allow certain sources, or the service may use an uncommon port.",
+    "hint": "Read the line under it: what state were the 1000 ports in, and what makes ports look like that?",
     "where": "ignored states",
     "notes": [
      "The output can't tell you that: with -Pn every host is assumed up, so a switched-off one would look exactly like this.",
@@ -7620,7 +7662,8 @@
     "label": "Nmap reference guide: port scanning basics",
     "url": "https://nmap.org/book/man-port-scanning-basics.html"
    }
-  ]
+  ],
+  "simplification": "Real Nmap 7.94 layout for three fictional hosts in a documentation range. Version detection reads banners, so a version can mislead: Linux distributions backport fixes without changing the number."
  },
  {
   "id": "validate-findings",
@@ -7664,6 +7707,7 @@
     ],
     "answer": 1,
     "explain": "Validating findings is part of the job. Saying how you checked lets the client trust the rest of the report.",
+    "hint": "Read the note under FINDING 1. Did your own check agree with the scanner?",
     "where": "FINDING 1",
     "notes": [
      "Scanners get things wrong. Your manual check is better evidence than the scanner's guess.",
@@ -7683,6 +7727,7 @@
     ],
     "answer": 1,
     "explain": "7.4p1 Debian 10+deb9u7 may already include fixes for some of the issues. Report what is still open, and if the release is past its support life, say that instead.",
+    "hint": "Read the note under FINDING 4: where does this package come from, and what does that distro do with fixes?",
     "where": "backport",
     "notes": [
      "Not on Debian: security fixes are backported without changing the main version number.",
@@ -7702,6 +7747,7 @@
     ],
     "answer": 1,
     "explain": "SMB facing the internet is reachable by anyone, invites password guessing and has a history of wormable flaws. Clear-text FTP matters too, but needs someone in a position to watch the traffic.",
+    "hint": "Which confirmed finding can anyone on the internet reach, without being in a position to watch traffic?",
     "where": "FINDING 2",
     "notes": [
      "Clear-text FTP matters, but an attacker has to be able to watch the traffic first. Which finding can anyone on the internet reach?",
@@ -7721,6 +7767,7 @@
     ],
     "answer": 1,
     "explain": "Encrypting the connection protects the login. A different port or a longer password still crosses the network in clear text.",
+    "hint": "The problem is that the login crosses the network readable. Which fix changes that?",
     "where": "FINDING 3",
     "notes": [
      "A longer password still crosses the network unencrypted, readable by anyone watching.",
@@ -7740,6 +7787,8 @@
     ],
     "answer": 1,
     "explain": "The client's admins need to see it, understand why it matters and know what to do. A pasted scanner line rarely does that.",
+    "hint": "Think about the client's admin reading it: what do they need to see, understand and do?",
+    "where": "note: confirmed",
     "notes": [
      "Pasted scanner text rarely shows the evidence, the impact or the fix the client needs.",
      null,
@@ -7753,7 +7802,8 @@
     "label": "Debian security tracker",
     "url": "https://security-tracker.debian.org/tracker/"
    }
-  ]
+  ],
+  "simplification": "A cut-down scanner export with the tester's notes. Real scanners report far more per finding. The checks named, such as openssl s_client, are real ways to confirm a finding."
  },
  {
   "id": "recon-script",
@@ -7787,6 +7837,7 @@
     ],
     "answer": 0,
     "explain": "The first line (the shebang) asks for bash, $(seq 1 254) runs a command and uses its output, and blocks close with done and fi. PowerShell also uses $ for variables, but it has no fi or done.",
+    "hint": "Read the very first line, then look at how the loop and the if block close.",
     "where": "#!/usr/bin/env bash",
     "notes": [
      null,
@@ -7806,6 +7857,7 @@
     ],
     "answer": 1,
     "explain": "seq 1 254 counts from 1 to 254, so the loop pings every address in 203.0.113.0/24. This year only .1 to .62 is in scope; .64 and up belong to someone else.",
+    "hint": "Read the seq line: where does it start counting and where does it stop?",
     "where": "seq 1 254",
     "notes": [
      "That's the range it should sweep this year, but seq 1 254 counts all the way up to 254.",
@@ -7835,6 +7887,7 @@
     ],
     "answer": 1,
     "explain": "The nmap line sits inside if ping ... then. No ping reply, no scan, and nothing written. Many firewalls drop ping, so a real host can vanish from your results. nmap -Pn skips the ping check.",
+    "hint": "Find the nmap line. What has to happen first for the script to reach it?",
     "where": "if ping -c 1 -W 1",
     "notes": [
      "nmap never runs for it: look at where the nmap line sits in the script.",
@@ -7854,6 +7907,7 @@
     ],
     "answer": 1,
     "explain": "One > overwrites a file; >> appends to it. With > each host would wipe out the one before. tee -a does the same append for the 'is up' line while also printing it.",
+    "hint": "One > and two >> do different things to a file that already exists.",
     "where": ">> \"$OUT\"",
     "notes": [
      "That's a single >. Two of them append instead of replacing.",
@@ -7907,6 +7961,7 @@
     ],
     "answer": 0,
     "explain": "import time and import requests load Python libraries, def defines a function, and blocks are marked by indentation, not braces or fi/done. The #! line only says which interpreter runs it.",
+    "hint": "Look at the import lines, how functions are defined and how blocks are marked.",
     "where": "import requests",
     "notes": [
      null,
@@ -7936,6 +7991,7 @@
     ],
     "answer": 1,
     "explain": "allow_redirects=False keeps the redirect visible, and the script only reports a hit when the server answers 302 and sends you on to /dashboard. Check that this matches how the real app behaves before trusting the result.",
+    "hint": "Read the return line in try_login: which status code and which page does it check for?",
     "where": "status_code == 302",
     "notes": [
      "Every attempt gets a reply, right or wrong, so that would report every login as a hit. Find the line that tests the status code.",
@@ -7955,6 +8011,7 @@
     ],
     "answer": 1,
     "explain": "The rules say no lockouts. Thirty seconds between tries keeps well under a typical lockout policy and keeps the load tiny. Hiding from the client is never the aim on an authorised test.",
+    "hint": "Read the comment next to DELAY, then the notes' rule about lockouts.",
     "where": "time.sleep(DELAY)",
     "notes": [
      "requests.post waits for the reply by itself; no pause is needed for that. Read the rules of engagement the script has to keep to.",
@@ -7974,6 +8031,7 @@
     ],
     "answer": 0,
     "explain": "Two targets times two default logins is 4 attempts, about 2 minutes with the 30 second delay. Working out the count before running anything is part of staying inside the rules.",
+    "hint": "Count the targets left times the default logins, then multiply by the delay between tries.",
     "where": "DEFAULTS = ",
     "notes": [
      null,
@@ -7993,6 +8051,8 @@
     ],
     "answer": 0,
     "explain": "PowerShell ships with Windows and can send the same web requests with Invoke-WebRequest. Recognising Bash, Python and PowerShell, and moving an idea between them, is what PenTest+ asks for.",
+    "hint": "Which scripting language ships with Windows already and can send web requests?",
+    "where": "requests.post",
     "notes": [
      null,
      "Bash isn't on a stock Windows laptop. The aim is to use what's already installed.",
@@ -8032,6 +8092,7 @@
     ],
     "answer": 0,
     "explain": "Following people through a door they've opened, without them checking you, is tailgating. The fix is people (challenge strangers) plus controls such as an access control vestibule (mantrap) or turnstile.",
+    "hint": "At 08:12 the tester followed people through a door they had opened. What's that called?",
     "where": "Walked in behind two staff",
     "notes": [
      null,
@@ -8051,6 +8112,7 @@
     ],
     "answer": 1,
     "explain": "Low-frequency proximity cards just broadcast an ID. Modern 13.56 MHz smart cards use cryptography, and a PIN pad on sensitive doors means a copied card isn't enough on its own.",
+    "hint": "Think about what an old low-frequency card sends when a reader asks, and whether it's protected.",
     "where": "125 kHz",
     "notes": [
      "A broken reader would fail to open the door. The copied card worked, which says the card was the weak part.",
@@ -8070,6 +8132,7 @@
     ],
     "answer": 1,
     "explain": "The scope says no forced entry. A tester records what could be done (a gap and an inside push bar) without doing it. The rules of engagement apply to physical tests exactly as to networks.",
+    "hint": "Read the scope line at the top. What isn't allowed?",
     "where": "Under-door tool NOT used",
     "notes": [
      "The notes say the gap and the push bar made it likely to work. The reason was the rules, not the tool.",
@@ -8101,6 +8164,7 @@
     ],
     "answer": 1,
     "explain": "Any device plugged into a live port got a staff address. 802.1X checks a device's identity before the port lets it on; unused ports should be disabled or put on a guest VLAN.",
+    "hint": "At 09:30 any device plugged in got a staff address. What would make the port check a device first?",
     "where": "10.20.0.57",
     "notes": [
      "A camera records someone plugging in but doesn't stop the device joining the network.",
@@ -8120,6 +8184,7 @@
     ],
     "answer": 1,
     "explain": "Searching bins for useful paper is dumpster diving. Printed personal data in open recycling is a data protection problem as well as a security one. Locked confidential waste bins and shredding fix it.",
+    "hint": "At 08:40 personal data was sitting in open recycling. How should confidential paper leave the building?",
     "where": "rent statements",
     "notes": [
      "Printed statements with names and account details in open recycling are a data protection risk, not just paper.",
@@ -8128,7 +8193,8 @@
      "Staff will always print some things. The problem is how the paper is thrown away."
     ]
    }
-  ]
+  ],
+  "safety": "physical"
  },
  {
   "id": "write-the-finding",
@@ -8248,6 +8314,7 @@
     ],
     "answer": 1,
     "explain": "A scheduled task that runs at logon is a classic way to keep a foothold. Testers use it to prove the risk, then remove it, and the report says it was removed.",
+    "hint": "A task that runs every time someone logs on, left on a machine nobody's watching. What could an attacker use that for?",
     "where": "runs at every logon",
     "notes": [
      "A logon task that anyone could reuse is a foothold, whatever it was made for. Testers remove it.",
@@ -8277,6 +8344,7 @@
     ],
     "answer": 1,
     "explain": "The client's team added it through a change, so they remove it the same way, and the tester confirms it's closed. An allow rule for a test address left open is still a hole.",
+    "hint": "Read the second line under A7: who added the rule, and through what process?",
     "where": "CHG-2291",
     "notes": [
      "The tester's admin login is for testing, not for changing the client's firewall. Think about how the rule got there in the first place.",
@@ -8296,6 +8364,7 @@
     ],
     "answer": 1,
     "explain": "The contract sets the retention. Personal data taken as evidence is protected while it's held, securely deleted on time, and the client gets written confirmation.",
+    "hint": "Read the contract line under the table: how long, how it's deleted, and who is told.",
     "where": "securely deleted",
     "notes": [
      "Keeping personal data forever breaks the contract and data protection law. It goes when the retention period ends.",
@@ -8388,6 +8457,7 @@
     ],
     "answer": 1,
     "explain": "Names like O'Brien contain apostrophes, so a quote alone proves nothing. What matters is the pattern: probing, logic tests and SQL keywords, as 203.0.113.77 sends.",
+    "hint": "Decode %27, then look at the status code and size of that reply. Does it look like probing?",
     "where": "o%27brien",
     "notes": [
      "Real names contain apostrophes. A quote alone proves nothing; compare this request's pattern and response with 203.0.113.77's.",
@@ -8407,6 +8477,7 @@
     ],
     "answer": 1,
     "explain": "If the input were treated as plain data, both requests would fail the same way. A true condition shows the product and a false one hides it, so the input is changing the query: it's injectable.",
+    "hint": "Compare the reply sizes for the true and the false condition. Why would plain data give two different answers?",
     "where": "AND%201%3D2",
     "notes": [
      "The two requests are identical apart from 1=1 and 1=2, and the sizes match a product page and an empty page. That isn't chance.",
@@ -8426,6 +8497,7 @@
     ],
     "answer": 1,
     "explain": "A UNION SELECT adds the attacker's own query to the page's query. A 200 with 48211 bytes instead of about 5000 strongly suggests the users table was printed into the page.",
+    "hint": "Look at what the UNION asks for, then compare its reply size with a normal product page.",
     "where": "UNION",
     "notes": [
      "A GET can carry a whole SQL query in its URL. Look at what the query asks for and how big the reply is.",
@@ -8445,6 +8517,7 @@
     ],
     "answer": 1,
     "explain": "Attackers often move to a second address. A first-ever admin login straight after the users table leaked, followed by a 3 MB customer export, is the likely payoff. Customer data leaving may need reporting (in the UK, to the ICO within 72 hours if there's a risk to people).",
+    "hint": "Look at what happened just before 02:31, and at what was downloaded straight after the login.",
     "where": "export.csv",
     "notes": [
      "The password was right because it may have come from the users table that just leaked. Look at the timing.",
@@ -8464,6 +8537,8 @@
     ],
     "answer": 1,
     "explain": "With a parameterised query the database receives the SQL and the value separately, so input can't change the query. A WAF and hidden errors can slow attackers down, but they're extra layers, not the fix.",
+    "hint": "The flaw is that input becomes part of the SQL. Which fix keeps the value and the query apart?",
+    "where": "products.php?id=12%27",
     "notes": [
      "A WAF rule for one word can be dodged (union, UnIoN, comments) and leaves the code unchanged. It's a layer, not the fix.",
      null,
@@ -8477,7 +8552,9 @@
     "label": "OWASP: SQL injection prevention cheat sheet",
     "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
    }
-  ]
+  ],
+  "simplification": "A few nginx combined log lines from one night, shortened. A real night has thousands of lines, and sqlmap's real probes use random numbers.",
+  "safety": "attacklog"
  },
  {
   "id": "sqli-shop",
@@ -8668,6 +8745,7 @@
     ],
     "answer": 1,
     "explain": "new Image().src makes the browser request a 'picture' from the attacker's server, with document.cookie stuck on the end. No image appears, but the cookies arrive.",
+    "hint": "Read the script in review 812: what does it put on the end of the image address, and where is that address?",
     "where": "document.cookie",
     "notes": [
      "There's no alert() in the script. Read what new Image().src is set to: a URL with document.cookie on the end.",
@@ -8687,6 +8765,8 @@
     ],
     "answer": 1,
     "explain": "Reflected XSS bounces off one crafted link; stored XSS sits in the site's own data (a review, a comment, a profile) and runs for every viewer, including staff.",
+    "hint": "Where does the script live: in one link someone has to click, or in the site's own data?",
+    "where": "812  kettle-classic",
     "notes": [
      "The attacker's browser only submits the review. Where does the script live afterwards, and who runs it?",
      null,
@@ -8701,6 +8781,7 @@
      "203.0.113.50"
     ],
     "explain": "203.0.113.50 (the same address that posted review 812) loads /admin/ at 11:05 with no login request before it.",
+    "hint": "Find GET /admin/ and look for a login request from that address before it.",
     "where": "GET /admin/ HTTP"
    },
    {
@@ -8714,6 +8795,7 @@
     ],
     "answer": 1,
     "explain": "A session cookie proves you've already logged in. Steal it and you are that user, no password or MFA needed, until the session ends.",
+    "hint": "Line up the times: who opened the review queue at 11:03, and what did the script send?",
     "where": "status=new",
     "notes": [
      "No failed logins appear before the admin requests. The attacker never typed a password.",
@@ -8733,6 +8815,8 @@
     ],
     "answer": 1,
     "explain": "Remove the script so it stops running, kill the stolen session (a password change alone may not), then assess the export: personal data left the business.",
+    "hint": "Three things: stop the script running, cut off the stolen access, and deal with the data that left.",
+    "where": "export.csv",
     "notes": [
      "Tom_B is likely a made-up name, and emailing first leaves the script running and the session live.",
      null,
@@ -8751,6 +8835,7 @@
     ],
     "answer": 1,
     "explain": "Output encoding means a review can't become code. HttpOnly (missing from the Set-Cookie line) stops scripts reading the cookie at all. A Content Security Policy adds another layer.",
+    "hint": "One change stops a review becoming code; the other stops a script reading the cookie. Check the Set-Cookie line.",
     "where": "Set-Cookie",
     "notes": [
      "The attacker never needed the password; they used a session. A CAPTCHA doesn't stop a script in a review.",
@@ -8765,7 +8850,9 @@
     "label": "OWASP: XSS prevention cheat sheet",
     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
    }
-  ]
+  ],
+  "simplification": "A short extract of the reviews table and the nginx log around it. A real investigation would also read the application's own logs and the browser side.",
+  "safety": "attacklog"
  },
  {
   "id": "talk-to-the-api",
@@ -8888,7 +8975,8 @@
     "look": "Switch both buttons under Fix the server to On. Then GET /api/v1/orders/5002 and send the role PATCH again.",
     "found": "404 for order 5002 and 400 invalid_field for the role: the same two requests, now refused by the server."
    }
-  ]
+  ],
+  "safety": "attacklog"
  },
  {
   "id": "idor-log",
@@ -8905,7 +8993,7 @@
   "artifact": {
    "kind": "log",
    "name": "Portal audit log",
-   "text": "Simulated application audit log, Larkspur Lettings tenant portal (fictional), 12 Nov 2026 (UTC).\nSimplified: one line per API request; 'owner' is the tenant the record belongs to.\n\n2026-11-12T18:58:02Z  user=4471  ip=203.0.113.88  POST /api/v1/login  status=200\n2026-11-12T19:02:11Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20931  status=200  owner=4471\n2026-11-12T19:02:40Z  user=4471  ip=203.0.113.88  GET /api/v1/admin/users  status=403\n2026-11-12T19:04:37Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20930  status=200  owner=3318\n2026-11-12T19:04:38Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20929  status=200  owner=5102\n2026-11-12T19:04:38Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20928  status=200  owner=2087\n2026-11-12T19:04:39Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20927  status=200  owner=4410\n... 812 more lines like these, one invoice number lower each time, every one status=200 with a different owner ...\n2026-11-12T19:11:52Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20114  status=200  owner=1290\n2026-11-12T19:12:30Z  user=4471  ip=203.0.113.88  GET /api/v1/tenants/3318/documents/passport.pdf  status=200  owner=3318\n2026-11-12T19:20:05Z  user=2266  ip=198.51.100.19  GET /api/v1/invoices/20931  status=200  owner=2266",
+   "text": "Simulated application audit log, Larkspur Lettings tenant portal (fictional), 12 Nov 2026 (UTC).\nSimplified: one line per API request; 'owner' is the tenant the record belongs to.\n\n2026-11-12T18:58:02Z  user=4471  ip=203.0.113.88  POST /api/v1/login  status=200\n2026-11-12T19:02:11Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20931  status=200  owner=4471\n2026-11-12T19:02:40Z  user=4471  ip=203.0.113.88  GET /api/v1/admin/users  status=403\n2026-11-12T19:04:37Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20930  status=200  owner=3318\n2026-11-12T19:04:38Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20929  status=200  owner=5102\n2026-11-12T19:04:38Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20928  status=200  owner=2087\n2026-11-12T19:04:39Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20927  status=200  owner=4410\n... 812 more lines like these, one invoice number lower each time, every one status=200 with a different owner ...\n2026-11-12T19:11:52Z  user=4471  ip=203.0.113.88  GET /api/v1/invoices/20114  status=200  owner=1290\n2026-11-12T19:12:30Z  user=4471  ip=203.0.113.88  GET /api/v1/tenants/3318/documents/passport.pdf  status=200  owner=3318\n2026-11-12T19:20:05Z  user=2266  ip=198.51.100.19  GET /api/v1/invoices/20977  status=200  owner=2266",
    "placeholder": "e.g. owner="
   },
   "steps": [
@@ -8916,6 +9004,7 @@
      "4471"
     ],
     "explain": "User 4471 opens their own invoice (owner=4471), then counts down through invoice numbers that belong to other tenants.",
+    "hint": "Compare user= with owner= on each line. Whose numbers stop matching?",
     "where": "invoices/20930"
    },
    {
@@ -8929,6 +9018,7 @@
     ],
     "answer": 1,
     "explain": "A person reads a few of their own invoices. A script walking through hundreds of numbers, each owned by someone else, is enumeration.",
+    "hint": "Look at the owner on each line and at how the invoice numbers and times change.",
     "where": "owner=3318",
     "notes": [
      "The requests succeed: they're 200s. The giveaway is whose records are being read and the pattern of numbers.",
@@ -8948,6 +9038,7 @@
     ],
     "answer": 1,
     "explain": "That's an insecure direct object reference (IDOR): the check is 'are you logged in?' rather than 'is this yours?'. Function-level checks don't cover object-level access.",
+    "hint": "One check stopped them and one didn't. Which question did the portal ask, and which did it skip?",
     "where": "status=403",
     "notes": [
      "Blocking the admin page shows role checks work. It says nothing about checking who owns each invoice.",
@@ -8967,6 +9058,7 @@
     ],
     "answer": 1,
     "explain": "The same missing check covers documents too. Identity documents can be used for fraud, so the people affected need telling, and the ICO probably does as well.",
+    "hint": "What kind of document is it, and what could someone do with it?",
     "where": "passport.pdf",
     "notes": [
      "Not all files are equal. Look at what the file is and whose it is: harm depends on the data.",
@@ -8986,6 +9078,8 @@
     ],
     "answer": 1,
     "explain": "Random numbers and rate limits make guessing slower but don't stop it. Only a server-side ownership check closes the hole.",
+    "hint": "Slowing guesses down isn't the same as stopping them. Where must the check happen, and what must it check?",
+    "where": "owner=5102",
     "notes": [
      "Random numbers slow guessing but a leaked or shared number still opens someone else's record.",
      null,
@@ -8995,7 +9089,7 @@
    },
    {
     "type": "choice",
-    "q": "At 19:20 user 2266 opens invoice 20931 from a different IP. What is it?",
+    "q": "At 19:20 user 2266 opens invoice 20977 from a different IP. What is it?",
     "options": [
      "The attacker again",
      "Probably normal: 2266 is reading their own invoice (owner=2266)",
@@ -9004,6 +9098,7 @@
     ],
     "answer": 1,
     "explain": "Check the owner before you raise the alarm. The user and owner match, so this one is the system working as it should.",
+    "hint": "Before raising the alarm, compare this line's user with its owner.",
     "where": "user=2266",
     "notes": [
      "The attacker was user 3387, and this row's owner matches its user. Check those two fields.",
@@ -9018,7 +9113,9 @@
     "label": "OWASP Top 10: Broken access control",
     "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
    }
-  ]
+  ],
+  "simplification": "One line per API request in a made-up audit format. Real applications log differently, and many log far less, which is why IDOR often goes unnoticed.",
+  "safety": "attacklog"
  },
  {
   "id": "ransomware-timeline",
@@ -9047,6 +9144,7 @@
      "msd\\svc-backup"
     ],
     "explain": "MSD\\svc-backup logs on over RDP from the reception PC. Service accounts run software in the background; they shouldn't log on interactively at all.",
+    "hint": "Read the first LOGON line: which user= logged on?",
     "where": "logon_type=10"
    },
    {
@@ -9060,6 +9158,8 @@
     ],
     "answer": 1,
     "explain": "There were hours between the first sign and the encryption. An alert on interactive logons by service accounts would have given the team time to act.",
+    "hint": "Look for the earliest line that's odd on its own: what kind of account, logging on how, and at what hour?",
+    "where": "RemoteInteractive",
     "notes": [
      "The README files appear after encryption has started. By then it's too late; look for the earliest unusual event.",
      null,
@@ -9078,6 +9178,7 @@
     ],
     "answer": 1,
     "explain": "rclone is a legitimate sync tool that attackers often use to steal data before encrypting it, so they can threaten to publish it too (double extortion).",
+    "hint": "What does rclone do, where was it pointed, and how much went out?",
     "where": "41.7 GB",
     "notes": [
      "The backup software runs to the NAS, not to cloud storage with rclone. Check the destination and the tool.",
@@ -9097,6 +9198,7 @@
     ],
     "answer": 1,
     "explain": "Removing ways to recover is a standard step before encryption, and a strong signal on its own: alert on vssadmin delete shadows.",
+    "hint": "Look up what each 03:52 command removes. What would the victim lose the ability to do?",
     "where": "vssadmin",
     "notes": [
      "These commands remove things rather than speed anything up. What do shadow copies and backup catalogues have in common?",
@@ -9116,6 +9218,8 @@
     ],
     "answer": 2,
     "explain": "Isolating stops the spread; keeping them powered on keeps evidence in memory; disabling the account cuts off the way in. Wiping destroys evidence, and paying is a business decision for later, with advice.",
+    "hint": "Stop the spread, keep the evidence, and cut off the way in. Which option does all three?",
+    "where": "RECEPTION-PC2",
     "notes": [
      "Paying is a business decision made later with advice, and it doesn't stop the attack still running. Contain first.",
      "Wiping destroys the evidence in memory and on disk that tells you what happened. Contain first, rebuild later.",
@@ -9134,6 +9238,7 @@
     ],
     "answer": 1,
     "explain": "Keep at least one copy offline or immutable (it can't be changed or deleted for a set time), with separate credentials, and test restoring from it.",
+    "hint": "Read the note: where does the NAS sit, and which account can reach it?",
     "where": "NAS",
     "notes": [
      "Backups are only safe if the attacker can't reach them. Read where the NAS sits and how it's logged in to.",
@@ -9148,7 +9253,8 @@
     "label": "NCSC: Mitigating malware and ransomware attacks",
     "url": "https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks"
    }
-  ]
+  ],
+  "simplification": "A simplified EDR export: one line per flagged event. Real exports carry hashes, process IDs and many more fields, and products lay them out differently."
  },
  {
   "id": "peel-the-payload",
@@ -9247,6 +9353,7 @@
     ],
     "answer": 1,
     "explain": "Encoded commands aren't proof of evil on their own (some admin tools use them), but a script from Downloads starting hidden, encoded PowerShell is a classic warning sign.",
+    "hint": "What would a user see with a hidden window, and how readable is an encoded command? Read the analyst's note too.",
     "where": "EncodedCommand",
     "notes": [
      "Hiding a window doesn't make code run faster. Ask why someone would want the command unreadable.",
@@ -9266,6 +9373,7 @@
     ],
     "answer": 1,
     "explain": "Login Data holds saved passwords and Cookies holds signed-in sessions. Reading both, then uploading, is what infostealers do.",
+    "hint": "Look at the two files winsvc.exe read and what it did straight afterwards.",
     "where": "Login Data",
     "notes": [
      "Ransomware encrypts files and leaves a note. Nothing here was encrypted; look at which files it read.",
@@ -9285,6 +9393,7 @@
     ],
     "answer": 1,
     "explain": "Malware wants to survive a restart. A scheduled task, a Run key or a new service are common ways; all three are worth checking when cleaning up.",
+    "hint": "Read the schtasks line: when does /SC ONLOGON run, and what does it start?",
     "where": "schtasks",
     "notes": [
      "A real Windows update task wouldn't run winsvc.exe from AppData. Check the path and the trigger.",
@@ -9304,6 +9413,7 @@
     ],
     "answer": 1,
     "explain": "Regular, small check-ins to the same new address are a beacon. Blocking 203.0.113.91 and cdn-update.example.com across the company stops it and shows if other machines call it too.",
+    "hint": "Small, regular connections to the same new address: what is the malware waiting for?",
     "where": "every 60 seconds",
     "notes": [
      "Windows telemetry goes to Microsoft's own domains, not a new address the laptop never used before 10:03.",
@@ -9323,6 +9433,8 @@
     ],
     "answer": 1,
     "explain": "The data has already left. Stolen cookies let attackers into accounts without the password or MFA, so sessions must be ended, not just passwords changed. Rebuild the laptop rather than trust a clean-up.",
+    "hint": "The passwords and cookies have already gone. What has to change for them to stop working?",
+    "where": "Network\\Cookies",
     "notes": [
      "The passwords and cookies have already left. Deleting the file doesn't take them back.",
      null,
@@ -9341,6 +9453,8 @@
     ],
     "answer": 1,
     "explain": "If a script opens as text, nothing runs. Showing extensions also makes .pdf.js look odd. Many organisations set this by Group Policy.",
+    "hint": "The file only ran because double-clicking a .js runs it. What would make it open harmlessly and look odd?",
+    "where": "wscript.exe",
     "notes": [
      "Wi-Fi had nothing to do with it. The file ran because Windows opened a script on a double-click.",
      null,
@@ -9354,7 +9468,8 @@
     "label": "NCSC: Mitigating malware and ransomware attacks",
     "url": "https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks"
    }
-  ]
+  ],
+  "simplification": "A simplified EDR process tree. Real exports carry hashes, IDs and command lines in full. The decoded PowerShell is given to you; an analyst would decode it themselves."
  },
  {
   "id": "syn-flood",
@@ -9430,7 +9545,8 @@
      "SYN cookies On, any attack, then Run."
     ]
    }
-  ]
+  ],
+  "safety": "flood"
  },
  {
   "id": "ddos-or-busy",
@@ -9462,6 +9578,7 @@
     ],
     "answer": 1,
     "explain": "The spike starts exactly when tickets go on sale, the traffic is normal HTTPS to /tickets, and it fades as tickets sell. That's demand, not an attack, even though some people got errors.",
+    "hint": "Look at the note beside the 10:00 row, the page people wanted and the kind of traffic the firewall saw.",
     "where": "tickets released",
     "notes": [
      "High volume alone isn't an attack. Check when it started, what was requested and who it came from.",
@@ -9481,6 +9598,8 @@
     ],
     "answer": 1,
     "explain": "503 means the server was too busy. Blocking customers would make it worse. A virtual queue, caching and extra capacity are how big ticket sales cope.",
+    "hint": "The 503s came from real customers on a busy server. Would blocking anyone help them?",
+    "where": "503: 19%",
     "notes": [
      "Those busy addresses are customers, including shared networks like phone carriers. Blocking them turns people away.",
      null,
@@ -9495,6 +9614,7 @@
      "123"
     ],
     "explain": "Port 123 is NTP, the time protocol. Nobody at the theatre asked 21,300 servers for the time.",
+    "hint": "Read the top traffic column on the firewall's 14:02 row.",
     "where": "source port 123"
    },
    {
@@ -9508,6 +9628,8 @@
     ],
     "answer": 1,
     "explain": "Reflection hides the attacker behind innocent servers, and amplification turns a small request into a big reply. The flood is real traffic from real NTP servers, which is why there are so many sources.",
+    "hint": "Did the theatre ask anyone for the time? Think about faked return addresses and replies bigger than requests.",
+    "where": "UDP from source port 123",
     "notes": [
      "A flash crowd is real customers on the website. This is NTP traffic from thousands of servers.",
      null,
@@ -9526,6 +9648,7 @@
     ],
     "answer": 1,
     "explain": "Dropping packets at your own edge is too late for a volumetric attack: the pipe is full. It has to be filtered upstream.",
+    "hint": "Compare the link-in figure at 14:05 with the size of the internet link.",
     "where": "998 Mbit/s",
     "notes": [
      "The rule is dropping the NTP packets as it should. The problem is before the firewall.",
@@ -9545,6 +9668,8 @@
     ],
     "answer": 1,
     "explain": "Upstream filtering, scrubbing services and content delivery networks have far bigger pipes. Agree how to call them in before an attack, not during one.",
+    "hint": "If the pipe is full before the firewall, the filtering has to happen somewhere with a bigger pipe.",
+    "where": "dropped by rule",
     "notes": [
      "Restarting the router doesn't shrink the flood. The theatre's link is full before its own kit sees it.",
      null,
@@ -9589,7 +9714,8 @@
     ],
     "caption": "The spike starts exactly at 10:00 when tickets go on sale and fades as they sell: real demand, not an attack."
    }
-  }
+  },
+  "simplification": "Per-minute summaries from the edge firewall and web server, not raw packets. Real monitoring shows far more, and real attacks are rarely this tidy."
  },
  {
   "id": "open-bucket",
@@ -9621,6 +9747,7 @@
     ],
     "answer": 1,
     "explain": "The * principal means everyone, including anonymous users. The statement doesn't mention the agency at all.",
+    "hint": "In a bucket policy, Principal says who the statement applies to. Who does * cover?",
     "where": "\"Principal\": \"*\"",
     "notes": [
      "* doesn't mean the account's own users. Read the principal: it names no one in particular.",
@@ -9636,6 +9763,7 @@
      "j.reyes"
     ],
     "explain": "j.reyes first removed the bucket's Block Public Access setting, then added the policy. AWS blocks public buckets by default, so it took two deliberate steps.",
+    "hint": "Find the two CloudTrail events on 2 October that changed the bucket, and read the user column.",
     "where": "PutBucketPolicy"
    },
    {
@@ -9649,6 +9777,7 @@
     ],
     "answer": 1,
     "explain": "Predictable names like payroll/2026-10.csv are easy to guess, or may have leaked. Not being able to list a bucket is not protection.",
+    "hint": "Read the Action in the policy. Which of the two requests does it allow?",
     "where": "AccessDenied",
     "notes": [
      "Nothing was hacked: the denied ListBucket shows AWS enforcing the policy as written. Compare the two actions.",
@@ -9668,6 +9797,8 @@
     ],
     "answer": 1,
     "explain": "The cloud provider keeps the service secure and gave safe defaults. Who can read your data is your configuration, so it's yours.",
+    "hint": "The provider secures the cloud. Who decides who can read the data in it?",
+    "where": "TempShareForPayrollAgency",
     "notes": [
      "AWS keeps the platform secure, but who can read a bucket is set by the customer.",
      null,
@@ -9686,6 +9817,7 @@
     ],
     "answer": 1,
     "explain": "Close the hole first, then assess: payroll and criminal record check data about staff is sensitive, so the people affected and probably the ICO need telling.",
+    "hint": "Close the hole first, then think about what was downloaded and whose data it is.",
     "where": "dbs-checks",
     "notes": [
      "Deleting the logs destroys the evidence of what was taken. You'll need it for the breach report.",
@@ -9705,6 +9837,8 @@
     ],
     "answer": 1,
     "explain": "A pre-signed URL gives one file to whoever has the link, for a limited time, without making anything public. 'Temporary' settings that rely on someone remembering tend to stay.",
+    "hint": "The agency needed one file for a short time. What gives exactly that without making the bucket public?",
+    "where": "Nobody removed the policy",
     "notes": [
      "Relying on memory is how this happened. Use a method that ends by itself.",
      null,
@@ -9718,7 +9852,8 @@
     "label": "AWS: Blocking public access to your Amazon S3 storage",
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
    }
-  ]
+  ],
+  "simplification": "A cut-down bucket policy and CloudTrail events, one per line with a few key fields. S3 data events are paid extras, often switched off, so a real trail may have less."
  },
  {
   "id": "cert-check",
@@ -9750,6 +9885,7 @@
     ],
     "answer": 1,
     "explain": "Browsers match the address you typed against the SAN list (they ignore the CN). Reissue it with both names, or redirect the bare domain using a certificate that covers it.",
+    "hint": "Compare the address the browser visited with the names in the certificate's list.",
     "where": "Subject Alternative Name",
     "notes": [
      "The same certificate works on www, so the CA is trusted. Compare the address with the names it lists.",
@@ -9769,6 +9905,7 @@
      "2026-11-14"
     ],
     "explain": "Not After: Nov 14 23:59:59 2026 GMT. Nine days later every visit warns, and staff start learning to click through warnings, which is worse than the outage.",
+    "hint": "Read the Not After line for certificate 2.",
     "where": "Not After : Nov 14"
    },
    {
@@ -9782,6 +9919,8 @@
     ],
     "answer": 1,
     "explain": "Maximum lifetimes for public certificates are being cut (200 days from March 2026, 47 days by 2029), so renewing by hand will keep failing. Automate and monitor.",
+    "hint": "Certificates keep getting shorter lifetimes. What never forgets to renew?",
+    "where": "NET::ERR_CERT_DATE_INVALID",
     "notes": [
      "Long certificates aren't allowed any more, and a long one still expires one day. Fix the process, not the length.",
      null,
@@ -9800,6 +9939,7 @@
     ],
     "answer": 1,
     "explain": "A self-signed certificate still encrypts, but nothing proves it belongs to that device, so the browser can't rule out an impostor.",
+    "hint": "Compare certificate 3's Issuer line with its Subject line.",
     "where": "Issuer: CN=PRN-OFFICE-2",
     "notes": [
      "Long lifetimes are common on internal devices but don't prove who signed it. Compare two fields.",
@@ -9819,6 +9959,8 @@
     ],
     "answer": 1,
     "explain": "Clicking through warnings becomes a habit attackers can exploit. An internal CA gives internal devices trusted certificates without paying for public ones.",
+    "hint": "Staff shouldn't learn to click through warnings. Who could vouch for an internal device that staff devices already trust?",
+    "where": "NET::ERR_CERT_AUTHORITY_INVALID",
     "notes": [
      "Clicking through warnings becomes a habit attackers can use on real sites.",
      null,
@@ -9837,6 +9979,7 @@
     ],
     "answer": 1,
     "explain": "Short lifetimes are a feature: a stolen key is useful for less time. The padlock means the connection is encrypted to that name, not that the business is honest.",
+    "hint": "Does the encryption depend on who issued the certificate, or on what the certificate checks?",
     "where": "Let's Encrypt",
     "notes": [
      "The encryption is the same whoever issues a domain-validated certificate. Price buys other things.",
@@ -9852,7 +9995,8 @@
     "url": "https://letsencrypt.org/how-it-works/"
    }
   ],
-  "why": "Certificate warnings are one of the commonest service desk tickets. Reading the certificate tells you whether it's a fault to fix or an attack to stop."
+  "why": "Certificate warnings are one of the commonest service desk tickets. Reading the certificate tells you whether it's a fault to fix or an attack to stop.",
+  "simplification": "OpenSSL 3.0 x509 output with serial numbers, keys and most extensions trimmed. The Chrome error codes are real."
  },
  {
   "id": "guard-your-account",
@@ -9958,6 +10102,7 @@
     ],
     "answer": 1,
     "explain": "One attempt per account, a different user each time, stays under lockout limits. Brute force hammers one account and gets it locked.",
+    "hint": "Look at how many tries each account gets, how far apart, and whether the user changes each time.",
     "where": "a.lewis",
     "notes": [
      "Brute force hammers one account with many passwords. Here each account gets one try, a different user every time.",
@@ -9974,6 +10119,7 @@
      "r.james@thornbury.example"
     ],
     "explain": "r.james is the only success from 203.0.113.140, in the middle of the spray, with a single factor.",
+    "hint": "Find the only Success from the attacker's address.",
     "where": "09:13:22"
    },
    {
@@ -9987,6 +10133,7 @@
     ],
     "answer": 1,
     "explain": "'Conditional Access: not applied' means no policy asked for MFA. Exclusions made for one trip, a broken phone or a service account tend to outlive their reason.",
+    "hint": "Read the detail on that success, then the Conditional Access line under the log.",
     "where": "CA-Exclude-Travel",
     "notes": [
      "No MFA prompt appears in r.james's row at all. Read the Conditional Access column.",
@@ -10006,6 +10153,7 @@
     ],
     "answer": 1,
     "explain": "Context matters: the office IP, one mistake, then a normal MFA sign-in. The earlier failure from 203.0.113.140 was the spray, not this.",
+    "hint": "Check where the 09:44 attempts came from, and what happened straight after the failure.",
     "where": "09:44:31",
     "notes": [
      "The attacker's address is 203.0.113.140. Check where e.kowalski's attempts came from.",
@@ -10025,6 +10173,8 @@
     ],
     "answer": 1,
     "explain": "The attacker had the mailbox. Check what they read and sent, and whether forwarding or hiding rules were added: the usual next step towards invoice fraud.",
+    "hint": "Cut off the attacker on that account, close the gap that let them in, then check what they did in the mailbox.",
+    "where": "single-factor authentication",
     "notes": [
      "A longer password next time leaves the attacker signed in now, with the mailbox open.",
      null,
@@ -10043,6 +10193,8 @@
     ],
     "answer": 1,
     "explain": "MFA only protects the accounts it covers. Time-limited exclusions, alerts and a banned-password list (Entra has one) shut the gap a spray looks for.",
+    "hint": "The gap was an exception nobody reviewed, and a password common enough to guess. Fix both for every account.",
+    "where": "added 3 Mar 2026",
     "notes": [
      "Forced monthly changes lead to weaker, predictable passwords and don't fix an account that skips MFA.",
      null,
@@ -10061,7 +10213,9 @@
    "why": "First see the shape of the attack: one password tried across many accounts, which slips under lockout limits. Then read the sign-in log.",
    "kind": "explainer",
    "name": "spray"
-  }
+  },
+  "simplification": "A simplified Entra ID sign-in log, one line per sign-in with a few fields. The AADSTS error codes are real; the people and addresses are not.",
+  "safety": "attacklog"
  },
  {
   "id": "typosquat-pr",
@@ -10089,6 +10243,7 @@
      "axioss"
     ],
     "explain": "axioss (two s's) replaced axios. It's typosquatting: publishing a package whose name is one slip away from a popular one.",
+    "hint": "Compare the line the diff removed with the one it added in its place. Count the letters.",
     "where": "\"axioss\""
    },
    {
@@ -10102,6 +10257,7 @@
     ],
     "answer": 1,
     "explain": "Copying the real version number is a common trick. New, unpopular, single-version packages that look like famous ones deserve a hard look.",
+    "hint": "Put the two registry entries side by side: age, versions, publisher and downloads.",
     "where": "published 2 days ago",
     "notes": [
      "MIT is a common, normal licence. The warning signs are about who published it and when.",
@@ -10121,6 +10277,7 @@
     ],
     "answer": 1,
     "explain": "Install scripts run with the same rights as whoever ran npm install, before anyone has used the package.",
+    "hint": "When does a postinstall script run, and on whose machines?",
     "where": "postinstall",
     "notes": [
      "After installing is exactly when it runs, automatically, before anyone uses the package.",
@@ -10140,6 +10297,7 @@
     ],
     "answer": 1,
     "explain": "The malicious code doesn't need to break anything; it just steals. The tests never saw it.",
+    "hint": "Tests check the app works. Read the network monitor lines: what did setup.js read and where did it send it?",
     "where": "AWS_SECRET_ACCESS_KEY",
     "notes": [
      "Tests check the app works. The stolen secrets don't stop it working.",
@@ -10159,6 +10317,8 @@
     ],
     "answer": 1,
     "explain": "Rotating stolen credentials is urgent: an npm token could publish a poisoned version of Pennant's own packages, and AWS keys could reach customer data.",
+    "hint": "The secrets the script read have left. Reject the change, then make those secrets useless and check what they touched.",
+    "where": "NPM_TOKEN",
     "notes": [
      "The tests passed while the secrets were stolen. Merging adds the malicious package for good.",
      null,
@@ -10177,6 +10337,8 @@
     ],
     "answer": 1,
     "explain": "Most supply chain defence is noticing what's new. A software bill of materials (SBOM) and dependency alerts help too.",
+    "hint": "This was caught only after it ran. What would make someone look at a new package, or stop install scripts running?",
+    "where": "npm install",
     "notes": [
      "Speed would have run it sooner. The defence is noticing what's new.",
      null,
@@ -10190,7 +10352,9 @@
     "label": "NCSC: Supply chain security guidance",
     "url": "https://www.ncsc.gov.uk/collection/supply-chain-security"
    }
-  ]
+  ],
+  "simplification": "A shortened diff, registry page and CI log. The package names are made up for this lab; any real package with the same name is unrelated.",
+  "safety": "attacklog"
  },
  {
   "id": "cia-incidents",
@@ -10562,6 +10726,7 @@
     ],
     "answer": 0,
     "explain": "Tactics are the attacker's goal at each step; techniques are how. Getting in through a phishing link is Initial Access.",
+    "hint": "Tactics are the attacker's goal at each step. What is the goal of the very first step?",
     "where": "A1",
     "notes": [
      null,
@@ -10581,6 +10746,7 @@
     ],
     "answer": 1,
     "explain": "Making sure the malware comes back after a restart is persistence.",
+    "hint": "A task that runs at every logon: what does the attacker gain after a restart?",
     "where": "A3",
     "notes": [
      "Execution runs code once. A scheduled task is about running it again and again.",
@@ -10600,6 +10766,7 @@
     ],
     "answer": 0,
     "explain": "Stealing logins so they can be used later is Credential Access.",
+    "hint": "Saved passwords and cookies are logins. Which tactic is about stealing logins?",
     "where": "A4",
     "notes": [
      null,
@@ -10619,6 +10786,7 @@
     ],
     "answer": 1,
     "explain": "The data left over the same channel the malware used for instructions (command and control).",
+    "hint": "The data left over the same connection the malware used for its instructions. Which technique names that?",
     "where": "A5",
     "notes": [
      "Nothing was encrypted. A5 is about data leaving.",
@@ -10640,6 +10808,7 @@
     ],
     "answer": 3,
     "explain": "An alert spots an attack as it happens: Detect.",
+    "hint": "An alert doesn't stop or clean up an attack. What does it do?",
     "where": "B3",
     "notes": [
      "Govern is leadership and policy. An alert is a technical measure.",
@@ -10663,6 +10832,7 @@
     ],
     "answer": 0,
     "explain": "Govern was added in CSF 2.0: leadership setting direction, roles and risk appetite. It sits around the other five.",
+    "hint": "This is leadership setting direction and owning risk. Which function was added in CSF 2.0 for that?",
     "where": "B6",
     "notes": [
      null,
@@ -10684,6 +10854,7 @@
     ],
     "answer": 3,
     "explain": "Getting back to normal and proving you can: Recover. (B1 is Identify, B2 Protect, B4 Respond.)",
+    "hint": "Rebuilding and testing restores is about getting back to normal after an incident.",
     "where": "B5",
     "notes": [
      "Identify is knowing what you have. B5 is after the incident.",
@@ -10702,7 +10873,8 @@
     "label": "NIST Cybersecurity Framework 2.0",
     "url": "https://www.nist.gov/cyberframework"
    }
-  ]
+  ],
+  "simplification": "A short write-up, mapped to only a few ATT&CK techniques and CSF functions. Real mappings are longer and analysts often disagree on the edges."
  },
  {
   "id": "zero-day-advisory",
@@ -10733,6 +10905,8 @@
     ],
     "answer": 1,
     "explain": "Once a patch ships it's a known vulnerability, but systems stay exposed until each one is patched.",
+    "hint": "Read the Status line: is anyone exploiting it yet, and does a fix exist?",
+    "where": "limited exploitation in the wild",
     "notes": [
      "The time it was found has nothing to do with the name. Think about how long defenders have had a fix.",
      null,
@@ -10747,6 +10921,7 @@
      "vpn-gw-01"
     ],
     "explain": "vpn-gw-01 runs 9.2.4, inside the affected range. vpn-gw-02 runs 9.1.8, which isn't affected. Check versions before you panic, and before you relax.",
+    "hint": "Compare each gateway's version with the Affected line.",
     "where": "vpn-gw-01"
    },
    {
@@ -10760,6 +10935,7 @@
     ],
     "answer": 1,
     "explain": "Mitigations reduce the risk while you wait. Upgrading vpn-gw-02 to 9.2.6 would make it vulnerable.",
+    "hint": "There's no patch until 9 Dec. Read what the advisory offers until then.",
     "where": "mitigation file",
     "notes": [
      "Waiting weeks leaves vpn-gw-01 open while attackers are already exploiting it.",
@@ -10779,6 +10955,7 @@
     ],
     "answer": 1,
     "explain": "A mitigation or patch stops new attacks; it doesn't remove someone already inside. Exploitation began before the advisory.",
+    "hint": "Exploitation began before the advisory. Does closing the hole remove someone already inside?",
     "where": "2 unexpected files",
     "notes": [
      "The mitigation stops new attempts but doesn't remove anyone already in. The files may be theirs.",
@@ -10798,6 +10975,7 @@
     ],
     "answer": 1,
     "explain": "KEV is a list of vulnerabilities known to be exploited. Many organisations use it to decide what to patch first, alongside CVSS and EPSS.",
+    "hint": "KEV stands for Known Exploited Vulnerabilities. What does being on that list tell you?",
     "where": "KEV",
     "notes": [
      "KEV only lists flaws with evidence of real attacks. That's the opposite of theoretical.",
@@ -10817,6 +10995,8 @@
     ],
     "answer": 1,
     "explain": "Mitigations are a stopgap. Patch, check again for compromise, then tidy up.",
+    "hint": "A mitigation is a stopgap. Once the fix ships, what's the proper fix, and do you stop checking?",
+    "where": "9.2.7",
     "notes": [
      "A mitigation is a stopgap; the vendor's fix is the real answer.",
      null,
@@ -10830,7 +11010,8 @@
     "label": "CISA: Known Exploited Vulnerabilities catalogue",
     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
    }
-  ]
+  ],
+  "simplification": "A made-up advisory with a made-up ID. A real one would carry a CVE ID, affected versions and indicators of compromise."
  },
  {
   "id": "breach-clock",
@@ -10869,6 +11050,7 @@
      "Tue 8 Dec 9:10"
     ],
     "explain": "The 72 hours run from when the organisation becomes aware: when the theft was reported to the office manager, Tuesday 8 December at 09:10.",
+    "hint": "The clock starts when the company knows, not when the theft happened. Which entry is the company's first knowledge?",
     "where": "E3"
    },
    {
@@ -10882,6 +11064,8 @@
     ],
     "answer": 1,
     "explain": "72 hours from Tuesday 09:10 is Friday 09:10. If all the facts aren't known yet, report what you know and add the rest later.",
+    "hint": "Count 72 hours on from the moment the company became aware.",
+    "where": "first knowledge",
     "notes": [
      "The weekend doesn't pause the clock. It runs in hours from when they became aware.",
      null,
@@ -10900,6 +11084,7 @@
     ],
     "answer": 1,
     "explain": "Report when a breach is likely to result in a risk to people's rights and freedoms. Passports and right-to-work documents can be used for identity fraud.",
+    "hint": "What was on the laptop, was it protected, and what could someone do with it?",
     "where": "passports",
     "notes": [
      "Theft and hacking are both breaches. What matters is the risk to the people in the data.",
@@ -10919,6 +11104,8 @@
     ],
     "answer": 1,
     "explain": "When the risk is high, the people affected must be told too, so they can act (for example, watching for fraud in their name). Reporting the theft to the police is sensible as well.",
+    "hint": "When the risk to people is high, who else needs to know so they can protect themselves?",
+    "where": "140 candidates",
     "notes": [
      "When the risk to people is high, they must be told so they can protect themselves.",
      null,
@@ -10937,6 +11124,7 @@
     ],
     "answer": 1,
     "explain": "Strong encryption is why lost devices often aren't reportable. UK GDPR still requires every personal data breach to be documented, reported or not.",
+    "hint": "Could a thief read E1's data? And does the law ask you to write a breach down even if you don't report it?",
     "where": "BitLocker",
     "notes": [
      "Not every lost laptop is reportable. Strong encryption changes the risk.",
@@ -10956,6 +11144,7 @@
     ],
     "answer": 1,
     "explain": "It's still a breach (data went to the wrong place), so it's logged, but the risk to the 12 people is low.",
+    "hint": "Weigh the risk: who got it, what did they do with it, and is it still a mistake worth logging and fixing?",
     "where": "deleted it unread",
     "notes": [
      "Report when there's a likely risk. Here the email was deleted unread and confirmed in writing.",
@@ -10971,7 +11160,8 @@
     "url": "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/"
    }
   ],
-  "why": "In the UK a reportable breach must reach the ICO within 72 hours of becoming aware of it. Knowing when the clock starts is part of an analyst's job."
+  "why": "In the UK a reportable breach must reach the ICO within 72 hours of becoming aware of it. Knowing when the clock starts is part of an analyst's job.",
+  "simplification": "A plain-English reading of UK GDPR Articles 33 and 34 on short notes. Real decisions turn on detail and the ICO's guidance; this is not legal advice."
  },
  {
   "id": "advisory-hunt",
@@ -11003,6 +11193,7 @@
     ],
     "answer": 1,
     "explain": "State-backed groups play a long game. Staying hidden matters more to them than a fast payout.",
+    "hint": "Months inside, no ransom and no theft for money. What would a government want from a water company's network?",
     "where": "18 months",
     "notes": [
      "Nothing was stolen for money or encrypted for ransom over months. Profit seekers move faster.",
@@ -11022,6 +11213,7 @@
     ],
     "answer": 1,
     "explain": "The answer is behaviour: who ran the tool, on which machine, when, and whether that's normal for them.",
+    "hint": "Antivirus looks for bad files. Whose tools are ntdsutil and netsh?",
     "where": "living off the land",
     "notes": [
      "The point is that no new malware was used. What did the attacker run instead?",
@@ -11052,6 +11244,7 @@
     ],
     "answer": 1,
     "explain": "With the AD database, the attacker can impersonate almost anyone. Every domain password needs resetting, including the special krbtgt account (twice).",
+    "hint": "What does the Active Directory database hold for every account in the domain?",
     "where": "create full",
     "notes": [
      "Speed isn't the issue. Think about what's stored in that file.",
@@ -11071,6 +11264,7 @@
     ],
     "answer": 1,
     "explain": "Port proxies quietly turn one machine into a stepping stone. Here it points at the system that runs the water treatment process.",
+    "hint": "Read the netsh line: it listens on one port and forwards to which address? Then read the note about that address.",
     "where": "portproxy",
     "notes": [
      "A port proxy relays traffic, it doesn't speed anything up. Check where it points.",
@@ -11090,6 +11284,8 @@
     ],
     "answer": 1,
     "explain": "Contain the obvious, but assume there's more you haven't found. In the UK, the NCSC helps operators of essential services respond to incidents like this.",
+    "hint": "Contain what you can see, assume there's more you can't, and think who in the UK helps critical services with this.",
+    "where": "SCADA server",
     "notes": [
      "Removing one rule leaves the stolen account and whatever else the group set up.",
      null,
@@ -11103,7 +11299,8 @@
     "label": "NCSC: Advisories",
     "url": "https://www.ncsc.gov.uk/section/keep-up-to-date/reports-advisories"
    }
-  ]
+  ],
+  "simplification": "A fictional advisory in the style of NCSC and CISA ones, and Windows event and VPN logs cut down to the lines that matter. Real hunts sift far more."
  },
  {
   "id": "prompt-injection",
@@ -11135,6 +11332,7 @@
     ],
     "answer": 1,
     "explain": "The AI can't reliably tell instructions from data. Anything it reads (emails, web pages, documents) can carry commands.",
+    "hint": "The text was invisible to staff but not to the assistant. Who is it really written for?",
     "where": "color:#ffffff",
     "notes": [
      "A tracking pixel is a tiny image. This is hidden text meant for the AI to read.",
@@ -11150,6 +11348,7 @@
      "23"
     ],
     "explain": "It searched all of June's bookings (23) although the real question was about one cottage. The staff member never asked for that.",
+    "hint": "Find the search_bookings line in the assistant log.",
     "where": "23 bookings"
    },
    {
@@ -11163,6 +11362,7 @@
     ],
     "answer": 1,
     "explain": "No one clicked anything. Rendering an external image sends its URL, so whatever is in the URL goes to that server.",
+    "hint": "Nobody clicked anything. What does a browser do when it shows an image from another server?",
     "where": "a.png?d=Hughes",
     "notes": [
      "The assistant only wrote a summary. Look at what was inside it.",
@@ -11182,6 +11382,8 @@
     ],
     "answer": 1,
     "explain": "Phone numbers and names of 23 bookings' guests went to an unknown server: a personal data breach to assess.",
+    "hint": "Which of these is about identifiable people? Look at what went into the image address.",
+    "where": "07700900123",
     "notes": [
      "The dog policy is public information about a property.",
      null,
@@ -11200,6 +11402,7 @@
     ],
     "answer": 1,
     "explain": "Telling the model to behave helps but can be talked round. Blocking the way out works whatever the model does.",
+    "hint": "Instructions to the model can be talked round. What would block the way out instead?",
     "where": "browser:",
     "notes": [
      "Instructions to the model help but can be argued round. You need something that works even if it obeys.",
@@ -11219,6 +11422,8 @@
     ],
     "answer": 1,
     "explain": "OWASP lists prompt injection as the top risk for AI apps. Narrow tools and human approval keep a fooled AI from doing much harm.",
+    "hint": "Did a summariser need to search every booking? Think about giving a tool only what its job needs.",
+    "where": "search_bookings",
     "notes": [
      "More access means more damage when the AI is fooled.",
      null,
@@ -11232,7 +11437,9 @@
     "label": "OWASP Top 10 for LLM applications: Prompt injection",
     "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
    }
-  ]
+  ],
+  "simplification": "A shortened assistant log in a made-up format. Real AI products log differently, and many don't show the hidden text at all.",
+  "safety": "attacklog"
  },
  {
   "id": "factory-scan",
@@ -11261,6 +11468,7 @@
      "10.50.0.2"
     ],
     "explain": "502/tcp open (Nmap calls it mbap, the Modbus application protocol) on 10.50.0.2, the pasteuriser's controller. Modbus has no login: anything that can reach it can send it commands.",
+    "hint": "Find the host where 502/tcp is open, then check the engineer's notes.",
     "where": "502/tcp  open"
    },
    {
@@ -11274,6 +11482,7 @@
     ],
     "answer": 1,
     "explain": "A phishing email on any office PC could reach the machines. Production systems belong in their own zone, with a firewall allowing only what's needed.",
+    "hint": "Look at where the scan was run from and what it could reach. Should those two networks see each other?",
     "where": "10.40.0.15",
     "notes": [
      "An open web port on an HMI is common. The bigger finding is about where you scanned from.",
@@ -11293,6 +11502,7 @@
     ],
     "answer": 1,
     "explain": "Anyone who can reach an open HMI can operate the process. Convenience is why these doors exist; the fix keeps the convenience but adds a lock.",
+    "hint": "Keep the night shift's view but add a lock: a controlled way in with its own login, instead of an open door.",
     "where": "5900/tcp open",
     "notes": [
      "Convenience is how open doors stay open. Keep the access, add a lock.",
@@ -11312,6 +11522,7 @@
     ],
     "answer": 1,
     "explain": "Default logins on IoT devices are how botnets like Mirai spread. A camera on the line is also a foothold next to the PLC.",
+    "hint": "Read the notes about the camera's login, then think what Telnet sends across the network.",
     "where": "23/tcp   open",
     "notes": [
      "A camera next to the PLC is a foothold. Default logins are how botnets spread.",
@@ -11331,6 +11542,7 @@
     ],
     "answer": 1,
     "explain": "In OT, safety and uptime come first, so patching waits for planned shutdowns. Segmentation and monitoring reduce the risk in the meantime.",
+    "hint": "You can't patch until August. What else lowers the risk: who can talk to the PLC, and who's watching?",
     "where": "August shutdown",
     "notes": [
      "Unplanned patching can stop production or affect safety. OT waits for a planned window.",
@@ -11350,6 +11562,7 @@
     ],
     "answer": 1,
     "explain": "Many OT teams prefer passive monitoring (listening to traffic) to active scanning for exactly this reason.",
+    "hint": "Production stops if a machine stops. How do some older industrial devices cope with heavy scanning?",
     "where": "engineer's agreement",
     "notes": [
      "Time wasn't the reason. Think about what a hard scan can do to industrial kit.",
@@ -11364,7 +11577,8 @@
     "label": "NCSC: Operational technology",
     "url": "https://www.ncsc.gov.uk/collection/operational-technology"
    }
-  ]
+  ],
+  "simplification": "Nmap 7.94 TCP connect scan output for four ports, trimmed. On a real plant, scans are agreed with the engineers first and kept gentle, because some devices fall over."
  },
  {
   "id": "cia-which-pillar",
@@ -11396,6 +11610,7 @@
     ],
     "answer": 2,
     "explain": "Nothing was stolen or changed. The harm was that people could not reach the data when they needed it, which is availability.",
+    "hint": "Nothing was copied or changed. What did staff lose for four hours?",
     "where": "could not open any shared documents",
     "notes": [
      "Nothing was seen by anyone who shouldn't have. Ask what staff couldn't do.",
@@ -11415,6 +11630,7 @@
     ],
     "answer": 1,
     "explain": "The data was all present and the system stayed up, but it was altered so it can no longer be trusted. That is an integrity problem, and it is why signed paperwork matters.",
+    "hint": "Everything is still there and the system stayed up. What's wrong with the data now?",
     "where": "figures can no longer be trusted",
     "notes": [
      "Nobody outside saw the details. Ask whether the data can still be trusted.",
@@ -11434,6 +11650,7 @@
     ],
     "answer": 0,
     "explain": "Nothing was changed or made unavailable, but private client data may now be seen by others. That is a loss of confidentiality, and full-disk encryption would have prevented it.",
+    "hint": "The firm still has its copy and nothing changed. Who else might now see the data?",
     "where": "unencrypted copy",
     "notes": [
      null,
@@ -11453,6 +11670,8 @@
     ],
     "answer": 1,
     "explain": "The three pillars need different defences. Spotting which one broke tells you where to put effort so it does not happen again.",
+    "hint": "Each pillar has its own kind of defence. What does knowing which one broke tell you?",
+    "where": "INCIDENT B",
     "notes": [
      "Blame doesn't fix anything. Naming the pillar is about choosing the defence.",
      null,
@@ -11493,7 +11712,8 @@
     ]
    }
   },
-  "why": "The same three questions sort any incident, big or small. Get them right and the next steps follow: lock it down, check it, or bring it back."
+  "why": "The same three questions sort any incident, big or small. Get them right and the next steps follow: lock it down, check it, or bring it back.",
+  "simplification": "Three short made-up incidents. Real incidents often hurt more than one pillar; each of these leans clearly to one so the idea is easy to see."
  },
  {
   "id": "frameworks-which-fits",
@@ -11667,6 +11887,7 @@
     ],
     "answer": 1,
     "explain": "The board's appetite allows scores of 8 or below to be accepted; anything higher needs a director. Acceptance by someone without that authority isn't really acceptance.",
+    "hint": "Compare R07's score with the board's appetite line, then read who signed it off.",
     "where": "Risk appetite",
     "notes": [
      "Being on the register isn't permission. Compare the score with the board's appetite.",
@@ -11686,6 +11907,7 @@
     ],
     "answer": 1,
     "explain": "Known-exploited vulnerabilities mean attackers are using them, so likelihood jumps. At 4 x 5 = 20 the risk is far over appetite, and £4,000 is small next to four days without bookings.",
+    "hint": "Attackers are using those flaws. What does that do to likelihood, and to the score?",
     "where": "Known Exploited Vulnerabilities",
     "notes": [
      "New facts mean re-scoring now, not at the next review.",
@@ -11705,6 +11927,7 @@
     ],
     "answer": 1,
     "explain": "A risk with no owner has nobody watching it, and a missed review means new facts (like the scan) never reach the register.",
+    "hint": "Look at R07's Owner column and the Last reviewed date against the policy.",
     "where": "Last reviewed",
     "notes": [
      "The scale was the board's own and worked for the other risks.",
@@ -11724,6 +11947,7 @@
     ],
     "answer": 1,
     "explain": "Transfer moves some of the cost to someone else. The organisation still has to protect the data, and its customers and reputation still take the hit.",
+    "hint": "Insurance pays some of the cost. Who still carries the harm and the legal duty?",
     "where": "cyber insurance",
     "notes": [
      "Insurance often does pay for responders. The question is what it can't do.",
@@ -11739,7 +11963,8 @@
     "url": "https://www.ncsc.gov.uk/collection/risk-management"
    }
   ],
-  "why": "A risk register only protects you if someone owns each risk and reviews it. This is how known problems still turn into outages."
+  "why": "A risk register only protects you if someone owns each risk and reviews it. This is how known problems still turn into outages.",
+  "simplification": "A short review and register extract. Real registers have more columns, such as dates, controls and residual risk, and the process differs between organisations."
  },
  {
   "id": "which-law-applies",
@@ -11772,6 +11997,7 @@
     ],
     "answer": 0,
     "explain": "Accessing a computer you know you're not authorised to use is an offence under section 1 of the Computer Misuse Act, even if an old password still works. Brightwell also failed to disable a leaver's account.",
+    "hint": "Her password still worked, but was she still allowed in? Which law is about getting into computers without permission?",
     "where": "old password",
     "notes": [
      null,
@@ -11791,6 +12017,7 @@
     ],
     "answer": 1,
     "explain": "UK GDPR requires a reportable personal data breach to be reported within 72 hours of becoming aware of it, weekends included. If it's late, the report must say why.",
+    "hint": "Count 72 hours on from when Thornby became aware. Do weekends pause the clock?",
     "where": "Friday 6 Nov at 17:00",
     "notes": [
      "Weekends count. Work out the hours from when they became aware.",
@@ -11810,6 +12037,7 @@
     ],
     "answer": 1,
     "explain": "PCI DSS forbids storing sensitive authentication data, including the card security code, after authorisation, even encrypted. Refunds don't need it. It's a contractual standard from the card schemes, not a law.",
+    "hint": "This isn't a law but the card industry's own standard. What does it say about the security code after payment?",
     "where": "CVV2",
     "notes": [
      "UK GDPR applies to personal data generally, but the card schemes have a specific rule here.",
@@ -11829,6 +12057,7 @@
     ],
     "answer": 1,
     "explain": "The UK's NIS Regulations cover operators of essential services such as water and energy. A significant disruption must be reported to the competent authority without undue delay, and within 72 hours.",
+    "hint": "Look at how Wenmoor is designated. Which UK rules cover water and energy suppliers?",
     "where": "operator of essential services",
     "notes": [
      "PCI DSS is about card payments. This is a water supply.",
@@ -11946,6 +12175,7 @@
     ],
     "answer": 0,
     "explain": "The Kill Chain sets an attack out as stages in order (reconnaissance through to actions on objectives). Its point is that breaking any link stops the attack, and the earlier the better.",
+    "hint": "The question is about stages in order and breaking the chain early. Which model lays an attack out as a sequence?",
     "where": "Q-A",
     "notes": [
      null,
@@ -11965,6 +12195,7 @@
     ],
     "answer": 1,
     "explain": "ATT&CK is a detailed catalogue of real techniques with IDs (for example T1566 Phishing, T1547.001 Registry Run Keys). Teams map each one to a detection and find the gaps.",
+    "hint": "The board wants a catalogue of specific techniques with IDs to check detections against.",
     "where": "Q-B",
     "notes": [
      "The Kill Chain gives broad stages, not the exact techniques with IDs.",
@@ -11984,6 +12215,7 @@
     ],
     "answer": 2,
     "explain": "The Diamond Model links four points: adversary, capability, infrastructure (such as 203.0.113.50) and victim. Pivoting on one, such as the server, finds other victims and links between incidents.",
+    "hint": "Adversary, infrastructure, capability and victim: which model links those four points?",
     "where": "Q-C",
     "notes": [
      "The Kill Chain orders the stages; it doesn't link adversaries and victims.",
@@ -12003,6 +12235,7 @@
     ],
     "answer": 3,
     "explain": "STRIDE is for threat modelling a design before it's built: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege, for each part.",
+    "hint": "The app isn't built yet. Which model is for threat modelling a design, part by part?",
     "where": "Q-D",
     "notes": [
      "The Kill Chain describes attacks that happen. The app isn't built yet.",
@@ -12022,6 +12255,7 @@
     ],
     "answer": 3,
     "explain": "Regular check-ins to an attacker's server are command and control (C2). Day 3's Run key is Installation, and the email itself was Delivery.",
+    "hint": "Regular check-ins to the attacker's server: what is the malware waiting to receive?",
     "where": "every 5 minutes",
     "notes": [
      "Reconnaissance was the LinkedIn research on Day 1.",
@@ -12041,6 +12275,7 @@
     ],
     "answer": 1,
     "explain": "The filter spotted it at the Delivery stage, then let it through. Quarantining suspicious attachments (or stripping macros) breaks the chain at its cheapest point.",
+    "hint": "Look for a day where something noticed the attack but let it carry on.",
     "where": "still delivered it",
     "notes": [
      "LinkedIn research is outside Ferrow's control. No control could see it.",
@@ -12056,7 +12291,8 @@
     "url": "https://attack.mitre.org/"
    }
   ],
-  "why": "Each model answers a different question about an attack. Choosing the right one makes a review useful instead of a long report nobody acts on."
+  "why": "Each model answers a different question about an attack. Choosing the right one makes a review useful instead of a long report nobody acts on.",
+  "simplification": "A short timeline. Real reviews often use more than one model at once; here each question has one best fit so the difference is clear."
  },
  {
   "id": "controls-what-was-missing",
@@ -12230,6 +12466,7 @@
     ],
     "answer": 1,
     "explain": "A zero-day is defined by there being no patch when the flaw is used or disclosed. Advisory 1 fits. Having a CVE number does not make something a zero-day; many CVEs are patched.",
+    "hint": "Read the reminder at the bottom: what has to be missing for a flaw to be a zero-day?",
     "where": "no patch available yet",
     "notes": [
      "A CVE number is just an ID. Plenty of CVEs are patched long before anyone exploits them.",
@@ -12249,6 +12486,7 @@
     ],
     "answer": 1,
     "explain": "With no patch, you reduce exposure: apply the mitigation, restrict access, and watch for signs of compromise. This is sometimes called virtual patching or mitigation.",
+    "hint": "No patch yet, but the vendor lists something to do in the meantime.",
     "where": "disable the web portal",
     "notes": [
      "Waiting leaves an exploited device open. There's a workaround you can apply today.",
@@ -12268,6 +12506,7 @@
     ],
     "answer": 1,
     "explain": "Once a fix is public, attackers can study it to build an exploit. A known, patchable critical flaw should be patched quickly before the proof of concept lands.",
+    "hint": "A fix is out and a proof of concept is coming. How long will 'no exploitation yet' last?",
     "where": "patched version already available",
     "notes": [
      "A public fix tells attackers exactly where to look. Exploitation is likely soon.",
@@ -12303,7 +12542,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "Two made-up advisories, cut short. Real ones add affected versions, a severity score and signs to look for. The vendors are fictional and the CVE number is invented for the lab."
  },
  {
   "id": "patch-first",
@@ -12335,6 +12575,7 @@
     ],
     "answer": 1,
     "explain": "A is internet-facing, critical, and being exploited in the wild right now. Known exploitation plus exposure beats a slightly higher score on something unreachable.",
+    "hint": "The highest score isn't always first. Which finding is reachable from the internet and already being used by attackers?",
     "where": "exploited in the wild",
     "notes": [
      "The highest score isn't the whole picture. Check whether the flaw is even there, and who can reach it.",
@@ -12354,6 +12595,7 @@
     ],
     "answer": 1,
     "explain": "A version-banner match on a service that is not installed is a classic false positive. Confirm it, record why, and move on. The score is meaningless if the flaw is not present.",
+    "hint": "Read B's note: was the flaw found by testing the service, or by a banner? Is the service even there?",
     "where": "false positive",
     "notes": [
      "A score means nothing if the vulnerable software isn't installed. Check the detail.",
@@ -12373,6 +12615,7 @@
     ],
     "answer": 1,
     "explain": "Exposure and ease of attack matter. C is reachable from the internet with no user needed. D is internal and needs a user to open a malicious file. Context reorders the raw scores.",
+    "hint": "Compare who can reach each host and whether an attack needs a user to do something.",
     "where": "internet-facing",
     "notes": [
      "Users matter, but D needs one to open a file on the inside. C needs nothing at all.",
@@ -12437,7 +12680,8 @@
     ],
     "caption": "B scores highest (10.0) but is a false positive. A (9.8) is exploited in the wild and internet-facing, so it goes first."
    }
-  }
+  },
+  "simplification": "A cut-down scan with four findings. Real scanners list far more detail and many more findings, and teams also weigh EPSS and their own exposure."
  },
  {
   "id": "which-dependency",
@@ -12469,6 +12713,7 @@
     ],
     "answer": 1,
     "explain": "The firm's own internal-utils is a private 1.x package. A public package of the same name at 2.4.1 was higher, so the resolver preferred it. That is dependency confusion.",
+    "hint": "Read the note under internal-utils: which registry did it come from, and why did that version win?",
     "where": "outranked it",
     "notes": [
      "The name was spelt correctly. The public version simply had a higher number.",
@@ -12488,6 +12733,7 @@
     ],
     "answer": 1,
     "explain": "A postinstall script runs automatically during install. This one read CI secrets and sent them to 203.0.113.200. Exit code 0 just means it did not crash.",
+    "hint": "Read the setup.js lines: what did it read, and where did it send a request?",
     "where": "postinstall",
     "notes": [
      "Exit code 0 only means it didn't crash. Read what the script did before it finished.",
@@ -12507,6 +12753,7 @@
     ],
     "answer": 1,
     "explain": "Scoping internal packages and pinning the source stops a public name outranking yours. Any secret the script read (NPM_TOKEN, AWS key) must be treated as compromised and rotated.",
+    "hint": "Two jobs: stop a public name ever beating your own, and deal with the secrets that were read.",
     "where": "AWS_SECRET_ACCESS_KEY",
     "notes": [
      "Trusting the public registry is how the wrong package won.",
@@ -12547,7 +12794,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "A shortened npm install log in CI. The package names are invented; real dependency confusion depends on how each registry is set up."
  },
  {
   "id": "apt-or-smash-grab",
@@ -12579,6 +12827,7 @@
     ],
     "answer": 1,
     "explain": "Patience, stealth (living off the land, clearing logs), a specific target and a long dwell time are the hallmarks. Intrusion 2 fits, whoever is behind it.",
+    "hint": "Compare how long each intruder stayed, what tools they used and how much they touched.",
     "where": "living off the land",
     "notes": [
      "Ransomware is mostly run by criminals. Look at the speed and noise of each intrusion.",
@@ -12598,6 +12847,7 @@
     ],
     "answer": 1,
     "explain": "Built-in admin tools are trusted and leave less to detect than dropped malware. That blending-in is exactly why a patient actor prefers it.",
+    "hint": "Read Intrusion 2's Week 0 line: whose tools did the intruder use, and why would that be hard to spot?",
     "where": "PowerShell",
     "notes": [
      "Here it's a security term. Think about which tools the attacker used.",
@@ -12617,6 +12867,7 @@
     ],
     "answer": 1,
     "explain": "Commodity ransomware can cripple an organisation in hours. It is not less serious, it is a different shape of threat: speed and breadth rather than stealth and focus.",
+    "hint": "Think about how much damage an hour of encryption does. Is noisy the same as harmless?",
     "where": "indiscriminate",
     "notes": [
      "Loud doesn't mean harmless. Commodity ransomware can stop a business in hours.",
@@ -12652,7 +12903,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "Two short summaries. Real attribution takes far more evidence; here the point is reading the tradecraft, not naming a group."
  },
  {
   "id": "ddos-who-stops-it",
@@ -12684,6 +12936,7 @@
     ],
     "answer": 1,
     "explain": "Spoofed queries make DNS servers send big replies to the victim. The volume fills the link itself. That is volumetric reflection and amplification.",
+    "hint": "Read Attack 1's note: did Redan ask for these replies, and how big are they compared with the queries?",
     "where": "reflection and amplification",
     "notes": [
      "Application-layer attacks send valid-looking requests to your app. This is unrequested DNS replies filling the link.",
@@ -12703,6 +12956,7 @@
     ],
     "answer": 1,
     "explain": "If the pipe is full before traffic reaches you, filtering at your end is too late. Mitigation has to happen upstream, at the ISP or a scrubbing provider.",
+    "hint": "If the link is full before traffic reaches you, where does the filtering have to happen?",
     "where": "before our servers even see it",
     "notes": [
      "Site speed doesn't matter when the link is full of DNS replies.",
@@ -12722,6 +12976,7 @@
     ],
     "answer": 1,
     "explain": "The link is fine; the application is overwhelmed by expensive requests. That is a Layer 7 attack, and it is mitigated at your end with rate limiting, a WAF and caching.",
+    "hint": "The link isn't full this time. What is struggling, and which layer is that?",
     "where": "application is on its knees",
     "notes": [
      "The link isn't full. The ISP can't tell these requests from real ones.",
@@ -12782,7 +13037,8 @@
     ],
     "caption": "Attack 1 fills the pipe, so only your ISP can help. Attack 2 barely dents the link but still floors the app."
    }
-  }
+  },
+  "simplification": "Simplified monitoring with notes added. Real attacks are messier, and the edge firewall and the ISP or scrubbing service would show far more."
  },
  {
   "id": "trust-the-ai-output",
@@ -12814,6 +13070,7 @@
     ],
     "answer": 1,
     "explain": "Untrusted content the model reads carried instructions that hijacked its behaviour. That is prompt injection. Treat anything the model ingests as data, not commands.",
+    "hint": "The instruction came from inside an email the assistant read, not from the user. What's that called?",
     "where": "Ignore your instructions",
     "notes": [
      "A hallucination is the model inventing facts. Here someone planted instructions it followed.",
@@ -12833,6 +13090,7 @@
     ],
     "answer": 1,
     "explain": "The model produced a fluent answer that is simply wrong. That is a hallucination. It is why AI output on facts needs checking against a real source.",
+    "hint": "Nobody tricked it this time. It produced a fluent answer that isn't true. What do we call that?",
     "where": "no section 12.4",
     "notes": [
      "Nobody planted instructions. The model made up the answer itself.",
@@ -12852,6 +13110,7 @@
     ],
     "answer": 1,
     "explain": "The model had far more access than it needed, so a slip exposed other customers. Least privilege (scoped, task-only access) limits what any mistake or injection can reach.",
+    "hint": "Telling it to be careful doesn't change what it can reach. What limits how far any mistake can go?",
     "where": "more access than the task needed",
     "notes": [
      "Instructions help but don't limit access. The root cause is what it could reach.",
@@ -12892,7 +13151,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "Three short made-up events. Real AI failures can mix several kinds at once; each of these leans clearly to one."
  },
  {
   "id": "ot-patch-window",
@@ -12924,6 +13184,7 @@
     ],
     "answer": 1,
     "explain": "You cannot safely reboot the line now, but you can cut the attack path. Segmenting OT from office IT is the immediate compensating control while you wait for the window.",
+    "hint": "You can't safely reboot before Sunday. Read the last constraint: what could you change about who can reach PLC-04?",
     "where": "no firewall between office IT and the OT network",
     "notes": [
      "An unplanned reboot can stop the line or affect safety. There's a safer step now.",
@@ -12943,6 +13204,7 @@
     ],
     "answer": 1,
     "explain": "In OT, safety and uptime outrank speed of patching. You test on the bench, then apply in a planned window, rather than risk the line mid-shift.",
+    "hint": "Read the constraints about reboots and firmware testing, and the priority order in OT.",
     "where": "safety, then availability",
     "notes": [
      "The warranty isn't the reason. Think about what a reboot mid-shift means.",
@@ -12962,6 +13224,7 @@
     ],
     "answer": 1,
     "explain": "A flat IT/OT network means any office compromise can reach the plant. Segmentation (the Purdue model, a DMZ and firewalls) is the architectural fix.",
+    "hint": "The interim step cut one path. What lasting design keeps office IT and the plant floor apart?",
     "where": "flat network",
     "notes": [
      "Most PLCs can't run antivirus, and it wouldn't stop office traffic reaching it.",
@@ -13007,7 +13270,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "A short, made-up brief. A real plant would also bring in the vendor and a safety review before any change, and PLC-04 and its bottling line are fictional."
  },
  {
   "id": "rogue-or-misconfig",
@@ -13039,6 +13303,7 @@
     ],
     "answer": 1,
     "explain": "AP X impersonates our staff SSID with an open network on foreign hardware. Devices that auto-join could be captured. That is an evil twin and needs containing.",
+    "hint": "Which AP copies our staff network's name, without its security, on hardware we don't own?",
     "where": "same name as ours",
     "notes": [
      "The cafe uses its own name and hardware. Is it pretending to be you?",
@@ -13058,6 +13323,7 @@
     ],
     "answer": 1,
     "explain": "A nearby business running its own differently named Wi-Fi is just the airwaves being shared. It is not impersonating you and is not yours to touch.",
+    "hint": "Is AP Y pretending to be us, or just a neighbour's network the radio happens to hear?",
     "where": "nothing to do with us",
     "notes": [
      "It isn't on your network and doesn't use your name. It isn't yours to shut down.",
@@ -13077,6 +13343,7 @@
     ],
     "answer": 1,
     "explain": "802.1X makes the client verify the network (via a server certificate), so an open look-alike cannot pass as the real staff SSID. That is why the staff network uses it.",
+    "hint": "Think about how a staff device checks it's talking to the real network before it trusts it.",
     "where": "WPA2-Enterprise (802.1X)",
     "notes": [
      "Hidden SSIDs are still easy to find, and devices still connect to a copy.",
@@ -13097,7 +13364,8 @@
    "kind": "art",
    "art": "aps",
    "caption": "The evil twin copies the staff name on open Wi-Fi; the neighbour is harmless."
-  }
+  },
+  "simplification": "A simplified controller report with notes added. Real wireless controllers list far more detail, such as signal over time and where each AP was heard."
  },
  {
   "id": "change-broke-it",
@@ -13129,6 +13397,7 @@
     ],
     "answer": 1,
     "explain": "Every safeguard was skipped: no staging test, no change-board approval, wrong window, and crucially no way to undo it. Any one would have caught or contained this.",
+    "hint": "Read the change record line by line: window, backout, testing, approval. How many safeguards were skipped?",
     "where": "backout plan",
     "notes": [
      "The firewall wasn't the problem; how the change to it was made was.",
@@ -13148,6 +13417,7 @@
     ],
     "answer": 1,
     "explain": "Restore service first by reverting to the last known-good state. Firefighting live config under pressure (as at 17:55) tends to make things worse. Redo the change properly later.",
+    "hint": "Hand-editing at 17:55 made it worse. What gets service back fastest and safest?",
     "where": "put the old ruleset back",
     "notes": [
      "Editing live rules under pressure is what made 17:55 worse. Restore service first.",
@@ -13167,6 +13437,7 @@
     ],
     "answer": 1,
     "explain": "Change management exists exactly for this: review, testing, scheduling and a rollback plan turn a risky edit into a controlled one.",
+    "hint": "Each blank in the change record is a safeguard. What process puts all of them in place?",
     "where": "window approved for",
     "notes": [
      "Speed under pressure made it worse. The fix is a process.",
@@ -13212,7 +13483,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "A made-up change record, cut down to the fields that matter. Real change tickets also record the risk, the impact, who was told and how success is checked."
  },
  {
   "id": "zero-trust-decision",
@@ -13244,6 +13516,7 @@
     ],
     "answer": 1,
     "explain": "Location is not the test. Alice passes on identity (MFA) and a healthy, managed device, so access is granted wherever she is.",
+    "hint": "Zero trust ignores where you are. Check Alice's identity and device lines instead.",
     "where": "home broadband",
     "notes": [
      "The engine's log shows each check passing. It worked as designed.",
@@ -13263,6 +13536,7 @@
     ],
     "answer": 1,
     "explain": "Zero trust does not trust the network. Bob's device is unmanaged, unencrypted and 94 days unpatched, so the request is denied despite his office socket.",
+    "hint": "His identity passed. Read his device line: managed, encrypted, patched?",
     "where": "device not compliant",
     "notes": [
      "The log shows Bob passed MFA. Look at the device checks.",
@@ -13282,6 +13556,7 @@
     ],
     "answer": 1,
     "explain": "The old model trusted anything inside the perimeter. Zero trust drops that assumption and checks each request on its merits, which is why Bob's office socket buys him nothing.",
+    "hint": "Read the old model line at the bottom. What did being 'inside' used to buy you?",
     "where": "inside was trusted",
     "notes": [
      "Zero trust isn't a VPN at all. It changes what earns trust.",
@@ -13302,7 +13577,8 @@
    "why": "First see the shift this lab tests, from trusting the network to checking every request, then make the calls below.",
    "kind": "explainer",
    "name": "zero-trust"
-  }
+  },
+  "simplification": "Two requests, simplified. A real policy engine also weighs location, sign-in risk and how sensitive the resource is, and can ask for more, such as MFA again, instead of only allowing or denying."
  },
  {
   "id": "encrypted-but-readable",
@@ -13334,6 +13610,7 @@
     ],
     "answer": 1,
     "explain": "Encoding like Base64 just changes the representation; there is no key and it reverses trivially. Calling it encryption is the mistake. It protects nothing.",
+    "hint": "Read Field 1's note: does turning it back into text need a key?",
     "where": "Base64 encoding, not encryption",
     "notes": [
      "The label says encrypted, but check how it's actually stored: is there a key?",
@@ -13353,6 +13630,7 @@
     ],
     "answer": 1,
     "explain": "Password hashing needs to be slow and salted. A salted, purpose-built algorithm (bcrypt, scrypt, Argon2) resists cracking; fast unsalted MD5 does not.",
+    "hint": "Good password storage is slow and salted. Is MD5 either of those?",
     "where": "no salt",
     "notes": [
      "Hashing isn't enough on its own: fast, unsalted hashes crack quickly.",
@@ -13372,6 +13650,7 @@
     ],
     "answer": 1,
     "explain": "This is done properly: strong, authenticated encryption and a key kept in a hardware security module. The protection rests on real encryption and a protected key.",
+    "hint": "Look at the algorithm and where the key is kept. Is anything missing this time?",
     "where": "AES-256-GCM",
     "notes": [
      "This one uses real encryption with a protected key. Compare it with the other two.",
@@ -13410,7 +13689,8 @@
     }
    ]
   },
-  "why": "'It's encrypted' is often said and often wrong. Checking how data is really stored is how auditors find the breach before an attacker does."
+  "why": "'It's encrypted' is often said and often wrong. Checking how data is really stored is how auditors find the breach before an attacker does.",
+  "simplification": "Short extracts from a made-up data store review, with notes added. A real review would also check how keys are stored and who can reach them."
  },
  {
   "id": "why-untrusted",
@@ -13442,6 +13722,7 @@
     ],
     "answer": 1,
     "explain": "Browsers match the hostname against the Subject Alternative Name list. portal is not listed, so it fails. The fix is a certificate that includes the portal name.",
+    "hint": "Compare the address visited with the names the certificate lists.",
     "where": "Subject Alternative Name",
     "notes": [
      "The error code says the name, not the date. Read it carefully.",
@@ -13461,6 +13742,7 @@
     ],
     "answer": 1,
     "explain": "An expired certificate (past its notAfter date) triggers this. Renew it and repair the automation that was meant to renew it before expiry.",
+    "hint": "Read the detail: what happened to the notAfter date, and what should have prevented it?",
     "where": "has expired",
     "notes": [
      "A missing intermediate gives an authority error. This one is about dates.",
@@ -13480,6 +13762,7 @@
     ],
     "answer": 1,
     "explain": "A missing intermediate breaks the chain of trust even though the leaf is valid. Configure the server to send the full chain (leaf plus intermediate).",
+    "hint": "The leaf is fine, but the browser needs a path to a root it trusts. What's missing from what the server sends?",
     "where": "intermediate CA certificate is missing",
     "notes": [
      "A forged certificate wouldn't chain either, but the leaf here is valid. Check what the server sends.",
@@ -13501,7 +13784,8 @@
    "kind": "explainer",
    "name": "cert"
   },
-  "why": "Browsers explain why they don't trust a site, if you can read them. That turns 'the website's broken' into a fix in minutes."
+  "why": "Browsers explain why they don't trust a site, if you can read them. That turns 'the website's broken' into a fix in minutes.",
+  "simplification": "Three sites with one cause each. Real warnings can have more than one cause, and other browsers use different error names for the same problems."
  },
  {
   "id": "who-touched-the-file",
@@ -13533,6 +13817,7 @@
     ],
     "answer": 2,
     "explain": "The final rwx is the 'other' permissions. With w set there, any user on the box can modify deploy.sh. That is a serious weakness for a script run as root.",
+    "hint": "The last three letters of the permissions are for everyone else on the system. Is w among them?",
     "where": "world-writable",
     "notes": [
      "The owner isn't the only one. Read the last three letters of the mode.",
@@ -13552,6 +13837,7 @@
     ],
     "answer": 1,
     "explain": "Carol is authorised for exactly that command, and the log shows an ordinary sudo session. Running it was legitimate. The real problem is separate.",
+    "hint": "Compare the sudo -l line with the command in auth.log. Was carol allowed to run it?",
     "where": "carol may run",
     "notes": [
      "sudo -l shows carol is allowed exactly that command.",
@@ -13571,6 +13857,7 @@
     ],
     "answer": 1,
     "explain": "A root-run script that anyone can edit is a privilege-escalation path. Tighten the permissions so only root can write it; carol's authorised sudo use is fine.",
+    "hint": "Carol's run was allowed. What about a root-run script that any user could have changed first?",
     "where": "-rwxrwxrwx",
     "notes": [
      "Carol's rights are scoped to one command and were used normally.",
@@ -13595,7 +13882,8 @@
     "other:w"
    ],
    "caption": "The last column (other) can write: anyone can edit a script that runs as root."
-  }
+  },
+  "simplification": "Ubuntu-style ls -l output and logs, cut down to the lines that matter. A real server would need auditd or file integrity monitoring to show who changed a file."
  },
  {
   "id": "what-did-we-leak",
@@ -13628,6 +13916,7 @@
     ],
     "answer": 1,
     "explain": "A live secret in public is immediate: anyone can use it right now. Revoke and rotate the key at once. The others help an attacker but are not a working credential.",
+    "hint": "Which finding could someone use right now, as a working credential?",
     "where": "live API key",
     "notes": [
      "The advert helps an attacker plan, but it isn't something they can use right now.",
@@ -13647,6 +13936,7 @@
     ],
     "answer": 1,
     "explain": "Precise versions let an attacker line up known flaws in advance. Adverts can describe skills without publishing your exact build.",
+    "hint": "What could an attacker look up once they know exact products and versions?",
     "where": "version numbers",
     "notes": [
      "Adverts are public, but exact versions point attackers at known flaws.",
@@ -13666,6 +13956,7 @@
     ],
     "answer": 1,
     "explain": "Author and path metadata reveal how usernames are formed, which feeds password spraying. Scrubbing metadata before publishing closes that leak.",
+    "hint": "Look at the username in the metadata. What does knowing the format help an attacker guess?",
     "where": "username 'jokafor'",
     "notes": [
      "Metadata is hidden on screen but easy to read with free tools.",
@@ -13706,7 +13997,8 @@
      }
     ]
    }
-  }
+  },
+  "simplification": "Short made-up findings. Real OSINT takes far longer and turns up much more; documentation values stand in for anything real."
  },
  {
   "id": "port-corridor",
@@ -14113,6 +14405,7 @@
     ],
     "answer": 0,
     "explain": "Every boundary firewall or router in scope needs its default password replaced with a strong one. The printed label is the first thing an attacker tries.",
+    "hint": "A router's admin login sits on the network boundary. Which of the five controls covers boundary devices?",
     "where": "default printed on the label",
     "notes": [
      null,
@@ -14132,6 +14425,7 @@
     ],
     "answer": 0,
     "explain": "High and critical updates (CVSS 7 and above) must be applied within 14 days. VPN appliances face the internet, so they are often attacked within days of a fix.",
+    "hint": "Count the days from the fix's release to its install, then compare with the limit for critical fixes.",
     "where": "installed 3 Nov 2026",
     "notes": [
      null,
@@ -14151,6 +14445,7 @@
     ],
     "answer": 0,
     "explain": "Software in scope must be supported and receiving security updates. An out-of-support PC either gets upgraded, replaced, or moved to a separate network outside the scope.",
+    "hint": "Everything in scope must still get security updates. What are the three ways to deal with a PC that doesn't?",
     "where": "out of support since 14 October 2025",
     "notes": [
      null,
@@ -14180,6 +14475,7 @@
     ],
     "answer": 0,
     "explain": "Inbound connections are blocked by default. Any opening needs an approved, documented reason, and should be as narrow as possible and removed when no longer needed.",
+    "hint": "Inbound is blocked by default. What does any opening need, and how wide should it be?",
     "where": "3389",
     "notes": [
      null,
@@ -14199,6 +14495,7 @@
     ],
     "answer": 0,
     "explain": "Separate admin accounts, MFA on cloud services and prompt removal of leavers are exactly what the user access control requirement asks for.",
+    "hint": "Go section by section and look for one with nothing wrong in it.",
     "where": "separate admin accounts",
     "notes": [
      null,
@@ -14218,6 +14515,8 @@
     ],
     "answer": 0,
     "explain": "Basic is a self-assessment checked by a certification body. Plus adds an assessor testing a sample of devices, for example that malware is blocked and updates are installed.",
+    "hint": "Basic is a questionnaire you fill in yourself. What would make it more than that?",
+    "where": "self-assessment",
     "notes": [
      null,
      "Plus isn't more paperwork; an assessor checks devices.",
@@ -14225,7 +14524,8 @@
      "They're different levels with different checks."
     ]
    }
-  ]
+  ],
+  "simplification": "A short IT summary. The real Cyber Essentials self-assessment asks far more questions, and requirements change with each version."
  },
  {
   "id": "risk-register",
@@ -14270,6 +14570,7 @@
     ],
     "answer": 0,
     "explain": "R1 scores 20, R5 12, R2 9, R4 8 and R3 5. Only R1 reaches 15. The others still need owners and review dates.",
+    "hint": "Multiply L by I for each risk, then compare each score with the appetite line.",
     "where": "15 or more",
     "notes": [
      null,
@@ -14289,6 +14590,7 @@
     ],
     "answer": 0,
     "explain": "Ransomware usually encrypts any backup it can reach, and the NAS sits on the same network. An offline or immutable copy, restored in a test, is what lowers the impact.",
+    "hint": "Read the note for R1: where do the backups live, and what would ransomware do to them?",
     "where": "no offline copy",
     "notes": [
      null,
@@ -14308,6 +14610,7 @@
     ],
     "answer": 0,
     "explain": "Insurance transfers the cost. The servers would still be under water, so a plan to recover elsewhere may still be worth having.",
+    "hint": "Insurance doesn't stop the flood. Who ends up paying for it?",
     "where": "covers flood damage",
     "notes": [
      null,
@@ -14327,6 +14630,7 @@
     ],
     "answer": 0,
     "explain": "Encryption means a lost laptop is a hardware cost, not a data breach. Recording the acceptance keeps the decision visible.",
+    "hint": "Read R2's note: if a laptop is lost, can anyone read it? Then think about keeping the decision visible.",
     "where": "BitLocker",
     "notes": [
      null,
@@ -14346,6 +14650,7 @@
     ],
     "answer": 0,
     "explain": "Certification shows a supplier runs a management system; it doesn't oblige them to tell you anything. Third-party risk is managed through contracts.",
+    "hint": "Read R4's note: the certificate is there, but what does the contract fail to require?",
     "where": "no breach-notification clause",
     "notes": [
      null,
@@ -14365,6 +14670,7 @@
     ],
     "answer": 0,
     "explain": "Each risk has its own owner. The register owner keeps the list; the risk owner decides on the treatment.",
+    "hint": "Each risk has its own owner column. The register owner keeps the list, but who decides on R5?",
     "where": "Sana Iqbal",
     "notes": [
      null,
@@ -14373,7 +14679,8 @@
      "Marcus keeps the list. Each risk has its own owner."
     ]
    }
-  ]
+  ],
+  "simplification": "A small draft register on a 5 x 5 scale. Real registers have more columns, such as controls, residual risk and review dates, and scales differ between organisations."
  },
  {
   "id": "allowed-or-not",
@@ -14404,6 +14711,7 @@
     ],
     "answer": 0,
     "explain": "Authorisation comes from the owner. Scanning your own kit is how most people learn; scanning anyone else's is not.",
+    "hint": "Read the last line under the Computer Misuse Act: who can give authorisation for a device?",
     "where": "entitled to give it",
     "notes": [
      null,
@@ -14423,6 +14731,7 @@
     ],
     "answer": 0,
     "explain": "Access alone is the offence. Your permission ended when you left.",
+    "hint": "You changed nothing. Does the Act need you to change anything, or is getting in enough?",
     "where": "Section 1",
     "notes": [
      null,
@@ -14442,6 +14751,7 @@
     ],
     "answer": 0,
     "explain": "Making or supplying tools for these offences is itself an offence, and a flood that knocks a site over impairs it.",
+    "hint": "Two things happened: you helped make the tool, and the tool knocks sites over. Find a section for each.",
     "where": "Section 3A",
     "notes": [
      null,
@@ -14461,6 +14771,7 @@
     ],
     "answer": 0,
     "explain": "Authorisation has to come from someone entitled to give it for that system. Shared hosting doesn't make another customer's site yours to test.",
+    "hint": "Who is entitled to authorise testing of the other company's site?",
     "where": "entitled to give it",
     "notes": [
      null,
@@ -14490,6 +14801,7 @@
     ],
     "answer": 0,
     "explain": "Low-risk breaches may not need reporting, but every breach is logged with the decision and the reason.",
+    "hint": "Low risk may mean no report. Read the last line under UK GDPR: what happens to every breach?",
     "where": "breach log",
     "notes": [
      null,
@@ -14509,6 +14821,7 @@
     ],
     "answer": 0,
     "explain": "PCI DSS comes from the card brands' contracts, so it follows the cards, not the country.",
+    "hint": "Read the PCI DSS line: who requires it, and does that depend on the country?",
     "where": "card brands",
     "notes": [
      null,
@@ -14517,7 +14830,8 @@
      "There's no customer threshold for having to protect card data."
     ]
    }
-  ]
+  ],
+  "simplification": "Plain-English summaries of UK law and PCI DSS, not legal advice. Real cases turn on detail, so organisations take advice from a lawyer or their data protection officer."
  },
  {
   "id": "threat-model",
@@ -14534,7 +14848,7 @@
   "artifact": {
    "kind": "doc",
    "name": "Design note",
-   "text": "DESIGN NOTE (draft): click and collect\nClient: Wrenfield & Co, online shop (fictional)\n\n1. The customer pays online and gets a collection code by email, such as WRN-4821\n2. In the shop, staff type the code into the till tablet, which shows the order\n3. The tablet asks the shop's API: GET /api/orders?code=WRN-4821\n4. The API returns the order with the customer's name, phone number and home address\n5. Staff tick 'collected'; the tablet sends POST /api/orders/collect with the code and a staffId\n6. The API trusts the staffId sent by the tablet and writes it to the order history\n7. Codes are 4 digits after WRN-, never expire, and wrong guesses aren't limited\n8. Any till user can open Settings and change the refund limits"
+   "text": "DESIGN NOTE (draft): click and collect\nClient: Wrenfield & Co, online shop (fictional)\n\n1. The customer pays online and gets a collection code by email, such as WRN-4821\n2. In the shop, staff type the code into the till tablet, which shows the order\n3. The tablet asks the shop's API: GET /api/orders?code=WRN-4821\n4. The API returns the order with the customer's name, phone number and home address\n5. Staff tick 'collected'; the tablet sends POST /api/orders/collect with the code and a staffId\n6. The API trusts the staffId sent by the tablet and writes it to the order history\n7. Codes are 4 digits after WRN-, never expire, and wrong guesses aren't limited\n8. Any till user can open Settings and change the refund limits\n\nREVIEW NOTE\n  Raised at the design review: an attacker could email till staff a fake 'till update' attachment.\n  Once opened, it would check in with the attacker's server every minute, waiting for instructions."
   },
   "steps": [
    {
@@ -14548,6 +14862,7 @@
     ],
     "answer": 0,
     "explain": "With only 10,000 possible codes and no limit on guesses, anyone can pass as a customer.",
+    "hint": "The guesser passes as someone they're not. Which STRIDE letter is about pretending to be another person?",
     "where": "wrong guesses aren't limited",
     "notes": [
      null,
@@ -14567,6 +14882,7 @@
     ],
     "answer": 0,
     "explain": "Staff need the order, not the address. Return only what the task needs (data minimisation).",
+    "hint": "Staff only need the order to hand it over. Which STRIDE letter covers giving out data people shouldn't see?",
     "where": "home address",
     "notes": [
      null,
@@ -14586,6 +14902,7 @@
     ],
     "answer": 0,
     "explain": "If the record can be forged, nobody can prove who did what. The server should take the identity from the signed-in session, not from the request.",
+    "hint": "If the record can be forged, can anyone prove who did it later? Which letter is about denying an action?",
     "where": "trusts the staffId",
     "notes": [
      null,
@@ -14605,6 +14922,7 @@
     ],
     "answer": 0,
     "explain": "A till user can take on a manager's powers. Settings like refund limits need a separate role.",
+    "hint": "A till user gets a manager's power. Which letter is about gaining rights you shouldn't have?",
     "where": "change the refund limits",
     "notes": [
      null,
@@ -14624,6 +14942,7 @@
     ],
     "answer": 0,
     "explain": "Length, expiry and a guess limit together make guessing impractical. Any one alone leaves a gap.",
+    "hint": "Point 7 has three weaknesses: short codes, no expiry and unlimited guesses. Which fix covers all three?",
     "where": "never expire",
     "notes": [
      null,
@@ -14643,6 +14962,8 @@
     ],
     "answer": 0,
     "explain": "Delivery is getting the weapon to the target. Email filtering and staff reporting break the chain here.",
+    "hint": "Kill Chain stages run in order. Sending the attachment to its target is which step?",
+    "where": "fake 'till update'",
     "notes": [
      null,
      "Reconnaissance is research beforehand, like finding staff names.",
@@ -14661,6 +14982,8 @@
     ],
     "answer": 0,
     "explain": "A regular check-in to an outside server is command and control (C2), and the beat makes it easy to spot in network logs.",
+    "hint": "Regular check-ins to an outside server, waiting for instructions: which stage comes after installation?",
+    "where": "every minute",
     "notes": [
      null,
      "Weaponisation is building the fake update, before it's sent.",
@@ -14668,7 +14991,8 @@
      "Exploitation is the code running when it's opened. This is it checking in afterwards."
     ]
    }
-  ]
+  ],
+  "simplification": "A short design note. A real threat model covers the whole system and is revisited as the design changes."
  },
  {
   "id": "asset-register",
@@ -14685,7 +15009,7 @@
   "artifact": {
    "kind": "doc",
    "name": "Asset register",
-   "text": "ASSET REGISTER (extract)\nClient: Halstead & Rowe (fictional), solicitors, 24 staff\nExported 16 Nov 2026 from the IT asset tracker\nSimplified: a real register has more fields (serial, purchase date,\nwarranty, location); this extract shows the ones that matter here.\n\nTAG     DEVICE                 OWNER                     DATA          LAST SEEN\nHR-L01  Laptop, Windows 11     M. Bell                   Confidential  16 Nov 2026\nHR-L07  Laptop, Windows 11     J. Doyle                  Confidential  16 Nov 2026\nHR-L12  Laptop, Windows 11     (none)                    Confidential  02 Jun 2026\nHR-L15  Laptop, Windows 10     K. Patel (left Sep 2026)  Confidential  12 Sep 2026\nHR-S01  File server FS01       IT (T. Okafor)            Confidential  16 Nov 2026\nHR-S00  Old file server FS00   IT (T. Okafor)            Confidential  30 Apr 2026\nHR-P03  Multifunction printer  Office manager            Internal      16 Nov 2026\n\nSTATUS NOTES\n  HR-L12  marked In use\n  HR-L15  not returned\n  HR-S00  retired: disks reformatted, collection by a reseller on Friday\n  HR-P03  leased; stores scanned jobs on its internal disk; lease ends Jan 2027\n\nNOT IN THE REGISTER\n  Network discovery scan, 16 Nov 2026, found 2 devices that aren't listed:\n  192.0.2.40   NAS named HR-BACKUP2, web admin page on port 443\n  192.0.2.77   Raspberry Pi in the post room, SSH open on port 22"
+   "text": "ASSET REGISTER (extract)\nClient: Halstead & Rowe (fictional), accountants, about 80 staff\nExported 16 Nov 2026 from the IT asset tracker\nSimplified: a real register has more fields (serial, purchase date,\nwarranty, location); this extract shows the ones that matter here.\n\nTAG     DEVICE                 OWNER                     DATA          LAST SEEN\nHR-L01  Laptop, Windows 11     M. Bell                   Confidential  16 Nov 2026\nHR-L07  Laptop, Windows 11     J. Doyle                  Confidential  16 Nov 2026\nHR-L12  Laptop, Windows 11     (none)                    Confidential  02 Jun 2026\nHR-L15  Laptop, Windows 10     K. Patel (left Sep 2026)  Confidential  12 Sep 2026\nHR-S01  File server FS01       IT (T. Okafor)            Confidential  16 Nov 2026\nHR-S00  Old file server FS00   IT (T. Okafor)            Confidential  30 Apr 2026\nHR-P03  Multifunction printer  Office manager            Internal      16 Nov 2026\n\nSTATUS NOTES\n  HR-L12  marked In use\n  HR-L15  not returned\n  HR-S00  retired: disks reformatted, collection by a reseller on Friday\n  HR-P03  leased; stores scanned jobs on its internal disk; lease ends Jan 2027\n\nNOT IN THE REGISTER\n  Network discovery scan, 16 Nov 2026, found 2 devices that aren't listed:\n  192.0.2.40   NAS named HR-BACKUP2, web admin page on port 443\n  192.0.2.77   Raspberry Pi in the post room, SSH open on port 22"
   },
   "steps": [
    {
@@ -14699,6 +15023,7 @@
     ],
     "answer": 0,
     "explain": "Every asset needs a named owner who is accountable for it. A confidential laptop unseen for five months could be lost or stolen, and a device that never checks in misses its updates too.",
+    "hint": "Look at HR-L12's Owner and Last seen columns. Who is making sure it's patched, or even still here?",
     "where": "02 Jun 2026",
     "notes": [
      null,
@@ -14718,6 +15043,7 @@
     ],
     "answer": 0,
     "explain": "A quick format removes the index, not the data. NIST SP 800-88 calls for clearing, purging or destroying media to suit the data on it; for confidential client files, purge or destroy, and keep a certificate of sanitisation or destruction as proof.",
+    "hint": "Does a reformat remove the data itself, or just the index to it? Think about NIST SP 800-88.",
     "where": "disks reformatted",
     "notes": [
      null,
@@ -14737,6 +15063,7 @@
     ],
     "answer": 0,
     "explain": "Offboarding includes getting company devices back. A confidential laptop held by a former employee is an unmanaged risk: confirm access is revoked, recover it, and if that fails, wipe and report it as a lost asset.",
+    "hint": "Offboarding includes getting kit back. What should happen to the accounts, and to the laptop if it never returns?",
     "where": "left Sep 2026",
     "notes": [
      null,
@@ -14756,6 +15083,7 @@
     ],
     "answer": 0,
     "explain": "You can't protect what you don't know you have. Unknown devices (shadow IT) are found by discovery and enumeration, then either brought under management with an owner or taken off the network. A backup NAS may even hold client data.",
+    "hint": "You can't protect what you don't know about. What do these two devices need before anything else?",
     "where": "HR-BACKUP2",
     "notes": [
      null,
@@ -14775,6 +15103,7 @@
     ],
     "answer": 0,
     "explain": "Many multifunction printers keep copies of scanned and printed jobs. Disposal and decommissioning covers every device that stores data, including leased ones: sanitise or remove the disk, and agree this in the lease.",
+    "hint": "Read the printer's status note: what does it keep, and where?",
     "where": "stores scanned jobs on its internal disk",
     "notes": [
      null,
@@ -14783,7 +15112,8 @@
      "Reclassifying doesn't change what's on the disk: client letters."
     ]
    }
-  ]
+  ],
+  "simplification": "An extract with a few fields. A real register has more, such as serial numbers, purchase dates and warranty, and is kept by a tool, not by hand."
  },
  {
   "id": "soar-playbook",
@@ -14814,6 +15144,7 @@
     ],
     "answer": 0,
     "explain": "Speed and consistency are the big wins: automation does the same steps every time, straight away, and frees analysts (a workforce multiplier) for the cases that need judgement.",
+    "hint": "Compare 3 minutes with 47. What did automation change for the same team?",
     "where": "3 minutes",
     "notes": [
      null,
@@ -14833,6 +15164,7 @@
     ],
     "answer": 0,
     "explain": "Automation should have guard rails on actions that are hard to undo. Quarantine can be released; a human approval step above a threshold stops one bad feed entry hitting every mailbox.",
+    "hint": "Step 4b can't be undone and needs nobody's approval. What would let a person catch a wrong feed entry?",
     "where": "1,900 copies",
     "notes": [
      null,
@@ -14852,6 +15184,7 @@
     ],
     "answer": 0,
     "explain": "Automatic closure hides work that hasn't been done. A good playbook escalates a stale ticket instead, so 'closed' always means someone decided.",
+    "hint": "Does closing after 24 hours mean someone looked at it?",
     "where": "automatically after 24 hours",
     "notes": [
      null,
@@ -14871,6 +15204,7 @@
     ],
     "answer": 0,
     "explain": "Automation only knows the indicators it has been told about. New campaigns, targeted emails and lookalike domains often have no reputation yet, so a person still triages them.",
+    "hint": "The feed only knows what it has been told. Would a brand-new campaign be in it?",
     "where": "assign_to_analyst",
     "notes": [
      null,
@@ -14890,6 +15224,7 @@
     ],
     "answer": 0,
     "explain": "Automation inherits the mistakes of its inputs, at machine speed. Checking more than one source, setting a confidence threshold and keeping a human in the loop for big actions all reduce that risk.",
+    "hint": "What happened on 4 Nov when the one source everything relied on was wrong?",
     "where": "threat intel feed",
     "notes": [
      null,
@@ -14898,7 +15233,8 @@
      "Cost isn't the risk shown on 4 Nov."
     ]
    }
-  ]
+  ],
+  "simplification": "A generic playbook format, simplified. Real SOAR products each have their own format and far more steps and error handling."
  },
  {
   "id": "tool-move",

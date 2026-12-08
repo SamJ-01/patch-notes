@@ -441,9 +441,9 @@ function patchSay(tip, hold = 8000) {
   const fig = patchEl.querySelector(".pn-co-figure"), bubble = patchEl.querySelector(".pn-co-bubble");
   fig.innerHTML = PATCH.svg(prefersReduced() ? "happy" : "wave", { size: 66, id: "co" });
   bubble.innerHTML = `${gloss(tip.text, 1)}${tip.href ? ` <a href="${esc(tip.href)}">${esc(tip.cta)} →</a>` : ""}`;
-  bubble.hidden = false;
+  bubble.hidden = false; patchEl.classList.remove("pn-peek");
   clearTimeout(patchBubbleTimer);
-  patchBubbleTimer = setTimeout(() => { if (!patchEl) return; bubble.hidden = true; fig.innerHTML = PATCH.svg("idle", { size: 66, id: "co" }); }, hold);
+  patchBubbleTimer = setTimeout(() => { if (!patchEl) return; bubble.hidden = true; fig.innerHTML = PATCH.svg("idle", { size: 66, id: "co" }); patchFit(); }, hold);
 }
 /* Patch as a guide (30 Nov, the owner: "Patch is becoming more redundant"). Every question, objective, shift alert and
    lesson now carries its own hints, so Patch no longer copies them. Tap him for what only he does: what this page is for
@@ -521,7 +521,7 @@ function helpOpen(c = helpNow(), lead = "") {
   patchEl.querySelector(".pn-co-figure").innerHTML = PATCH.svg(prefersReduced() ? "happy" : "wave", { size: 66, id: "co" });
   bubble.innerHTML = `${lead ? `<div class="pn-co-said">${lead}</div>` : ""}<p class="pn-co-title">${esc(c.title)}</p>
     <div class="pn-co-acts">${helpMenu(c).map(([id, label]) => `<button type="button" class="chip" data-help="${id}">${esc(label)}</button>`).join("")}</div>`;
-  bubble.hidden = false; patchEl.classList.add("open");
+  bubble.hidden = false; patchEl.classList.add("open"); patchEl.classList.remove("pn-peek");
   patchEl.querySelector(".pn-co-figure").setAttribute("aria-expanded", "true");
 }
 function helpClose() {
@@ -529,6 +529,7 @@ function helpClose() {
   patchEl.querySelector(".pn-co-bubble").hidden = true; patchEl.classList.remove("open");
   patchEl.querySelector(".pn-co-figure").setAttribute("aria-expanded", "false");
   patchEl.querySelector(".pn-co-figure").innerHTML = PATCH.svg("idle", { size: 66, id: "co" });
+  patchFit();
 }
 function helpAct(id) {
   const c = helpNow();
@@ -615,12 +616,53 @@ addEventListener("scroll", () => {
   else if (y > patchLastY + 6) el.classList.add("pn-tucked");
   else if (y < patchLastY - 6) el.classList.remove("pn-tucked");
   patchLastY = y;
+  clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 150);
 }, { passive: true });
+// When Patch stops over something to read or press (a card, a "Show all" button, a line of text: the 6 Dec audit), he
+// peeks from the screen edge instead, a sliver still tappable in the page gutter; he comes back whenever the corner is
+// clear. Phones only, as with tucking; never while his menu or a bubble is showing. Checked once scrolling settles,
+// after each page change and on resize, at 25 points where he would stand.
+let patchFitTimer = null;
+const PATCH_PRESS = "a, button, input, select, textarea, summary, label, [role=button], svg text";
+// Does anything to press, or any line of text, sit inside box? Pure enough to test with a fake hit list (page.test):
+// hitsAt(x, y) returns the elements under that point, top first; text counts only where its glyphs' line boxes reach
+// into box, so a paragraph whose short last line stops before Patch doesn't send him away.
+function patchCovers(box, hitsAt, mine) {
+  // 4 px of slack: his drawing has a transparent margin, so a line that only touches his box isn't covered.
+  const meets = r => r.right > box.left + 4 && r.left < box.right - 4 && r.bottom > box.top + 4 && r.top < box.bottom - 4;
+  const at = [0.1, 0.3, 0.5, 0.7, 0.9];
+  for (const fx of at) for (const fy of at) {
+    const hit = hitsAt(box.left + (box.right - box.left) * fx, box.top + (box.bottom - box.top) * fy).find(x => !mine(x));
+    if (!hit) continue;
+    if (hit.closest(PATCH_PRESS)) return true;
+    for (const n of hit.childNodes) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      if ([...r.getClientRects()].some(meets)) return true;
+    }
+  }
+  return false;
+}
+function patchFit() {
+  const el = document.querySelector(".pn-companion"); if (!el) return;
+  const fig = el.querySelector(".pn-co-figure"), bubble = el.querySelector(".pn-co-bubble");
+  if (innerWidth > 600 || el.classList.contains("open") || !bubble.hidden) { el.classList.remove("pn-peek"); return; }
+  // Where he stands when not slid away: his drawn box, less any peek or tuck slide (the matrix's e and f).
+  const r = fig.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform);
+  const box = { left: r.left - m.e, right: r.right - m.e, top: r.top - m.f, bottom: r.bottom - m.f };
+  el.classList.toggle("pn-peek", patchCovers(box, (x, y) => document.elementsFromPoint(x, y), x => el.contains(x)));
+}
+addEventListener("resize", () => { clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 150); }, { passive: true });
+addEventListener("hashchange", () => { clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 600); });
+// A page that grows after it opens (a lazy lab body, fonts, a folded section opening) can slide content under him too.
+if ("ResizeObserver" in globalThis) new ResizeObserver(() => { clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 250); }).observe(document.body);
 function unmountCompanion() { clearInterval(patchIdleTimer); clearTimeout(patchBubbleTimer); patchEl?.remove(); patchEl = null; }
 
 renderXP();
 route();
 mountCompanion();
+setTimeout(patchFit, 800);
+document.fonts?.ready.then(() => setTimeout(patchFit, 50));
 
 // Offline support (static/sw.js): network first, so online visits always get the latest build; the copies it keeps
 // are only used when there's no connection. Only on a real origin (https, or localhost while testing).

@@ -1,7 +1,7 @@
 // The service desk component (static/js/desk.js): tickets and staff messages, escaped, used by the Agency.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { DESK } from "../static/js/desk.js";
 
 test("a ticket shows its number, priority, status and fields, with text escaped", () => {
@@ -53,8 +53,13 @@ test("desk.js stays self-contained, so build.py can inline it into the page", ()
   assert.equal((src.match(/^export /gm) || []).length, 1);
 });
 
+// Shifts whose client portrait and scene are still to be made (docs/agency-prompts-shift-06.md). Until then the client
+// shows initials and the card its drawn art. Take a shift off this list in the commit that adds its pictures.
+const AWAITING_PICTURES = new Set(["shift-06"]);
+
 test("every shift alert has a ticket number and every team a named contact", () => {
-  for (const f of ["shift-01.json"]) {
+  // Every shift, not only the first (7 Dec): a later shift's missing portrait went unchecked before.
+  for (const f of readdirSync(new URL("../content/agency/", import.meta.url)).filter(f => f.endsWith(".json"))) {
     const sh = JSON.parse(readFileSync(new URL(`../content/agency/${f}`, import.meta.url), "utf8"));
     const refs = sh.alerts.map(a => a.ref);
     assert.ok(refs.every(r => /^SOC-\d+$/.test(r)), f);
@@ -62,8 +67,12 @@ test("every shift alert has a ticket number and every team a named contact", () 
     for (const d of Object.values(sh.departments)) assert.ok(d.contact?.name && d.contact?.role, d.name);
     // Portraits and the client picture are files in static/img, so a typo would show a broken image.
     const imgs = [sh.leadPhoto, sh.clientImage?.src, sh.clientImage?.small, ...Object.values(sh.departments).map(d => d.contact.photo)].filter(Boolean);
-    assert.ok(imgs.length >= 7, "the pilot has a lead, four contacts and a client picture in two sizes");
     for (const src of imgs) assert.ok(existsSync(new URL(`../static/${src}`, import.meta.url)), src);
+    if (AWAITING_PICTURES.has(sh.id)) {
+      assert.ok(!sh.clientImage && !sh.departments.client.contact.photo, `${sh.id} has its pictures: take it off AWAITING_PICTURES`);
+      continue;
+    }
+    assert.ok(imgs.length >= 7, "the pilot has a lead, four contacts and a client picture in two sizes");
     assert.ok(sh.clientImage.alt.length > 20, "the client picture is described for screen readers");
   }
 });
