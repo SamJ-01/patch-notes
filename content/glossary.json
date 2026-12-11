@@ -7029,5 +7029,86 @@
    "clean install"
   ],
   "short": "An in-place upgrade installs a newer OS over the old one and keeps files, apps and settings; a clean install wipes the disk and starts fresh."
+ },
+ {
+  "id": "major-incident",
+  "term": "Major incident",
+  "kind": "Process",
+  "aliases": [
+   "major incident",
+   "major incidents"
+  ],
+  "short": "An outage hitting many people at once, run by one person with regular updates. New calls about it are linked to it, not logged as new faults.",
+  "lesson": "network-ops",
+  "see": [
+   "itil",
+   "change-management"
+  ]
+ },
+ {
+  "id": "problem-management",
+  "term": "Problem management",
+  "kind": "Process",
+  "aliases": [
+   "problem management",
+   "problem record",
+   "problem records",
+   "known error",
+   "known errors"
+  ],
+  "short": "Finding the root cause of incidents that keep happening. A known error is a cause found, written down with its workaround until it's fixed.",
+  "lesson": "network-ops",
+  "see": [
+   "itil",
+   "major-incident"
+  ]
+ },
+ {
+  "id": "cab",
+  "term": "Change Advisory Board (CAB)",
+  "kind": "Process",
+  "aliases": [
+   "Change Advisory Board",
+   "CAB",
+   "backout plan",
+   "backout plans"
+  ],
+  "short": "The group that reviews and approves changes. Every change has a backout plan: how to undo it if it goes wrong.",
+  "lesson": "network-ops",
+  "see": [
+   "change-management"
+  ]
+ },
+ {
+  "id": "group-policy",
+  "term": "Group Policy",
+  "kind": "Technology",
+  "aliases": [
+   "Group Policy",
+   "GPO",
+   "GPOs",
+   "gpresult"
+  ],
+  "short": "How Windows domains push settings (drive maps, security rules) to users and PCs. gpresult shows which policies reached someone, and why not.",
+  "lesson": "identity",
+  "see": [
+   "active-directory"
+  ]
+ },
+ {
+  "id": "peap",
+  "term": "PEAP and EAP-TLS",
+  "kind": "Protocol",
+  "aliases": [
+   "PEAP",
+   "EAP-TLS",
+   "NPS",
+   "Network Policy Server"
+  ],
+  "short": "Ways to sign in to enterprise Wi-Fi. PEAP uses your password (devices save it); EAP-TLS uses a certificate instead. NPS is Microsoft's RADIUS server that checks them.",
+  "lesson": "wireless",
+  "see": [
+   "dot1x"
+  ]
  }
 ]

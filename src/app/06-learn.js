@@ -595,10 +595,11 @@ function loopItems(stage, here, label = "This topic's steps") {
   const of = stage.group ? ` ${where}` : "";
   const chip = i => i.href === here ? `<span class="chip on" aria-current="page">${i.done ? "✓ " : ""}${esc(i.title)}</span>`
     : `<a class="chip" href="${esc(i.href)}">${i.done ? '<span aria-hidden="true">✓ </span><span class="sr-only">(done) </span>' : ""}${esc(i.title)}</a>`;
-  // In list order, wrapping round, so Next always leads somewhere.
+  // In list order, wrapping round, so Next always leads somewhere. With two, the other chip is the next one, so no Next
+  // button repeats it (8 Dec: it took a line of its own above the lab).
   const prev = at >= 0 ? items[(at - 1 + items.length) % items.length] : null, next = at >= 0 ? items[(at + 1) % items.length] : items.find(i => !i.done) || items[0];
   if (items.length <= 4) return `<nav class="loop-items" aria-label="${name}"><span class="loop-items-h">All ${items.length} ${what}${of}:</span>
-    ${items.map(chip).join("")}${next && next.href !== here ? `<a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>` : ""}</nav>`;
+    ${items.map(chip).join("")}${items.length > 2 && next && next.href !== here ? `<a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>` : ""}</nav>`;
   const done = items.filter(i => i.done).length;
   return `<nav class="loop-items long" aria-label="${name}">
     ${prev ? `<a class="btn ghost" href="${esc(prev.href)}" aria-label="Previous: ${esc(prev.title)}">‹ Previous</a>` : ""}
@@ -795,7 +796,12 @@ function lessonView(id) {
   // A lesson can also have a photo scene (l.scene) beside its concept diagram: the panel then opens on the photo,
   // with a Photo / Diagram switch, so neither teaching picture is lost.
   const showScene = !!l.scene && (showConcept || !picturePre(l));
-  const picture = showDiagram || showExplainer || showConcept || showScene;
+  // Explore (8 Dec): an interactive model to play with (l.explore { kind, why }), shown first beside the photo and
+  // diagram, which stay one tap away. Only for lessons without a flow diagram or explainer of their own.
+  const showExplore = !!l.explore && !showDiagram && !showExplainer;
+  const views = [showExplore && "explore", showScene && "photo", showConcept && "diagram"].filter(Boolean);
+  const first = views[0];
+  const picture = showDiagram || showExplainer || showConcept || showScene || showExplore;
   const leadMail = l.diagram?.steps?.[0]?.stage?.kind === "mail";
   const leadPicture = leadMail || l.diagram?.scene === "route";
   const seeBlock = picture ? (leadPicture
@@ -803,9 +809,10 @@ function lessonView(id) {
     : `<section class="panel wide screen" id="l-see"><div class="panel-title"><h2>See it</h2></div>
       ${showExplainer ? `<div id="l-xpl" tabindex="-1">${l.explainer.why ? `<p class="muted xpl-why">${gloss(l.explainer.why, 2)}</p>` : ""}<div id="lxpl"><div class="empty">Loading…</div></div></div>` : ""}
       ${showDiagram ? `<div id="l-diagram" tabindex="-1">${l.diagram.why ? `<p class="muted xpl-why">${gloss(l.diagram.why, 2)}</p>` : ""}<div id="lflow"><div class="empty">Loading the diagram…</div></div></div>` : ""}
-      ${showScene && showConcept ? `<div class="see-switch" role="group" aria-label="What to show"><button type="button" class="chip" data-view="photo" aria-pressed="true">Photo</button><button type="button" class="chip" data-view="diagram" aria-pressed="false">Diagram</button></div>` : ""}
-      ${showScene ? `<div id="l-scene" tabindex="-1">${l.scene.why ? `<p class="muted xpl-why">${gloss(l.scene.why, 2)}</p>` : ""}<div id="lscene"><div class="empty">Loading the photo…</div></div></div>` : ""}
-      ${showConcept ? `<div id="l-concept" tabindex="-1"${showScene ? " hidden" : ""}>${l.concept.why ? `<p class="muted xpl-why">${gloss(l.concept.why, 2)}</p>` : ""}<div id="lconcept"><div class="empty">Loading the diagram…</div></div></div>` : ""}
+      ${views.length > 1 ? `<div class="see-switch" role="group" aria-label="What to show">${views.map(v => `<button type="button" class="chip" data-view="${v}" aria-pressed="${v === first}">${{ explore: "Explore", photo: "Photo", diagram: "Diagram" }[v]}</button>`).join("")}</div>` : ""}
+      ${showExplore ? `<div id="l-explore" tabindex="-1">${l.explore.why ? `<p class="muted xpl-why">${gloss(l.explore.why, 2)}</p>` : ""}<div id="lexplore"><div class="empty">Loading…</div></div></div>` : ""}
+      ${showScene ? `<div id="l-scene" tabindex="-1"${first !== "photo" ? " hidden" : ""}>${l.scene.why ? `<p class="muted xpl-why">${gloss(l.scene.why, 2)}</p>` : ""}<div id="lscene"><div class="empty">Loading the photo…</div></div></div>` : ""}
+      ${showConcept ? `<div id="l-concept" tabindex="-1"${first !== "diagram" ? " hidden" : ""}>${l.concept.why ? `<p class="muted xpl-why">${gloss(l.concept.why, 2)}</p>` : ""}<div id="lconcept"><div class="empty">Loading the diagram…</div></div></div>` : ""}
     </section>`) : "";
   main.innerHTML = `<div class="view"><article class="article lesson">
     <a class="link-btn" href="#learn">← All lessons</a>
@@ -835,10 +842,11 @@ function lessonView(id) {
     .catch(() => { const t = $("lscene-" + id); if (t) t.innerHTML = `<div class="empty">Couldn't load the photo.</div>`; }); }
   main.querySelector(".see-switch")?.addEventListener("click", e => {
     const b = e.target.closest("[data-view]"); if (!b) return;
-    const photo = b.dataset.view === "photo";
     main.querySelectorAll(".see-switch [data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    $("l-scene").hidden = !photo; $("l-concept").hidden = photo;
+    for (const [v, box] of [["explore", "l-explore"], ["photo", "l-scene"], ["diagram", "l-concept"]]) if ($(box)) $(box).hidden = b.dataset.view !== v;
   });
+  if (showExplore) import("./js/explainers.js").then(x => { if (parseRoute().path === "learn/" + id && $("lexplore")) x.mount($("lexplore"), l.explore.kind, { head: false }); })
+    .catch(() => { if ($("lexplore")) $("lexplore").innerHTML = `<div class="empty">Couldn't load it.</div>`; });
   if (showConcept) { const el = $("lconcept"); if (el) el.id = "lconcept-" + id; import("./js/concept.js").then(c => { const t = $("lconcept-" + id); if (parseRoute().path === "learn/" + id && t) c.mount(t, l.concept); })
     .catch(() => { const t = $("lconcept-" + id); if (t) t.innerHTML = `<div class="empty">Couldn't load the diagram.</div>`; }); }
   if (showExplainer) import("./js/explainers.js").then(x => { if (parseRoute().path === "learn/" + id && $("lxpl")) x.mount($("lxpl"), l.explainer.kind, { ...(l.explainer.opts || {}), head: false }); })

@@ -293,9 +293,17 @@
       {
        "type": "lab",
        "id": "system-builder"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
       }
      ],
-     "gap": "Local accounts, Defender and the firewall are practised at the prompt; BitLocker, NTFS vs share permissions, UAC and Active Directory tasks are only in questions."
+     "gap": "Local accounts, Defender and the firewall are practised at the prompt, and Active Directory tasks (unlock, group membership, Group Policy filtering) on the service desk; BitLocker, NTFS vs share permissions and UAC are only in questions."
     },
     {
      "id": "2.3",
@@ -365,6 +373,10 @@
       {
        "type": "lab",
        "id": "physical-test"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
       }
      ]
     },
@@ -479,9 +491,13 @@
       {
        "type": "lab",
        "id": "power-on"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
       }
      ],
-     "gap": "No bootable device is practised; BSODs, slow profiles, services not starting and time drift are only in questions."
+     "gap": "No bootable device and a temporary profile (event 1511, ProfileList .bak) are practised; BSODs, services not starting and time drift are only in questions."
     },
     {
      "id": "3.2",
@@ -550,9 +566,21 @@
       {
        "type": "agency",
        "id": "shift-01"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-3"
       }
      ],
-     "gap": "Tickets, an asset register and a shift handover are practised; SLAs, knowledge bases and on/off-boarding checklists are only in questions."
+     "gap": "Tickets are worked end to end on the service desk labs (priority by impact and urgency, a knowledge base, work notes, escalation notes, major incidents, problem records), plus an asset register and a shift handover; SLA timers and on/off-boarding checklists are only in questions."
     },
     {
      "id": "4.2",
@@ -562,6 +590,14 @@
       {
        "type": "lab",
        "id": "change-broke-it"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-3"
       }
      ],
      "gap": "An unapproved change that broke things is investigated, and a performance-based question puts a managed change in order; change types and freezes are only in questions."
@@ -634,9 +670,13 @@
       {
        "type": "lab",
        "id": "ticket-manner"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
       }
      ],
-     "gap": "Plain language, punctuality, confidentiality, an upset user, expectations, distractions, follow-up and licensing are practised as situations; there is no spoken role play."
+     "gap": "Plain language, punctuality, confidentiality, an upset user, expectations and follow-up are practised as situations, and every service desk ticket ends with a reply to the user that is judged; there is no spoken role play."
     },
     {
      "id": "4.8",

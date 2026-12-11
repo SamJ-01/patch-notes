@@ -57,7 +57,7 @@ const overflow = async (page, where) => {
 };
 
 // 1. Key routes: every tab, a cert page, and one of each kind of activity.
-const ROUTES = ["#today", "#learn", "#missions", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
+const ROUTES = ["#today", "#learn", "#missions", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
   "#feedback", "#path-soc", "#path-network-engineer", "#path-ot-security", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lesson-phishing", "#lesson-networking", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#lab-vlans", "#lab-network-builder", "#mission-dhcp", "#agency-shift-01", "#subnet-calc", "#lab-port-corridor", "#lab-firewall-packet", "#lab-vishing-call"];
 for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, "light"]]) {
   const page = await open(route, width, theme);
@@ -110,6 +110,134 @@ await journey("STP loop prevention and recovery", async () => {
   await page.close();
 });
 
+// The Wi-Fi planner (wireless lesson's Explore view): drag an access point, then fix the plan by hand to every goal.
+await journey("plan the Wi-Fi by hand", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#lesson-wireless", width, width > 600 ? "dark" : "light");
+    await page.waitForSelector('.wf-ap[data-ap="AP-3"]');
+    const at = () => page.locator('.wf-ap[data-ap="AP-3"]').getAttribute("transform");
+    await page.locator('.wf-ap[data-ap="AP-3"]').scrollIntoViewIfNeeded();
+    const before = await at(), box = await page.locator('.wf-ap[data-ap="AP-3"] rect').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 40, box.y + box.height / 2 - 40, { steps: 5 }); await page.mouse.up();
+    if ((await at()) === before) problems.push(`wifi @${width}: dragging AP-3 didn't move it`);
+    await page.click(".wf-acts [data-wf=reset]");
+    for (const [ap, ch, pw] of [["AP-1", "1", "medium"], ["AP-2", "6", "medium"], ["AP-3", "11", "low"]]) {
+      await page.click(`.wf-tab[data-sel="${ap}"]`); await page.selectOption("[data-chan]", ch); await page.click(`[data-power="${pw}"]`);
+    }
+    await page.click('[data-sec="wpa3p"]');
+    if ((await page.locator(".wf-goals li.met").count()) !== 4) problems.push(`wifi @${width}: the hand-made plan didn't meet all four goals`);
+    if (!/Every goal met/.test(await page.locator(".wf-out").innerText())) problems.push(`wifi @${width}: no "Every goal met" line`);
+    await overflow(page, `wifi @${width}`);
+    await page.close();
+  }
+});
+
+// The service desk (8 Dec): work the lockout ticket by hand, the way a 1st line technician would: priority, a call-back
+// before unlocking, the lockout source, the fix on her phone, then close it. A step for a higher line is refused.
+await journey("work a service desk ticket by hand", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#lab-service-desk-1", width, width > 600 ? "dark" : "light");
+    await page.evaluate(() => { try { localStorage.removeItem("pn-desk:service-desk-1"); } catch {} });
+    // A fresh shift opens on the sign-in screen with the manager's briefing (10 Dec).
+    if (await page.locator(".hd-signin [data-start]").isVisible().catch(() => false)) {
+      if (!(await page.locator(".hd-si-brief .dk-msg").count())) problems.push(`desk @${width}: the sign-in screen has no briefing`);
+      await page.click(".hd-signin [data-start]");
+    }
+    await page.waitForSelector('.hd-qitem[data-open="lockout"]', { state: "visible" });
+    await page.click('.hd-qitem[data-open="lockout"]');
+    await page.selectOption('select[data-set="impact"]', "low");
+    await page.selectOption('select[data-set="urgency"]', "high");
+    if (!/P3/.test(await page.locator(".hd-pnow").innerText())) problems.push(`desk @${width}: low impact, high urgency didn't give P3`);
+    await page.click('[data-act="do"][data-id="unlock"]');
+    if (!(await page.locator(".hd-say").count())) problems.push(`desk @${width}: unlocking before a call-back wasn't stopped`);
+    for (const [k, id] of [["ask", "changed"], ["ask", "devices"], ["look", "dir"], ["ask", "callback"], ["look", "event"], ["do", "unlock"], ["do", "wifi"]]) {
+      await page.click(`[data-act="${k}"][data-id="${id}"]`);
+    }
+    await page.check('input[name="hd-out"][value="resolve"]');
+    await page.check('input[name="hd-cause"][value="oldpw"]');
+    await page.locator('input[name="hd-reply"]').first().check();
+    await page.click(".hd-form button[type=submit]");
+    await page.waitForSelector(".hd-debrief");
+    const head = await page.locator(".hd-debrief h3").innerText(), m = head.match(/(\d+) of (\d+)/);
+    if (!m || m[1] !== m[2]) problems.push(`desk @${width}: a perfect lockout ticket scored "${head}"`);
+    // Work one ticket again (10 Dec): asks first; "Keep it" keeps the review, "Yes" opens it fresh and the rest stays.
+    await page.click('[data-askredo="lockout"]');
+    await page.click('[data-keepredo="lockout"]');
+    if (!(await page.locator(".hd-debrief").count())) problems.push(`desk @${width}: "Keep it" lost the ticket review`);
+    await page.click('[data-askredo="lockout"]');
+    await page.click('[data-redo="lockout"]');
+    await page.waitForSelector('select[data-set="impact"]:not([disabled])').catch(() => problems.push(`desk @${width}: working the ticket again didn't reopen it`));
+    if (await page.locator(".hd-debrief").count()) problems.push(`desk @${width}: the reopened ticket still shows its review`);
+    if (!/^0 of/.test(await page.locator(".hd-count").innerText())) problems.push(`desk @${width}: the reopened ticket still counts as closed`);
+    await page.click('.hd-qitem[data-open="printing"]');
+    await page.click('[data-act="do"][data-id="spooler"]');
+    if (!/3rd line|Infrastructure/.test(await page.locator(".hd-say").innerText().catch(() => ""))) problems.push(`desk @${width}: a 3rd line step wasn't refused on 1st line`);
+    // Start again from the desk itself (10 Dec, the owner: "no reset options"): it asks first, "Keep my work" keeps it.
+    await page.click("[data-askrestart]");
+    await page.click("[data-keep]");
+    if (await page.locator(".hd-signin [data-start]").isVisible()) problems.push(`desk @${width}: "Keep my work" started the shift again`);
+    await page.click("[data-askrestart]");
+    await page.click("[data-restart]");
+    await page.waitForSelector(".hd-signin [data-start]", { state: "visible" }).catch(() => problems.push(`desk @${width}: starting again didn't go back to the sign-in`));
+    if (await page.evaluate(() => { try { return localStorage.getItem("pn-desk:service-desk-1"); } catch { return null; } })) problems.push(`desk @${width}: starting again kept the save`);
+    await overflow(page, `desk @${width}`);
+    await page.close();
+  }
+});
+
+// The AI assistant sandbox: one guard rail isn't enough; three layers stop every version.
+await journey("run the AI assistant with guard rails", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#lesson-ai-security", width, width > 600 ? "dark" : "light");
+    await page.waitForSelector(".ai-glist [data-g]");
+    await page.click('[data-g="spotlight"]'); await page.click("[data-run]");
+    if ((await page.locator(".ai-res.stopped").count()) !== 0) problems.push(`ai @${width}: spotlighting alone stopped something`);
+    await page.click("[data-clear]");
+    for (const g of ["strip", "approve", "verify"]) await page.click(`[data-g="${g}"]`);
+    if (!(await page.locator('[data-g="images"]').isDisabled())) problems.push(`ai @${width}: a fourth guard rail wasn't disabled`);
+    await page.click("[data-run]");
+    if ((await page.locator(".ai-res.stopped").count()) !== 3) problems.push(`ai @${width}: three layers didn't stop all three`);
+    await page.click('.ai-res[data-ver="pay"]');
+    if (!/Stopped by a process/.test(await page.locator(".ai-out").first().innerText())) problems.push(`ai @${width}: the fake approval trace didn't open`);
+    await overflow(page, `ai @${width}`);
+    await page.close();
+  }
+});
+
+// The pick-and-see Explore views (11 Dec): ticking by hand changes the verdict; the budget holds; the good plan is good.
+await journey("pick and see in the lesson Explore views", async () => {
+  for (const width of [1280, 390]) {
+    const theme = width > 600 ? "dark" : "light";
+    let page = await open("#lesson-malware", width, theme);
+    await page.waitForSelector('.xc-malware [data-xo="allow"]');
+    await page.click('[data-xo="allow"]');
+    if (!/^Stopped/.test(await page.locator(".xc-verdict").innerText())) problems.push(`explore malware @${width}: allowlisting didn't stop the virus`);
+    await page.click('.xc-scen [data-xs="worm"]');
+    if (!/whole office/i.test(await page.locator(".xc-verdict").innerText())) problems.push(`explore malware @${width}: allowlisting alone stopped the worm`);
+    await page.click('[data-xo="patch"]');
+    if (!(await page.locator('[data-xo="edr"]').isDisabled())) problems.push(`explore malware @${width}: a third defence wasn't disabled`);
+    if ((await page.locator(".xc-res.good").count()) !== 5) problems.push(`explore malware @${width}: allowlisting plus patching didn't stop all five`);
+    await overflow(page, `explore malware @${width}`); await page.close();
+    page = await open("#lesson-osint", width, theme);
+    await page.waitForSelector('.xc-osint [data-xo="privacy"]');
+    for (const f of ["privacy", "password", "verify"]) await page.click(`[data-xo="${f}"]`);
+    if (!/Nothing left to use/.test(await page.locator(".xc-verdict").innerText())) problems.push(`explore osint @${width}: the three fixes didn't break every attack`);
+    if ((await page.locator(".xc-fp.gone").count()) !== 3) problems.push(`explore osint @${width}: hidden footprint not struck through`);
+    await overflow(page, `explore osint @${width}`); await page.close();
+    for (const [id, k] of [["frameworks", "frameworks"], ["supply-chain", "supply"], ["law", "law"]]) {
+      page = await open("#lesson-" + id, width, theme);
+      await page.waitForSelector(`.xc-${k} .xc-o`);
+      await page.click(".xc [data-xbest]");
+      if (/&#39;|&amp;|undefined/.test(await page.locator(".xc").innerText())) problems.push(`explore ${id} @${width}: escaped or machine text showing`);
+      if (!/^(A good fit|Right duties|Got in, but contained|Stopped)/.test(await page.locator(".xc-verdict").innerText())) problems.push(`explore ${id} @${width}: the good plan wasn't good`);
+      await page.click(".xc [data-xclear]");
+      if ((await page.locator('.xc-o[aria-pressed="true"]').count()) !== 0) problems.push(`explore ${id} @${width}: Start again left picks`);
+      await overflow(page, `explore ${id} @${width}`); await page.close();
+    }
+  }
+});
+
 // Signature features: the thing that makes each of these pages worth visiting must still be there. A rewrite once
 // dropped the VLAN lab's live colour-coded diagram and addressing table (10 Nov) and nothing noticed until the owner
 // did (19 Nov); if one of these goes missing, the build fails instead.
@@ -123,13 +251,14 @@ const SIGNATURE = {
   "#lab-man-in-the-middle": ["#mm-sw-att", "#mm-tables table", "[data-act=\"dai\"]"],
   "#lab-bits-on-the-wire": ["#bw-path", ".bw-switches .bw-sw", "#bw-read .bw-nib"],
   "#agency": [".ag-badge > img", ".ag-b-name", ".ag-b-stamps .ag-bstamp"],
+  "#service-desk": [".sd-ladder .sd-rung", ".sd-queue li", ".sd-says li", 'nav.tabs a[href="#service-desk"]'],
   "#lab-vlans": ["#v-diagram svg", "#v-diagram [data-seg]", ".vl-table table", "#v-now", "#v-tasks li", "#v-panel .sw-panel", "#v-now [data-nowhint]"],
   "#lab-intervlan": ["#v-diagram svg", ".vl-table table", "#v-now", "#v-now [data-nowhint]"],
   "#lab-linux-terminal": ["#t-pr .pm-seg", "#t-cmd .ln-p", "#t-now", "#t-now [data-nowhint]", "#t-tasks li", "#t-in"],
   "#lab-tool-head": ["#t-now", "#t-tasks li", "#t-in"],
   "#lab-net-detective": ["#t-now", "#t-now [data-nowhint]", "#t-tasks li", "#nd-links .nd-link"],
   "#lab-recon-basics": ["#t-now", ".scope-note", "#t-tasks li"],
-  "#lab-sqli-log": [".ln-anat .ln-p", ".simplification", ".safe-note[data-safe=\"attacklog\"]"],
+  "#lab-sqli-log": [".ln-anat [data-anat-part]", "#lab-pre .lr-row", ".ln-anat .lr-guide", ".simplification", ".safe-note[data-safe=\"attacklog\"]"],
   "#lab-permissions": ["#pm-anat .pm-big", "#pm-now [data-nowhint]", "#pm-matrix table", ".pm-bits", "#pm-tasks li"],
   "#lab-network-builder": ["main svg"],
   "#lab-finding-the-server": [".jr-foundations", ".jr-foundation-note", '.jr-foundation-links a[href="#path-network-engineer"]', '.jr-foundation-links a[href="#lesson-networking"]', '.jr-foundation-links a[href="#build-network-builder"]'],
@@ -137,10 +266,19 @@ const SIGNATURE = {
   "#lab-firewall-packet": ["#fwg-chip", ".fwg-rule"],
   "#lab-telnet-ssh": ["#tap-svg", "#tap-go"],
   "#lab-sqli-shop": [".bw #ws-u", "#sq-behind", "#sq-safe"],
-  "#lab-malware-tree": [".pt-node", "#lab-pre"],
+  "#lab-malware-tree": [".pt-node", "#lab-pre", "#lab-tree [data-pt-at]", "#lab-read .lr-line"],
+  "#log-search": ["#lg-lines .lr-row", "#lg-read .lr-line", "#lg-read .lr-glance", ".lr-guide"],
   "#lesson-networking": [".flow .flow-stage", ".flow-node"],
   "#lesson-zero-day": [".zd-svg", "#zd-n"],
   "#lesson-attack-models": [".kc-chain", "[data-run]"],
+  "#lesson-wireless": [".wf-svg .wf-ap", ".wf-band", ".wf-goals"],
+  "#lesson-ai-security": [".ai-mails .ai-mail", ".ai-glist [data-g]", "[data-run]"],
+  "#lesson-frameworks": [".xc-frameworks .xc-o", ".xc-verdict"],
+  "#lesson-malware": [".xc-malware .xc-office", ".xc-tally"],
+  "#lesson-supply-chain": [".xc-supply .xc-o", ".xc-tally"],
+  "#lesson-law": [".xc-law .xc-o", ".xc-rows"],
+  "#lesson-osint": [".xc-osint .xc-foot", ".xc-rows"],
+  "#lab-service-desk-1": [".hd-app .hd-titlebar", ".hd-signin [data-start]", ".hd-statusbar [data-askrestart]", ".hd-ladder", ".hd-list .hd-qitem", ".hd-work"],
   "#lesson-ransomware": ["main .xpl"],
   "#lesson-computer-anatomy": [".pc-shot img", ".pc-pin", ".pc-detail", ".pc-part-list"],
   "#missions": [".pr-feature .lcard", ".pr-feature .pr-feature-go", ".pr-journeys a[href=\"#path-it-support\"]", ".pr-journeys a[href=\"#path-attack-defence\"]", ".pr-journeys a[href=\"#path-network-engineer\"]", ".pr-journeys a[href=\"#path-soc\"]", ".pr-journeys a[href=\"#path-ot-security\"]"],
@@ -156,6 +294,121 @@ const SIGNATURE = {
   "#lab-win-compare": ["#t-pr .pm-seg", "#t-now", "#t-tasks li", "#t-in"],
   "#today": [".home-hero .hh-screen", ".home-hero .hm-frame .hm-glass", ".home-build", '.home-build a[href="#build"]', '.home-build a[href="#build-network-builder"]'],
 };
+// "Read this line" (10 Dec): on the desk, a searched log line is taken apart and every field explained, so a newcomer
+// never needs a search engine to know what op= or src= means. Arrow keys move through the lines.
+await journey("read a log line on the Agency desk", async () => {
+  const page = await open("#agency-shift-02", 1280, "dark", null);
+  await page.click("#ag-tap");
+  await page.waitForSelector("#ag-dossier:not([hidden])", { timeout: 20000 });
+  await page.click("#ag-desk-go");
+  await page.waitForSelector("#ag-desk:not([hidden])");
+  await page.click('[data-alert="a1"]');
+  await page.click('[data-src="mail-audit"]').catch(() => {});
+  await page.fill("#ag-q", "MailItemsAccessed");
+  await page.click("#ag-form button[type=submit]");
+  await page.waitForFunction(() => /MailItemsAccessed/.test(document.querySelector("#ag-read")?.textContent || ""));
+  const read = await page.locator("#ag-read").innerText();
+  if (!/opened or read emails/i.test(read)) problems.push("agency reader: MailItemsAccessed wasn't explained");
+  if (!/From where/i.test(read) || !/203\.0\.113\.58/.test(read)) problems.push("agency reader: src wasn't read as where it came from");
+  await page.locator(".lr-row").first().focus();
+  await page.keyboard.press("ArrowDown");
+  if ((await page.locator('.lr-row[aria-pressed="true"]').count()) !== 1 || !(await page.evaluate(() => document.activeElement?.matches('.lr-row[aria-pressed="true"]')))) problems.push("agency reader: the arrow keys didn't move to and read the next line");
+  if (!/src/.test(await page.locator(".lr-guide").textContent())) problems.push("agency reader: the field guide doesn't list src");
+  await page.close();
+});
+
+// Simulator labs save part-way (11 Dec): type, leave, come back, carry on; the shell is where you left it.
+await journey("leave a terminal lab and carry on", async () => {
+  const cases = [
+    ["#lab-linux-terminal", 390, async p => { await p.fill("#t-in", "cd /var/log"); await p.press("#t-in", "Enter"); }, async p => /\/var\/log/.test(await p.textContent("#t-ps"))],
+    ["#lab-vlans", 1280, async p => { await p.click('[data-dev="S2"]'); for (const c of ["enable", "configure terminal", "vlan 10"]) { await p.fill("#v-in", c); await p.press("#v-in", "Enter"); } }, async p => /S2\(config-vlan\)#/.test(await p.textContent("#v-ps"))],
+    ["#lab-permissions", 1280, async p => { await p.fill("#pm-in", "chmod 600 /srv/payroll/salaries.csv"); await p.press("#pm-in", "Enter"); await p.locator("#pm-anat .pm-seg").first().waitFor(); }, async p => /chmod 600/.test(await p.textContent("#pm-out"))],
+  ];
+  for (const [route, width, act, back] of cases) {
+    const page = await open(route, width, "dark");
+    const id = route.slice(5);
+    await page.evaluate(k => { try { localStorage.removeItem(k); } catch {} }, "pn-labrun:" + id);
+    await page.reload(); await page.waitForSelector(".term-grid");
+    await act(page);
+    await page.reload(); await page.waitForSelector(".term-grid");
+    if (!(await page.locator("#lab-resume").count())) { problems.push(`${route} @${width}: no "Carry on" after leaving part-way`); await page.close(); continue; }
+    await page.click('[data-labresume="go"]');
+    if (!(await back(page))) problems.push(`${route} @${width}: carrying on didn't put the lab back where it was`);
+    if (await page.locator("#lab-resume").count()) problems.push(`${route} @${width}: the Carry on bar stayed after carrying on`);
+    await overflow(page, `${route} carried on @${width}`);
+    await page.evaluate(k => { try { localStorage.removeItem(k); } catch {} }, "pn-labrun:" + id);
+    await page.close();
+  }
+});
+
+// The client's admin centre (10 Dec, shift-05): open a user, make the change with a reason, see it done and logged.
+await journey("disable a leaver's account in the client's admin centre", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#agency-shift-05", width, "dark", null);
+    await page.evaluate(() => { try { localStorage.removeItem("pn-shift:shift-05"); } catch {} });
+    await page.click("#ag-tap");
+    await page.waitForSelector("#ag-dossier:not([hidden])", { timeout: 20000 });
+    await page.click("#ag-desk-go");
+    await page.waitForSelector("#ag-desk:not([hidden])");
+    await page.click("#ag-pt-open");
+    await page.waitForSelector("#ag-pt[open] [data-pt-page=\"u-kmarsh\"]");
+    await page.click('#ag-pt [data-pt-page="u-kmarsh"]');
+    await page.click('#ag-pt [data-pt-do]');
+    await page.selectOption("#ag-pt form select", { index: 1 });
+    await page.click('#ag-pt form button[type="submit"]');
+    await page.waitForSelector("#ag-pt .ag-pt-busy");
+    await page.keyboard.press("Escape");
+    await page.click("#ag-wait");  // five minutes: the change takes about three
+    await page.click("#ag-pt-open");
+    await page.click('#ag-pt [data-pt-page="u-kmarsh"]');
+    const text = await page.locator("#ag-pt").innerText();
+    if (!/Disabled \(sessions ended\)/.test(text) || !/done at/.test(text)) problems.push(`admin centre @${width}: the account didn't show as disabled after waiting`);
+    await page.click('#ag-pt [data-pt-sec="log"]');
+    if (!/Reason:/.test(await page.locator("#ag-pt").innerText())) problems.push(`admin centre @${width}: the change log doesn't show the reason`);
+    await overflow(page, `admin centre @${width}`);
+    await page.evaluate(() => { try { localStorage.removeItem("pn-shift:shift-05"); } catch {} });
+    await page.close();
+  }
+});
+
+// The same reader on a mission's log viewer ("The 3am logins", challenge mode).
+// Missions save part-way (10 Dec): leave a challenge after two tools, come back, carry on where you were.
+await journey("leave a mission and carry on", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#mission-dhcp", width, "dark");
+    await page.evaluate(() => { try { localStorage.removeItem("pn-mission:dhcp"); } catch {} });
+    await page.click('[data-mode="challenge"]');
+    for (const t of ["ipconfig", "service"]) await page.click(`[data-tool="${t}"]`);
+    const before = await page.locator("#m-console").innerText();
+    await page.reload(); await page.waitForSelector("[data-mode]");
+    if (await page.locator("#m-resume").isHidden()) { problems.push(`mission @${width}: no "Carry on" after leaving part-way`); await page.close(); continue; }
+    await page.click('[data-resume="go"]');
+    await page.waitForFunction(b => document.querySelector("#m-console")?.textContent === b, before, { timeout: 5000 }).catch(() => problems.push(`mission @${width}: carrying on didn't bring back the last tool's output`));
+    await page.click('[data-tool="start"]');
+    if (JSON.parse(await page.evaluate(() => localStorage.getItem("pn-mission:dhcp")) || "{}").acts?.length !== 3) problems.push(`mission @${width}: the carried-on run isn't saving`);
+    await page.evaluate(() => { try { localStorage.removeItem("pn-mission:dhcp"); } catch {} });
+    await page.close();
+  }
+});
+
+await journey("read a log line in a mission", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#mission-ssh-brute", width, "dark", null);
+    await page.click('[data-mode="challenge"]');
+    await page.waitForSelector("#m-logout .lr-row", { timeout: 20000 });
+    await page.fill("#m-logq", "Accepted");
+    await page.click("#m-logform button[type=submit]");
+    await page.waitForFunction(() => /Accepted/.test(document.querySelector("#m-read")?.textContent || ""));
+    const read = await page.locator("#m-read").innerText();
+    if (!/From where/i.test(read) || !/When/i.test(read)) problems.push("mission reader @" + width + ": the glance tiles are missing");
+    await page.locator("#m-logout .lr-row").first().focus();
+    await page.keyboard.press("ArrowDown");
+    if ((await page.locator('#m-logout .lr-row[aria-pressed="true"]').count()) !== 1) problems.push("mission reader @" + width + ": arrow keys didn't move the reading");
+    await overflow(page, "mission reader @" + width);
+    await page.close();
+  }
+});
+
 await journey("signature features", async () => {
   for (const [route, sels] of Object.entries(SIGNATURE)) {
     const page = await open(route, 1280, "dark");
@@ -242,6 +495,22 @@ await journey("on a phone Patch never stands over something to press or read", a
       if (under.length) problems.push(`${route} @390 ${at}: Patch stands over ${JSON.stringify(under)}`);
     }
     await page.close();
+  }
+  // His unprompted greeting never lands on content either (8 Dec review: it covered a Practise card at 1280 px).
+  for (const route of ["#missions", "#lab-sqli-log"]) {
+    const desk = await open(route, 1280, "dark", null);
+    await desk.waitForTimeout(2600);  // reduced motion: the greeting is due after 1.5 s
+    const over = await desk.evaluate(() => {
+      const el = document.querySelector(".pn-companion"), b = el?.querySelector(".pn-co-bubble"); if (!b || b.hidden) return [];
+      const pr = b.getBoundingClientRect(), out = new Set();
+      for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const fy of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+        const hit = document.elementsFromPoint(pr.left + pr.width * fx, pr.top + pr.height * fy).find(n => !el.contains(n));
+        const u = hit?.closest("a, button, input, select, textarea, summary, label"); if (u) out.add(u.textContent.trim().slice(0, 40));
+      }
+      return [...out];
+    });
+    if (over.length) problems.push(`${route} @1280: Patch's greeting covers ${JSON.stringify(over)}`);
+    await desk.close();
   }
   // Where he would cover a card he peeks from the edge, and the sliver still opens his menu.
   const page = await open("#missions", 390, "dark", null);
@@ -372,26 +641,37 @@ await journey("Python workshop runs learner code, input and debugging", async ()
   await page.close();
 });
 
-// Read a line: each labelled field is a real button that finds its value in the CLI.
-await journey("Read a line links selected fields to the CLI", async () => {
+// Read this line (10 Dec, replacing 20 Nov's "Read a line"): every log line is a button that the reader takes apart,
+// and each labelled part is a real button that finds its value in the log.
+await journey("Read this line in an evidence lab, and find a part in the log", async () => {
   for (const width of [1280, 390]) {
     const page = await open("#lab-sqli-log", width, "dark");
+    const rows = page.locator("#lab-pre .lr-row");
+    await rows.first().waitFor();
+    if (await rows.count() < 10) problems.push("Read this line @" + width + ": expected the log's lines as buttons");
+    await rows.nth(2).click();
+    const picked = (await rows.nth(2).textContent()).trim();
+    if (await rows.nth(2).getAttribute("aria-pressed") !== "true") problems.push("Read this line @" + width + ": picked line not pressed");
+    if (!(await page.locator("#lab-read .lr-line").textContent()).includes(picked.split(" ")[0])) problems.push("Read this line @" + width + ": reader didn't read the picked line");
+    await rows.nth(2).focus(); await page.keyboard.press("ArrowDown");
+    if (await rows.nth(3).getAttribute("aria-pressed") !== "true") problems.push("Read this line @" + width + ": ArrowDown didn't move to the next line");
+    if (!(await page.locator("#lab-anat .lr-guide").textContent()).includes("client IP")) problems.push("Read this line @" + width + ": field guide missing");
     const parts = page.locator("#lab-anat [data-anat-part]");
     await parts.first().waitFor();
-    if (await parts.count() < 2) problems.push("Read a line @" + width + ": expected several selectable fields");
+    if (await parts.count() < 2) problems.push("Read this line @" + width + ": expected several selectable fields");
     // A selection must clear an active filter, otherwise the corresponding source line can remain hidden.
     await page.locator("#lab-f").fill("no-such-log-value-should-match");
     await parts.nth(0).click();
-    if (await page.locator("#lab-f").inputValue() !== "") problems.push("Read a line @" + width + ": selecting a field did not clear the log filter");
-    if (await parts.nth(0).getAttribute("aria-pressed") !== "true") problems.push("Read a line @" + width + ": selected field is not announced as pressed");
-    if (!(await page.locator("#lab-pre mark").count())) problems.push("Read a line @" + width + ": selected value was not highlighted in the CLI");
+    if (await page.locator("#lab-f").inputValue() !== "") problems.push("Read this line @" + width + ": selecting a field did not clear the log filter");
+    if (await parts.nth(0).getAttribute("aria-pressed") !== "true") problems.push("Read this line @" + width + ": selected field is not announced as pressed");
+    if (!(await page.locator("#lab-pre mark").count())) problems.push("Read this line @" + width + ": selected value was not highlighted in the CLI");
     await parts.nth(1).click();
-    if (await parts.nth(0).getAttribute("aria-pressed") !== "false" || await parts.nth(1).getAttribute("aria-pressed") !== "true") problems.push("Read a line @" + width + ": changing fields did not move the selected state");
+    if (await parts.nth(0).getAttribute("aria-pressed") !== "false" || await parts.nth(1).getAttribute("aria-pressed") !== "true") problems.push("Read this line @" + width + ": changing fields did not move the selected state");
     await parts.nth(1).click();
-    if (await parts.nth(1).getAttribute("aria-pressed") !== "false" || await page.locator("#lab-pre mark").count()) problems.push("Read a line @" + width + ": clicking the selected field again did not clear the highlight");
+    if (await parts.nth(1).getAttribute("aria-pressed") !== "false" || await page.locator("#lab-pre mark").count()) problems.push("Read this line @" + width + ": clicking the selected field again did not clear the highlight");
     await parts.nth(0).focus(); await page.keyboard.press("Enter");
-    if (await parts.nth(0).getAttribute("aria-pressed") !== "true") problems.push("Read a line @" + width + ": keyboard activation did not select a field");
-    await overflow(page, "Read a line @" + width);
+    if (await parts.nth(0).getAttribute("aria-pressed") !== "true") problems.push("Read this line @" + width + ": keyboard activation did not select a field");
+    await overflow(page, "Read this line @" + width);
     await page.close();
   }
 });
@@ -645,13 +925,16 @@ await journey("works offline after a visit", async () => {
   await page.waitForFunction(async () => !!(await caches.match(document.querySelector('link[href^="site."]')?.href || "-")), null, { timeout: 10000 })
     .catch(() => problems.push("offline: the stylesheet wasn't stored when the worker installed"));
   await page.reload();
-  await page.goto(base + "#lesson-malware"); await page.waitForSelector(".sc-spot");  // the photo scene, and its image
+  // The lesson opens on its Explore view (11 Dec); the photo is one press away.
+  await page.goto(base + "#lesson-malware"); await page.waitForSelector(".xc-malware .xc-o");
+  await page.click('[data-view="photo"]'); await page.waitForSelector(".sc-spot");  // the photo scene, and its image
   await page.waitForFunction(() => document.querySelector(".sc-photo img")?.complete);
   // The worker stores its copy after the image has loaded: wait until it's really in the cache (CI is slower).
   await page.waitForFunction(async () => !!(await caches.match(document.querySelector(".sc-photo img").currentSrc, { ignoreSearch: true })), null, { timeout: 10000 })
     .catch(() => problems.push("offline: the lesson's photo was never stored in the cache"));
   await ctx.setOffline(true); await page.reload();
-  await page.waitForSelector(".sc-spot", { timeout: 8000 });
+  await page.waitForSelector(".xc-malware .xc-o", { timeout: 8000 }).catch(() => problems.push("offline: the lesson's Explore view didn't load from the cache"));
+  await page.click('[data-view="photo"]'); await page.waitForSelector(".sc-spot", { timeout: 8000 });
   // As online: give the image time to finish loading (from the cache) before measuring it. CI's slower runner measured too
   // early on 19 Nov and reported a photo that was cached and loading fine.
   await page.waitForFunction(() => document.querySelector(".sc-photo img")?.complete, null, { timeout: 8000 }).catch(() => {});

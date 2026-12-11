@@ -306,7 +306,7 @@ VIEWS.build = () => {
     <section class="build-grid" aria-label="Build experiences">${cards.map(c => `<article class="build-card build-card-${c.n} ${c.state === "AVAILABLE" ? "is-ready" : "is-planned"}">
       <div class="build-card-media">${c.prompt ? `<span class="tool-screen build-prompt" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(c.prompt[0])}</span></span><span class="tool-line"><span class="ps">${esc(c.prompt[1])} </span><span class="cur"></span></span></span>` : `<img src="${c.image}" alt="${c.alt}" loading="lazy">`}<span class="build-card-number">${c.n}</span>${c.state === "AVAILABLE" ? "" : `<span class="build-state">${c.state}</span>`}</div>
       <div class="build-card-body"><p class="eyebrow">${c.kind}</p><h2>${c.title}</h2><p>${c.desc}</p><div class="build-meta">${c.meta}</div>
-      ${c.state === "AVAILABLE" ? `<a class="btn brand" href="${c.href}">${c.cta} →</a>` : `<span class="build-soon">${c.cta}</span>`}</div>
+      ${c.state === "AVAILABLE" ? `<a class="btn brand" href="${c.href}">${c.cta}<span class="sr-only">: ${c.title}</span> →</a>` : `<span class="build-soon">${c.cta}</span>`}</div>
     </article>`).join("")}</section>
   </div>`;
 };

@@ -250,3 +250,33 @@ export function markText(text, terms) {
   for (const [a, b] of spans) { out += e(s.slice(pos, a)) + `<mark>${e(s.slice(a, b))}</mark>`; pos = b; }
   return out + e(s.slice(pos));
 }
+
+// ---------- Saving part-way (10 Dec): every learner action is one of these, so a mission can be kept as a list and
+// played back through the rules on return, as Agency shifts and the service desk do. An edited save can't do more
+// than a learner could: anything that doesn't change the state is dropped.
+const ACTIONS = {
+  next: (sc, st) => next(sc, st),
+  answer: (sc, st, i) => answer(sc, st, Number(i)),
+  tool: (sc, st, id) => useTool(sc, st, String(id)),
+  hint: (sc, st) => hint(sc, st),
+  log: (sc, st, q) => searchLog(sc, st, String(q ?? "")),
+  email: (sc, st, id) => inspectEmail(sc, st, String(id)),
+  rc: (sc, st, i) => answerRootCause(sc, st, Number(i)),
+  ev: (sc, st, chosen) => answerEvidence(sc, st, Array.isArray(chosen) ? chosen.map(Number) : []),
+};
+export function apply(scenario, state, [kind, arg] = []) {
+  if (!Object.hasOwn(ACTIONS, kind)) return { state, events: [] };
+  return ACTIONS[kind](scenario, state, arg);
+}
+// { mode, acts } -> { state, acts (the ones kept), events (all of them, in order) }. An unknown mode gives null.
+export function replay(scenario, { mode, acts } = {}) {
+  if (!Object.hasOwn(scenario.modes || {}, mode)) return null;
+  let state = start(scenario, mode);
+  const kept = [], events = [];
+  for (const a of Array.isArray(acts) ? acts.slice(0, 2000) : []) {
+    if (!Array.isArray(a)) continue;
+    const r = apply(scenario, state, a);
+    if (r.state !== state) { state = r.state; kept.push(a); events.push(...r.events); }
+  }
+  return { state, acts: kept, events };
+}

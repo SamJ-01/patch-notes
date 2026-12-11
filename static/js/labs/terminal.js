@@ -2,6 +2,7 @@
 // createShell() is pure logic (tested in tests/labs.test.mjs); mount() is the on-page terminal.
 
 import { guide, dock } from "./guide.js";
+import * as SAVE from "./labsave.js";
 import { createCmd, readCmdPrompt } from "./cmd.js";
 import { createPowerShell, readPowerShellPrompt } from "./powershell.js";
 
@@ -1059,7 +1060,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const next = lab.tasks.find(t => !done.has(t.id));
     $("t-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === next ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}</li>`).join("");
     $("t-count").textContent = `${done.size}/${lab.tasks.length}`;
-    if (!next) { const more = $("t-next"); if (more) more.hidden = false; if (!finished) { finished = true; onComplete(); } }
+    if (!next) { const more = $("t-next"); if (more) more.hidden = false; if (!finished) { finished = true; rec.clear(); onComplete(); } }
   }
   const ps = () => { $("t-ps").textContent = sh.prompt(); drawPrompt(); };
   // "Read the prompt" follows the folder you're in; "Read a command" takes apart the last command you ran (an example first).
@@ -1088,9 +1089,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   // Objective strip, on-demand hints with Run it, tips and the rescue: static/js/labs/guide.js (shared with the network tools labs).
   const g = guide($("t-now"), lab, { done, input, form: $("t-form"), same: sh.same });
 
-  $("t-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const line = input.value;
+  // Saving part-way (labsave.js): every command (and every script saved in the editor) is kept on this device.
+  const rec = SAVE.recorder(lab.id);
+  function exec(line) {
+    if (line.trim()) rec.push(["run", line]);
     print(`<div><span class="term-ps">${esc(sh.prompt())}</span> ${esc(line)}</div>`);
     const pre = g.before();
     const res = sh.run(line);
@@ -1100,7 +1102,8 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     input.value = ""; histI = null;
     if (line.trim()) drawCmd(line, false);
     ps(); renderTasks(); g.after(line, res, pre); g.draw(); drawToolDiagram();
-  });
+  }
+  $("t-form").addEventListener("submit", e => { e.preventDefault(); exec(input.value); });
   input.addEventListener("keydown", e => {
     const h = sh.state.history;
     if (e.key === "ArrowUp" && h.length) { e.preventDefault(); histI = histI == null ? h.length - 1 : Math.max(0, histI - 1); input.value = h[histI]; }
@@ -1126,13 +1129,25 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       area.value = area.value.slice(0, start) + "    " + area.value.slice(area.selectionEnd ?? start);
       area.selectionStart = area.selectionEnd = start + 4;
     });
-    $("ed-save").addEventListener("click", () => {
-      const saved = sh.writeFile(lab.editor.path, area.value);
+    const saveScript = text => {
+      const saved = sh.writeFile(lab.editor.path, text);
+      if (!saved.error) rec.push(["file", text]);
       $("ed-note").textContent = saved.error ? saved.out : "Saved. Run it at the prompt.";
       renderTasks();
-    });
+    };
+    $("ed-save").addEventListener("click", () => saveScript(area.value));
   }
 
   print(`<div class="muted">Welcome to ${esc(lab.host)}. Type <b>help</b> for a command map, then <b>help ps</b> (or another command) to learn what it does, its options and examples. ↑/↓ for history, Tab to complete names.</div>`);
   ps(); renderTasks(); g.draw(); drawToolDiagram();
+  // A save from last time: offer to carry on (played back through this shell), unless the lab is already finished.
+  const saved = SAVE.load(lab.id);
+  if (finished) SAVE.clear(lab.id);
+  else SAVE.offer(root.querySelector(".term-grid"), lab.id, saved, { onGo: list => {
+    rec.replay(list, ([kind, text]) => {
+      if (kind === "run") exec(text);
+      else if (kind === "file" && lab.editor?.path) { const area = $("ed-src"); area.value = text; $("ed-save").click(); }
+    });
+    input.focus({ preventScroll: true });
+  } });
 }

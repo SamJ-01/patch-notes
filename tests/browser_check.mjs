@@ -16,7 +16,7 @@ import { extname, join, normalize } from "node:path";
 const require = createRequire(import.meta.url);
 const ROOT = new URL("../site/", import.meta.url).pathname;
 const OUT = process.env.OUT || join(ROOT, "_checks");
-const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["#today", "#learn", "#missions", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#lesson-phishing", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#subnet-calc", "#lab-vlans", "#lesson-web-access", "#lesson-phishing|text=Sign in to keep your mail", "#lesson-certificates|text=Self-signed"];
+const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["#today", "#learn", "#missions", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#lesson-phishing", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#subnet-calc", "#lab-vlans", "#lesson-web-access", "#lesson-phishing|text=Sign in to keep your mail", "#lesson-certificates|text=Self-signed"];
 const axePath = process.env.AXE || new URL("../node_modules/axe-core/axe.min.js", import.meta.url).pathname;
 const axe = existsSync(axePath) ? readFileSync(axePath, "utf8") : null;
 const progress = process.env.PROGRESS ? readFileSync(process.env.PROGRESS, "utf8") : null;
@@ -44,7 +44,8 @@ for (const spec of routes) {
     await page.goto(base);
     await page.evaluate(([t, p]) => { localStorage.clear(); localStorage.setItem("pn-theme", t); if (p) localStorage.setItem("patch-notes-progress", p); }, [theme, progress]);
     await page.goto(base + route); await page.reload(); await page.waitForTimeout(600);
-    if (click) { await page.click(click).catch(e => errs.push("click failed: " + e.message.split("\n")[0])); await page.waitForTimeout(400); }
+    // Several clicks in order: "sel1;sel2" (the service desk signs in before its queue shows).
+    if (click) for (const c of click.split(";")) { await page.click(c).catch(e => errs.push("click failed: " + e.message.split("\n")[0])); await page.waitForTimeout(400); }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     if (overflow) errs.push("horizontal overflow");
     const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && i.naturalWidth === 0 && i.loading !== "lazy").map(i => i.getAttribute("src")));

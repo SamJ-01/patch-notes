@@ -345,7 +345,8 @@ def practice_items(full, certs):
                     mapped[(a["type"], a["id"])].append(f"{c['name']} {o['id']} {o['title']}")
     out = []
     for l in full["labs"]:
-        todo = [st.get("q") for st in l.get("steps", []) if st.get("q")] or [t.get("text") for t in l.get("tasks", []) if t.get("text")]
+        todo = ([st.get("q") for st in l.get("steps", []) if st.get("q")] or [t.get("text") for t in l.get("tasks", []) if t.get("text")]
+                or [f"{t['ref']}: {t['title']}" for t in l.get("tickets", [])])
         out.append({"kind": "Lab", "id": l["id"], "route": "lab-" + l["id"], "title": l["title"], "eyebrow": f"{l.get('track', 'Lab')} · {l.get('minutes', '')} min",
                     "lead": l.get("intro") or l.get("skill") or l.get("card", ""), "todo": todo, "objectives": mapped[("lab", l["id"])], "note": l.get("simplification")})
     for m in full["missions"]:

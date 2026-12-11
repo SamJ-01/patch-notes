@@ -452,6 +452,13 @@ test("safety notes: escaped, steps picked by lab kind, folds only when there is 
   assert.equal(c.f("missing"), "");
   const evil = c.f("evil");
   assert.doesNotMatch(evil, /<img|<script|<b>x|<i>s/);
+  // Compact (question labs): the title stays in view, the caution and further points fold under "Why"; nothing is lost.
+  const small = c.f("attacklog", { compact: true });
+  assert.match(small, /class="safe-note compact warn"/);
+  assert.match(small, /<p><b>[^<]+<\/b><\/p>\s*<details><summary>Why<\/summary>/);
+  assert.ok(small.includes(c.esc(safety.attacklog.more.summary)) && safety.attacklog.more.items.every(i => small.includes(c.esc(i))), "further points kept");
+  assert.match(c.f("sim", { how: "vlan", compact: true }), /Show me how/, "a note with steps stays full");
+  assert.doesNotMatch(c.f("evil", { compact: true }), /<img|<script|<b>x|<i>s/);
 });
 
 test("topic steps: a stage with several items lists them, with Previous and Next in list order", () => {
@@ -461,7 +468,9 @@ test("topic steps: a stage with several items lists them, with Previous and Next
   assert.equal(c.f({ key: "experiment", items: items(1) }, "#lab-x0"), "", "one item: nothing to list");
   const two = c.f({ key: "experiment", items: items(2) }, "#lab-x0");
   assert.match(two, /aria-current="page">✓ Lab &lt;0&gt;/);
-  assert.match(two, /href="#lab-x1">Next: Lab &lt;1&gt; ›/);
+  assert.match(two, /href="#lab-x1">Lab &lt;1&gt;<\/a>/, "two: the other one is a chip");
+  assert.doesNotMatch(two, /Next:/, "two: no Next button repeating the other chip");
+  assert.match(c.f({ key: "experiment", items: items(3) }, "#lab-x0"), /href="#lab-x1">Next: Lab &lt;1&gt; ›/, "three or more: Next");
   assert.doesNotMatch(two, /<0>|<1>/, "titles are escaped");
   const long = c.f({ key: "experiment", items: items(14) }, "#lab-x13");
   assert.match(long, /14 of 14/);
@@ -707,4 +716,28 @@ test("CVSS lab: every metric has a clue that asks a question without giving the 
     assert.match(c.k[k], /\?/, `${k}: the clue is a question`);
     for (const [, label] of opts) assert.ok(!c.k[k].includes(label), `${k}: the clue mustn't quote "${label}"`);
   }
+});
+
+test("service desk hub: the ladder follows saved progress, and ticket text is escaped", () => {
+  const labs = JSON.parse(readFileSync(new URL("content/labs.json", root), "utf8")).filter(l => l.kind === "helpdesk");
+  const c = { esc: s => String(s ?? "").replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`), safeNote: () => "" };
+  vm.createContext(c);
+  vm.runInContext(extract("const DESK_LINES = {") + "\n" + template.slice(template.indexOf("const DESK_SAY = ["), template.indexOf("\n];", template.indexOf("const DESK_SAY = [")) + 3) + "\n" + fn("function deskStatus(") + "\n" + fn("function deskHubHtml(") + "; this.st = deskStatus; this.html = deskHubHtml; this.say = DESK_SAY; this.lines = DESK_LINES;", c);
+  assert.deepEqual(labs.map(l => l.line).sort(), [1, 2, 3], "one lab per support line");
+  const fresh = c.st(labs, {}, {});
+  assert.equal(fresh.next.line, 1); assert.equal(fresh.rank, "Trainee"); assert.equal(fresh.worked, 0);
+  // Part-way through 1st line: closed tickets counted, unknown or tampered ids ignored.
+  const one = labs.find(l => l.line === 1), part = c.st(labs, { [one.id]: [one.tickets[0].id, "nope", one.tickets[0].id], "service-desk-2": "x" }, {});
+  assert.equal(part.lines[0].closed, 1); assert.equal(part.lines[1].closed, 0);
+  const after = c.st(labs, {}, { [one.id]: "2026-12-09" });
+  assert.equal(after.next.line, 2); assert.equal(after.rank, c.lines[1].job);
+  const all = c.st(labs, {}, Object.fromEntries(labs.map(l => [l.id, "2026-12-09"])));
+  assert.equal(all.next.line, 1, "all worked: back to the start"); assert.equal(all.rank, c.lines[3].job);
+  // Every interview line belongs to a real line, and every line has at least one.
+  for (const n of [1, 2, 3]) assert.ok(c.say.some(([l]) => l === n), `line ${n} has a talking point`);
+  for (const [, text] of c.say) assert.ok(!/—/.test(text), "no em dashes");
+  const evil = structuredClone(labs); evil[0].tickets[0].title = "<img src=x onerror=alert(1)>"; evil[0].card = "<script>x</script>";
+  const out = c.html(evil, c.st(evil, {}, {}));
+  assert.ok(!/<img src=x|<script>/.test(out), "escaped");
+  for (const l of labs) assert.ok(out.includes(`href="#lab-${l.id}"`), `links ${l.id}`);
 });

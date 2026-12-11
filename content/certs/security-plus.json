@@ -98,6 +98,10 @@
       {
        "type": "lab",
        "id": "change-broke-it"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-3"
       }
      ],
      "gap": "Change management is taught, and a change record is the clue in the slow network lab; approval processes are only in questions."
@@ -621,6 +625,10 @@
       {
        "type": "agency",
        "id": "shift-06"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-3"
       }
      ]
     },
@@ -718,6 +726,10 @@
       {
        "type": "lab",
        "id": "guard-your-account"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
       }
      ]
     },

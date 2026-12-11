@@ -50,9 +50,15 @@ globalThis.PN_gloss = gloss;
 // A short "is this safe / what happens here" note (content/safety.json, DATA.safety): a title, one line, then an
 // optional fold of steps ("Show me how", picked by `how`, e.g. a lab's kind) or of further points. Unknown keys draw
 // nothing. Text is escaped and glossed; summaries never are (a term button inside a summary would toggle the fold).
-function safeNote(key, { how } = {}) {
+function safeNote(key, { how, compact } = {}) {
   const n = (DATA.safety || {})[key]; if (!n) return "";
   const steps = how && n.how?.[how], more = n.more, seen = new Set();
+  // Compact (question labs, 8 Dec: the evidence sat ~700 px down): the title on one line with "Why" beside it, the full
+  // caution and any further points folded inside. The title alone still says it's safe here and needs permission for real.
+  if (compact && n.title && !steps) return `<div class="safe-note compact ${n.tone === "warn" ? "warn" : "good"}" role="note" data-safe="${esc(key)}">
+    <p><b>${esc(n.title)}</b></p>
+    <details><summary>Why</summary><p>${gloss(n.text, 2, seen)}</p>${more ? `<p class="safe-more-h">${esc(more.summary)}</p><ul>${more.items.map(s => `<li>${gloss(s, 1, seen)}</li>`).join("")}</ul>${more.link ? `<p><a href="${esc(more.link.href)}">${esc(more.link.label)}</a></p>` : ""}` : ""}</details>
+  </div>`;
   return `<div class="safe-note ${n.tone === "warn" ? "warn" : "good"}" role="note" data-safe="${esc(key)}">
     <p>${n.title ? `<b>${esc(n.title)}</b> ` : ""}${gloss(n.text, 2, seen)}</p>
     ${steps ? `<details class="flag-how"><summary>Show me how</summary><ol>${steps.map(s => `<li>${gloss(s, 1, seen)}</li>`).join("")}</ol>${n.phone ? `<p class="muted flag-phone"><b>On a phone:</b> ${esc(n.phone)}</p>` : ""}</details>` : ""}

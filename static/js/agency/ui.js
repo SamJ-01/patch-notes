@@ -5,6 +5,8 @@ import { markText } from "../missions/engine.js";
 import { DESK } from "../desk.js";
 import { MAIL } from "../mail.js";
 import * as WATCH from "./watch.js";
+import * as READ from "../logread.js";
+import * as LOGV from "../logview.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Glossary underlining from the main page (gloss() in src/app/02-glossary.js), or plain escaped text without it.
@@ -47,7 +49,7 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
             <div class="row"><button class="btn brand" type="button" id="ag-carry">Carry on</button><button class="btn ghost" type="button" id="ag-fresh">Start again</button></div></div>` : ""}
           <ol class="dk-msgs ag-chat" id="ag-chat" aria-live="polite" aria-label="Messages from ${esc(leadName)}"></ol>
           <div class="ag-dossier" id="ag-dossier" hidden>${DESK.scene(shift.clientImage)}<div class="eyebrow">Client file</div><h2>${esc(shift.client)}</h2>
-            <dl class="fields"><div><dt>Alerts waiting</dt><dd>${waiting}, with more likely</dd></div><div><dt>Shift length</dt><dd>about ${shift.minutes} min</dd></div>${done ? `<div><dt>Your record</dt><dd>✓ worked before</dd></div>` : ""}</dl>
+            <dl class="fields"><div><dt>Alerts waiting</dt><dd>${waiting}, with more likely</dd></div><div><dt>Shift length</dt><dd>about ${shift.minutes} min</dd></div>${done ? `<div><dt>Your record</dt><dd>✓ worked before</dd></div>` : ""}${shift.portal ? `<div><dt>Admin centre</dt><dd>Delegated rights: you make account and group changes, each with a reason</dd></div>` : ""}</dl>
             ${WATCH.html(shift)}
             <fieldset class="ag-level"><legend>How do you want to work?</legend>
               <label class="ag-lv"><input type="radio" name="ag-level" value="shadow"><span><b>Shadow</b> Watch ${esc(leadName)} work this shift, step by step and explained, then take your turn.</span></label>
@@ -65,6 +67,7 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
         <span class="ag-clock"><span class="eyebrow">Shift time</span> <b class="mono" id="ag-clock"></b></span>
         <span class="ag-count" id="ag-count"></span>
         <span class="ag-lead">${DESK.avatar(leadName, shift.leadPhoto, "dk-av ag-lead-av")}${esc(shift.lead)}</span>
+        ${shift.portal ? `<button class="btn ghost ag-pt-open" type="button" id="ag-pt-open" aria-haspopup="dialog">Admin centre</button>` : ""}
         <button class="btn ghost" type="button" id="ag-wait">Wait ${shift.costs.wait} min</button>
         <div class="ag-tabs" role="group" aria-label="Show part of the desk">
           <button type="button" class="ag-tab" data-tab="queue" aria-pressed="true">Queue</button>
@@ -79,6 +82,7 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
         <section class="panel ag-comms" aria-labelledby="ag-c-h" tabindex="0"><h2 id="ag-c-h">Team chat</h2>${DESK.channel(`${shift.client.split(/\s+/)[0].toLowerCase()}-soc`, "you, your lead and the teams you ask", 'id="ag-inbox" aria-live="polite"')}</section>
       </div>
       <section class="panel ag-hand" id="ag-hand" hidden></section>
+      ${shift.portal ? `<dialog class="ag-pt" id="ag-pt" aria-labelledby="ag-pt-h"></dialog>` : ""}
       <section class="panel debrief ag-report" id="ag-debrief" hidden></section>
     </div>
     <section class="panel ag-shadow" id="ag-shadow" aria-labelledby="ag-sh-h" hidden></section>
@@ -94,6 +98,9 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
       if (ev.type === "arrive") { const a = A.alertById(shift, ev.id); inbox({ sys: true, ref: a ? tref(a) : "", html: `New alert: <b>${esc(ev.title)}</b>` }); notes.push(`New alert: ${ev.title}`); }
       else if (ev.type === "search") showSearch(ev);
       else if (ev.type === "email" && ev.found.length) notes.push(`New finding${ev.found.length === 1 ? "" : "s"} recorded.`);
+      else if (ev.type === "page") { if (ev.found.length) notes.push(`New finding${ev.found.length === 1 ? "" : "s"} recorded.`); }
+      else if (ev.type === "sent" && isPortal(ev.ref)) inbox({ sys: true, ref: reqNo(state, ev.ref), html: `You, in the ${esc(shift.portal.name)}: <b>${esc(ev.label)}</b>.${ev.attached ? ` Reason logged: ${esc(ev.attached)}` : ""}` });
+      else if (ev.type === "reply" && isPortal(ev.ref)) { inbox({ sys: true, ref: reqNo(state, ev.ref), at: ev.at, html: `${esc(shift.portal.name)}: ${gl(ev.text, 2)}` }); notes.push(ev.text); }
       else if (ev.type === "sent") inbox({ me: true, ref: reqNo(state, ev.ref), status: "pending", html: `<p>@${esc(contact(ev.ref).from)}, raised for <b>${esc(ev.dept)}</b>: ${esc(ev.label)}.</p>${ev.attached ? `<p class="dk-attach"><span aria-hidden="true">📎</span> ${esc(ev.attached)}</p>` : ""}<p class="dk-note">Reply expected by ${clockAt(ev.due)}.</p>` });
       else if (ev.type === "reply") {
         inbox({ ...contact(ev.ref), ref: reqNo(state, ev.ref), status: ev.outcome, at: ev.at, html: `<p>${gl(ev.text, 2)}</p>` });
@@ -105,6 +112,7 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
       else if (ev.type === "complete") return finish(ev.report);
     }
     renderAll(r.events.some(e => ["arrive", "closed", "reopened"].includes(e.type)));
+    if ($("ag-pt")?.open) renderPortal();
     if (notes.length) say(notes.join(" "));
   }
   // Every desk action goes through A.act and, if it changed anything, is saved as part of the shift so far (the page
@@ -257,9 +265,30 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
         <input type="search" id="ag-q" placeholder="A word, a user or an IP" autocomplete="off" spellcheck="false">
         <button class="btn brand" type="submit">Search</button><button class="btn ghost" type="button" id="ag-all">Show all</button></form>
       <p class="muted log-count" id="ag-lcount" aria-live="polite">Showing all ${src.lines.length} lines.</p>
-      <pre class="evidence console log-out" id="ag-lout" tabindex="0" aria-labelledby="ag-lcount">${src.lines.map(l => esc(l)).join("\n")}</pre>`;
+      <pre class="evidence console log-out" id="ag-lout" aria-labelledby="ag-lcount">${logRows(src.lines, [])}</pre>
+      <section class="lr" aria-labelledby="ag-rh"><h4 class="lr-h" id="ag-rh">Read this line <span>Pick any line in the log above</span></h4>
+        <div id="ag-read"></div><p class="sr-only" id="ag-said" aria-live="polite"></p></section>
+      ${READ.guideHtml(src.lines, { gloss: t => gl(t, 2) })}`;
     $("ag-form").addEventListener("submit", e => { e.preventDefault(); act(["search", source, $("ag-q").value]); });
     $("ag-all").addEventListener("click", () => { $("ag-q").value = ""; act(["search", source, ""]); });
+    wireRows();
+  }
+  // Each log line is a button: pick one (or move with the arrow keys) and "Read this line" takes it apart, field by field
+  // (logread.js). Reading costs no time: knowing what op= or src= means isn't the skill being tested, reading the story is.
+  // The first line is read straight away, so the panel is never empty.
+  function logRows(lines, terms) { return LOGV.rowsHtml(lines, { mark: l => markTerms(l, terms), all: true }); }
+  function readRow(b, { focus = false, say = false } = {}) {
+    const out = $("ag-lout"); if (!out || !b) return;
+    LOGV.press(out, b);
+    if (focus) b.focus();
+    const read = READ.parseLine(b.textContent);
+    $("ag-read").innerHTML = READ.readerHtml(read, { gloss: t => gl(t, 2) });
+    if (say) $("ag-said").textContent = LOGV.sayGlance(read);
+  }
+  function wireRows() {
+    const out = $("ag-lout"); if (!out) return;
+    LOGV.wireRows(out, b => readRow(b, { say: true }));
+    readRow(out.querySelector(".lr-row"));
   }
   // A mailbox source: a list of emails; opening one shows it in the site's email view (Message, Details, Original).
   function renderMailbox(src) {
@@ -283,7 +312,8 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
   function showSearch(ev) {
     if (ev.source !== source || !$("ag-lout")) return;
     const terms = ev.query ? ev.query.split(" ") : [];
-    $("ag-lout").innerHTML = ev.lines.length ? ev.lines.map(l => markTerms(l, terms)).join("\n") : "No lines match. Check the spelling, or try fewer words.";
+    $("ag-lout").innerHTML = ev.lines.length ? logRows(ev.lines, terms) : "No lines match. Check the spelling, or try fewer words.";
+    if (ev.lines.length) readRow($("ag-lout").querySelector(".lr-row")); else $("ag-read").innerHTML = `<p class="lr-none">Search for something else, or Show all, then pick a line.</p>`;
     $("ag-lcount").textContent = ev.query ? `${ev.lines.length} of ${ev.total} lines contain “${ev.query}”.${ev.found.length ? ` New finding${ev.found.length === 1 ? "" : "s"} recorded.` : ev.lines.length && !ev.focused ? " That's most of the log: search for something more specific to record findings." : ""}` : `Showing all ${ev.total} lines. Search to narrow it down.`;
   }
   function renderFound() {
@@ -292,18 +322,93 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
   }
   const suggested = ref => (A.alertById(shift, selected).answer.contain || []).includes(ref);
   function renderAsk() {
-    const reqs = A.requestsFor(shift, state, selected);
+    const every = A.requestsFor(shift, state, selected);
+    const mine = every.filter(r => isPortal(r.ref)), reqs = every.filter(r => !isPortal(r.ref));
     const can = reqs.filter(r => r.canSend);
     // Each request you've raised is a small ticket of its own, with where it has got to.
     const steps = st => [{ label: "Raised", state: "done" }, { label: "With the team", state: st === "pending" ? "now" : "done" },
       { label: st === "pending" ? "Reply" : STATUS_WORDS[st].replace(/^\w/, c => c.toUpperCase()), state: st === "pending" ? "todo" : "now" }];
-    $("ag-ask").innerHTML = `<h3 class="eyebrow">Ask another team</h3>
+    $("ag-ask").innerHTML = `${mine.length ? `<h3 class="eyebrow">Do it yourself</h3><ul class="ag-mine">${mine.map(r => `<li><span>${esc(r.label)}${r.status ? ` <span class="tag">${esc(STATUS_WORDS[r.status])}</span>` : ""}</span>
+        <button type="button" class="btn ghost" data-pt-page="${esc(A.request(shift, r.ref).portal.page)}">Open in the admin centre</button></li>`).join("")}</ul>` : ""}
+      <h3 class="eyebrow">Ask another team</h3>
       ${reqs.some(r => r.status) ? `<ul class="dk-list">${reqs.filter(r => r.status).map(r => `<li>${DESK.ticket({ kind: "Request", ref: reqNo(state, r.ref), title: r.label, status: r.status, fields: [["Team", contact(r.ref).role], ["Contact", contact(r.ref).from]], steps: steps(r.status) }, { level: 4, compact: true })}</li>`).join("")}</ul>` : ""}
       ${can.length ? `<form class="ag-askform" id="ag-askform">
         <label>Request <select id="ag-req">${can.map(r => `<option value="${esc(r.ref)}">${esc(r.dept)}: ${esc(r.label)}${guided() && lastHint(selected) && suggested(r.ref) ? ` (${esc(leadName)} suggests)` : ""}</option>`).join("")}</select></label>
         <label>Attach a finding as the reason (optional) <select id="ag-att"><option value="">Nothing attached</option>${state.found.map(f => `<option value="${esc(f)}">${esc(all[f])}</option>`).join("")}</select></label>
         <div class="row"><button class="btn" type="submit">Send request</button><span class="muted">Takes ${plural(shift.costs.request, "minute")}; replies come later.</span></div></form>` : `<p class="muted">Nothing else to ask from this alert.</p>`}`;
     $("ag-askform")?.addEventListener("submit", e => { e.preventDefault(); act(["ask", $("ag-req").value, $("ag-att").value]); });
+    $("ag-ask").querySelectorAll("[data-pt-page]").forEach(b => b.addEventListener("click", () => openPortal(b.dataset.ptPage, b)));
+  }
+  // ---------- the client's admin centre (shift.portal): an original, simplified admin console in a dialog. Lists show
+  // only names; opening a page is an action (A "view": a minute the first time, records what the page shows). A change
+  // is a request carried out here, with a reason chosen from your findings, through the same rules as asking a team.
+  const portalReqs = shift.portal ? Object.entries(shift.departments).flatMap(([d, dep]) => dep.requests.filter(r => r.portal).map(r => `${d}:${r.id}`)) : [];
+  function isPortal(ref) { return portalReqs.includes(ref); }
+  let ptView = { section: "user", page: null, doing: null }, ptReturn = null;
+  function openPortal(page = null, from = null) {
+    const d = $("ag-pt"); if (!d) return;
+    ptReturn = from || document.activeElement;
+    ptView = { section: page ? A.portalPage(shift, page).kind : ptView.section, page: null, doing: null };
+    if (!d.open) d.showModal();
+    if (page) showPage(page); else renderPortal();
+    (d.querySelector("#ag-pt-h") || d).focus();
+  }
+  function showPage(id) { ptView = { ...ptView, page: id, doing: null }; act(["view", id]); renderPortal(); }
+  function renderPortal() {
+    const d = $("ag-pt"), P = shift.portal; if (!d) return;
+    const pages = P.pages.filter(p => p.kind === ptView.section), page = ptView.page && A.portalPage(shift, ptView.page);
+    const nav = [["user", "Users"], ["group", "Groups"], ["log", "Change log"]].map(([k, l]) => `<button type="button" class="ag-pt-nav" data-pt-sec="${k}" aria-pressed="${ptView.section === k && !page}">${l}</button>`).join("");
+    const mineLog = state.requests.filter(r => isPortal(r.ref));
+    let main;
+    if (page) {
+      const acts = portalReqs.filter(ref => A.request(shift, ref).portal.page === page.id);
+      main = `<p><button type="button" class="link-btn" data-pt-sec="${page.kind}">← ${page.kind === "user" ? "Users" : "Groups"}</button></p>
+        <h3 class="ag-pt-title">${esc(page.name || page.title)} <span class="mono muted">${esc(page.title)}</span></h3>
+        <dl class="ag-pt-fields">${page.fields.map(f => { const v = A.fieldValue(state, f), changed = v !== f[1]; return `<div${changed ? ' class="changed"' : ""}><dt>${esc(f[0])}</dt><dd>${esc(v)}${changed ? ' <span class="tag">changed this shift</span>' : ""}</dd></div>`; }).join("")}</dl>
+        ${acts.map(ref => {
+          const def = A.request(shift, ref), st = A.portalStatus(shift, state, ref), last = [...state.requests].reverse().find(x => x.ref === ref);
+          if (st.status === "done") return `<p class="ag-pt-done">✓ ${esc(def.portal.button)}: done at ${esc(clockAt(last.due))}.</p>`;
+          if (st.status === "pending") return `<p class="ag-pt-busy">${esc(def.portal.button)}: in progress, done by ${esc(clockAt(last.due))}.</p>`;
+          if (!st.offered) return `<p class="ag-pt-act"><button type="button" class="btn" disabled>${esc(def.portal.button)}</button> <span class="muted">No alert on your queue calls for this yet.</span></p>`;
+          if (ptView.doing !== ref) return `<p class="ag-pt-act"><button type="button" class="btn" data-pt-do="${esc(ref)}">${esc(def.portal.button)}</button></p>`;
+          return `<form class="ag-pt-form" data-pt-form="${esc(ref)}"><p><b>${esc(def.portal.button)}</b></p>
+            <label>Reason, logged with the change <select required name="reason"><option value="">Choose a finding…</option>${state.found.map(f => `<option value="${esc(f)}">${esc(all[f])}</option>`).join("")}</select></label>
+            ${state.found.length ? "" : `<p class="muted">You have no findings yet. Search the logs first: every change needs a reason.</p>`}
+            <div class="row"><button class="btn brand" type="submit"${state.found.length ? "" : " disabled"}>Make the change</button><button class="btn ghost" type="button" data-pt-cancel>Cancel</button></div>
+            <p class="muted">Takes ${plural(shift.costs.request, "minute")}.</p></form>`;
+        }).join("")}`;
+    } else if (ptView.section === "log") {
+      main = `<h3 class="ag-pt-title">Change log</h3>${mineLog.length ? `<ol class="ag-pt-log">${mineLog.map(r => `<li><span class="mono">${esc(clockAt(r.sent))}</span> <b>You</b>: ${esc(A.request(shift, r.ref).label)}${r.attached ? `<br><span class="muted">Reason: ${esc(all[r.attached])}</span>` : ""} ${DESK.pill(r.status === "done" ? "closed" : "open")}</li>`).join("")}</ol>` : `<p class="muted">No changes made this shift.</p>`}`;
+    } else {
+      main = `<h3 class="ag-pt-title">${ptView.section === "user" ? "Users" : "Groups"}</h3>
+        <ul class="ag-pt-list">${pages.map(pg => `<li><button type="button" data-pt-page="${esc(pg.id)}"><b>${esc(pg.name || pg.title)}</b> <span class="mono">${esc(pg.title)}</span>${(state.viewed || []).includes(pg.id) ? "" : ' <span class="muted">· 1 min to open</span>'}</button></li>`).join("")}</ul>`;
+    }
+    d.innerHTML = `<div class="ag-pt-bar"><span class="ag-pt-brand"><b>${esc(P.name)}</b><span>Signed in as you, Lanternfield SOC (delegated)</span></span>
+        <span class="mono ag-pt-clock">${esc(clockAt(state.clock))}</span><button type="button" class="btn ghost" data-pt-close>Close</button></div>
+      <div class="ag-pt-body"><nav class="ag-pt-side" aria-label="Admin centre">${nav}</nav>
+        <div class="ag-pt-main"><h2 class="sr-only" id="ag-pt-h" tabindex="-1">${esc(P.name)}</h2>${main}
+          <p class="muted ag-pt-about">${esc(P.about)} ${esc(P.simplification)}</p></div></div>`;
+  }
+  if (shift.portal) {
+    $("ag-pt-open").addEventListener("click", e => openPortal(null, e.currentTarget));
+    const d = $("ag-pt");
+    d.addEventListener("close", () => { ptView.doing = null; ptReturn?.focus?.(); });
+    d.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const focusMain = () => d.querySelector(".ag-pt-main button, .ag-pt-main select")?.focus();
+      if (b.hasAttribute("data-pt-close")) d.close();
+      else if (b.dataset.ptSec) { ptView = { section: b.dataset.ptSec, page: null, doing: null }; renderPortal(); d.querySelector(`[data-pt-sec="${b.dataset.ptSec}"]`)?.focus(); }
+      else if (b.dataset.ptPage) { showPage(b.dataset.ptPage); focusMain(); }
+      else if (b.dataset.ptDo) { ptView.doing = b.dataset.ptDo; renderPortal(); d.querySelector("select[name=reason]")?.focus(); }
+      else if (b.hasAttribute("data-pt-cancel")) { ptView.doing = null; renderPortal(); focusMain(); }
+    });
+    d.addEventListener("submit", e => {
+      const f = e.target.closest("[data-pt-form]"); if (!f) return;
+      e.preventDefault();
+      const reason = f.querySelector("select").value; if (!reason) return;
+      ptView.doing = null; act(["ask", f.dataset.ptForm, reason]);
+      d.querySelector(".ag-pt-busy, .ag-pt-done")?.setAttribute("tabindex", "-1"); d.querySelector(".ag-pt-busy, .ag-pt-done")?.focus();
+    });
   }
   // Evidence the learner has found for themselves gets a mark in the close form. Searches and replies update the
   // marks in place, so a half-filled form keeps its ticks and focus.
@@ -506,8 +611,10 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
         case "search": return `${st.say || `Searching ${srcName(st.source)} for "${st.query}".`} (${plural(st.lines.length, "line")} of ${st.total} match.)`;
         case "email": { const h = MAIL.parseHeaders(emailOf(st).headers); return `Open "${h.subject}" and check Details: who really sent it, and from where?`; }
         case "think": return st.say;
-        case "ask": return `This needs ${st.dept}: ${st.label.charAt(0).toLowerCase() + st.label.slice(1)}.${st.attached ? " I attach the finding as the reason, so they can act straight away." : ""}`;
-        case "reply": return `${st.dept} ${st.outcome === "done" ? "have done it" : "replied"}. Read the reply: it may hold a new finding.`;
+        case "ask": if (st.portal) return `I can do this one myself in the ${shift.portal.name}: ${st.label.charAt(0).toLowerCase() + st.label.slice(1)}. Every change there needs a reason, so I give the finding.`;
+          return `This needs ${st.dept}: ${st.label.charAt(0).toLowerCase() + st.label.slice(1)}.${st.attached ? " I attach the finding as the reason, so they can act straight away." : ""}`;
+        case "reply": if (isPortal(st.ref)) return "The admin centre confirms the change. Check the page shows it.";
+          return `${st.dept} ${st.outcome === "done" ? "have done it" : "replied"}. Read the reply: it may hold a new finding.`;
         case "arrive": return `A new alert has come in: ${st.title}. I'll finish what I'm on, then take it.`;
         case "wait": return `Everything's closed. I wait ${st.minutes} minutes for the replies still on their way before handing over.`;
         case "close": return `Closing it: ${st.verdict.toLowerCase()}, ${st.severity} severity. ${st.say}`;
@@ -526,9 +633,10 @@ export function mount(root, shift, { done = false, onComplete = () => {}, onAgai
           <pre class="evidence console log-out" tabindex="0" aria-label="Matching lines">${st.lines.map(l => markTerms(l, st.query.split(" "))).join("\n")}</pre>
           ${st.found.length ? `<h4 class="eyebrow">New finding${st.found.length === 1 ? "" : "s"}</h4><ul class="findings">${st.found.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}`;
         case "email": { const e = emailOf(st); return MAIL.card({ headers: e.headers, body: e.body, links: e.links, attachments: e.attachments, folder: e.folder }, { id: `ag-sh-em-${e.id}`, org: shift.sources[st.source].org, client: true }); }
-        case "ask": return DESK.ticket({ kind: "Request", title: st.label, status: "pending", fields: [["Team", contact(st.ref).role], ["Contact", contact(st.ref).from]],
+        case "ask": return DESK.ticket({ kind: st.portal ? "Change" : "Request", title: st.label, status: "pending", fields: st.portal ? [["Where", shift.portal.name], ["Made by", "You"]] : [["Team", contact(st.ref).role], ["Contact", contact(st.ref).from]],
           bodyLabel: st.attached ? "Reason attached" : "", body: st.attached ? `<p>${esc(st.attached)}</p>` : "" }, { level: 3 });
-        case "reply": return `<ol class="dk-msgs">${DESK.message({ ...contact(st.ref), at: clockAt(st.clock), status: st.outcome, html: `<p>${gl(st.text, 2)}</p>` })}</ol>`;
+        case "reply": if (isPortal(st.ref)) return `<ol class="dk-msgs">${DESK.message({ sys: true, at: clockAt(st.clock), html: `${esc(shift.portal.name)}: ${gl(st.text, 2)}` })}</ol>`;
+          return `<ol class="dk-msgs">${DESK.message({ ...contact(st.ref), at: clockAt(st.clock), status: st.outcome, html: `<p>${gl(st.text, 2)}</p>` })}</ol>`;
         case "arrive": return alertTicket(alertOf(st), "new");
         case "wait": return `<p class="ag-sh-wait mono">${esc(clockAt(st.clock - st.minutes))} → ${esc(clockAt(st.clock))}</p>`;
         case "close": return alertTicket(a, "closed", { fields: [["Verdict", st.verdict], ["Severity", st.severity]], bodyLabel: "Evidence", body: `<ul>${st.evidence.map(t => `<li>${gl(t, 1)}</li>`).join("")}</ul><p><b>Summary:</b> ${esc(st.summary)}</p>` });

@@ -54,7 +54,7 @@ try {
 /* ---------- command palette ---------- */
 const cmdk = $("cmdk"), cmdIn = $("cmdk-input"), cmdOut = $("cmdk-out");
 let cmdLog = [], cmdSel = 0, cmdItems = [], sudoTried = false;
-const SECTIONS = [["today", "Daily briefing"], ["news", "Security news, explained"], ["cves", "CVE Radar"], ["build", "Build: interactive workspaces"], ["learn", "Lessons & paths"], ["exams", "Exam prep: Network+, Security+ and PenTest+"], ["glossary", "Glossary A–Z"], ["missions", "Practise: missions & labs"], ["agency", "PATCH//AGENCY: SOC shifts"], ["play", "Games & flag hunt"], ["careers", "Career paths & resources"], ["progress", "Your XP, badges & level"], ["review", "Review: spaced repetition"], ["stack", "Am I affected? (your tech)"]];
+const SECTIONS = [["today", "Daily briefing"], ["news", "Security news, explained"], ["cves", "CVE Radar"], ["build", "Build: interactive workspaces"], ["learn", "Lessons & paths"], ["exams", "Exam prep: Network+, Security+ and PenTest+"], ["glossary", "Glossary A–Z"], ["missions", "Practise: missions & labs"], ["service-desk", "The service desk: 1st, 2nd and 3rd line tickets"], ["agency", "PATCH//AGENCY: SOC shifts"], ["play", "Games & flag hunt"], ["careers", "Career paths & resources"], ["progress", "Your XP, badges & level"], ["review", "Review: spaced repetition"], ["stack", "Am I affected? (your tech)"]];
 const HELP = [
   ["help", "show this list"], ["ls", "list sections"], ["cd <section>", "go to a section, e.g. cd news"],
   ["open <lesson>", "open a lesson, e.g. open ransomware"], ["define <term>", "explain a term, e.g. define rce"],
@@ -206,7 +206,8 @@ document.addEventListener("keydown", e => {
   if (typing || !cmdk.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); openCmd(); }
   else if (e.key === "?") { e.preventDefault(); openCmd("help", true); }
-  // Number keys follow the tabs left to right (1 Learn ... 7 Build), then 8 your progress, 9 feedback, 0 home.
+  // Number keys follow the tabs left to right (1 Learn ... 7 Build), then 8 your progress, 9 feedback, 0 home. The Service
+  // desk tab (9 Dec) has no number: all ten were taken, so it is reached by Tab, the link or Search ("service desk").
   else if (/^[0-9]$/.test(e.key)) location.hash = ["today", "learn", "missions", "agency", "exams", "news", "cves", "build", "progress", "feedback"][Number(e.key)];
 });
 
@@ -216,7 +217,7 @@ const CVE_VIEWS = ["cves", "today/stack"];
 // Sections without their own nav tab, and the tab that's highlighted for them.
 const NAV_PARENT = { play: "missions", careers: "progress", review: "progress" };
 // The tab's own name works as an address too (5 Dec audit: #practise, the natural guess, showed the home page).
-const ROUTE_ALIAS = { practise: "missions", practice: "missions", home: "today", exam: "exams", "cve-radar": "cves", radar: "cves" };
+const ROUTE_ALIAS = { practise: "missions", practice: "missions", home: "today", exam: "exams", "cve-radar": "cves", radar: "cves", desk: "service-desk", helpdesk: "service-desk", "help-desk": "service-desk" };
 function parseRoute() {
   const asked = (location.hash || "#today").slice(1), h = ROUTE_ALIAS[asked] || asked;
   if (h === "python") return { tab: "learn", path: "learn/python", draw: VIEWS.python };
@@ -228,6 +229,8 @@ function parseRoute() {
   // The builders are labs (5 Dec audit, H6): their Build addresses open the lab, as the Network Builder's does.
   if (h === "build-system-builder") return { tab: "build", path: "missions/system-builder", draw: VIEWS.systemBuilder };
   if (h === "build-security-builder") return { tab: "build", path: "missions/security-builder", draw: VIEWS.securityBuilder };
+  // The service desk labs are its shifts, so they sit under its tab (as Agency shifts do under the Agency).
+  if (h.startsWith("lab-service-desk-")) return { tab: "service-desk", path: "missions/" + h.slice(4), draw: () => labView(h.slice(4)) };
   if (h.startsWith("lab-")) return { tab: "missions", path: "missions/" + h.slice(4), draw: () => labView(h.slice(4)) };
   if (h.startsWith("agency-")) return { tab: "agency", path: "agency/" + h.slice(7), draw: () => agencyView(h.slice(7)) };
   if (h.startsWith("mission-")) return { tab: "missions", path: "missions/" + h.slice(8), draw: () => missionView(h.slice(8)) };
@@ -257,10 +260,10 @@ function pageName(h) {
   if (k.startsWith("mission-")) return MISSION(id)?.title;
   if (k.startsWith("path-")) return DATA.paths.find(x => x.id === id)?.title;
   if (k.startsWith("agency-")) return SHIFT(id)?.title;
-  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", exams: "Exam prep", feedback: "Feedback" }[k];
+  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", "service-desk": "The service desk", exams: "Exam prep", feedback: "Feedback" }[k];
 }
 // A "← Section" link becomes "← The page you came from" (modules render theirs later, so this watches the page).
-const SECTION_BACK = new Set(["#today", "#learn", "#build", "#missions", "#agency", "#exams"]);
+const SECTION_BACK = new Set(["#today", "#learn", "#build", "#missions", "#service-desk", "#agency", "#exams"]);
 function relabelBack() {
   const prev = crumbs.at(-2), name = prev && pageName(prev);
   if (!name) return;
@@ -426,7 +429,7 @@ function patchReason() {
 }
 // Pops happen only in the "hallways" (the hub and overview pages), never inside a lesson, lab, mission, exam,
 // shift, tool or the review itself, where focus matters.
-const PATCH_HALLWAY = new Set(["today", "learn", "missions", "agency", "exams", "news", "cves", "progress", "careers"]);
+const PATCH_HALLWAY = new Set(["today", "learn", "missions", "service-desk", "agency", "exams", "news", "cves", "progress", "careers"]);
 let patchEl = null, patchBubbleTimer = null, patchIdleTimer = null, patchPops = 0, patchLastActive = Date.now(), patchQuietUntil = 0, patchListening = false;
 const patchBump = () => { patchLastActive = Date.now(); };
 const patchHeloed = () => { try { return sessionStorage.getItem("pn-hello") === "1"; } catch (e) { return false; } };
@@ -436,14 +439,24 @@ function patchCanPop() {
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName || "") || ae?.isContentEditable) return false;
   return PATCH_HALLWAY.has(parseRoute().path);
 }
+// Unprompted speech (the greeting, hallway nudges, lab reactions) only shows where the bubble covers nothing to press or
+// read (8 Dec review: the greeting sat over a Practise card at 1280 px). Returns whether it showed, so the greeting can
+// wait for a clear moment and a nudge isn't counted. A tap on Patch (helpOpen) always answers, wherever he is.
 function patchSay(tip, hold = 8000) {
-  if (!patchEl || patchEl.classList.contains("open")) return;
+  if (!patchEl || patchEl.classList.contains("open")) return false;
   const fig = patchEl.querySelector(".pn-co-figure"), bubble = patchEl.querySelector(".pn-co-bubble");
-  fig.innerHTML = PATCH.svg(prefersReduced() ? "happy" : "wave", { size: 66, id: "co" });
+  const was = bubble.hidden ? null : bubble.innerHTML;
   bubble.innerHTML = `${gloss(tip.text, 1)}${tip.href ? ` <a href="${esc(tip.href)}">${esc(tip.cta)} →</a>` : ""}`;
-  bubble.hidden = false; patchEl.classList.remove("pn-peek");
+  bubble.hidden = false;
+  if (patchCovers(patchHome(bubble), (x, y) => document.elementsFromPoint(x, y), x => patchEl.contains(x))) {
+    if (was === null) bubble.hidden = true; else bubble.innerHTML = was;
+    return false;
+  }
+  patchEl.classList.remove("pn-peek");
+  fig.innerHTML = PATCH.svg(prefersReduced() ? "happy" : "wave", { size: 66, id: "co" });
   clearTimeout(patchBubbleTimer);
   patchBubbleTimer = setTimeout(() => { if (!patchEl) return; bubble.hidden = true; fig.innerHTML = PATCH.svg("idle", { size: 66, id: "co" }); patchFit(); }, hold);
+  return true;
 }
 /* Patch as a guide (30 Nov, the owner: "Patch is becoming more redundant"). Every question, objective, shift alert and
    lesson now carries its own hints, so Patch no longer copies them. Tap him for what only he does: what this page is for
@@ -472,9 +485,11 @@ function pageAbout(path = "") {
     return "Every lesson, grouped by topic. Start with the basics, or follow a path for the job you want.";
   }
   if (top === "missions") {
+    if (rest.startsWith("service-desk-")) return "A shift on the service desk. Open a ticket from the queue, set its priority, ask and look things up, then fix it, link it or pass it on. Every ticket has hints.";
     if (rest) return "A hands-on lab. Work through the objectives in order. Every question and objective has its own Stuck? or Hint button.";
     return "Every lab, mission and tool. Filter by time or what you haven't done, or pick up where you left off.";
   }
+  if (top === "service-desk") return "The IT service desk. Climb from 1st to 3rd line: each line is a shift of tickets to prioritise, investigate and fix or pass on.";
   if (top === "agency") return rest ? "A shift on the security desk. Work the queue, search the logs, ask for what you need, then close each alert with evidence. Guided mode adds the lead's hints." : "The security desk. Pick a shift, clock in, and work real-looking alerts for a fictional client.";
   if (top === "exams") return rest.startsWith("pbq/") ? "A performance-based question. Do every part, then Check. Show the answer is there if you're stuck, but it isn't counted." : rest ? "One exam. See what it covers, drill weak objectives, and take a timed mock to check if you're ready." : "Exam prep. Pick an exam to drill its objectives, practise PBQs and sit mocks.";
   if (top === "tools") return "Bring your own evidence. Paste it in: it's read in your browser and never sent anywhere.";
@@ -558,8 +573,8 @@ function patchTick() {
   if (now < patchQuietUntil || now - patchLastActive < 20000 || !patchCanPop()) return;
   const r = patchReason();
   if (!r) return;
+  if (!patchSay(r)) return;  // nowhere clear to say it: try again on a later tick
   patchPops++; patchQuietUntil = now + 180000; patchLastActive = now;
-  patchSay(r);
 }
 function mountCompanion() {
   if (patchHidden() || patchEl) return;
@@ -589,7 +604,9 @@ function mountCompanion() {
     if (!patchEl || document.hidden || patchHeloed()) return;
     const hero = document.querySelector(".home-hero");
     if (innerWidth <= 600 && hero && hero.getBoundingClientRect().bottom > 0) { setTimeout(greet, 4000); return; }
-    patchSay({ text: "Hey, I'm Patch. Stuck on something? Tap me for a hand." }, 7000); try { sessionStorage.setItem("pn-hello", "1"); } catch (e) {}
+    // Still once a session, but only somewhere it covers nothing; otherwise look again in a few seconds.
+    if (!patchSay({ text: "Hey, I'm Patch. Stuck on something? Tap me for a hand." }, 7000)) { setTimeout(greet, 4000); return; }
+    try { sessionStorage.setItem("pn-hello", "1"); } catch (e) {}
   };
   if (!patchHeloed()) setTimeout(greet, prefersReduced() ? 1500 : 6000);
   if (!patchListening) { patchListening = true; ["pointerdown", "keydown", "scroll"].forEach(ev => addEventListener(ev, patchBump, { passive: true })); document.addEventListener("visibilitychange", () => { if (!document.hidden) patchBump(); }); }
@@ -643,14 +660,16 @@ function patchCovers(box, hitsAt, mine) {
   }
   return false;
 }
+// Where a part of Patch sits when he isn't slid away: its drawn box, less any peek or tuck slide (the matrix's e and f).
+function patchHome(node) {
+  const r = node.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(node.closest(".pn-companion")).transform);
+  return { left: r.left - m.e, right: r.right - m.e, top: r.top - m.f, bottom: r.bottom - m.f };
+}
 function patchFit() {
   const el = document.querySelector(".pn-companion"); if (!el) return;
   const fig = el.querySelector(".pn-co-figure"), bubble = el.querySelector(".pn-co-bubble");
   if (innerWidth > 600 || el.classList.contains("open") || !bubble.hidden) { el.classList.remove("pn-peek"); return; }
-  // Where he stands when not slid away: his drawn box, less any peek or tuck slide (the matrix's e and f).
-  const r = fig.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform);
-  const box = { left: r.left - m.e, right: r.right - m.e, top: r.top - m.f, bottom: r.bottom - m.f };
-  el.classList.toggle("pn-peek", patchCovers(box, (x, y) => document.elementsFromPoint(x, y), x => el.contains(x)));
+  el.classList.toggle("pn-peek", patchCovers(patchHome(fig), (x, y) => document.elementsFromPoint(x, y), x => el.contains(x)));
 }
 addEventListener("resize", () => { clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 150); }, { passive: true });
 addEventListener("hashchange", () => { clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 600); });

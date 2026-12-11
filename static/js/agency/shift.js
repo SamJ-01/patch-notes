@@ -121,6 +121,39 @@ export function openEmail(shift, state, sourceId, emailId) {
   return { state: s, events };
 }
 
+// ---------- the client's admin centre (shift.portal, 10 Dec; the owner: let the learner do containment themselves).
+// shift.portal = { name, about, pages: [{ id, kind: "user" | "group", title, fields: [[label, value, fact?]], members?,
+// findings: [ids] }] }. A request with `portal: { page, button }` is done there by the learner, with a reason, and
+// still goes through ask(): the same rules, timing, marking and shadow. Opening a page costs a search's time the first
+// time and records what it plainly shows (its findings), as opening an email does. A field with a fact path shows
+// that fact once a request's effects set it (e.g. "Disabled").
+export const portalPage = (shift, id) => (shift.portal?.pages || []).find(p => p.id === id) || null;
+export function viewPage(shift, state, pageId) {
+  const page = portalPage(shift, pageId);
+  if (!open(state) || !page) return { state, events: [] };
+  const s = clone(state);
+  s.viewed = s.viewed || [];
+  const first = !s.viewed.includes(pageId);
+  if (first) { s.viewed.push(pageId); spend(shift, s, "search"); }
+  const all = findings(shift), found = (page.findings || []).filter(f => all[f] && !s.found.includes(f));
+  for (const f of found) s.found.push(f);
+  const events = [{ type: "page", id: pageId, first, found: found.map(f => all[f]) }];
+  settle(shift, s, events);
+  return { state: s, events };
+}
+// Where a portal request stands: offered by an alert on the queue yet, its last status, and whether it can be done now.
+export function portalStatus(shift, state, ref) {
+  const offered = state.arrived.some(id => alertById(shift, id).requests?.includes(ref));
+  const last = [...state.requests].reverse().find(x => x.ref === ref);
+  return { offered, status: last?.status || "", canSend: offered && !state.complete && (!last || last.status === "asks") };
+}
+// A field's value as the portal shows it now: a fact set by a done request wins over the value at the shift's start.
+export function fieldValue(state, [, value, fact]) {
+  if (!fact) return value;
+  const v = String(fact).split(".").reduce((o, k) => (o && typeof o === "object" && Object.hasOwn(o, k) ? o[k] : undefined), state.facts);
+  return v === undefined ? value : String(v);
+}
+
 // What can be asked of other departments from this alert, and where each request stands.
 export function requestsFor(shift, state, alertId) {
   const a = alertById(shift, alertId);
@@ -345,7 +378,7 @@ export function shadow(shift) {
     for (const ref of a.answer.contain || []) {
       const att = attachFor(ref), def = request(shift, ref);
       take(doAct(["ask", ref, att]));
-      push("ask", { id: a.id, ref, dept: def.deptName, label: def.label, attached: att ? all[att] : "" });
+      push("ask", { id: a.id, ref, dept: def.deptName, label: def.label, attached: att ? all[att] : "", portal: !!def.portal });
     }
     const m = modelClose(shift, a.id, s);
     take(doAct(["close", a.id, m]));
@@ -377,6 +410,7 @@ export function act(shift, state, a) {
   switch (kind) {
     case "search": return search(shift, state, str(x, 40), str(y));
     case "email": return openEmail(shift, state, str(x, 40), str(y, 40));
+    case "view": return viewPage(shift, state, str(x, 40));
     case "ask": return ask(shift, state, str(x, 80), str(y, 40));
     case "wait": return wait(shift, state);
     case "hint": return hint(shift, state, str(x, 40));

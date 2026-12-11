@@ -110,6 +110,10 @@ const SCENE = {
 SCENE["subnet-calc"] = SCENE.subnetting;
 // Bits on the wire: two laptops, a cable, and a byte crossing it as ones and zeros.
 // Man in the middle: a PC and the gateway, with a laptop below the line bending the traffic through itself.
+// The service desk (8 Dec): drawn until their photos arrive (prompts in docs/card-shot-list.md).
+SCENE["service-desk-1"] = { d: [["pc", 34, 50, 0.45], ["laptop", 166, 50, 0.5]], l: [[52, 50, 146, 50]], t: [["INC-20431 · P3", 100, 34], ["Locked out again", 100, 72, "bad"]] };
+SCENE["service-desk-2"] = { d: [["laptop", 34, 50, 0.5], ["server", 166, 46, 0.5]], l: [[52, 50, 146, 48]], t: [["gpresult /r", 100, 34], ["Denied (Security)", 100, 72, "bad"]] };
+SCENE["service-desk-3"] = { d: [["server", 34, 46, 0.5], ["server", 166, 46, 0.5]], l: [[52, 48, 146, 48]], t: [["MI-0098 · P2", 100, 34, "bad"], ["PRB-0412", 100, 72, "good"]] };
 SCENE["man-in-the-middle"] = { d: [["pc", 34, 40, 0.42], ["router", 166, 40, 0.42], ["attacker", 100, 70, 0.4]], l: [[50, 44, 150, 44]], t: [["ARP", 100, 30, "bad"]], p: ["M50 44L100 66L150 44"] };
 // SYN flood: a server with its queue of slots full, a stream of SYNs waiting at the door.
 SCENE["syn-flood"] = { d: [["attacker", 32, 50, 0.42], ["server", 166, 46, 0.5]], l: [[50, 50, 146, 48]], t: [["SYN SYN SYN", 98, 38, "bad"], ["256/256", 166, 80]] };
@@ -488,6 +492,98 @@ VIEWS.agency = () => {
       <p class="muted">${(fb => fb ? `The Agency is a pilot. <a href="${esc(fb)}"${fb.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>Tell us what you think${fb.startsWith("#") ? "" : " ↗"}</a>` : "")(feedbackHref("PATCH//AGENCY"))}</p></section>
   </div>`;
 };
+// The service desk's own section (9 Dec, the owner: its own tab, like the Agency). The three helpdesk labs are its
+// shifts, one per support line; this page is the front door: the career ladder, your next queue, how a ticket works,
+// and what to say about it in an interview. Each line's tickets come from its lab body (loaded on open, then cached).
+const DESK_LINES = {
+  1: { job: "Service desk analyst", titles: "Service desk analyst, IT support technician, helpdesk analyst", rights: "Reset and unlock accounts, follow the knowledge base, log and route every call" },
+  2: { job: "2nd line support engineer", titles: "2nd line support engineer, desktop support engineer", rights: "Admin rights on PCs and accounts, group policy, DHCP, visits to desks" },
+  3: { job: "3rd line engineer", titles: "3rd line engineer, infrastructure engineer, systems administrator", rights: "Servers, networks and applications, root causes, changes and suppliers" },
+};
+// What each line teaches, as you'd say it to an interviewer. Each claim is something its lab marks.
+const DESK_SAY = [
+  [1, "I set priority from impact and urgency, so a possibly stolen login is a P1 even though one person rang, and the chief executive's camera stays a P3."],
+  [1, "Before I unlock or reset anything, I check it's really them by calling back on the number in the directory. I never ask for a password."],
+  [1, "When many people report the same fault, I link their tickets to the major incident instead of troubleshooting it again."],
+  [1, "When I pass a ticket on, my note says what I found and what I tried, so the next line doesn't start again."],
+  [2, "I find why it happens before fixing it: gpresult for a missing drive, the DHCP scope when half an office can't get online."],
+  [2, "If last night's change broke something, I follow that change's own backout plan rather than editing the live server on a hunch."],
+  [3, "I look for the root cause and raise a problem record, so the same fault stops coming back."],
+  [3, "If an application fault is really a security hole, I report it to the supplier and tell the security team, not just work around it."],
+];
+// Pure (tested in page.test): where the learner is on the ladder. labs: the helpdesk labs, steps: P.labSteps, done: P.labs.
+function deskStatus(labs, steps = {}, done = {}) {
+  const lines = [...labs].sort((a, b) => a.line - b.line).map(l => {
+    const ids = new Set((l.tickets || []).map(t => t.id));
+    const closed = new Set((Array.isArray(steps[l.id]) ? steps[l.id] : []).filter(id => ids.has(id))).size;
+    return { id: l.id, line: Number(l.line), title: l.title, total: ids.size, closed, worked: !!done[l.id] };
+  });
+  const top = lines.filter(l => l.worked).reduce((a, l) => Math.max(a, l.line), 0);
+  const next = lines.find(l => !l.worked) || lines[0] || null;
+  return { lines, top, next, rank: top ? DESK_LINES[top]?.job || "Analyst" : "Trainee", worked: lines.filter(l => l.worked).length };
+}
+VIEWS["service-desk"] = () => {
+  const labs = DATA.labs.filter(l => l.kind === "helpdesk");
+  if (!labs.length) { main.innerHTML = `<div class="view"><div class="empty">No service desk shifts yet.</div></div>`; return; }
+  main.innerHTML = `<div class="view sd-hub" id="sd-root"><div class="empty">Opening the service desk…</div></div>`;
+  Promise.all(labs.map(l => loadFull("labs", l))).then(full => {
+    if (parseRoute().path !== "service-desk" || !$("sd-root")) return;
+    $("sd-root").innerHTML = deskHubHtml(full, deskStatus(full, P.labSteps, P.labs));
+  }).catch(() => { if ($("sd-root")) $("sd-root").innerHTML = lazyFailHtml("the service desk"); });
+};
+function deskHubHtml(labs, st) {
+  const lab = id => labs.find(l => l.id === id), next = lab(st.next.id), org = String(next.org || "").replace(/\s*\(fictional\)$/, "");
+  const lineName = n => ["", "1st line", "2nd line", "3rd line"][n] || "";
+  const rung = l => {
+    const info = DESK_LINES[l.line] || {}, here = l.id === st.next.id && !l.worked;
+    const state = l.worked ? `✓ Worked: ${l.total} of ${l.total} tickets` : l.closed ? `${l.closed} of ${l.total} tickets closed` : `${l.total} tickets`;
+    return `<li class="sd-rung${l.worked ? " done" : ""}${here ? " here" : ""}">
+      <span class="sd-rung-no" aria-hidden="true">${l.line}</span>
+      <div class="sd-rung-body"><h3>${lineName(l.line)}${here ? ' <span class="sd-here">You are here</span>' : ""}</h3>
+        <p class="sd-titles">${esc(info.titles || "")}</p>
+        <p><b>Your rights:</b> ${esc(info.rights || "")}</p>
+        <p class="sd-state">${esc(state)} · ${lab(l.id).minutes} min</p></div>
+      <a class="btn ${here ? "brand" : "ghost"}" href="#lab-${esc(l.id)}">${l.worked ? "Work it again" : l.closed ? "Carry on" : "Take the desk"}<span class="sr-only">: ${lineName(l.line)}</span></a></li>`;
+  };
+  const queue = (next.tickets || []).map(t => `<li><span class="mono sd-q-at">${esc(t.at)}</span><span class="dk-ref">${esc(t.ref)}</span>
+    <b>${esc(t.title)}</b><span class="muted">${esc(t.user?.name || "")}, ${esc(t.user?.role || "")} · ${esc(t.channel)}</span></li>`).join("");
+  const said = DESK_SAY.map(([n, text]) => `<li class="${st.lines.find(l => l.line === n)?.worked ? "done" : ""}"><span class="sd-say-line">${lineName(n)}</span><p>“${esc(text)}”</p>
+    ${st.lines.find(l => l.line === n)?.worked ? '<span class="sd-say-st">✓ You\'ve done this</span>' : ""}</li>`).join("");
+  return `<header class="sd-hero"><p class="eyebrow">The service desk</p>
+      <h1>${esc(org || "The service desk")} IT</h1>
+      <p>Staff ring, email and log tickets when IT gets in their way. You take the calls: set each ticket's priority, ask the right questions, fix what your line can and pass the rest on with notes the next person can use.</p></header>
+    ${safeNote("fictional")}
+    <div class="sd-grid">
+      <section class="panel sd-ladder-panel" aria-labelledby="sd-ladder-h"><h2 id="sd-ladder-h">Climb the support lines</h2>
+        <p class="muted">Most IT careers start on 1st line. Each line up has more rights and gets the harder tickets.</p>
+        <ol class="sd-ladder">${st.lines.map(rung).join("")}</ol>
+        <dl class="sd-stats"><div><dt>Your role</dt><dd>${esc(st.rank)}</dd></div><div><dt>Lines worked</dt><dd>${st.worked} of ${st.lines.length}</dd></div></dl></section>
+      <section class="panel sd-next" aria-labelledby="sd-next-h">
+        <div class="sd-clock" aria-hidden="true"><span>${esc(lineName(next.line).toUpperCase())}</span><b>${esc(next.start || "09:00")}</b><span>${st.lines.find(l => l.id === next.id)?.worked ? "WORKED BEFORE" : "NEXT SHIFT"}</span></div>
+        <h2 id="sd-next-h">${esc(next.title)}</h2>
+        <p>${esc(next.card || "")}</p>
+        <h3 class="sd-q-h">Waiting in the queue</h3>
+        <ol class="sd-queue">${queue}</ol>
+        <a class="btn brand" href="#lab-${esc(next.id)}">Take the desk</a>
+        <p class="muted">About ${next.minutes} minutes. The clock only moves when you act. Hints and "Show me how" are on every ticket.</p></section>
+    </div>
+    <section class="panel"><h2>How a ticket works</h2>
+      <ol class="ag-steps">
+        <li><b>Set the priority</b><span>Impact (how many people) and urgency (how soon it hurts) give P1 to P4. Work the P1 first.</span></li>
+        <li><b>Ask</b><span>Ask the user what you need to know. Some questions are risky: never ask for a password.</span></li>
+        <li><b>Look it up</b><span>Check the directory, the event logs, the knowledge base and the status page.</span></li>
+        <li><b>Act within your line</b><span>Fix what your rights allow. A step above your line is refused: pass it on instead.</span></li>
+        <li><b>Close and reply</b><span>Resolve it, link it to a major incident or escalate it with a note, then tell the user what happens next.</span></li></ol></section>
+    <section class="panel sd-say" aria-labelledby="sd-say-h"><h2 id="sd-say-h">Say it in an interview</h2>
+      <p class="muted">Interviewers for support roles ask how you'd handle a ticket. These are the habits each line marks you on. Say them once you've done them.</p>
+      <ul class="sd-says">${said}</ul></section>
+    <section class="panel"><h2>Where this leads</h2>
+      <ul class="sd-leads">
+        <li><a href="#path-it-support">The IT Support path</a><span class="muted">Lessons and labs around the desk, in order</span></li>
+        <li><a href="#cert-a-plus-core-2">CompTIA A+ Core 2</a><span class="muted">The exam that covers ticketing, change management and Windows support</span></li>
+        <li><a href="#agency">PATCH//AGENCY</a><span class="muted">Many security analysts start on the service desk. This is the next desk along.</span></li>
+        <li><a href="#careers">Career paths</a><span class="muted">What IT support leads to</span></li></ul></section>`;
+}
 // A PATCH//AGENCY shift. Part-way, it's saved on this device (pn-shift:<id> in localStorage: the actions taken, which the
 // shift's rules replay and check, so an edited save can't do more than a learner could). A convenience like pn-last, not
 // progress: it isn't exported. If storage is blocked, route() asks before leaving (agencyShift.inProgress).
@@ -554,22 +650,24 @@ function missionView(id) {
   });
 }
 // A lab's safety notes (content/safety.json): "safety": key or [keys]; terminal labs get "Show me how" steps for their kind.
-const labSafety = l => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind })).join("");
-const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild"];  // labs with their own module in static/js/labs/<kind>.js
+const labSafety = (l, compact) => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind, compact })).join("");
+const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild", "helpdesk"];  // labs with their own module in static/js/labs/<kind>.js
 const simplificationNote = l => l.simplification ? `<details class="tbl simplification"><summary>How this differs from real life</summary><p>${esc(l.simplification)}</p></details>` : "";
 function moduleLab(l, soft = "") {
   // Only a tool path (Linux, Windows, Python) owns its labs; a lab that is also a stop on an exam route stays a tool stop.
   const guidedPath = DATA.paths.find(p => p.guided && (p.steps || []).some(step => step.id === l.id));
   const toolPath = DATA.paths.find(p => p.tool && (p.steps || []).some(step => step.id === l.id));
   const ownerPath = guidedPath || toolPath;
-  const backHref = parseRoute().tab === "build" ? "#build" : ownerPath ? `#path-${esc(ownerPath.id)}` : "#missions";
-  const backLabel = parseRoute().tab === "build" ? "Build" : ownerPath ? ownerPath.title : "Practise";
+  const tab = parseRoute().tab;
+  const backHref = tab === "build" ? "#build" : tab === "service-desk" ? "#service-desk" : ownerPath ? `#path-${esc(ownerPath.id)}` : "#missions";
+  const backLabel = tab === "build" ? "Build" : tab === "service-desk" ? "The service desk" : ownerPath ? ownerPath.title : "Practise";
   main.innerHTML = `<div class="view" id="lab-root"><div class="empty">Loading lab…</div></div>`;
   import(`./js/labs/${l.kind === "cmd" ? "terminal" : l.kind}.js`).then(mod => {
     if (parseRoute().path !== "missions/" + l.id) return;
     mod.mount($("lab-root"), l, {
       solved: P.labSteps[l.id] || [],
       onPart: part => { P.labSteps[l.id] = [...new Set([...(P.labSteps[l.id] || []), part])]; saveP(); },
+      onUnpart: part => { P.labSteps[l.id] = (P.labSteps[l.id] || []).filter(x => x !== part); saveP(); },
       onComplete: () => completeLab(l),
       onReset: () => resetLab(l.id),
       backHref,
@@ -593,7 +691,8 @@ function completeLab(l) {
   showDoneCard("lab", l, "Lab complete");
 }
 // Clear a lab's answers so it can be practised again (XP is only ever awarded once).
-function resetLab(id) { P.labSteps[id] = []; saveP(); route(); }
+// A terminal lab's part-way save (static/js/labs/labsave.js, pn-labrun:<id>) goes too, so it opens fresh.
+function resetLab(id) { P.labSteps[id] = []; saveP(); try { localStorage.removeItem("pn-labrun:" + id); } catch { /* storage blocked */ } route(); }
 const norm = v => String(v || "").trim().toLowerCase().replace(/^["'<]+|[">']+$/g, "");
 // A lab's "picture first" panel. `visual.kind` picks the renderer (all are loaded on demand, like a lesson's
 // concept/explainer): a chart from numbers, a concept graphic, one of the interactive explainers, or a bespoke
@@ -714,7 +813,7 @@ function labView(id) {
     <header class="lesson-open"><p class="eyebrow">Lab · ${esc(l.track)} · ${l.minutes} min${l.level ? " · " + esc(l.level) : ""}</p><h1>${esc(l.title)}</h1></header>
     ${loopStrip(pageTopic(l), labStage(l))}
     ${soft}${labBrief(l)}
-    ${labSafety(l)}
+    ${labSafety(l, true)}
     ${l.artifact.kind === "headers" ? `<section class="lesson-mail">${MAIL.card({ headers: l.artifact.text, body: l.artifact.body, links: l.artifact.links }, { id: "lab-mail", views: ["message", "original"], org: "halcyonlabs.example", client: true })}</section>` : `<section class="panel screen"><div class="panel-title"><h2>${esc(l.artifact.name)}</h2><span class="muted mono" id="lab-n" style="font-size:0.78rem"></span></div>
       ${l.artifact.tree ? `<div class="row ev-views" role="group" aria-label="How to show the evidence"><button type="button" class="chip" data-ev-view="tree" aria-pressed="true">Tree</button><button type="button" class="chip" data-ev-view="raw" aria-pressed="false">Raw export</button></div><div id="lab-tree"><div class="empty">Drawing the tree…</div></div>` : ""}
       <div id="lab-anat"></div>
@@ -741,38 +840,75 @@ function labView(id) {
   </article></div>`;
   if (l.visual) mountVisual(l.visual, () => parseRoute().path === "missions/" + id);
   const lines = l.artifact.text.split("\n");
-  let anatomyLine = "", anatomyValue = "";
+  // LV: logview.js once loaded, for a log the reader can take apart (rows become buttons); null until then or otherwise.
+  let anatomyLine = "", anatomyValue = "", LV = null;
   const drawLog = () => {
     const f = ($("lab-f")?.value || "").trim().toLowerCase();
     const shown = f ? lines.filter(x => x.toLowerCase().includes(f)) : lines;
-    $("lab-pre").innerHTML = shown.map(x => markText(x, [f, x === anatomyLine ? anatomyValue : ""].filter(Boolean))).join("\n") || "(no matching lines)";
+    const mark = x => markText(x, [f, x === anatomyLine ? anatomyValue : ""].filter(Boolean));
+    $("lab-pre").innerHTML = !shown.length ? "(no matching lines)" : LV ? LV.rowsHtml(shown, { mark }) : shown.map(mark).join("\n");
+    if (LV) LV.press($("lab-pre"), anatomyLine);
     $("lab-n").textContent = `${shown.length} of ${lines.length} lines`;
   };
   const docBl = isDocView(l) ? docBlocks(l.artifact.text) : null;
   const drawDoc = (needle = "") => { $("lab-doc").innerHTML = docHtml(docBl, needle, l.artifact.name); $("lab-n").textContent = ""; };
   if ($("lab-doc")) drawDoc(); else if ($("lab-pre")) drawLog(); else MAIL.wire($("lab-mail").parentElement);
-  // "Read a line" (20 Nov): one line of this log taken apart into labelled parts (labs/anatomy.js), so a newcomer can read
-  // the rest. Only for logs in a known format; the parts join back to the exact line.
-  if ($("lab-anat")) import("./js/labs/anatomy.js").then(m => {
-    const r = m.readLine(l.artifact.text), box = $("lab-anat"); if (!r || !box) return;
-    anatomyLine = r.line;
-    box.innerHTML = `<details class="ln-anat" open><summary><b>Read a line</b> <span class="muted">${esc(r.name)}: select a part to find it in the CLI</span></summary>
-      <div class="ln-parts">${r.parts.map(([t, lab], i) => lab ? `<button type="button" class="ln-p" data-anat-part="${i}" aria-pressed="false" aria-label="Highlight ${esc(lab)}: ${esc(t)}"><code title="${esc(t)}">${esc(t)}</code><small>${esc(lab)}</small></button>` : "").join("")}</div></details>`;
+  // "Read this line" (10 Dec; replaced 20 Nov's "Read a line", which took apart one fixed line): every line of the log
+  // that the reader recognises is a button, and the picked one is taken apart above the log (logread.js: coloured parts,
+  // the five things to read first, every field's meaning, and a field guide for the whole log). It opens on the line
+  // anatomy.js chose before. Selecting a part still finds it in the log. The reader only labels: a test checks it never
+  // states a lab's answer (tests/logread.test.mjs).
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  // A drawn process tree (malware-tree) reads lines too: each process and event is a button carrying its line's index
+  // (proctree.js `at`), drawn as buttons once the reader is ready (readAt set), and kept in step with the raw rows.
+  let PT = null, readAt = null;
+  const pressTree = () => $("lab-tree")?.querySelectorAll("[data-pt-at]").forEach(b => b.setAttribute("aria-pressed", String(lines[b.dataset.ptAt] === anatomyLine)));
+  const drawTree = () => { if (PT && $("lab-tree")) { PT.mount($("lab-tree"), l.artifact.text, { read: !!readAt }); pressTree(); } };
+  if ($("lab-anat") && $("lab-f")) Promise.all([import("./js/logread.js"), import("./js/logview.js"), import("./js/labs/anatomy.js")]).then(([R, V, A]) => {
+    const box = $("lab-anat"); if (!box || !V.readable(lines)) return;
+    LV = V;
+    let read = null;
+    const show = (line, say) => {
+      anatomyLine = line; anatomyValue = ""; read = R.parseLine(line);
+      $("lab-read").innerHTML = R.readerHtml(read, { gloss: t => gloss(t, 2), pick: true });
+      if (say) $("lab-said").textContent = V.sayGlance(read);
+      pressTree();
+    };
+    box.innerHTML = `<details class="ln-anat" open><summary><b>Read this line</b> <span class="muted">${l.artifact.tree ? "Pick a process or event in the tree above, or a line in the raw export. Select a part to find it in the export." : "Pick any line in the log below. Select a part to find it there."}</span></summary>
+      <div class="lr"><div id="lab-read"></div><p class="sr-only" id="lab-said" aria-live="polite"></p></div>
+      ${R.guideHtml(lines, { gloss: t => gloss(t, 2) })}</details>`;
+    show(A.readLine(l.artifact.text)?.line || lines.find(x => R.parseLine(x).format));
+    drawLog();
+    readAt = at => {
+      if (!lines[at]) return;
+      show(lines[at], true); drawLog();
+      const r = $("lab-read").getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) $("lab-read").scrollIntoView({ block: "nearest", behavior: reduce() });
+    };
+    drawTree();
+    V.wireRows($("lab-pre"), (b, { key }) => {
+      const lit = !!anatomyValue;
+      show(b.textContent, true);
+      if (lit) { drawLog(); if (key) $("lab-pre").querySelector('.lr-row[aria-pressed="true"]')?.focus(); }
+      const r = $("lab-read").getBoundingClientRect();
+      if (!key && (r.bottom < 0 || r.top > innerHeight)) $("lab-read").scrollIntoView({ block: "nearest", behavior: reduce() });
+    });
     box.addEventListener("click", e => {
       const b = e.target.closest("[data-anat-part]");
-      if (!b) return;
-      const part = r.parts[Number(b.dataset.anatPart)];
-      anatomyValue = anatomyValue === part[0] ? "" : part[0];
+      if (!b || !read) return;
+      const v = read.parts[Number(b.dataset.anatPart)].text.trim();
+      anatomyValue = anatomyValue === v ? "" : v;
       box.querySelectorAll("[data-anat-part]").forEach(x => x.setAttribute("aria-pressed", String(x === b && !!anatomyValue)));
-      if ($("lab-f") && anatomyValue) $("lab-f").value = "";
-      if ($("lab-pre")) drawLog();
-      if (anatomyValue && $("lab-pre")) $("lab-pre").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      if (anatomyValue) { $("lab-f").value = ""; evView("raw"); }
+      drawLog();
+      if (anatomyValue) $("lab-pre").querySelector("mark")?.scrollIntoView({ block: "nearest", behavior: reduce() });
     });
   }).catch(() => {});
   // A process-tree export (artifact.tree) opens drawn as a tree; "Raw export" shows the same text with the grep box.
   const evView = v => { if (!$("lab-tree")) return; $("lab-tree").hidden = v !== "tree"; $("lab-raw").hidden = v === "tree"; document.querySelectorAll("[data-ev-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.evView === v))); };
   if (l.artifact.tree) {
-    import("./js/proctree.js").then(m => { if ($("lab-tree")) m.mount($("lab-tree"), l.artifact.text); }).catch(() => evView("raw"));
+    import("./js/proctree.js").then(m => { PT = m; drawTree(); }).catch(() => evView("raw"));
+    $("lab-tree").addEventListener("click", e => { const b = e.target.closest("[data-pt-at]"); if (b && readAt) readAt(Number(b.dataset.ptAt)); });
     document.querySelectorAll("[data-ev-view]").forEach(b => b.addEventListener("click", () => evView(b.dataset.evView)));
   }
   $("lab-f")?.addEventListener("input", drawLog);

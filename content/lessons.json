@@ -350,6 +350,10 @@
     "see": "what"
    }
   ],
+  "explore": {
+   "kind": "frameworks",
+   "why": "Every organisation picks frameworks for its own reasons. Match each need to the framework whose job it is."
+  },
   "concept": {
    "why": "Each framework does a different job. Here is what each one is for.",
    "type": "cards",
@@ -1084,6 +1088,10 @@
     }
    ]
   },
+  "explore": {
+   "kind": "malware",
+   "why": "Each kind of malware gets in and spreads its own way, so each needs a different defence."
+  },
   "concept": {
    "why": "Malware is grouped by what it does. Here are the main families and how each behaves.",
    "type": "cards",
@@ -1599,6 +1607,10 @@
      "fix": "Escort third parties in sensitive rooms, and log what they connect."
     }
    ]
+  },
+  "explore": {
+   "kind": "supply",
+   "why": "You can't check every supplier's code, but you can limit what a bad update or login can do."
   },
   "concept": {
    "why": "You rely on a lot of code you did not write. Here is where that trust gets abused.",
@@ -2269,6 +2281,9 @@
     ]
    }
   ],
+  "explore": {
+   "kind": "ai-assistant"
+  },
   "concept": {
    "why": "AI shifts both attack and defence. Here is what is new on each side.",
    "type": "cards",
@@ -3636,6 +3651,9 @@
     "see": "what"
    }
   ],
+  "explore": {
+   "kind": "wifi"
+  },
   "scene": {
    "why": "Choose each number. Public Wi-Fi is convenient, and that's exactly what an evil twin relies on.",
    "type": "scene",
@@ -5217,6 +5235,10 @@
     }
    ]
   },
+  "explore": {
+   "kind": "osint",
+   "why": "See what an attacker could plan from public information, and what actually stops it."
+  },
   "concept": {
    "why": "Open-source intelligence has many sources. Here is where it comes from.",
    "type": "cards",
@@ -5600,6 +5622,10 @@
     ]
    }
   ],
+  "explore": {
+   "kind": "law",
+   "why": "The facts of an incident decide which rules apply and who must be told."
+  },
   "concept": {
    "why": "Which rules apply depends on what you do and what you handle.",
    "type": "cards",

@@ -13,7 +13,7 @@ const base = `http://localhost:${s.address().port}/`;
 const exe = ["/opt/pw-browsers/chromium/chrome-linux/chrome", "/opt/pw-browsers/chromium-1194/chrome-linux/chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"].find(existsSync);
 const b = await chromium.launch(exe ? { executablePath: exe } : {});
 const p0 = await b.newPage(); await p0.goto(base);
-const routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "agency", "exams", "progress", "play", "careers", "feedback", "news", "cve-radar", "review", "glossary", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
+const routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "service-desk", "build", "agency", "exams", "progress", "play", "careers", "feedback", "news", "cve-radar", "review", "glossary", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
   DATA.lessons.forEach(x => r.push("lesson-" + x.id)); DATA.labs.forEach(x => r.push("lab-" + x.id)); DATA.missions.forEach(x => r.push("mission-" + x.id)); DATA.certs.forEach(x => r.push("cert-" + x.id));
   DATA.certs.forEach(x => (x.pbqs || []).forEach(q => r.push("pbq-" + q.id))); DATA.agency.forEach(x => r.push("agency-" + x.id)); (DATA.paths || []).forEach(x => r.push("path-" + x.id)); return r; });
 await p0.close();
@@ -21,10 +21,11 @@ export const probe = route => {
   const out = [], main = document.querySelector("main"); if (!main) return ["no main"];
   const txt = el => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
   const visible = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.tagName === "DETAILS" && !e.open && !e.querySelector(":scope > summary")?.contains(el)) return false; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return false; } return el.getClientRects().length > 0; };
-  // 1. The same label twice among sibling choices.
-  const groups = new Set([...main.querySelectorAll("a, button")].map(e => e.parentElement));
+  // 1. The same label twice among sibling choices. Log lines in a reader (.lr-row) are exempt: real logs repeat lines
+  // (identical ping replies, the same port on two hosts), and each row is that line, not a choice between labels.
+  const groups = new Set([...main.querySelectorAll("a, button")].filter(e => !e.matches(".lr-row")).map(e => e.parentElement));
   for (const g of groups) {
-    const items = [...g.children].filter(e => /^(A|BUTTON)$/.test(e.tagName) && visible(e)), seen = new Map();
+    const items = [...g.children].filter(e => /^(A|BUTTON)$/.test(e.tagName) && !e.matches(".lr-row") && visible(e)), seen = new Map();
     for (const e of items) { const t = txt(e); if (t.length < 8) continue; if (seen.has(t)) out.push(`the same choice twice in one list: "${t.slice(0, 70)}"`); seen.set(t, 1); }
   }
   // 2. A way forward: any link or button to another page that isn't "back".

@@ -10,6 +10,7 @@ import * as V from "../net/view.js";
 import * as PANEL from "../net/panel.js";
 import * as WALK from "./walk.js";
 import { dock, hintHtml } from "./guide.js";
+import * as LABSAVE from "./labsave.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pad = (s, n) => String(s).padEnd(n);
@@ -1158,7 +1159,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("v-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === next ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) && t.why ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
     $("v-count").textContent = `${done.size}/${lab.tasks.length}`;
     drawNow(next);
-    if (!next) { if ($("v-next")) $("v-next").hidden = false; if (!finished) { finished = true; onComplete(); } }
+    if (!next) { if ($("v-next")) $("v-next").hidden = false; if (!finished) { finished = true; rec.clear(); onComplete(); } }
   }
   // The objective you're on sits at the top of the console (on a phone the list is far below), with "Use S1" when it's
   // done on another device and its hint one tap away; a finished one shows why it worked before the next appears.
@@ -1225,9 +1226,11 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     ps(); updateReuse(); drawNow(lab.tasks.find(t => !done.has(t.id))); if (focus) input.focus();
   }
 
-  $("v-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const line = input.value;
+  // Saving part-way (labsave.js): each command is kept with the device it was typed on, and played back on that device.
+  const rec = LABSAVE.recorder(lab.id);
+  $("v-form").addEventListener("submit", e => { e.preventDefault(); exec(input.value); });
+  function exec(line) {
+    if (line.trim()) rec.push(["run", dev, line]);
     print(`<div><span class="term-ps">${esc(net.prompt(dev))}</span>${esc(line)}</div>`);
     const pre = suggestion(lab.tasks.find(t => !done.has(t.id))), before = net.prompt(dev), res = net.exec(dev, line);  // pre: the walk's next step, followed even with Guided off
     if (res.out) print(`<div class="${res.error ? "t-err" : ""}">${esc(res.out)}</div>`);
@@ -1239,7 +1242,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       if (!res.error) inside[dev] = m === "sub" ? (WALK.opensSub(line) ? line : inside[dev]) : null;  // a rejected command moves nothing
       if (was && !res.error && was.dev === dev && WALK.same(line, was.cmd) && was.own) { walkK++; level = 0; errStreak = 0; } }
     input.value = ""; histI = null; ps(); drawDiagram(); renderTasks(); updateReuse();
-  });
+  }
   // Choosing a proven command fills the input (never runs it): the learner reviews it and presses Enter.
   $("v-reuse").addEventListener("change", e => { const v = e.target.value; if (v) { input.value = v; input.focus(); input.setSelectionRange(v.length, v.length); } e.target.value = ""; });
   input.addEventListener("keydown", e => {
@@ -1269,5 +1272,11 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   $("vn-go").addEventListener("click", () => { const sh = root.querySelector(".term-shell"); sh.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); input.focus({ preventScroll: true }); });
 
   drawDiagram(); renderTasks(); choose(dev, false);
+  const saved = LABSAVE.load(lab.id);
+  if (finished) LABSAVE.clear(lab.id);
+  else LABSAVE.offer(root.querySelector(".term-grid"), lab.id, saved, { onGo: list => {
+    rec.replay(list, ([kind, d, line]) => { if (kind === "run" && devices.includes(d)) { if (d !== dev) choose(d, false); exec(line); } });
+    input.focus({ preventScroll: true });
+  } });
   return { net };
 }

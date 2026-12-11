@@ -11,7 +11,7 @@
  "summary": "A finance mailbox, a supplier's bank details and a 17:00 payment run. Work out which alerts are real, stop the money moving, and hand over.",
  "card": "A finance mailbox, a bank change and a 17:00 deadline",
  "lessons": ["identity", "incident-response", "soc", "phishing"],
- "briefing": "Afternoon. Fernhollow Vets this shift: four alerts from the morning shift, and more may come in. Their finance team sends payments to the bank at 17:00, so anything to do with money comes first. Check each alert properly and ask other teams to act where it's needed. The clock only moves when you do something.",
+ "briefing": "Afternoon. Fernhollow Vets this shift: four alerts from the morning shift, and more may come in. Their finance team sends payments to the bank at 17:00, so anything to do with money comes first. Check each alert properly and ask other teams to act where it's needed. We hold delegated admin rights in their admin centre, so account changes are yours to make, with a reason. The clock only moves when you do something.",
  "lead": "Morgan, shift lead",
  "leadPhoto": "img/agency/morgan.webp",
  "handedOverBy": "the morning shift",
@@ -278,7 +278,7 @@
     "hints": [
      "Rules that hide mail are a favourite trick after a mailbox is taken over: they stop the real person seeing replies. Open the mailbox audit log and look at the rule.",
      "Who made the rule, and from where? Compare its address with r.hughes's usual one, then look at what else that address did: searches, mail read, mail sent.",
-     "203.0.113.58 got in after the MFA prompts, searched for 'Corran invoice', hid Corran's mail and emailed accounts. Link it to the other two. Reset r.hughes, remove the rule, tell Owen."
+     "203.0.113.58 got in after the MFA prompts, searched for 'Corran invoice', hid Corran's mail and emailed accounts. Link it to the other two. Reset r.hughes in the admin centre, have the rule removed, tell Owen."
     ],
     "searches": [
      [
@@ -377,7 +377,7 @@
     "hints": [
      "Several prompts denied, then one approved: that pattern has a name, MFA fatigue. Someone has the password and keeps trying until the person taps 'approve'. Check where the sign-ins came from.",
      "Is 203.0.113.58 one of r.hughes's usual addresses? The notes mention vets in Amsterdam: are they the same address? Is Rhian travelling?",
-     "Rhian works at head office; the vets in Amsterdam use a different address. This is a takeover: link it to the inbox rule and the bank email. Reset r.hughes and block 203.0.113.58, not the whole country."
+     "Rhian works at head office; the vets in Amsterdam use a different address. This is a takeover: link it to the inbox rule and the bank email. Reset r.hughes in the admin centre and have 203.0.113.58 blocked, not the whole country."
     ],
     "searches": [
      [
@@ -710,6 +710,48 @@
    }
   }
  ],
+ "portal": {
+  "name": "Fernhollow admin centre",
+  "about": "Lanternfield's delegated admin access to Fernhollow's staff accounts and groups. Every change asks for a reason and is logged.",
+  "simplification": "An original, simplified admin centre, not any real product. Real ones show far more on each page.",
+  "pages": [
+  {"id": "u-rhughes", "kind": "user", "title": "r.hughes", "name": "Rhian Hughes", "fields": [
+    ["Sign-in name", "r.hughes@fernhollowvets.example"],
+    ["Job title", "Finance manager"],
+    ["Usual computer", "FHV-PC-0117 (head office)"],
+    ["MFA", "Push approval in the authenticator app (no number matching)", "mfa.rhughes"],
+    ["Password", "Last changed 2 September 2026", "accounts.rhughes"],
+    ["Signed-in sessions", "3 active", "sessions.rhughes"]
+   ], "findings": ["push-mfa"]},
+  {"id": "u-akerr", "kind": "user", "title": "a.kerr", "name": "Amy Kerr", "fields": [
+    ["Sign-in name", "a.kerr@fernhollowvets.example"],
+    ["Job title", "Accounts assistant"],
+    ["Usual computer", "FHV-PC-0121 (head office)"],
+    ["MFA", "Push approval in the authenticator app (no number matching)"],
+    ["Password", "Last changed 9 August 2026"],
+    ["Signed-in sessions", "1 active"]
+   ], "findings": []},
+  {"id": "u-opryce", "kind": "user", "title": "o.pryce", "name": "Owen Pryce", "fields": [
+    ["Sign-in name", "o.pryce@fernhollowvets.example"],
+    ["Job title", "IT manager"],
+    ["Devices", "FHV-PC-0102; FHV-LT-0412 (added 22 October)", "devices.opryce"],
+    ["MFA", "Push approval in the authenticator app (no number matching)"],
+    ["Signed-in sessions", "2 active"]
+   ], "findings": []},
+  {"id": "u-dferreira", "kind": "user", "title": "d.ferreira", "name": "Daniela Ferreira", "fields": [
+    ["Sign-in name", "d.ferreira@fernhollowvets.example"],
+    ["Job title", "Veterinary surgeon"],
+    ["Devices", "FHV-LT-0405 (added 20 October)"],
+    ["MFA", "Push approval in the authenticator app (no number matching)"],
+    ["Signed-in sessions", "1 active"]
+   ], "findings": []},
+  {"id": "g-finance", "kind": "group", "title": "Finance", "fields": [
+    ["What it does", "Can create and approve supplier payments in the finance system"],
+    ["Owner", "r.hughes"],
+    ["Members", "2: r.hughes, a.kerr"]
+   ], "findings": []}
+  ]
+ },
  "departments": {
   "identity": {
    "name": "Identity & Access",
@@ -722,36 +764,41 @@
     {
      "id": "reset-rhughes",
      "label": "Reset r.hughes's password, end all her sessions and re-register her MFA",
-     "minutes": 12,
+     "minutes": 2,
      "replies": [
       {
        "when": {
         "attached": ""
        },
-       "minutes": 4,
+       "minutes": 0,
        "outcome": "asks",
-       "text": "We need a reason on the ticket before we reset a finance manager mid-afternoon. Attach a finding and send it again."
+       "text": "Change not made: the admin centre needs a reason before it resets a finance manager's account."
       },
       {
        "outcome": "done",
-       "text": "Done. r.hughes's password is reset, every session is ended (including the one from 203.0.113.58) and her MFA is re-registered. Owen is getting her back in."
+       "text": "Done: r.hughes's password reset, every session ended (including 203.0.113.58's) and MFA re-registration required at her next sign-in. Owen is getting her back in."
       }
      ],
+     "portal": {"page": "u-rhughes", "button": "Reset password, end every session and re-register MFA"},
      "effects": {
-      "accounts.rhughes": "reset"
+      "accounts.rhughes": "Reset this shift (temporary password with Owen)",
+      "sessions.rhughes": "0 active (all ended)",
+      "mfa.rhughes": "Re-registration required at next sign-in"
      }
     },
     {
      "id": "block-device",
      "label": "Block o.pryce's new laptop (FHV-LT-0412) from signing in",
-     "minutes": 8,
+     "minutes": 2,
      "replies": [
       {
        "outcome": "done",
        "text": "Done. FHV-LT-0412 is blocked. Owen's on the phone asking why his new laptop has stopped working.",
        "cost": "Locked the IT manager out of his new laptop in the middle of the CHG-3107 refresh, which the client notes listed."
       }
-     ]
+     ],
+     "portal": {"page": "u-opryce", "button": "Block FHV-LT-0412 from signing in"},
+     "effects": {"devices.opryce": "FHV-PC-0102; FHV-LT-0412 (blocked)"}
     }
    ]
   },

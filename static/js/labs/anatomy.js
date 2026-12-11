@@ -8,10 +8,15 @@ const sp = s => [s, null];
 const cells = s => s.split(/(\s{2,})/).filter(Boolean).map(t => (/^\s+$/.test(t) ? sp(t) : [t, ""]));
 
 // The tail of an sshd message: "Failed password" "for admin" "from 203.0.113.7" "port 52144 ssh2".
+// Also "Invalid user admin from 203.0.113.9 port 40188" and "Connection closed by invalid user admin 203.0.113.9 port
+// 40188 [preauth]", where the account and address come without "for" or "from".
 function sshdMessage(msg) {
-  const m = msg.match(/^(.*?)( for (?:invalid user )?\S+)( from \S+)( port \d+.*)$/);
-  if (!m) return [[msg, "what happened"]];
-  return [[m[1], "what happened"], [m[2].slice(1), "which account"], [m[3].slice(1), "from where (IP)"], [m[4].slice(1), "port and protocol"]].flatMap((x, i) => (i ? [sp(" "), x] : [x]));
+  const join = list => list.flatMap((x, i) => (i ? [sp(" "), x] : [x]));
+  let m = msg.match(/^(.*?)( for (?:invalid user )?\S+)( from \S+)( port \d+.*)$/);
+  if (m) return join([[m[1], "what happened"], [m[2].slice(1), "which account"], [m[3].slice(1), "from where (IP)"], [m[4].slice(1), "port and protocol"]]);
+  m = msg.match(/^(Invalid user|(?:Connection closed|Disconnected) by (?:invalid |authenticating )?user) (\S+) ((?:from )?\d{1,3}(?:\.\d{1,3}){3}) (port \d+.*)$/);
+  if (m) return join([[m[1], "what happened"], [m[2], "which account"], [m[3], "from where (IP)"], [m[4], "port and protocol"]]);
+  return [[msg, "what happened"]];
 }
 
 const KEY = { user: "who (account)", ip: "from where (IP)", status: "result (HTTP status)", owner: "whose record", logon_type: "how they logged on",

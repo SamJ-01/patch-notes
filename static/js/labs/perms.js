@@ -9,6 +9,7 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = v => JSON.parse(JSON.stringify(v));
 import { guide, dock } from "./guide.js";
+import * as SAVE from "./labsave.js";
 export const CLASSES = ["owner", "group", "others"];
 const BITS = { r: 4, w: 2, x: 1 };
 
@@ -255,9 +256,9 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       <div class="pm-scroll" role="region" aria-label="Permission bits" tabindex="0"><table class="pm-bits"><caption class="sr-only">Permission bits for ${esc(focus)}</caption><thead><tr><th scope="col"><span class="sr-only">Who</span></th>${["r", "w", "x"].map(b => `<th scope="col">${b} <span class="muted">${{ r: f.dir ? "list" : "read", w: f.dir ? "add/delete inside" : "write", x: f.dir ? "enter" : "run" }[b]}</span></th>`).join("")}</tr></thead>
         <tbody>${CLASSES.map(c => `<tr><th scope="row">${c === "owner" ? `owner <span class="muted">(${esc(f.owner)})</span>` : c === "group" ? `group <span class="pm-g ${groupTone(f.group)}">${esc(f.group)}</span>` : "others"}</th>${["r", "w", "x"].map(b => `<td><button type="button" class="pm-bit${has(f.mode, c, b) ? " on" : ""}" data-c="${c}" data-b="${b}" aria-pressed="${has(f.mode, c, b)}" aria-label="${c} ${b}">${has(f.mode, c, b) ? b : "-"}</button></td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <p class="muted pm-note">${esc(world.files[focus].note || "")}</p>`;
-    root.querySelectorAll(".pm-bit").forEach(b => b.addEventListener("click", () => { f.mode = toggle(f.mode, b.dataset.c, b.dataset.b); changed(`chmod ${octal(f.mode)} ${focus}`); $("pm-file").querySelector(`[data-c="${b.dataset.c}"][data-b="${b.dataset.b}"]`)?.focus(); }));
-    $("pm-owner").addEventListener("change", e => { f.owner = e.target.value; changed(`chown ${f.owner} ${focus}`); });
-    $("pm-group").addEventListener("change", e => { f.group = e.target.value; changed(`chgrp ${f.group} ${focus}`); });
+    root.querySelectorAll(".pm-bit").forEach(b => b.addEventListener("click", () => { grid(["bit", focus, b.dataset.c, b.dataset.b]); $("pm-file").querySelector(`[data-c="${b.dataset.c}"][data-b="${b.dataset.b}"]`)?.focus(); }));
+    $("pm-owner").addEventListener("change", e => grid(["owner", focus, e.target.value]));
+    $("pm-group").addEventListener("change", e => grid(["group", focus, e.target.value]));
   }
   // Every person, every relevant action on the selected file, with the class that decided it.
   function drawMatrix() {
@@ -268,6 +269,13 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       </tbody></table></div><p class="muted pm-why" id="pm-why">${esc(whyLine())}</p>`;
   }
   const whyLine = () => { const u = lab.spotlight, a = world.files[focus].dir ? "list" : "read", r = can(world, u, a, focus); return `${u} (${world.users[u].role}): ${r.ok ? "can" : "can't"} ${a} ${focus}. ${r.why[0].toUpperCase()}${r.why.slice(1)}.`; };
+  // The switch grid, as an action that can be saved and played back: ["bit", path, class, letter], ["owner" | "group", path, name].
+  function grid([kind, path, a, b]) {
+    const f = Object.hasOwn(world.files, path) ? world.files[path] : null; if (!f) return;
+    if (kind === "bit" && CLASSES.includes(a) && ["r", "w", "x"].includes(b)) { f.mode = toggle(f.mode, a, b); rec.push(["grid", kind, path, a, b]); changed(`chmod ${octal(f.mode)} ${path}`); }
+    else if (kind === "owner" && (a === "root" || Object.hasOwn(world.users, a))) { f.owner = a; rec.push(["grid", kind, path, a]); changed(`chown ${a} ${path}`); }
+    else if (kind === "group" && Object.hasOwn(world.groups, a)) { f.group = a; rec.push(["grid", kind, path, a]); changed(`chgrp ${a} ${path}`); }
+  }
   function changed(cmd) {
     if (cmd) { out += `<div class="muted">(same as: ${esc(cmd)})</div>`; $("pm-out").innerHTML = out; $("pm-out").scrollTop = $("pm-out").scrollHeight; }
     drawAnat(); drawFile(); drawMatrix(); drawTasks(); g.draw();
@@ -277,7 +285,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const next = lab.tasks.find(t => !done.has(t.id));
     $("pm-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === next ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}${done.has(t.id) ? `<span class="vl-why">${esc(t.why)}</span>` : ""}</li>`).join("");
     $("pm-count").textContent = `${done.size}/${lab.tasks.length}`;
-    if (!next) { if ($("pm-next")) $("pm-next").hidden = false; if (!finished) { finished = true; onComplete(); } }
+    if (!next) { if ($("pm-next")) $("pm-next").hidden = false; if (!finished) { finished = true; rec.clear(); onComplete(); } }
   }
   const check = c => checkTask(world, ran, c);
   const ran = [];
@@ -287,15 +295,18 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
 
   root.querySelectorAll("[data-file]").forEach(b => b.addEventListener("click", () => { focus = b.dataset.file; drawAnat(); drawFile(); drawMatrix(); }));
   $("pm-anat").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (!b) return; who = b.dataset.u; drawAnat(); root.querySelector(`#pm-anat [data-u="${who}"]`)?.focus(); });
-  $("pm-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const line = $("pm-in").value, pre = g.before(), r = run(world, cwd, line), tip = explainPerm(world, cwd, line, r);
+  // Saving part-way (labsave.js): commands and switch-grid changes are kept on this device and can be played back.
+  const rec = SAVE.recorder(lab.id);
+  $("pm-form").addEventListener("submit", e => { e.preventDefault(); exec($("pm-in").value); });
+  function exec(line) {
+    if (line.trim()) rec.push(["run", line]);
+    const pre = g.before(), r = run(world, cwd, line), tip = explainPerm(world, cwd, line, r);
     out += `<div><span class="term-ps">root@${esc(lab.host)}:${esc(cwd)}#</span> ${esc(line)}</div>${r.out ? `<div class="${r.error ? "t-err" : ""}">${esc(r.out)}</div>` : ""}${tip ? `<div class="t-tip">[Tip: ${esc(tip)}]</div>` : ""}`;
     $("pm-out").innerHTML = out; $("pm-out").scrollTop = $("pm-out").scrollHeight; $("pm-in").value = "";
     if (!r.error && line.trim()) ran.push(line.trim().split(/\s+/)[0] + (line.includes(" -l") ? " -l" : ""));
     if (r.changed && world.files[r.changed].show) focus = r.changed;
     drawAnat(); drawFile(); drawMatrix(); drawTasks(); g.after(line, r, pre); g.draw();
-  });
+  }
   dock($("pm-now"), $("pm-hintslot"), root.querySelector(".term-shell"));  // one hint area: the panel, or above the terminal on a phone
   $("pm-reset").addEventListener("click", onReset);
   out = `<div class="muted">You're root on ${esc(lab.host)} (on a real server you'd use sudo). Try ls -l, chmod, chown and id.</div>`;
@@ -303,4 +314,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   // Like the other terminals: a click on the output puts the cursor on the command line (unless text is being selected).
   $("pm-out").addEventListener("click", () => { if (!String(getSelection())) $("pm-in").focus(); });
   changed();
+  const saved = SAVE.load(lab.id);
+  if (finished) SAVE.clear(lab.id);
+  else SAVE.offer(root.querySelector(".term-grid"), lab.id, saved, { what: "change", onGo: list => {
+    rec.replay(list, ([kind, ...rest]) => kind === "run" ? exec(rest[0]) : kind === "grid" ? grid(rest) : null);
+    $("pm-in").focus({ preventScroll: true });
+  } });
 }

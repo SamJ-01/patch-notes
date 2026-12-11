@@ -3,6 +3,8 @@
 // are recognised; anything else can still be searched. Runs in the browser only: nothing is uploaded or stored.
 // The analysis functions are pure and tested (tests/logs-tool.test.mjs); mount() draws the page.
 import { searchLines, markText } from "../missions/engine.js";
+import * as READ from "../logread.js";
+import * as LOGV from "../logview.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Glossary underlining from the main page (gloss() in src/app/02-glossary.js), or plain escaped text without it.
@@ -141,7 +143,17 @@ export function mount(root, { samples = [] } = {}) {
     const r = searchLines({ lines: log.lines, findings: [] }, q), terms = r.query ? r.query.split(" ") : [];
     $("lg-q").value = r.query;
     $("lg-count").textContent = r.query ? `${r.lines.length} of ${r.total} lines contain “${r.query}”.` : `All ${r.total} lines.`;
-    $("lg-lines").innerHTML = r.lines.length ? r.lines.slice(0, SHOW).map(l => mark(l, terms)).join("\n") + (r.lines.length > SHOW ? `\n… and ${r.lines.length - SHOW} more. Search to narrow it down.` : "") : "No lines match. Check the spelling, or try fewer words.";
+    // Lines the reader recognises are buttons ("Read this line", as on the Agency desk); the rest stay plain text.
+    $("lg-lines").innerHTML = r.lines.length ? LOGV.rowsHtml(r.lines.slice(0, SHOW), { mark: l => mark(l, terms) }) + (r.lines.length > SHOW ? `<span class="lr-txt">… and ${r.lines.length - SHOW} more. Search to narrow it down.</span>` : "") : "No lines match. Check the spelling, or try fewer words.";
+    const first = $("lg-lines").querySelector(".lr-row");
+    if (first) readRow(first);
+    else $("lg-read").innerHTML = `<p class="lr-none">${r.lines.length ? "None of these lines is in a format this page can take apart yet (Linux sign-in, syslog, web server, Windows ping, SIEM key=value and a few more). Searching still works." : "Search for something else, or Show all, then pick a line."}</p>`;
+  }
+  function readRow(b, { say = false } = {}) {
+    LOGV.press($("lg-lines"), b);
+    const read = READ.parseLine(b.textContent);
+    $("lg-read").innerHTML = READ.readerHtml(read, { gloss: t => gl(t, 2) });
+    if (say) $("lg-said").textContent = LOGV.sayGlance(read);
   }
   const tooBig = () => { $("lg-out").innerHTML = `<div class="feedback"><b class="no">Too big.</b> This page reads up to ${MAX_BYTES / 1024 / 1024} MB. Cut the log down first, for example with <span class="mono">tail -n 20000</span>.</div>`; };
   function read(text) {
@@ -156,7 +168,11 @@ export function mount(root, { samples = [] } = {}) {
           <tbody>${t.rows.map(r => `<tr>${r.map((c, k) => `<td${k === 0 ? ` class="mono"` : ""}>${k === 0 ? `<button type="button" class="link-btn mono" data-lg-q="${esc(String(c).replace(/ \(doesn't exist\)$/, ""))}">${esc(c)}</button>` : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}</div></section>` : ""}
       <section class="panel"><h2>Search the log</h2>
         <form class="row log-search" id="lg-form" role="search"><label class="sr-only" for="lg-q">Search the log</label><input type="search" id="lg-q" placeholder="Like grep: every word must appear" autocomplete="off" spellcheck="false"><button class="btn brand" type="submit">Search</button><button class="btn ghost" type="button" id="lg-all">Show all</button></form>
-        <p class="muted log-count" id="lg-count" aria-live="polite"></p><pre class="evidence console log-out" id="lg-lines" tabindex="0" aria-labelledby="lg-count"></pre></section>`;
+        <p class="muted log-count" id="lg-count" aria-live="polite"></p><pre class="evidence console log-out" id="lg-lines" tabindex="0" aria-labelledby="lg-count"></pre>
+        <section class="lr" aria-labelledby="lg-rh"><h3 class="lr-h" id="lg-rh">Read this line <span>Pick any line in the log above</span></h3>
+          <div id="lg-read"></div><p class="sr-only" id="lg-said" aria-live="polite"></p></section>
+        ${READ.guideHtml(log.lines.slice(0, 2000), { gloss: t => gl(t, 2) })}</section>`;
+    LOGV.wireRows($("lg-lines"), b => readRow(b, { say: true }));
     search("");
     $("lg-form").addEventListener("submit", e => { e.preventDefault(); search($("lg-q").value); });
     $("lg-all").addEventListener("click", () => search(""));

@@ -28,7 +28,8 @@ test("terminal lab back links return learners to the tool path they came from", 
   assert.match(app, /DATA\.paths\.find\(p => p\.tool && \(p\.steps \|\| \[\]\)\.some\(step => step\.id === l\.id\)\)/);
   assert.match(app, /const guidedPath = DATA\.paths\.find\(p => p\.guided/);
   assert.match(app, /const ownerPath = guidedPath \|\| toolPath/);
-  assert.match(app, /parseRoute\(\)\.tab === "build" \? "#build" : ownerPath \? `#path-\$\{esc\(ownerPath\.id\)\}`/);
+  assert.match(app, /const tab = parseRoute\(\)\.tab;/);
+  assert.match(app, /tab === "build" \? "#build" : tab === "service-desk" \? "#service-desk" : ownerPath \? `#path-\$\{esc\(ownerPath\.id\)\}`/);
   assert.match(terminal, /backHref = "#missions", backLabel = "Practise"/);
   assert.match(terminal, /href="\$\{esc\(backHref\)\}"/);
   assert.match(terminal, /← \$\{esc\(backLabel\)\}/);

@@ -159,3 +159,15 @@ Portrait (Agency, same style as the other portraits; attach `img/agency/marcus.w
 - `owen` (Fernhollow Vets practice manager): replace with a clearly different person from `tomasz`, for example a man in
   his early thirties, dark curly hair, clean-shaven, round glasses, dark green fleece over a shirt, same warm-and-blue
   studio light, square 1:1.
+
+### The service desk labs (8 December 2026)
+
+Three cards on drawn scenes until these arrive (`AWAITING_PHOTO` in tests/test_core.py; add each to `CARD_PHOTOS` in
+07-labs and take it off the list). Attach `img/cards/ticket-manner.webp` and `img/cards/printer-faults.webp` as style
+references, with the shared opening above.
+
+- `service-desk-1`: a desk phone headset resting on a closed laptop, the headset's small mute LED lit, a sticky-note pad
+  beside it with nothing written on it.
+- `service-desk-2`: a small screwdriver set and a spare laptop drive in an anti-static bag on a dark workbench, lit by the
+  edge of a screen just out of frame.
+- `service-desk-3`: the front of a rack server in a dark comms room, one amber drive light among green ones.

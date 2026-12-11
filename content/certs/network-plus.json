@@ -283,6 +283,10 @@
       {
        "type": "lab",
        "id": "slow-network"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
       }
      ],
      "gap": "Change management, documentation and life-cycle tracking are taught in Running a network, and a change record is the clue in the slow network lab; there's no hands-on documentation task yet."
@@ -541,6 +545,14 @@
       {
        "type": "mission",
        "id": "dns"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
       }
      ],
      "gap": "The slow network lab walks the method step by step (identify, theory, test, fix, verify, document); the DHCP challenge practises it too. There's no lesson on it yet."
@@ -589,6 +601,10 @@
       {
        "type": "lab",
        "id": "network-builder"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-2"
       }
      ],
      "gap": "DHCP and DNS failures, VLAN faults (links that don't trunk) and a missing default gateway are covered; deeper routing faults aren't yet."

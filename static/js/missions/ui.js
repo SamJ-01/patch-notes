@@ -7,6 +7,8 @@ import * as engine from "./engine.js";
 import * as layout from "./layout.js";
 import { HW } from "../hw.js";
 import { MAIL } from "../mail.js";
+import * as READ from "../logread.js";
+import * as LOGV from "../logview.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const { CARD } = layout;
@@ -23,6 +25,18 @@ const STATE_WORDS = { ok: "working", bad: "problem", warn: "warning" };
 
 export function mount(root, scenario, { mode = "guided", doneModes = [], next = null, onComplete = () => {}, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches } = {}) {
   let state, playing = false, speed = 1, details = false, selected = null, busy = false, runId = 0, modeId = 0;
+  // Saving part-way (10 Dec): every learner action goes through act() and is kept as a list on this device
+  // (pn-mission:<id>), played back through the rules on return. quick skips the animations while it plays back.
+  let acts = [], quick = false;
+  const saveKey = `pn-mission:${scenario.id}`;
+  const loadSave = () => { try { return JSON.parse(localStorage.getItem(saveKey) || "null"); } catch { return null; } };
+  const store = () => { try { localStorage.setItem(saveKey, JSON.stringify({ mode: state.mode, acts })); } catch { /* storage blocked: it still works for this visit */ } };
+  const clearSave = () => { try { localStorage.removeItem(saveKey); } catch { /* nothing to clear */ } };
+  const act = a => {
+    const r = engine.apply(scenario, state, a);
+    if (r.state !== state) { acts.push(a); r.state.complete ? clearSave() : store(); }
+    return run(r);
+  };
   const modes = Object.entries(scenario.modes);
   // "room" scene: the devices stand on one floor with no cards round them, the cable lies on that floor and
   // carries a plain packet, and each device shows its own state. Scenarios opt in with "scene": "room".
@@ -34,6 +48,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
       <div class="eyebrow">Mission · ${esc(scenario.topic)} · ${scenario.minutes} min</div>
       <h1>${esc(scenario.title)}</h1><p>${esc(scenario.summary)}</p></div>
     <div class="row mode-tabs" role="group" aria-label="Mission mode">${modes.map(([k, m]) => `<button class="chip" data-mode="${k}" aria-pressed="false">${doneModes.includes(k) ? "✓ " : ""}${esc(m.label)} <span class="n">+${m.xp} XP</span></button>`).join("")}</div>
+    <div class="m-resume" id="m-resume" role="region" aria-label="Carry on where you left off" hidden></div>
     <p class="mode-intro" id="m-intro"></p>
     <section class="panel m-mailview" id="m-mailview" hidden></section>
     <div class="mission-grid">
@@ -258,7 +273,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
       }
     };
     return new Promise(resolve => {
-      if (reducedMotion || ms <= 0) { place(pts[pts.length - 1]); return resolve(); }
+      if (reducedMotion || quick || ms <= 0) { place(pts[pts.length - 1]); return resolve(); }
       const t0 = performance.now();
       const tick = now => {
         if (token !== runId) return resolve();
@@ -304,7 +319,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
     svg.querySelector("#dev-" + msg.from)?.classList.remove("talk");
     if (noReply) bubble((msg.flood || msg.path.slice(-1))[0], "… (no answer)", "quiet");
     else Object.entries(msg.reactions || {}).forEach(([who, r]) => { const { text, tone } = reaction(r); bubble(who, text, tone); });
-    if (!reducedMotion) await wait(700 / speed);
+    if (!reducedMotion && !quick) await wait(700 / speed);
   }
 
   // ---------- inspector + transcript
@@ -382,7 +397,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
   // ---------- guided / practice
   async function stepOnce() {
     if (busy) return; busy = true;
-    try { await run(engine.next(scenario, state)); } finally { busy = false; }
+    try { await act(["next"]); } finally { busy = false; }
   }
   async function play() {
     playing = !playing; updateControls();
@@ -397,7 +412,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
     playing = false;
     $("m-task").innerHTML = `<div class="eyebrow">Predict the next step</div><p class="q">${gl(q.q)}</p>
       <div class="opts">${q.options.map((o, i) => `<button class="opt" data-a="${i}">${esc(o)}</button>`).join("")}</div><div id="m-fb" aria-live="polite"></div>`;
-    $("m-task").querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => run(engine.answer(scenario, state, Number(b.dataset.a)))));
+    $("m-task").querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => act(["answer", Number(b.dataset.a)])));
     $("m-task").querySelector(".opt")?.focus();
   }
   function showAnswer(ev) {
@@ -432,9 +447,9 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
       <div id="m-rc"></div>`;
     $("m-task").querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", async () => {
       if (busy) return; busy = true;
-      try { await run(engine.useTool(scenario, state, b.dataset.tool)); } finally { busy = false; }
+      try { await act(["tool", b.dataset.tool]); } finally { busy = false; }
     }));
-    $("m-hint").addEventListener("click", () => run(engine.hint(scenario, state)));
+    $("m-hint").addEventListener("click", () => act(["hint"]));
     $("m-tomail")?.addEventListener("click", () => { $("m-mailview").scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" }); $("m-mailview").querySelector("[data-email]")?.focus({ preventScroll: true }); });
     $("m-tolog")?.addEventListener("click", () => { $("m-logview").scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" }); $("m-logq").focus({ preventScroll: true }); });
   }
@@ -446,8 +461,19 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
   }
   // ---------- log viewer (challenge modes of scenarios with a log): search it like grep
   const markTerms = engine.markText;
+  // Each line is a button: pick one (or move with the arrow keys) and "Read this line" under the log takes it apart
+  // (logread.js, as on the Agency desk). The first line shown is read straight away.
   function drawLog(lines, terms = []) {
-    $("m-logout").innerHTML = lines.length ? lines.map(l => markTerms(l, terms)).join("\n") : "No lines match. Check the spelling, or try fewer words.";
+    const out = $("m-logout");
+    out.innerHTML = lines.length ? LOGV.rowsHtml(lines, { mark: l => markTerms(l, terms), all: true }) : "No lines match. Check the spelling, or try fewer words.";
+    const first = out.querySelector(".lr-row");
+    if (first) readRow(first); else $("m-read").innerHTML = `<p class="lr-none">Search for something else, or Show all, then pick a line.</p>`;
+  }
+  function readRow(b, { say = false } = {}) {
+    LOGV.press($("m-logout"), b);
+    const read = READ.parseLine(b.textContent);
+    $("m-read").innerHTML = READ.readerHtml(read, { gloss: t => gl(t, 2) });
+    if (say) $("m-said").textContent = LOGV.sayGlance(read);
   }
   function logViewer() {
     const v = $("m-logview"), on = isToolMode(scenario.modes[state.mode]) && !!scenario.log;
@@ -459,10 +485,14 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
         <input type="search" id="m-logq" placeholder="Search like grep: a word, a user or an IP" autocomplete="off" spellcheck="false">
         <button class="btn brand" type="submit">Search</button><button class="btn ghost" type="button" id="m-logall">Show all</button></form>
       <p class="muted log-count" id="m-logcount" aria-live="polite">Showing all ${log.lines.length} lines.</p>
-      <pre class="evidence console log-out" id="m-logout" tabindex="0" aria-labelledby="m-logcount"></pre>`;
+      <pre class="evidence console log-out" id="m-logout" aria-labelledby="m-logcount"></pre>
+      <section class="lr" aria-labelledby="m-rh"><h3 class="lr-h" id="m-rh">Read this line <span>Pick any line in the log above</span></h3>
+        <div id="m-read"></div><p class="sr-only" id="m-said" aria-live="polite"></p></section>
+      ${READ.guideHtml(log.lines, { gloss: t => gl(t, 2) })}`;
     drawLog(log.lines);
-    $("m-logform").addEventListener("submit", e => { e.preventDefault(); run(engine.searchLog(scenario, state, $("m-logq").value)); });
-    $("m-logall").addEventListener("click", () => { $("m-logq").value = ""; run(engine.searchLog(scenario, state, "")); });
+    LOGV.wireRows($("m-logout"), b => readRow(b, { say: true }));
+    $("m-logform").addEventListener("submit", e => { e.preventDefault(); act(["log", $("m-logq").value]); });
+    $("m-logall").addEventListener("click", () => { $("m-logq").value = ""; act(["log", ""]); });
   }
   function showLog(ev) {
     const terms = ev.query ? ev.query.split(" ") : [];
@@ -485,7 +515,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
       <p class="muted" style="margin:0">${esc(scenario.emails.intro)}</p>
       <div class="row mail-tabs" role="group" aria-label="Choose a reported email">${scenario.emails.items.map(e => `<button class="chip" type="button" data-email="${esc(e.id)}" aria-pressed="false">${esc(e.label)} <span class="n">${esc(e.reportedBy)}</span></button>`).join("")}</div>
       <div id="m-mail" aria-live="polite"></div>`;
-    v.querySelectorAll("[data-email]").forEach(b => b.addEventListener("click", () => run(engine.inspectEmail(scenario, state, b.dataset.email))));
+    v.querySelectorAll("[data-email]").forEach(b => b.addEventListener("click", () => act(["email", b.dataset.email])));
     MAIL.wire(v.querySelector("#m-mail"));
     paintEmail(scenario.emails.items[0]);
   }
@@ -503,7 +533,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
   function showRootCause(q) {
     $("m-rc").innerHTML = `<div class="rc"><div class="eyebrow">It works. Now justify it</div><p class="q">${gl(q.q)}</p>
       <div class="opts">${q.options.map((o, i) => `<button class="opt" data-rc="${i}">${esc(o)}</button>`).join("")}</div><div id="m-fb" aria-live="polite"></div></div>`;
-    $("m-rc").querySelectorAll("[data-rc]").forEach(b => b.addEventListener("click", () => run(engine.answerRootCause(scenario, state, Number(b.dataset.rc)))));
+    $("m-rc").querySelectorAll("[data-rc]").forEach(b => b.addEventListener("click", () => act(["rc", Number(b.dataset.rc)])));
     $("m-rc").querySelector(".opt")?.focus();
   }
   // After the right answer, the learner shows why: tick the evidence that supports it.
@@ -518,7 +548,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
     $("m-rc").querySelector(".rc").appendChild(box);
     $("m-ev-go").addEventListener("click", () => {
       const chosen = [...box.querySelectorAll("input:checked")].map(i => Number(i.value));
-      run(engine.answerEvidence(scenario, state, chosen));
+      act(["ev", chosen]);
     });
     box.querySelector("input")?.focus();
   }
@@ -562,7 +592,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
     $("m-play").disabled = !!state.pending;
   }
   function setMode(k) {
-    runId++; modeId++; playing = false; selected = null;
+    runId++; modeId++; playing = false; selected = null; acts = [];
     state = engine.start(scenario, k);
     const m = scenario.modes[k];
     root.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === k));
@@ -581,9 +611,25 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
   root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("m-play").addEventListener("click", () => { if (state.complete) setMode(state.mode); play(); });
   $("m-step").addEventListener("click", stepOnce);
-  $("m-reset").addEventListener("click", () => setMode(state.mode));
+  $("m-reset").addEventListener("click", () => { clearSave(); $("m-resume").hidden = true; setMode(state.mode); });
   $("m-speed").addEventListener("change", e => { speed = Number(e.target.value); });
-  setMode(mode);
+  // Offer the saved run, if it still plays through the rules and isn't finished. Carrying on plays it back without
+  // animation (each step as it happened: the log, tool output, answers), then hands over.
+  const saved = loadSave(), back = saved && engine.replay(scenario, saved);
+  setMode(back?.acts.length && !back.state.complete ? saved.mode : mode);
+  if (back?.acts.length && !back.state.complete) {
+    const box = $("m-resume"), label = scenario.modes[saved.mode].label;
+    box.hidden = false;
+    box.innerHTML = `<p><b>You were part way through ${esc(label)} mode.</b> <span class="muted">${back.acts.length} step${back.acts.length === 1 ? "" : "s"} saved on this device.</span></p>
+      <div class="row"><button class="btn brand" type="button" data-resume="go">Carry on</button><button class="btn ghost" type="button" data-resume="new">Start again</button></div>`;
+    box.querySelector('[data-resume="go"]').addEventListener("click", async () => {
+      box.hidden = true; busy = true; quick = true;
+      try { setMode(saved.mode); for (const a of back.acts) await act(a); } finally { quick = false; busy = false; }
+      clearBubbles(); updateControls();
+      (root.querySelector("#m-task button, #m-task input") || $("m-intro")).focus?.({ preventScroll: false });
+    });
+    box.querySelector('[data-resume="new"]').addEventListener("click", () => { clearSave(); box.hidden = true; setMode(saved.mode); $("m-intro").scrollIntoView({ block: "nearest" }); });
+  }
   const ro = new ResizeObserver(() => {
     if (!root.isConnected) return ro.disconnect();
     const small = root.clientWidth < 620;

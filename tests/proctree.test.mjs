@@ -29,3 +29,19 @@ test("every timed line in the export is drawn somewhere", () => {
   const count = n => 1 + n.events.length + n.children.reduce((a, c) => a + count(c), 0);
   assert.equal(roots.reduce((a, r) => a + count(r), 0) + notes.length, timed);
 });
+
+test("every node and event knows its own line, so the tree can open it in the reader", async () => {
+  const { mount } = await import("../static/js/proctree.js");
+  const lines = lab.artifact.text.split("\n"), { roots, notes } = parse(lab.artifact.text), seen = [];
+  const walk = n => { seen.push(n); n.events.forEach(e => seen.push(e)); n.children.forEach(walk); };
+  roots.forEach(walk); notes.forEach(e => seen.push(e));
+  for (const x of seen) {
+    assert.ok(lines[x.at].startsWith(x.time), `line ${x.at} starts with ${x.time}`);
+    assert.ok(lines[x.at].endsWith(x.cmd ?? x.text), `line ${x.at} ends with what the tree shows`);
+  }
+  assert.equal(new Set(seen.map(x => x.at)).size, seen.length);
+  const el = { innerHTML: "" };
+  mount(el, lab.artifact.text); assert.doesNotMatch(el.innerHTML, /data-pt-at/);
+  mount(el, lab.artifact.text, { read: true });
+  assert.equal((el.innerHTML.match(/data-pt-at=/g) || []).length, seen.length);
+});

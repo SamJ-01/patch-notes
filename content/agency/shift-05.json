@@ -1,6 +1,12 @@
 {
  "id": "shift-05",
- "job": {"roles": ["grc", "soc"], "text": "Not every case is an attack. GRC analysts live in this work: which rule applies, which control failed, whose risk it was, and what has to be reported, by when."},
+ "job": {
+  "roles": [
+   "grc",
+   "soc"
+  ],
+  "text": "Not every case is an attack. GRC analysts live in this work: which rule applies, which control failed, whose risk it was, and what has to be reported, by when."
+ },
  "title": "Audit week: Pellow & Finch",
  "agency": "Lanternfield Security Operations",
  "client": "Pellow & Finch Logistics",
@@ -17,7 +23,7 @@
   "identity",
   "data-breach"
  ],
- "briefing": "Morning. It's audit week at Pellow & Finch: their Cyber Essentials Plus assessor is in and they need the certificate for the council bid. Overnight an account HR says has left signed in to the HR system. Some of today's alerts will be the audit itself, so check before you act. Work out what's an incident, what's a broken control and which rules apply. The clock only moves when you do something.",
+ "briefing": "Morning. It's audit week at Pellow & Finch: their Cyber Essentials Plus assessor is in and they need the certificate for the council bid. Overnight an account HR says has left signed in to the HR system. Some of today's alerts will be the audit itself, so check before you act. Work out what's an incident, what's a broken control and which rules apply. The clock only moves when you do something. We hold delegated admin rights in their admin centre this week, so account and group changes are yours to make, with a reason.",
  "lead": "Morgan, shift lead",
  "leadPhoto": "img/agency/morgan.webp",
  "handedOverBy": "the night shift",
@@ -219,7 +225,7 @@
     "hints": [
      "Start with the HR log. What did k.marsh export after signing in, and what's in that report?",
      "The client notes say IT disables leavers on the leaving day. Was that done? The directory log will tell you.",
-     "A former employee used access they no longer had, and took 219 people's bank details: an offence under the Computer Misuse Act and a personal data breach. Disable the account and tell Dana: the 72-hour clock started when we spotted it."
+     "A former employee took 219 people's bank details: a Computer Misuse Act offence and a personal data breach. Disable the account in the admin centre, with your reason, and tell Dana: the 72-hour clock started when we spotted it."
     ],
     "searches": [
      [
@@ -334,7 +340,7 @@
     "hints": [
      "Find the sign-in in the sign-in log. Which account, and why wasn't MFA asked for?",
      "The directory log shows when k.marsh joined CA-Exclude-Travel, and why. Is that reason still true? Who else is in the group?",
-     "A one-week travel exclusion from June outlived its reason and helped a leaver walk in with just a password. Ask Identity to clear and review the group, and link this to SOC-40601."
+     "A one-week travel exclusion from June outlived its reason and helped a leaver walk in with just a password. Empty the group in the admin centre, with your reason, and link this to SOC-40601."
     ],
     "searches": [
      [
@@ -409,7 +415,7 @@
     ],
     "status": "escalated",
     "summaries": [
-     "Control failure: k.marsh's sign-in skipped MFA because they were added to CA-Exclude-Travel in June for a one-week trip (REQ-3318) and never removed. The group (3 members, oldest from March) has never been reviewed. Identity has emptied it; Dana to give it an owner and end dates. Same incident as SOC-40601.",
+     "Control failure: k.marsh's sign-in skipped MFA because they were added to CA-Exclude-Travel in June for a one-week trip (REQ-3318) and never removed. The group (3 members, oldest from March) has never been reviewed. We emptied it in the admin centre; Dana to give it an owner and end dates. Same incident as SOC-40601.",
      "MFA was skipped because of an approved exclusion. Working as configured; no action.",
      "MFA isn't working for some users. Asked Identity to turn MFA off and on again."
     ],
@@ -664,40 +670,57 @@
     {
      "id": "disable-account",
      "label": "Disable k.marsh's account and end all their sessions",
-     "minutes": 6,
+     "minutes": 1,
      "replies": [
       {
        "when": {
         "attached": ""
        },
-       "minutes": 3,
+       "minutes": 0,
        "outcome": "asks",
-       "text": "HR's ticket for k.marsh is still open, so I need something on the record before I switch an account off. Attach what you found and I'll do it now."
+       "text": "Change not made: the admin centre needs a reason for every change to an account."
       },
       {
        "outcome": "done",
-       "text": "Done. k.marsh is disabled, every session and token revoked, and their mailbox converted to shared for their manager. I've closed REQ-3502, three days late."
+       "text": "Done: k.marsh disabled, every session and sign-in token revoked. Logged against REQ-3502, three days late."
       }
-     ]
+     ],
+     "portal": {
+      "page": "u-kmarsh",
+      "button": "Disable the account and sign out everywhere"
+     },
+     "effects": {
+      "accounts.kmarsh": "Disabled (sessions ended)"
+     }
     },
     {
      "id": "clear-exclusions",
      "label": "Empty the CA-Exclude-Travel group and check each member still needs it",
-     "minutes": 8,
+     "minutes": 1,
      "replies": [
       {
        "when": {
         "attached": ""
        },
-       "minutes": 3,
+       "minutes": 0,
        "outcome": "asks",
-       "text": "Taking people out of an MFA exclusion can lock out someone abroad. What did you find that says this group's a problem?"
+       "text": "Change not made: the admin centre needs a reason for every change to a group."
       },
       {
        "outcome": "done",
-       "text": "Emptied it. s.cole and l.ahmed are both in the office and fine with MFA. From now on anyone added gets an end date, and the group goes on our monthly review."
+       "text": "Done: s.cole, k.marsh and l.ahmed removed from CA-Exclude-Travel; all three now get the normal MFA policy. Priya will check s.cole and l.ahmed are fine with MFA."
       }
-     ]
+     ],
+     "portal": {
+      "page": "g-catravel",
+      "button": "Remove every member"
+     },
+     "effects": {
+      "groups.catravel": "0 (emptied this shift)",
+      "groups.kmarsh": "All staff, Sales",
+      "groups.scole": "All staff, Transport",
+      "groups.lahmed": "All staff, Finance"
+     }
     }
    ]
   },
@@ -809,5 +832,191 @@
   "width": 1536,
   "height": 538,
   "alt": "Pellow & Finch's parcel depot: a warehouse with four loading bays, delivery vans and parcels in the yard"
+ },
+ "portal": {
+  "name": "Pellow & Finch admin centre",
+  "about": "Lanternfield's delegated admin access to Pellow & Finch's accounts and groups. Every change asks for a reason and is logged.",
+  "simplification": "An original, simplified admin centre, not any real product. Real ones show far more on each page.",
+  "pages": [
+   {
+    "id": "u-kmarsh",
+    "kind": "user",
+    "title": "k.marsh",
+    "name": "Kieran Marsh",
+    "fields": [
+     [
+      "Sign-in name",
+      "k.marsh@pellowfinch.example"
+     ],
+     [
+      "Department",
+      "Sales"
+     ],
+     [
+      "Leave date (from HR)",
+      "20 November 2026"
+     ],
+     [
+      "Account",
+      "Enabled",
+      "accounts.kmarsh"
+     ],
+     [
+      "Groups",
+      "All staff, Sales, CA-Exclude-Travel",
+      "groups.kmarsh"
+     ]
+    ],
+    "findings": [
+     "still-enabled"
+    ]
+   },
+   {
+    "id": "u-scole",
+    "kind": "user",
+    "title": "s.cole",
+    "name": "Sam Cole",
+    "fields": [
+     [
+      "Sign-in name",
+      "s.cole@pellowfinch.example"
+     ],
+     [
+      "Department",
+      "Transport planning"
+     ],
+     [
+      "Leave date (from HR)",
+      "None"
+     ],
+     [
+      "Account",
+      "Enabled"
+     ],
+     [
+      "Groups",
+      "All staff, Transport, CA-Exclude-Travel",
+      "groups.scole"
+     ]
+    ],
+    "findings": []
+   },
+   {
+    "id": "u-lahmed",
+    "kind": "user",
+    "title": "l.ahmed",
+    "name": "Leila Ahmed",
+    "fields": [
+     [
+      "Sign-in name",
+      "l.ahmed@pellowfinch.example"
+     ],
+     [
+      "Department",
+      "Finance"
+     ],
+     [
+      "Leave date (from HR)",
+      "None"
+     ],
+     [
+      "Account",
+      "Enabled"
+     ],
+     [
+      "Groups",
+      "All staff, Finance, CA-Exclude-Travel",
+      "groups.lahmed"
+     ]
+    ],
+    "findings": []
+   },
+   {
+    "id": "u-hosei",
+    "kind": "user",
+    "title": "h.osei",
+    "name": "Hana Osei",
+    "fields": [
+     [
+      "Sign-in name",
+      "h.osei@pellowfinch.example"
+     ],
+     [
+      "Department",
+      "HR"
+     ],
+     [
+      "Leave date (from HR)",
+      "None"
+     ],
+     [
+      "Account",
+      "Enabled"
+     ],
+     [
+      "Groups",
+      "All staff, HR, PeopleHR admins"
+     ]
+    ],
+    "findings": []
+   },
+   {
+    "id": "u-dwhitfield",
+    "kind": "user",
+    "title": "d.whitfield",
+    "name": "Dana Whitfield",
+    "fields": [
+     [
+      "Sign-in name",
+      "d.whitfield@pellowfinch.example"
+     ],
+     [
+      "Department",
+      "IT"
+     ],
+     [
+      "Leave date (from HR)",
+      "None"
+     ],
+     [
+      "Account",
+      "Enabled"
+     ],
+     [
+      "Groups",
+      "All staff, IT, Admins"
+     ]
+    ],
+    "findings": []
+   },
+   {
+    "id": "g-catravel",
+    "kind": "group",
+    "title": "CA-Exclude-Travel",
+    "name": "MFA exclusion for travel",
+    "fields": [
+     [
+      "What it does",
+      "Members skip the MFA sign-in policy"
+     ],
+     [
+      "Owner",
+      "None"
+     ],
+     [
+      "Access review",
+      "Never"
+     ],
+     [
+      "Members",
+      "3: s.cole, k.marsh, l.ahmed",
+      "groups.catravel"
+     ]
+    ],
+    "findings": [
+     "never-reviewed"
+    ]
+   }
+  ]
  }
 }

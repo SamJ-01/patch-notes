@@ -40,7 +40,8 @@ test("the Network Builder returns to BUILD when launched from BUILD", () => {
   // BUILD retains its own return route; guided career/tool paths own the back link everywhere else.
   assert.match(app, /const guidedPath = DATA\.paths\.find\(p => p\.guided/);
   assert.match(app, /const ownerPath = guidedPath \|\| toolPath/);
-  assert.match(app, /parseRoute\(\)\.tab === "build" \? "#build" : ownerPath \? `#path-\$\{esc\(ownerPath\.id\)\}`/);
+  assert.match(app, /const tab = parseRoute\(\)\.tab;/);
+  assert.match(app, /tab === "build" \? "#build" : tab === "service-desk" \? "#service-desk" : ownerPath \? `#path-\$\{esc\(ownerPath\.id\)\}`/);
   assert.match(module, /backHref = "#missions", backLabel = "Practise"/);
   assert.match(module, /href="\$\{esc\(backHref\)\}"/);
 });

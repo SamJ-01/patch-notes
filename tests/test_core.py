@@ -1275,7 +1275,7 @@ class CardPhotos(unittest.TestCase):
     # 6 Dec (the owner's screenshot): "Guard your account" showed the network drawing, because a card with no photo and
     # no drawn scene of its own fell back to SCENE.networking. Command-line stops show a terminal instead (TOOL_PROMPT).
     # The 7 Dec photo batch filled all fourteen missing labs; future additions still need their own picture.
-    AWAITING_PHOTO = set()
+    AWAITING_PHOTO = {"service-desk-1", "service-desk-2", "service-desk-3"}  # the service desk (8 Dec): prompts in docs/card-shot-list.md
 
     def test_every_card_has_its_own_picture(self):
         js = (ROOT / "src" / "app" / "07-labs.js").read_text()
@@ -1450,6 +1450,8 @@ class LabDepth(unittest.TestCase):
         "frameworks-which-fits": ("sort.test.mjs", "labs/sort.js"), "controls-what-was-missing": ("sort.test.mjs", "labs/sort.js"),
         "firewall-packet": ("firewall.test.mjs", "hintFor"), "vishing-call": ("vishing.test.mjs", "labs/vishing.js"),
         "system-builder": ("system-builder.test.mjs", "build/system.js"), "security-builder": ("security-builder.test.mjs", "build/security.js"),
+        "service-desk-1": ("helpdesk.test.mjs", "labs/helpdesk.js"), "service-desk-2": ("helpdesk.test.mjs", "labs/helpdesk.js"),
+        "service-desk-3": ("helpdesk.test.mjs", "labs/helpdesk.js"),
     }
 
     def test_interactive_labs_are_held_to_the_standard(self):

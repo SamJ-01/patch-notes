@@ -20868,5 +20868,2540 @@
     ]
    }
   ]
+ },
+ {
+  "id": "service-desk-1",
+  "kind": "helpdesk",
+  "line": 1,
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 25,
+  "level": "Beginner",
+  "lesson": "computer-anatomy",
+  "stage": "diagnose",
+  "safety": "fictional",
+  "title": "Service desk: 1st line",
+  "card": "Six calls before ten: lockouts, printers, a stolen login",
+  "skill": "Prioritise tickets by impact and urgency, ask the right questions, check the facts, fix what 1st line can and escalate the rest with a good note",
+  "intro": "It's 08:50 at Brackwater Housing's service desk and the queue is filling. Prioritise each ticket, ask, check, then fix it, link it or pass it on.",
+  "simplification": "A simulation of one morning. Brackwater Housing, its staff and suppliers are fictional; phone numbers are from Ofcom's drama ranges and public IP addresses from documentation ranges. Tool output follows real Windows, Active Directory, Entra ID and PowerShell output, trimmed to the lines that matter. Real approvals and call-backs take longer than a click, and every organisation's priority matrix and procedures differ: follow your own.",
+  "org": "Brackwater Housing (fictional)",
+  "team": "Service desk, 1st line",
+  "lead": {
+   "name": "Kerry Lane",
+   "role": "Service Desk Manager"
+  },
+  "briefing": "Morning. The phones open at 08:50 and the queue's already filling. Read each ticket and set its priority: anything critical jumps the queue. Fix what 1st line can, and pass the rest on with notes the next person can use. And never ask anyone for their password.",
+  "start": "08:50",
+  "teams": [
+   {
+    "id": "desk2",
+    "name": "2nd line: Desktop support"
+   },
+   {
+    "id": "net2",
+    "name": "2nd line: Network support"
+   },
+   {
+    "id": "infra3",
+    "name": "3rd line: Infrastructure (servers)"
+   },
+   {
+    "id": "net3",
+    "name": "3rd line: Network"
+   },
+   {
+    "id": "apps3",
+    "name": "3rd line: Applications"
+   },
+   {
+    "id": "sec",
+    "name": "Security team"
+   },
+   {
+    "id": "cab",
+    "name": "Change Advisory Board"
+   },
+   {
+    "id": "vendor",
+    "name": "Supplier: Saltmarsh Software (Homefile)"
+   },
+   {
+    "id": "facilities",
+    "name": "Facilities"
+   }
+  ],
+  "incidents": [
+   {
+    "id": "MI-0098",
+    "title": "Printing unavailable at Harbour House (investigating)"
+   },
+   {
+    "id": "MI-0097",
+    "title": "Email delays (resolved yesterday)"
+   }
+  ],
+  "wrap": "That's 1st line: every call logged and prioritised, the quick fixes done, nothing escalated without the facts. Most service desk jobs start here. 2nd line is where the tickets you escalated go next.",
+  "tickets": [
+   {
+    "id": "lockout",
+    "ref": "INC-20431",
+    "at": "08:52",
+    "channel": "Phone",
+    "title": "Locked out again",
+    "user": {
+     "name": "Jaya Patel",
+     "role": "Housing Officer",
+     "dept": "Housing Services",
+     "site": "Harbour House"
+    },
+    "says": "Hi, it's Jaya in Housing. I'm locked out of my computer again. It happened yesterday afternoon too. Can you unlock me? I've got tenant visits from ten.",
+    "priority": {
+     "impact": "low",
+     "urgency": "high",
+     "why": "One person (low impact) who can't work at all (high urgency). Being locked out twice is a clue, not a reason to raise the priority."
+    },
+    "facts": {
+     "changed": "Changed her password yesterday at about 5pm",
+     "phone": "Her work phone uses the staff Wi-Fi",
+     "dir": "Found her record and the phone numbers on file",
+     "locked": "Account locked: 5 bad attempts, the last at 08:47",
+     "nps": "Event 4740 names NPS01 (the Wi-Fi sign-in server) as the source",
+     "verified": "Confirmed it's her by calling back on the directory number",
+     "unlocked": "Unlocked the account",
+     "phonefixed": "Her phone has the new Wi-Fi password"
+    },
+    "asks": [
+     {
+      "id": "changed",
+      "q": "Have you changed your password recently?",
+      "a": "Yes, yesterday at about five. It made me change it.",
+      "facts": [
+       "changed"
+      ]
+     },
+     {
+      "id": "devices",
+      "q": "Is your work account signed in on anything else, like a phone or tablet?",
+      "a": "Only my work phone. It's on the office Wi-Fi and gets my email.",
+      "facts": [
+       "phone"
+      ]
+     },
+     {
+      "id": "dob",
+      "q": "Can you confirm your date of birth?",
+      "a": "It's the 14th of March, 1991.",
+      "flag": "A date of birth is easy to find online. It doesn't prove who's calling; a call back on the number in the directory does."
+     },
+     {
+      "id": "password",
+      "q": "What's your password, so I can test it?",
+      "a": "Should I tell you that? We were told never to give it out.",
+      "flag": "Never ask for a password. Nobody at the service desk needs it, and asking teaches people that it's normal: it's exactly what scam 'IT support' callers ask for."
+     },
+     {
+      "id": "callback",
+      "q": "I'll ring you back on the number in the directory to check it's you.",
+      "a": "(You ring 0117 496 0412, the desk number on her record. Jaya answers.) Yes, it's me!",
+      "facts": [
+       "verified"
+      ],
+      "needs": [
+       "dir"
+      ],
+      "blocked": "Which number? Look her up in the directory first: the point is to use the number on file, not one she gives you."
+     }
+    ],
+    "looks": [
+     {
+      "id": "dir",
+      "label": "Directory: Jaya's account",
+      "tool": "Active Directory (PowerShell)",
+      "out": "PS C:\\> Get-ADUser j.patel -Properties BadLogonCount,Department,LastBadPasswordAttempt,LockedOut,MobilePhone,OfficePhone,PasswordLastSet\n\nBadLogonCount          : 5\nDepartment             : Housing Services\nDistinguishedName      : CN=Jaya Patel,OU=Housing,OU=Staff,DC=corp,DC=brackwater,DC=example\nEnabled                : True\nGivenName              : Jaya\nLastBadPasswordAttempt : 09/12/2026 08:47:13\nLockedOut              : True\nMobilePhone            : 07700 900412\nName                   : Jaya Patel\nObjectClass            : user\nObjectGUID             : 4b6f2c1e-8d3a-4f7b-9c21-5e0a7d93b6f4\nOfficePhone            : 0117 496 0412\nPasswordLastSet        : 08/12/2026 17:02:41\nSamAccountName         : j.patel\nSID                    : S-1-5-21-3623811015-3361044348-30300820-1107\nSurname                : Patel\nUserPrincipalName      : j.patel@brackwater.example",
+      "facts": [
+       "dir",
+       "locked"
+      ]
+     },
+     {
+      "id": "event",
+      "label": "Lockout source: event 4740 on DC01",
+      "tool": "Event Viewer on DC01: Security log",
+      "out": "Log Name:      Security\nSource:        Microsoft-Windows-Security-Auditing\nDate:          09/12/2026 08:47:13\nEvent ID:      4740\nTask Category: User Account Management\nLevel:         Information\nKeywords:      Audit Success\nUser:          N/A\nComputer:      DC01.corp.brackwater.example\nDescription:\nA user account was locked out.\n\nSubject:\n\tSecurity ID:\t\tSYSTEM\n\tAccount Name:\t\tDC01$\n\tAccount Domain:\t\tBRACKWATER\n\tLogon ID:\t\t0x3E7\n\nAccount That Was Locked Out:\n\tSecurity ID:\t\tBRACKWATER\\j.patel\n\tAccount Name:\t\tj.patel\n\nAdditional Information:\n\tCaller Computer Name:\tNPS01",
+      "facts": [
+       "nps"
+      ]
+     },
+     {
+      "id": "kb",
+      "label": "Knowledge base: repeated lockouts",
+      "tool": "KB0107 Repeated account lockouts",
+      "out": "If event 4740 names NPS01 as the caller computer, the staff Wi-Fi is locking the account: NPS01 checks Wi-Fi sign-ins.\nA phone or laptop still has the old password saved for the BRK-Staff network and keeps trying it.\n\n1. Confirm who you're speaking to: call back on the number in the directory.\n2. Unlock the account.\n3. Ask them to forget BRK-Staff on the device and join again with the new password.\n4. If it locks again within an hour, escalate to 2nd line Desktop with the 4740 details."
+     }
+    ],
+    "acts": [
+     {
+      "id": "unlock",
+      "label": "Unlock her account",
+      "line": 1,
+      "needs": [
+       "verified"
+      ],
+      "blocked": "Not yet. You don't know it's really Jaya: anyone can ring and say they are. Call her back on the number in the directory first.",
+      "out": "PS C:\\> Unlock-ADAccount -Identity j.patel\nPS C:\\>",
+      "facts": [
+       "unlocked"
+      ],
+      "why": "She can't work until it's unlocked."
+     },
+     {
+      "id": "reset",
+      "label": "Reset her password",
+      "line": 1,
+      "needs": [
+       "verified"
+      ],
+      "blocked": "Not yet. You don't know it's really Jaya. Call her back on the number in the directory first.",
+      "out": "PS C:\\> Set-ADAccountPassword -Identity j.patel -Reset\nPS C:\\>",
+      "bad": "She knows her password: she changed it yesterday. A reset gives her another new one, and the phone would still lock her out."
+     },
+     {
+      "id": "wifi",
+      "label": "Talk her through forgetting BRK-Staff on her phone and joining again",
+      "line": 1,
+      "needs": [
+       "nps",
+       "phone"
+      ],
+      "blocked": "What would you tell her to change? Find out what's locking the account first.",
+      "out": "(Jaya opens Settings, then Wi-Fi, on her phone, forgets BRK-Staff and joins it again with her new password.) It's connected again.",
+      "facts": [
+       "phonefixed"
+      ],
+      "why": "Unlocking without this means she's locked out again within the hour."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "oldpw",
+     "need": [
+      "locked",
+      "nps",
+      "phone"
+     ],
+     "must": [
+      "unlock",
+      "wifi"
+     ],
+     "mustNot": [
+      "reset"
+     ],
+     "causes": [
+      {
+       "id": "oldpw",
+       "label": "Her phone kept trying her old password on the staff Wi-Fi"
+      },
+      {
+       "id": "forgot",
+       "label": "She forgot her new password"
+      },
+      {
+       "id": "attack",
+       "label": "Someone is guessing her password"
+      },
+      {
+       "id": "expired",
+       "label": "Her password expired"
+      }
+     ],
+     "outcomeWhy": {
+      "escalate": "1st line can unlock an account and fix a saved password. Escalating makes her wait for something you can do now.",
+      "link": "There's no major incident for lockouts: this one is just her."
+     },
+     "replies": [
+      {
+       "text": "You're unlocked, Jaya. It was your phone: it still had your old password for the staff Wi-Fi and kept trying it. Now it has the new one, it shouldn't happen again. If it does, ring us and quote INC-20431.",
+       "ok": true
+      },
+      {
+       "text": "Done. Try not to get locked out again.",
+       "ok": false,
+       "note": "It blames her and doesn't say what caused it, so it'll happen again at her next password change."
+      },
+      {
+       "text": "Your account had a 4740 lockout from NPS01 via RADIUS, which we've cleared in AD.",
+       "ok": false,
+       "note": "Accurate, but jargon. She needs to know what happened and what to do, in plain words."
+      }
+     ]
+    },
+    "hints": [
+     "Two lockouts since a password change. What else might still be using the old password?",
+     "The lockout event says which server reported the bad attempts. The knowledge base explains what that server is."
+    ],
+    "debrief": "Locked out twice since a password change points to a device with the old password saved. Event 4740 named NPS01, the Wi-Fi sign-in server, and her phone was on the staff Wi-Fi. Call back before you unlock, fix the phone, and the lockouts stop."
+   },
+   {
+    "id": "printing",
+    "ref": "INC-20432",
+    "at": "08:55",
+    "channel": "Portal",
+    "title": "Nobody on the second floor can print",
+    "user": {
+     "name": "Tom Fairley",
+     "role": "Team Leader",
+     "dept": "Income Team",
+     "site": "Harbour House"
+    },
+    "says": "Nobody on the second floor can print. Jobs just sit in the queue. We need to send rent arrears letters today. Can someone come up?",
+    "priority": {
+     "impact": "medium",
+     "urgency": "medium",
+     "why": "A whole team (medium impact) that can carry on with other work while it's fixed (medium urgency): P3. The major incident has its own, higher priority."
+    },
+    "facts": {
+     "wide": "Every printer on the floor, and other floors too",
+     "start": "Started at about 8:30",
+     "mi": "MI-0098 is already open for printing at Harbour House"
+    },
+    "asks": [
+     {
+      "id": "scope",
+      "q": "Is it everyone, or just some printers?",
+      "a": "Everyone on our floor, both printers. Someone said the first floor can't print either.",
+      "facts": [
+       "wide"
+      ]
+     },
+     {
+      "id": "when",
+      "q": "When did it start?",
+      "a": "First thing, about half eight.",
+      "facts": [
+       "start"
+      ]
+     },
+     {
+      "id": "restart",
+      "q": "Have you tried restarting your PC?",
+      "a": "Me and two others have. No difference."
+     }
+    ],
+    "looks": [
+     {
+      "id": "status",
+      "label": "Service status page",
+      "tool": "Brackwater IT service status",
+      "out": "Brackwater IT service status                       Updated 08:51\n\nMAJOR INCIDENT   MI-0098   Printing unavailable at Harbour House\n  Started      08:32\n  Impact       Print jobs at Harbour House stay in the queue. Quay Street is not affected.\n  Status       Investigating. 3rd line Infrastructure is working on print server PRN01.\n  Workaround   Urgent printing: use the Quay Street office, or save as PDF and print later.\n  Next update  09:30\n  Service desk: link new calls to MI-0098. Don't log them as separate faults.\n\nRESOLVED         MI-0097   Email delays (8 December, 14:10 to 15:05)",
+      "facts": [
+       "mi"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "driver",
+      "label": "Reinstall the printer driver on Tom's PC",
+      "line": 1,
+      "out": "(20 minutes later.) The driver is reinstalled. Tom's job still sits in the queue.",
+      "min": 20,
+      "bad": "The whole building can't print and there's a known incident. Fixing one PC spends time on a fault that isn't on it."
+     },
+     {
+      "id": "visit",
+      "label": "Book a desk visit to the second floor",
+      "line": 1,
+      "out": "Visit booked for 11:00.",
+      "bad": "The fault is on the print server, not the floor. A visit fixes nothing and promises something you can't deliver."
+     },
+     {
+      "id": "spooler",
+      "label": "Restart the Print Spooler service on PRN01",
+      "line": 3,
+      "refused": "That's the print server. Only 3rd line Infrastructure has rights on it, and they're already working on it under MI-0098."
+     }
+    ],
+    "close": {
+     "outcome": "link",
+     "link": "MI-0098",
+     "need": [
+      "wide",
+      "mi"
+     ],
+     "mustNot": [
+      "driver",
+      "visit"
+     ],
+     "causes": [],
+     "outcomeWhy": {
+      "resolve": "Nothing is fixed yet: the print server is still down. Closing it as resolved hides the call from the incident.",
+      "escalate": "3rd line already have it as MI-0098. A separate escalation is a duplicate they have to read and close."
+     },
+     "replies": [
+      {
+       "text": "Thanks Tom. This is a known problem with the print server for all of Harbour House, and our infrastructure team is fixing it now. I've linked your call to it, so you'll get the updates; the next one is due at 9:30. If the letters can't wait, the Quay Street office can print them.",
+       "ok": true
+      },
+      {
+       "text": "I'll send someone up to look at your printers.",
+       "ok": false,
+       "note": "The printers are fine. A visit sets an expectation you can't meet."
+      },
+      {
+       "text": "It's a major incident, so there's nothing we can do.",
+       "ok": false,
+       "note": "True but unhelpful. Give the next update time and the workaround."
+      }
+     ]
+    },
+    "hints": [
+     "Before you troubleshoot, check whether something bigger is already known.",
+     "The status page lists what's already being worked on, and what the desk should do with new calls."
+    ],
+    "debrief": "A whole floor at once, with a major incident on the status page, isn't a new fault. Link the call so the user gets the updates and the incident team sees how many people it hits, give the workaround, and leave the server to the people fixing it."
+   },
+   {
+    "id": "phish",
+    "ref": "INC-20433",
+    "at": "09:01",
+    "channel": "Phone",
+    "title": "Outlook keeps asking for my password",
+    "user": {
+     "name": "Callum Reid",
+     "role": "Repairs Coordinator",
+     "dept": "Property Services",
+     "site": "Quay Street"
+    },
+    "says": "Outlook keeps asking for my password this morning, over and over. I typed it in but it keeps coming back. Can you just reset it? It's driving me mad.",
+    "priority": {
+     "impact": "high",
+     "urgency": "high",
+     "why": "A possibly stolen login is a risk to the whole organisation's data (high impact) that gets worse by the minute (high urgency): P1, even though only one person rang."
+    },
+    "facts": {
+     "link": "Entered his password on a 'shared document' sign-in page yesterday afternoon",
+     "mfa": "Approved an MFA prompt he didn't start, at about 11pm",
+     "email": "The email: from 'Hallam Roofing', subject 'Revised quote 4471', still in his inbox",
+     "foreign": "Successful sign-in from Rotterdam (203.0.113.88) at 23:07 with MFA approved",
+     "kb": "KB0042: Security reset the password and end sessions together",
+     "phoned": "Phoned the Security on-call",
+     "kept": "Asked him to report the email and keep it"
+    },
+    "asks": [
+     {
+      "id": "link",
+      "q": "Have you typed your password anywhere unusual lately, like after clicking a link in an email?",
+      "a": "Well... yesterday afternoon I opened a shared document from a supplier. It asked me to sign in to see it, so I did. Then it just showed a blank page.",
+      "facts": [
+       "link"
+      ]
+     },
+     {
+      "id": "mfa",
+      "q": "Have you had any sign-in approval requests on your phone that you didn't expect?",
+      "a": "Yeah, one last night around eleven. I thought it was Outlook updating, so I pressed Approve.",
+      "facts": [
+       "mfa"
+      ]
+     },
+     {
+      "id": "email",
+      "q": "Do you still have that email?",
+      "a": "It's in my inbox. From 'Hallam Roofing', subject 'Revised quote 4471'.",
+      "facts": [
+       "email"
+      ]
+     },
+     {
+      "id": "pw",
+      "q": "What password did you type in?",
+      "a": "Er, I'd rather not say it out loud in the office.",
+      "flag": "Never ask for a password, even an old one. He's right to refuse."
+     }
+    ],
+    "looks": [
+     {
+      "id": "signins",
+      "label": "Entra ID sign-in log for Callum",
+      "tool": "Entra ID sign-in log",
+      "out": "Entra admin centre > Sign-in logs, user c.reid@brackwater.example, last 24 hours (columns trimmed)\n\nDate (UTC)          Application       IP address    Location      Status      Detail\n----------          -----------       ----------    --------      ------      ------\n09/12/2026 08:58:02 Microsoft Outlook 198.51.100.24 Bristol, GB   Interrupted 50074 Strong authentication is required.\n08/12/2026 23:07:41 OfficeHome        203.0.113.88  Rotterdam, NL Success     MFA by mobile app notification\n08/12/2026 15:42:10 OfficeHome        203.0.113.88  Rotterdam, NL Interrupted 50074 Strong authentication is required.\n08/12/2026 08:31:55 Microsoft Outlook 198.51.100.24 Bristol, GB   Success     MFA by mobile app notification",
+      "facts": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "kb",
+      "label": "Knowledge base: suspected stolen password",
+      "tool": "KB0042 Suspected stolen password (phishing)",
+      "out": "1. Treat it as P1. Phone the Security on-call (ext 4999), then escalate the ticket to Security.\n2. Don't reset the password yourself. Security reset it and end all the account's sessions together, then check the mailbox for rules an attacker may have added.\n3. Ask the user to keep the email (don't delete or forward it) and report it with the Report button.\n4. In the ticket: when they entered the password, any MFA prompts they approved, and the email's sender and subject.",
+      "facts": [
+       "kb"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "reset",
+      "label": "Reset his password",
+      "line": 1,
+      "out": "PS C:\\> Set-ADAccountPassword -Identity c.reid -Reset\nPS C:\\>",
+      "bad": "A reset on its own can leave the attacker signed in, and any inbox rule they added keeps working. The KB has Security reset it and end the sessions together."
+     },
+     {
+      "id": "revoke",
+      "label": "Sign him out of every session (revoke sessions)",
+      "line": 2,
+      "refused": "Ending a user's sessions needs admin rights in Entra ID that 1st line doesn't have. Security will do it."
+     },
+     {
+      "id": "call",
+      "label": "Phone the Security on-call (ext 4999)",
+      "line": 1,
+      "out": "(Priya on Security answers.) Okay, I'm on it. Send me the ticket as P1 with what he told you, and tell him to keep that email.",
+      "facts": [
+       "phoned"
+      ],
+      "why": "A P1 security incident needs a person on it now, not a ticket waiting in a queue."
+     },
+     {
+      "id": "report",
+      "label": "Ask him to report the email with the Report button, and not delete it",
+      "line": 1,
+      "out": "(Callum reports the email.) Done. It's still in my inbox.",
+      "facts": [
+       "kept"
+      ],
+      "why": "Security need the email to find who else got it and to block the fake page."
+     }
+    ],
+    "close": {
+     "outcome": "escalate",
+     "team": "sec",
+     "need": [
+      "link",
+      "mfa",
+      "foreign",
+      "email"
+     ],
+     "must": [
+      "call",
+      "report"
+     ],
+     "mustNot": [
+      "reset"
+     ],
+     "causes": [
+      {
+       "id": "pw",
+       "label": "He forgot his password"
+      },
+      {
+       "id": "outlook",
+       "label": "An Outlook fault"
+      }
+     ],
+     "outcomeWhy": {
+      "resolve": "This isn't a password fault: someone else signed in from Rotterdam. It's a security incident.",
+      "link": "There's no major incident for this yet. It needs Security, now."
+     },
+     "replies": [
+      {
+       "text": "Thanks for telling me, Callum. It looks like that document link was a fake sign-in page, so someone may have your password. Our Security team are on it now and will reset it with you shortly. Please keep the email, don't approve any sign-in requests you didn't start, and stay on this number.",
+       "ok": true
+      },
+      {
+       "text": "Don't worry, I'll just reset your password and you'll be fine.",
+       "ok": false,
+       "note": "It treats it as a password problem. The approved sign-in from Rotterdam means someone else may be in his mailbox."
+      },
+      {
+       "text": "You really shouldn't have clicked that link.",
+       "ok": false,
+       "note": "Blame makes people stop reporting. He did the right thing by ringing."
+      }
+     ]
+    },
+    "hints": [
+     "\"Keeps asking for my password\" is often a fault. Ask whether anything unusual happened before it started.",
+     "Check where his account has signed in from, and what the knowledge base says about a suspected stolen password."
+    ],
+    "debrief": "A password prompt can hide a stolen login. A fake sign-in page, an MFA prompt approved at 11pm and a sign-in from Rotterdam make this a P1 security incident: phone Security, keep the evidence, and send them the facts. Resetting it yourself can tip off the attacker and leave them signed in."
+   },
+   {
+    "id": "access",
+    "ref": "REQ-7710",
+    "kind": "Request",
+    "at": "09:05",
+    "channel": "Email",
+    "title": "Access to the Finance drive",
+    "user": {
+     "name": "Nia Edwards",
+     "role": "Finance Assistant (started Monday)",
+     "dept": "Finance",
+     "site": "Harbour House"
+    },
+    "says": "Hi, I started on Monday. Please can I have access to the Finance drive? Dave said just give me the same access as him. Thanks! Nia",
+    "priority": {
+     "impact": "low",
+     "urgency": "low",
+     "why": "One person (low impact) who's shadowing Dave until Thursday, so it can wait (low urgency): P4."
+    },
+    "facts": {
+     "when": "Needs it by Thursday; shadowing Dave until then",
+     "what": "Needs invoices and reports, not payments",
+     "dave": "Dave is in FIN-Invoices-RW, FIN-Payments-RW and FIN-Reports-R",
+     "owner": "Ruth Okafor (Finance Manager) owns the Finance share",
+     "approved": "Ruth approved FIN-Invoices-RW and FIN-Reports-R, not payments",
+     "added": "Added to FIN-Invoices-RW and FIN-Reports-R"
+    },
+    "asks": [
+     {
+      "id": "when",
+      "q": "When do you need it by?",
+      "a": "Thursday, when I start doing the invoices myself. I'm shadowing Dave until then.",
+      "facts": [
+       "when"
+      ]
+     },
+     {
+      "id": "what",
+      "q": "What will you need to do on the Finance drive?",
+      "a": "Enter supplier invoices and run the monthly reports. Dave does the payments; that's not my job.",
+      "facts": [
+       "what"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "dave",
+      "label": "Directory: Dave's groups",
+      "tool": "Active Directory (PowerShell)",
+      "out": "PS C:\\> Get-ADPrincipalGroupMembership d.hughes | Select-Object name\n\nname\n----\nDomain Users\nGG-Finance-Staff\nFIN-Invoices-RW\nFIN-Payments-RW\nFIN-Reports-R",
+      "facts": [
+       "dave"
+      ]
+     },
+     {
+      "id": "share",
+      "label": "Share register: who owns the Finance drive",
+      "tool": "Share register",
+      "out": "Share register: \\\\FS01\\Finance\n\nOwner    Ruth Okafor, Finance Manager\nGroups   FIN-Invoices-RW   Invoices folder: open and change\n         FIN-Payments-RW   Payments folder (supplier bank details): open and change\n         FIN-Reports-R     Reports folder: open only\nRule     Access only with the owner's approval, written on the ticket.",
+      "facts": [
+       "owner"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "copy",
+      "label": "Copy Dave's groups to Nia",
+      "line": 1,
+      "out": "(Nia is added to every group Dave is in, FIN-Payments-RW included.)",
+      "bad": "\"Same as Dave\" copies everything Dave has, including the payments folder with supplier bank details she doesn't need. Give what the owner approves, nothing more (least privilege)."
+     },
+     {
+      "id": "approve",
+      "label": "Ask Ruth Okafor, the data owner, to approve on the ticket",
+      "line": 1,
+      "needs": [
+       "owner"
+      ],
+      "blocked": "Who owns the Finance drive? Check the share register.",
+      "out": "(Ruth replies on the ticket at 09:20.) Approved: FIN-Invoices-RW and FIN-Reports-R for Nia. Not payments: that's Dave and me only.",
+      "facts": [
+       "approved"
+      ],
+      "why": "Access to data is the owner's decision, not the requester's or a colleague's."
+     },
+     {
+      "id": "add",
+      "label": "Add Nia to FIN-Invoices-RW and FIN-Reports-R",
+      "line": 1,
+      "needs": [
+       "approved"
+      ],
+      "blocked": "Not without the owner's approval on the ticket.",
+      "out": "PS C:\\> Add-ADGroupMember -Identity FIN-Invoices-RW -Members n.edwards\nPS C:\\> Add-ADGroupMember -Identity FIN-Reports-R -Members n.edwards\nPS C:\\>",
+      "facts": [
+       "added"
+      ],
+      "why": "It's what was asked for and approved."
+     },
+     {
+      "id": "pay",
+      "label": "Add her to FIN-Payments-RW as well, just in case",
+      "line": 1,
+      "out": "PS C:\\> Add-ADGroupMember -Identity FIN-Payments-RW -Members n.edwards\nPS C:\\>",
+      "bad": "Ruth said no. Access 'just in case' is how a mistake or a stolen login reaches the bank details."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "approved",
+     "need": [
+      "what",
+      "owner",
+      "approved"
+     ],
+     "must": [
+      "approve",
+      "add"
+     ],
+     "mustNot": [
+      "copy",
+      "pay"
+     ],
+     "causes": [
+      {
+       "id": "approved",
+       "label": "New starter access, approved by the data owner"
+      },
+      {
+       "id": "copied",
+       "label": "Access copied from a colleague"
+      },
+      {
+       "id": "fault",
+       "label": "A fault with the Finance drive"
+      }
+     ],
+     "outcomeWhy": {
+      "escalate": "1st line can add people to these groups once the owner approves. Passing it on just makes her wait.",
+      "link": "Nothing's broken: it's a request, not an incident."
+     },
+     "replies": [
+      {
+       "text": "Hi Nia, Ruth has approved access to the Invoices and Reports folders, and you have it now. Sign out and back in (or restart) so the drive picks it up. Payments stays with Dave and Ruth. Welcome to Brackwater!",
+       "ok": true
+      },
+      {
+       "text": "Done, you've got everything Dave has.",
+       "ok": false,
+       "note": "That's the problem: she'd have the bank details too."
+      },
+      {
+       "text": "We can't give access without a form. Please fill in form F-12.",
+       "ok": false,
+       "note": "It bounces her without helping. You can get the owner's approval on the ticket yourself."
+      }
+     ]
+    },
+    "hints": [
+     "\"Same as Dave\" is a common request. Is it what she needs, and whose decision is it?",
+     "The share register says who decides who gets in."
+    ],
+    "debrief": "Requests for access are approved by the data's owner, not by the requester or a colleague, and give only what the job needs. Copying Dave would have given a new starter the supplier bank details."
+   },
+   {
+    "id": "disk",
+    "ref": "INC-20435",
+    "at": "09:10",
+    "channel": "Portal",
+    "title": "Laptop really slow and freezing",
+    "user": {
+     "name": "Ellis Grant",
+     "role": "Lettings Officer",
+     "dept": "Lettings",
+     "site": "Quay Street"
+    },
+    "says": "My laptop has got really slow over the last week. It freezes for a few seconds at a time, especially when I save things. Could someone have a look when you get a chance?",
+    "priority": {
+     "impact": "low",
+     "urgency": "medium",
+     "accept": [
+      4,
+      3
+     ],
+     "why": "One person (low impact) who can still work, slowly (medium urgency): P4. Raising it to P3 once you know the drive is failing with files only on it is fair too."
+    },
+    "facts": {
+     "local": "Some lettings files are saved only on the laptop's desktop",
+     "asset": "Asset tag BRK-L-0318",
+     "avail": "At Quay Street every day this week until 4pm",
+     "failing": "Get-PhysicalDisk: HealthStatus Warning, OperationalStatus Predictive Failure",
+     "record": "Serial 5CG2318KQ7, under warranty until 30/06/2027",
+     "nobackup": "OneDrive isn't backing up his Desktop and Documents",
+     "backedup": "His Desktop and Documents are now backed up to OneDrive"
+    },
+    "asks": [
+     {
+      "id": "files",
+      "q": "Where do you save your work: OneDrive, or on the laptop?",
+      "a": "Mostly on the desktop. Is that the laptop? Some of my lettings files are only there.",
+      "facts": [
+       "local"
+      ]
+     },
+     {
+      "id": "asset",
+      "q": "What's the asset tag on the sticker under the laptop?",
+      "a": "BRK-L-0318.",
+      "facts": [
+       "asset"
+      ]
+     },
+     {
+      "id": "avail",
+      "q": "When are you in the office this week?",
+      "a": "Quay Street every day, until four.",
+      "facts": [
+       "avail"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "disk",
+      "label": "Disk health on his laptop (remote PowerShell)",
+      "tool": "Remote PowerShell on BRK-L-0318",
+      "out": "PS C:\\> Get-PhysicalDisk | Format-Table FriendlyName, MediaType, Size, HealthStatus, OperationalStatus -AutoSize\n\nFriendlyName   MediaType         Size HealthStatus OperationalStatus\n------------   ---------         ---- ------------ -----------------\nNVMe SSD 512GB SSD       512110190592 Warning      Predictive Failure",
+      "facts": [
+       "failing"
+      ],
+      "needs": [
+       "asset"
+      ],
+      "blocked": "Which laptop? Ask for the asset tag first."
+     },
+     {
+      "id": "rmm",
+      "label": "Device record for his laptop",
+      "tool": "Remote management",
+      "out": "Device record (remote management): BRK-L-0318\n\nDevice        BRK-L-0318\nModel         Standard 14-inch laptop, 2023 build\nSerial        5CG2318KQ7\nAssigned to   Ellis Grant (Lettings)\nWarranty      Next business day, until 30/06/2027\nOneDrive      Signed in. Desktop and Documents folders: not backed up\nLast seen     09/12/2026 09:08",
+      "facts": [
+       "record",
+       "nobackup"
+      ],
+      "needs": [
+       "asset"
+      ],
+      "blocked": "Which laptop? Ask for the asset tag first."
+     },
+     {
+      "id": "kb",
+      "label": "Knowledge base: disk health warnings",
+      "tool": "KB0188 Disk health: Warning / Predictive Failure",
+      "out": "The drive's own self-monitoring (SMART) expects it to fail soon.\nDon't run repairs, clean-ups or defragmentation: they add wear and don't fix it.\n1. Get the user's files safe first (OneDrive backup).\n2. Escalate to 2nd line Desktop for a replacement, with the asset tag, the disk status, the device record and when the user is available."
+     }
+    ],
+    "acts": [
+     {
+      "id": "cleanup",
+      "label": "Run Disk Cleanup and restart it",
+      "line": 1,
+      "out": "(15 minutes later.) 2.1 GB freed. Ellis says it still freezes when saving.",
+      "min": 15,
+      "bad": "A clean-up doesn't fix a failing drive. It hides the real fault until the drive dies with his files on it."
+     },
+     {
+      "id": "defrag",
+      "label": "Defragment the drive",
+      "line": 1,
+      "out": "(It runs for a few minutes. Ellis says it still freezes when saving.)",
+      "bad": "It's an SSD: defragmenting doesn't help it, and heavy writes add wear to a drive that's failing."
+     },
+     {
+      "id": "backup",
+      "label": "Turn on OneDrive backup for his Desktop and Documents, and check it finishes",
+      "line": 1,
+      "needs": [
+       "nobackup"
+      ],
+      "blocked": "Is anything at risk? Check his device record first.",
+      "out": "(At your direction Ellis turns on folder backup in OneDrive's settings. 09:24: OneDrive shows everything up to date.)",
+      "facts": [
+       "backedup"
+      ],
+      "min": 8,
+      "why": "The drive could fail any day, and some of his files exist nowhere else."
+     }
+    ],
+    "close": {
+     "outcome": "escalate",
+     "team": "desk2",
+     "need": [
+      "failing",
+      "asset",
+      "record",
+      "backedup",
+      "avail"
+     ],
+     "must": [
+      "backup"
+     ],
+     "mustNot": [
+      "cleanup",
+      "defrag"
+     ],
+     "causes": [
+      {
+       "id": "old",
+       "label": "It's an old laptop"
+      },
+      {
+       "id": "full",
+       "label": "The disk is full"
+      }
+     ],
+     "outcomeWhy": {
+      "resolve": "Nothing you can do on 1st line fixes a failing drive. It needs replacing.",
+      "link": "There's no incident about laptops: this is one drive."
+     },
+     "replies": [
+      {
+       "text": "Thanks Ellis. Your laptop's drive is reporting that it's starting to fail, which is why it freezes. Your desktop files are now backed up to OneDrive, so they're safe. I've passed it to our desktop team to replace under warranty; they'll contact you to arrange it at Quay Street before four. Until then, keep saving to OneDrive.",
+       "ok": true
+      },
+      {
+       "text": "It's just getting old. They all slow down.",
+       "ok": false,
+       "note": "Not true here, and he'd lose the files only on his desktop when the drive dies."
+      },
+      {
+       "text": "Your disk is failing and you could lose everything.",
+       "ok": false,
+       "note": "Frightening, with no plan. Say what you've done and what happens next."
+      }
+     ]
+    },
+    "hints": [
+     "Slow and freezing when saving can be a failing drive. Which laptop is it, and what does Windows say about its disk?",
+     "Before passing it on, think about his files: where are they, and are they safe?"
+    ],
+    "debrief": "Freezing when saving, and a disk reporting Predictive Failure, means replace it, not clean it. Get the files safe first, then give 2nd line everything they need to swap it in one visit: asset tag, disk status, warranty and when he's in."
+   },
+   {
+    "id": "camera",
+    "ref": "INC-20436",
+    "at": "09:12",
+    "channel": "Phone",
+    "title": "Teams can't find my camera",
+    "user": {
+     "name": "Andrea Coles",
+     "role": "Chief Executive",
+     "dept": "Executive Office",
+     "site": "Harbour House"
+    },
+    "says": "Teams says it can't find a camera. I've got the board meeting on video at half nine. Can you sort it quickly, please?",
+    "priority": {
+     "impact": "low",
+     "urgency": "high",
+     "why": "One person (low impact) with a deadline in minutes (high urgency): P3. Being the chief executive doesn't change the impact; some desks have a VIP rule, but the matrix starts here."
+    },
+    "facts": {
+     "builtin": "It's the laptop's built-in camera; it worked on Friday",
+     "notpresent": "Get-PnpDevice: the camera's status is Unknown (Windows can't see it)",
+     "kb": "KB0215: the camera key turns the camera off in hardware",
+     "fixed": "Camera back on with the camera key; Teams shows her picture"
+    },
+    "asks": [
+     {
+      "id": "which",
+      "q": "Is it the laptop's own camera, or a separate one?",
+      "a": "The built-in one. It worked on Friday.",
+      "facts": [
+       "builtin"
+      ]
+     },
+     {
+      "id": "restart",
+      "q": "Have you restarted the laptop?",
+      "a": "No, there isn't time for that."
+     }
+    ],
+    "looks": [
+     {
+      "id": "pnp",
+      "label": "Devices on her laptop: cameras (remote PowerShell)",
+      "tool": "Remote PowerShell on BRK-L-0102",
+      "out": "PS C:\\> Get-PnpDevice -Class Camera\n\nStatus  Class  FriendlyName      InstanceId\n------  -----  ------------      ----------\nUnknown Camera Integrated Camera USB\\VID_0000&PID_0000&MI_00\\6&1A2B3C4D&0&0000",
+      "facts": [
+       "notpresent"
+      ]
+     },
+     {
+      "id": "kb",
+      "label": "Knowledge base: camera not found",
+      "tool": "KB0215 Camera not found",
+      "out": "Brackwater's laptops have a camera key on the top row (a camera with a line through it).\nIt turns the camera off in hardware, so Windows can't see it at all: Get-PnpDevice shows its status as Unknown, and apps say there's no camera.\nPress it once to turn the camera back on. If the camera is still missing, escalate to 2nd line Desktop.",
+      "facts": [
+       "kb"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "driver",
+      "label": "Reinstall the camera driver",
+      "line": 1,
+      "out": "(15 minutes later.) The camera still isn't listed. It's now 09:30.",
+      "min": 15,
+      "bad": "Windows can't see the camera at all, so there's nothing for a driver to talk to. And it took longer than the time she had."
+     },
+     {
+      "id": "key",
+      "label": "Talk her through pressing the camera key on the top row",
+      "line": 1,
+      "needs": [
+       "kb"
+      ],
+      "blocked": "What would you ask her to try? The knowledge base has an article for this.",
+      "out": "(Andrea presses the key with the camera icon. A 'camera on' message appears and Teams shows her picture.) Oh! There I am.",
+      "facts": [
+       "fixed"
+      ],
+      "min": 1,
+      "why": "It fixes it in seconds, inside her deadline."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "key",
+     "need": [
+      "notpresent"
+     ],
+     "must": [
+      "key"
+     ],
+     "mustNot": [
+      "driver"
+     ],
+     "causes": [
+      {
+       "id": "key",
+       "label": "The camera was switched off with the laptop's camera key"
+      },
+      {
+       "id": "driver",
+       "label": "A broken camera driver"
+      },
+      {
+       "id": "teams",
+       "label": "A Teams fault"
+      },
+      {
+       "id": "dead",
+       "label": "The camera has failed"
+      }
+     ],
+     "outcomeWhy": {
+      "escalate": "A desk visit wouldn't arrive before half nine, and the fix takes one key press.",
+      "link": "There's no incident about cameras: it's her laptop."
+     },
+     "replies": [
+      {
+       "text": "That's it working, Andrea. The camera had been switched off with the camera key on the top row; pressing it once turns it on and off. Good luck with the board meeting.",
+       "ok": true
+      },
+      {
+       "text": "Resolved. Closing the ticket.",
+       "ok": false,
+       "note": "She doesn't know what happened, so she'll ring again next time it's pressed."
+      },
+      {
+       "text": "That was user error.",
+       "ok": false,
+       "note": "Blame doesn't help, and anyone can catch a key by accident."
+      }
+     ]
+    },
+    "hints": [
+     "She has minutes. What's the quickest thing that tells you whether Windows can see the camera at all?",
+     "If Windows can't see it, what could turn a camera off without software? The knowledge base knows these laptops."
+    ],
+    "debrief": "Status Unknown means Windows can't see the camera right now. That points to something switching it off in hardware, not a driver or Teams. One key press fixed it inside her deadline; a driver reinstall would have missed the meeting."
+   }
+  ]
+ },
+ {
+  "id": "service-desk-2",
+  "kind": "helpdesk",
+  "line": 2,
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 25,
+  "level": "Intermediate",
+  "lesson": "computer-anatomy",
+  "stage": "diagnose",
+  "safety": "fictional",
+  "title": "Service desk: 2nd line",
+  "card": "A missing drive, a full scope, a lost desktop",
+  "skill": "Find why a fault happens with admin tools (gpresult, the DHCP server, the registry, application logs), fix it safely, and hand the rest to 3rd line with evidence",
+  "intro": "You're on 2nd line now: admin rights, and the tickets 1st line couldn't fix. Read what they found, work out why it happens, and fix it without breaking anything else.",
+  "simplification": "A simulation. Brackwater Housing, Homefile and Saltmarsh Software are fictional; addresses inside the network are private ranges. Output follows Windows 11, Windows Server 2022, Active Directory and the DHCP Server PowerShell module, trimmed to the lines that matter. Fixes that take a while (a sign-out, a restart, a reply) happen at once here. Always follow your own organisation's procedures and change process.",
+  "org": "Brackwater Housing (fictional)",
+  "team": "2nd line support",
+  "lead": {
+   "name": "Kerry Lane",
+   "role": "Service Desk Manager"
+  },
+  "briefing": "You're on 2nd line today. These came up from 1st line, so read what they found before you start. You've got admin rights now: check before you change anything, and if last night's change caused it, follow that change's own plan.",
+  "start": "09:30",
+  "teams": [
+   {
+    "id": "desk2",
+    "name": "2nd line: Desktop support"
+   },
+   {
+    "id": "net2",
+    "name": "2nd line: Network support"
+   },
+   {
+    "id": "infra3",
+    "name": "3rd line: Infrastructure (servers)"
+   },
+   {
+    "id": "net3",
+    "name": "3rd line: Network"
+   },
+   {
+    "id": "apps3",
+    "name": "3rd line: Applications"
+   },
+   {
+    "id": "sec",
+    "name": "Security team"
+   },
+   {
+    "id": "cab",
+    "name": "Change Advisory Board"
+   },
+   {
+    "id": "vendor",
+    "name": "Supplier: Saltmarsh Software (Homefile)"
+   },
+   {
+    "id": "facilities",
+    "name": "Facilities"
+   }
+  ],
+  "incidents": [
+   {
+    "id": "MI-0101",
+    "title": "Homefile slow at Quay Street (investigating)"
+   },
+   {
+    "id": "MI-0098",
+    "title": "Printing unavailable at Harbour House (fixed 09:12, monitoring)"
+   }
+  ],
+  "wrap": "That's 2nd line: deeper tools and admin rights, and the discipline that goes with them: back up before you change, follow the change process, and fix the cause, not the symptom. What you can't fix goes to 3rd line with evidence they can act on.",
+  "tickets": [
+   {
+    "id": "drive",
+    "ref": "INC-20450",
+    "at": "09:31",
+    "channel": "Portal",
+    "title": "Lettings drive missing since I moved team",
+    "user": {
+     "name": "Marta Nowicka",
+     "role": "Lettings Officer",
+     "dept": "Lettings",
+     "site": "Quay Street"
+    },
+    "from": "1st line (Service desk)",
+    "passed": "Restarted and ran gpupdate /force. Still no L: drive. Everyone else in Lettings has it. Escalated to 2nd line Desktop.",
+    "says": "Since I moved from Repairs to Lettings on Monday, my L: drive (Lettings) hasn't appeared. Everyone else in the team has it. I've been asking colleagues to email me files.",
+    "priority": {
+     "impact": "low",
+     "urgency": "medium",
+     "accept": [
+      4,
+      3
+     ],
+     "why": "One person (low impact) who can work, slowly, with colleagues' help (medium urgency): P4."
+    },
+    "facts": {
+     "moved": "Moved from Repairs to Lettings on Monday",
+     "repairs": "She can still open the Repairs drive",
+     "filtered": "gpresult: 'Lettings - Drive Maps' filtered out, Denied (Security); she's only in GG-Repairs-Staff",
+     "apply": "The policy applies only to GG-Lettings-Staff",
+     "form": "Movers form MV-0331: swap team groups, not done",
+     "swapped": "Added to GG-Lettings-Staff, removed from GG-Repairs-Staff",
+     "confirmed": "After signing in again, the policy applies and L: is back"
+    },
+    "asks": [
+     {
+      "id": "when",
+      "q": "When did you move teams?",
+      "a": "Monday. I was in Repairs before.",
+      "facts": [
+       "moved"
+      ]
+     },
+     {
+      "id": "r",
+      "q": "Can you still see the Repairs drive?",
+      "a": "Yes, R: is still there, weirdly.",
+      "facts": [
+       "repairs"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "gpresult",
+      "label": "Which policies reached her (gpresult)",
+      "tool": "Command Prompt on BRK-L-0277",
+      "out": "C:\\> gpresult /r /scope:user\n\nMicrosoft (R) Windows (R) Operating System Group Policy Result tool v2.0\n© Microsoft Corporation. All rights reserved.\n\nCreated on 09/12/2026 at 09:33:05\n\n\nRSOP data for BRACKWATER\\m.nowicka on BRK-L-0277 : Logging Mode\n------------------------------------------------------------------\n\nOS Configuration:            Member Workstation\nOS Version:                  10.0.22631\nSite Name:                   QuayStreet\nRoaming Profile:             N/A\nLocal Profile:               C:\\Users\\m.nowicka\nConnected over a slow link?: No\n\n\nUSER SETTINGS\n--------------\n    CN=Marta Nowicka,OU=Lettings,OU=Staff,DC=corp,DC=brackwater,DC=example\n    Last time Group Policy was applied: 09/12/2026 at 09:02:15\n    Group Policy was applied from:      DC01.corp.brackwater.example\n    Group Policy slow link threshold:   500 kbps\n    Domain Name:                        BRACKWATER\n    Domain Type:                        Windows 2008 or later\n\n    Applied Group Policy Objects\n    -----------------------------\n        Staff - Standard Desktop\n        Default Domain Policy\n\n    The following GPOs were not applied because they were filtered out\n    -------------------------------------------------------------------\n        Lettings - Drive Maps\n            Filtering:  Denied (Security)\n\n    The user is a part of the following security groups\n    ---------------------------------------------------\n        Domain Users\n        Everyone\n        BUILTIN\\Users\n        NT AUTHORITY\\INTERACTIVE\n        CONSOLE LOGON\n        NT AUTHORITY\\Authenticated Users\n        This Organization\n        LOCAL\n        GG-Repairs-Staff\n        Authentication authority asserted identity\n        Medium Mandatory Level",
+      "facts": [
+       "filtered"
+      ]
+     },
+     {
+      "id": "gpperm",
+      "label": "Who the Lettings drive policy applies to",
+      "tool": "Group Policy (PowerShell)",
+      "out": "PS C:\\> Get-GPPermission -Name 'Lettings - Drive Maps' -All\n\nTrustee     : GG-Lettings-Staff\nTrusteeType : Group\nPermission  : GpoApply\nInherited   : False\n\nTrustee     : Authenticated Users\nTrusteeType : WellKnownGroup\nPermission  : GpoRead\nInherited   : False\n\nTrustee     : Domain Admins\nTrusteeType : Group\nPermission  : GpoEditDeleteModifySecurity\nInherited   : False",
+      "facts": [
+       "apply"
+      ]
+     },
+     {
+      "id": "form",
+      "label": "HR movers form for Marta",
+      "tool": "HR movers form",
+      "out": "Movers form MV-0331 (HR)\n\nName          Marta Nowicka\nFrom          Repairs (team group GG-Repairs-Staff)\nTo            Lettings (team group GG-Lettings-Staff)\nFrom date     07/12/2026\nApproved by   Sunita Rao, Head of Lettings\nIT tasks      Move account to OU=Lettings: done 07/12 (1st line)\n              Swap team groups: not done",
+      "facts": [
+       "form"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "groups",
+      "label": "Add Marta to GG-Lettings-Staff and take her out of GG-Repairs-Staff, as the movers form says",
+      "line": 2,
+      "needs": [
+       "filtered",
+       "form"
+      ],
+      "blocked": "Which groups, and who said so? Find why the policy skips her, and what HR approved.",
+      "out": "PS C:\\> Add-ADGroupMember -Identity GG-Lettings-Staff -Members m.nowicka\nPS C:\\> Remove-ADGroupMember -Identity GG-Repairs-Staff -Members m.nowicka -Confirm:$false\nPS C:\\>",
+      "facts": [
+       "swapped"
+      ],
+      "why": "Her groups still said Repairs: the cause, and access she shouldn't keep."
+     },
+     {
+      "id": "signin",
+      "label": "Ask her to sign out and back in, then check gpresult again",
+      "line": 1,
+      "needs": [
+       "swapped"
+      ],
+      "blocked": "Nothing has changed yet, so signing in again won't help.",
+      "out": "C:\\> gpresult /r /scope:user\n(trimmed)\n    Applied Group Policy Objects\n    -----------------------------\n        Lettings - Drive Maps\n        Staff - Standard Desktop\n        Default Domain Policy\n\n(L: is back. R: has gone.)",
+      "facts": [
+       "confirmed"
+      ],
+      "why": "New group membership only reaches her at sign-in: gpupdate alone can't add it."
+     },
+     {
+      "id": "filter",
+      "label": "Change the policy's filtering to Authenticated Users so it reaches her",
+      "line": 2,
+      "out": "(The policy now applies to every account in the organisation.)",
+      "bad": "Every member of staff would get the Lettings drive. The filter was right; Marta's groups were wrong."
+     },
+     {
+      "id": "map",
+      "label": "Map L: by hand on her laptop",
+      "line": 1,
+      "out": "C:\\> net use L: \\\\FS02\\Lettings /persistent:yes\nThe command completed successfully.",
+      "bad": "It hides the cause: she'd still be in Repairs' groups with access she shouldn't keep, and the next policy for Lettings would miss her too."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "groups",
+     "need": [
+      "filtered",
+      "apply",
+      "form"
+     ],
+     "must": [
+      "groups",
+      "signin"
+     ],
+     "mustNot": [
+      "filter",
+      "map"
+     ],
+     "causes": [
+      {
+       "id": "groups",
+       "label": "Her team groups weren't swapped when she moved"
+      },
+      {
+       "id": "gpo",
+       "label": "The drive-mapping policy is broken"
+      },
+      {
+       "id": "net",
+       "label": "A network fault at Quay Street"
+      },
+      {
+       "id": "profile",
+       "label": "Her Windows profile is corrupt"
+      }
+     ],
+     "outcomeWhy": {
+      "escalate": "2nd line can change group membership. There's nothing for 3rd line here.",
+      "link": "No incident matches this: it's her account."
+     },
+     "replies": [
+      {
+       "text": "Hi Marta, it's fixed: when you moved teams your access groups weren't switched over, so the Lettings drive policy skipped you. You're in Lettings' groups now (and out of Repairs'), and L: is back. Sorry for the wait.",
+       "ok": true
+      },
+      {
+       "text": "I've mapped L: for you, so you're sorted.",
+       "ok": false,
+       "note": "It's a workaround that leaves her with Repairs' access and the cause in place."
+      },
+      {
+       "text": "Your GPO was security-filtered because your token lacked the group SID.",
+       "ok": false,
+       "note": "Accurate, but jargon. Say what was wrong and what's changed."
+      }
+     ]
+    },
+    "hints": [
+     "gpresult says which policies reached her, which didn't, and why.",
+     "If the policy's fine for everyone else, compare who it applies to with the groups she's in, and check what HR asked for when she moved."
+    ],
+    "debrief": "gpresult showed the Lettings policy filtered out because she was still in Repairs' group. The movers form said swap the groups, and nobody had. Swapping them fixed the drive and removed access she shouldn't have kept; changing the policy for everyone would have leaked Lettings' drive to all staff."
+   },
+   {
+    "id": "dhcp",
+    "ref": "INC-20452",
+    "at": "09:34",
+    "channel": "Phone",
+    "title": "Half the Quay Street office can't get online",
+    "user": {
+     "name": "Sunita Rao",
+     "role": "Head of Lettings",
+     "dept": "Lettings",
+     "site": "Quay Street"
+    },
+    "from": "1st line (Service desk)",
+    "passed": "4 users at Quay Street so far, wired and Wi-Fi. ipconfig on one shows 169.254. Escalated P2 to 2nd line Network.",
+    "says": "Half my team can't get on the network this morning. The laptops say no internet. Funnily enough, the people who came in early are fine.",
+    "priority": {
+     "impact": "medium",
+     "urgency": "high",
+     "why": "A team at one site (medium impact) who can't work at all (high urgency): P2."
+    },
+    "facts": {
+     "late": "Only people who arrived after about 9:15 are affected",
+     "apipa": "Their laptops have 169.254 addresses: no reply from DHCP",
+     "full": "The Quay Street scope is 100% in use: 0 free",
+     "range": "The Quay Street range ends at 192.168.20.99, not .199 or .250",
+     "change": "CHG-2290 last night meant to end the range at .199; it ends at .99",
+     "backedout": "Backed out CHG-2290: range back to .21 - .250, 151 free",
+     "working": "The affected laptops have addresses again",
+     "told": "Told the change owner it was backed out and why"
+    },
+    "asks": [
+     {
+      "id": "who",
+      "q": "Is anyone at Quay Street working normally?",
+      "a": "The ones who were in before nine, yes. Everyone who arrived after about quarter past can't connect.",
+      "facts": [
+       "late"
+      ]
+     },
+     {
+      "id": "changed",
+      "q": "Has anything changed at the office?",
+      "a": "Not that I know of. The new printers are coming on Friday."
+     }
+    ],
+    "looks": [
+     {
+      "id": "ipconfig",
+      "label": "ipconfig on one of the laptops",
+      "tool": "A photo of BRK-L-0290's screen",
+      "out": "C:\\> ipconfig /all\n(trimmed to the Wi-Fi adapter)\n\nWireless LAN adapter Wi-Fi:\n\n   Connection-specific DNS Suffix  . :\n   Description . . . . . . . . . . . : Wi-Fi adapter\n   Physical Address. . . . . . . . . : 00-00-5E-00-53-2A\n   DHCP Enabled. . . . . . . . . . . : Yes\n   Autoconfiguration Enabled . . . . : Yes\n   Link-local IPv6 Address . . . . . : fe80::4d1c:9a2e:71b3:5c08%14(Preferred)\n   Autoconfiguration IPv4 Address. . : 169.254.37.112(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :\n   DNS Servers . . . . . . . . . . . : fec0:0:0:ffff::1%1\n                                       fec0:0:0:ffff::2%1\n                                       fec0:0:0:ffff::3%1\n   NetBIOS over Tcpip. . . . . . . . : Enabled",
+      "facts": [
+       "apipa"
+      ]
+     },
+     {
+      "id": "stats",
+      "label": "How full the DHCP scopes are",
+      "tool": "DHCP server DHCP01 (PowerShell)",
+      "out": "PS C:\\> Get-DhcpServerv4ScopeStatistics -ComputerName DHCP01\n\nScopeId      Free InUse PercentageInUse Reserved Pending SuperscopeName\n-------      ---- ----- --------------- -------- ------- --------------\n192.168.10.0  138    92              40        0       0\n192.168.20.0    0    79             100        0       0",
+      "facts": [
+       "full"
+      ]
+     },
+     {
+      "id": "scope",
+      "label": "The DHCP scopes' settings",
+      "tool": "DHCP server DHCP01 (PowerShell)",
+      "out": "PS C:\\> Get-DhcpServerv4Scope -ComputerName DHCP01\n\nScopeId      SubnetMask    Name          State  StartRange    EndRange       LeaseDuration\n-------      ----------    ----          -----  ----------    --------       -------------\n192.168.10.0 255.255.255.0 Harbour House Active 192.168.10.21 192.168.10.250 8.00:00:00\n192.168.20.0 255.255.255.0 Quay Street   Active 192.168.20.21 192.168.20.99  8.00:00:00",
+      "facts": [
+       "range"
+      ]
+     },
+     {
+      "id": "changes",
+      "label": "Recent changes for Quay Street",
+      "tool": "Change calendar",
+      "out": "Change CHG-2290 (standard change, approved)\n\nTitle         Free 192.168.20.200 to .250 at Quay Street for the new printers\nPlan          Shrink the Quay Street DHCP range to 192.168.20.21 - 192.168.20.199\nOwner         Jide Achebe, Network team\nDone          08/12/2026 18:10 by J. Achebe\nTest          Check a laptop at Quay Street still gets an address\nBackout plan  Set the range back to 192.168.20.21 - 192.168.20.250:\n              Set-DhcpServerv4Scope -ComputerName DHCP01 -ScopeId 192.168.20.0 -EndRange 192.168.20.250",
+      "needs": [
+       "range"
+      ],
+      "blocked": "Which part of the network? Check the scope first so you know what to look for.",
+      "facts": [
+       "change"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "backout",
+      "label": "Back out CHG-2290 with its backout plan",
+      "line": 2,
+      "needs": [
+       "change",
+       "full"
+      ],
+      "blocked": "Back out what? Find what's wrong and what changed first.",
+      "out": "PS C:\\> Set-DhcpServerv4Scope -ComputerName DHCP01 -ScopeId 192.168.20.0 -EndRange 192.168.20.250\nPS C:\\> Get-DhcpServerv4ScopeStatistics -ComputerName DHCP01 -ScopeId 192.168.20.0\n\nScopeId      Free InUse PercentageInUse Reserved Pending SuperscopeName\n-------      ---- ----- --------------- -------- ------- --------------\n192.168.20.0  151    79        34.34783        0       0",
+      "facts": [
+       "backedout"
+      ],
+      "why": "Its own backout plan puts the network back to the last state that worked."
+     },
+     {
+      "id": "forward",
+      "label": "Set the range to .21 - .199 yourself, as the change meant",
+      "line": 2,
+      "out": "PS C:\\> Set-DhcpServerv4Scope -ComputerName DHCP01 -ScopeId 192.168.20.0 -EndRange 192.168.20.199\nPS C:\\>",
+      "bad": "Probably right, but it's a new change nobody approved or tested, made in a hurry during an outage. Back out to what worked and let the owner redo it properly."
+     },
+     {
+      "id": "restart",
+      "label": "Restart the DHCP Server service on DHCP01",
+      "line": 2,
+      "out": "PS C:\\> Restart-Service -Name DHCPServer\nPS C:\\>\n(Nothing changes: the scope is still full.)",
+      "bad": "A restart doesn't free any addresses, and it interrupts DHCP for both sites."
+     },
+     {
+      "id": "renew",
+      "label": "Ask the affected staff to reconnect (or run ipconfig /renew)",
+      "line": 1,
+      "needs": [
+       "backedout"
+      ],
+      "blocked": "Renewing now just fails again: there are still no free addresses.",
+      "out": "C:\\> ipconfig /renew\n(trimmed to the Wi-Fi adapter)\n\nWireless LAN adapter Wi-Fi:\n\n   Connection-specific DNS Suffix  . : corp.brackwater.example\n   IPv4 Address. . . . . . . . . . . : 192.168.20.100\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.20.1\n\n(The other three laptops connect within a minute.)",
+      "facts": [
+       "working"
+      ],
+      "why": "Windows keeps retrying, but renewing gets them working now."
+     },
+     {
+      "id": "tell",
+      "label": "Tell the change owner (Jide, Network team) it was backed out and why",
+      "line": 2,
+      "needs": [
+       "backedout"
+      ],
+      "blocked": "Nothing to tell yet.",
+      "out": "(Jide replies.) Ah, 99 not 199. Sorry! I'll raise it again for Thursday evening and test it with a laptop on site this time.",
+      "facts": [
+       "told"
+      ],
+      "why": "The owner needs to know their change failed, or they'll think it's done."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "change",
+     "need": [
+      "late",
+      "apipa",
+      "full",
+      "range",
+      "change"
+     ],
+     "must": [
+      "backout",
+      "renew",
+      "tell"
+     ],
+     "mustNot": [
+      "forward",
+      "restart"
+     ],
+     "causes": [
+      {
+       "id": "change",
+       "label": "Last night's change made the address range too small (.99, not .199)"
+      },
+      {
+       "id": "rogue",
+       "label": "A rogue DHCP server"
+      },
+      {
+       "id": "wifi",
+       "label": "A Wi-Fi fault at Quay Street"
+      },
+      {
+       "id": "phones",
+       "label": "Too many visitors' phones"
+      }
+     ],
+     "outcomeWhy": {
+      "link": "MI-0101 is about Homefile being slow, a different fault. Linking hides this one.",
+      "escalate": "2nd line can follow a change's backout plan. Passing it on keeps half an office offline for longer."
+     },
+     "replies": [
+      {
+       "text": "Thanks Sunita. A change to the office network last night was mistyped and left too few addresses, so people arriving after the early ones couldn't get one. We've reversed it and your team should be back online now; if anyone isn't, turn Wi-Fi off and on. The network team will redo the change properly.",
+       "ok": true
+      },
+      {
+       "text": "Fixed. It was a DHCP scope exhaustion caused by an EndRange typo.",
+       "ok": false,
+       "note": "Jargon. Say what happened in plain words and what to do if someone's still offline."
+      },
+      {
+       "text": "Should be OK now, let us know.",
+       "ok": false,
+       "note": "It doesn't say what happened or what to do if someone is still offline."
+      }
+     ]
+    },
+    "hints": [
+     "Early arrivals fine, late arrivals not: what runs out as people arrive?",
+     "If the scope is full, check how big it is supposed to be, and whether anyone changed it."
+    ],
+    "debrief": "169.254 means no reply from DHCP, and 'early people fine, late people not' means addresses ran out. The scope was full because last night's change typed .99 for .199. Following the change's own backout plan fixed it in minutes; fixing it forward yourself would have been a second untested change."
+   },
+   {
+    "id": "profile",
+    "ref": "INC-20455",
+    "at": "09:40",
+    "channel": "Phone",
+    "title": "Signed in with a temporary profile",
+    "user": {
+     "name": "Rob Tanner",
+     "role": "Surveyor",
+     "dept": "Property Services",
+     "site": "Harbour House"
+    },
+    "from": "1st line (Service desk)",
+    "passed": "Temporary profile message at sign-in. Asked him not to save anything new until 2nd line looks.",
+    "says": "When I signed in, my desktop was empty and a message said I'd been signed in with a temporary profile. All my shortcuts have gone. Are my files lost?",
+    "priority": {
+     "impact": "low",
+     "urgency": "high",
+     "accept": [
+      3,
+      4
+     ],
+     "why": "One person (low impact) who can't get to his own files (high urgency): P3."
+    },
+    "facts": {
+     "crash": "The battery died while updates were installing yesterday",
+     "notes": "He saved two notes to the temporary desktop this morning",
+     "e1511": "Event 1511: Windows couldn't load his profile and used a temporary one",
+     "bak": "ProfileList: his SID points to C:\\Users\\TEMP; the .bak copy points to C:\\Users\\r.tanner",
+     "data": "His own profile folder is intact (last written yesterday)",
+     "safe": "Today's notes moved to OneDrive; he's signed out",
+     "fixed": "ProfileList backed up and repaired",
+     "back": "He signed in to his own profile; desktop and shortcuts back"
+    },
+    "asks": [
+     {
+      "id": "what",
+      "q": "Did anything happen to the laptop yesterday?",
+      "a": "The battery died while it was installing updates.",
+      "facts": [
+       "crash"
+      ]
+     },
+     {
+      "id": "saved",
+      "q": "Have you saved anything since you signed in today?",
+      "a": "Two notes on the desktop, before 1st line told me not to.",
+      "facts": [
+       "notes"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "event",
+      "label": "Application log on his laptop",
+      "tool": "Event Viewer on BRK-L-0144",
+      "out": "Log Name:      Application\nSource:        Microsoft-Windows-User Profiles Service\nDate:          09/12/2026 08:41:12\nEvent ID:      1511\nTask Category: None\nLevel:         Warning\nKeywords:\nUser:          BRACKWATER\\r.tanner\nComputer:      BRK-L-0144.corp.brackwater.example\nDescription:\nWindows cannot find the local profile and is logging you on with a temporary profile. Changes you make to this profile will be lost when you log off.",
+      "facts": [
+       "e1511"
+      ]
+     },
+     {
+      "id": "reg",
+      "label": "Profile entries in the registry (ProfileList)",
+      "tool": "Remote PowerShell on BRK-L-0144",
+      "out": "PS C:\\> $pl = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList'\nPS C:\\> Get-ChildItem $pl | ForEach-Object { [pscustomobject]@{ Key = $_.PSChildName; Path = $_.GetValue('ProfileImagePath') } }\n\nKey                                              Path\n---                                              ----\nS-1-5-18                                         C:\\WINDOWS\\system32\\config\\systemprofile\nS-1-5-19                                         C:\\WINDOWS\\ServiceProfiles\\LocalService\nS-1-5-20                                         C:\\WINDOWS\\ServiceProfiles\\NetworkService\nS-1-5-21-3623811015-3361044348-30300820-1144     C:\\Users\\TEMP\nS-1-5-21-3623811015-3361044348-30300820-1144.bak C:\\Users\\r.tanner",
+      "facts": [
+       "bak"
+      ]
+     },
+     {
+      "id": "dirs",
+      "label": "His profile folder",
+      "tool": "Remote PowerShell on BRK-L-0144",
+      "out": "PS C:\\> Get-ChildItem C:\\Users\\r.tanner -Directory | Select-Object Name, LastWriteTime\n\nName                          LastWriteTime\n----                          -------------\nContacts                      14/03/2025 10:02:51\nDesktop                       08/12/2026 16:52:07\nDocuments                     08/12/2026 16:40:33\nDownloads                     08/12/2026 11:15:20\nFavorites                     14/03/2025 10:02:51\nOneDrive - Brackwater Housing 08/12/2026 16:52:10\nPictures                      02/12/2026 09:20:44",
+      "facts": [
+       "data"
+      ]
+     },
+     {
+      "id": "kb",
+      "label": "Knowledge base: temporary profile",
+      "tool": "KB0311 Temporary profile (event 1511)",
+      "out": "1. Get anything saved since sign-in somewhere safe (OneDrive): the temporary profile is deleted at sign-out. Then have the user sign out.\n2. With admin rights, back up the ProfileList key.\n3. If the user's SID is listed twice, delete the key without .bak (it points to TEMP), take .bak off the other, and set its RefCount and State to 0.\n4. Restart. The user signs in to their own profile.\nNever delete the user's folder in C:\\Users: their files and settings are in it."
+     }
+    ],
+    "acts": [
+     {
+      "id": "save",
+      "label": "Ask Rob to move today's two notes into OneDrive, then sign out",
+      "line": 1,
+      "out": "(Rob drags both notes into his OneDrive folder and signs out.)",
+      "facts": [
+       "safe"
+      ],
+      "why": "The temporary profile, and anything in it, is deleted when he signs out."
+     },
+     {
+      "id": "fix",
+      "label": "Back up ProfileList, remove the TEMP entry, take .bak off his, and set RefCount and State to 0",
+      "line": 2,
+      "needs": [
+       "bak",
+       "safe"
+      ],
+      "blocked": "Not yet. Check which entry is which, and get anything he saved today somewhere safe first: it goes when he signs out.",
+      "out": "PS C:\\> $pl = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList'\nPS C:\\> reg export \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\" C:\\Temp\\ProfileList-INC-20455.reg\nThe operation completed successfully.\nPS C:\\> Remove-Item \"$pl\\S-1-5-21-3623811015-3361044348-30300820-1144\"\nPS C:\\> Rename-Item \"$pl\\S-1-5-21-3623811015-3361044348-30300820-1144.bak\" -NewName 'S-1-5-21-3623811015-3361044348-30300820-1144'\nPS C:\\> Set-ItemProperty \"$pl\\S-1-5-21-3623811015-3361044348-30300820-1144\" -Name RefCount -Value 0 -Type DWord\nPS C:\\> Set-ItemProperty \"$pl\\S-1-5-21-3623811015-3361044348-30300820-1144\" -Name State -Value 0 -Type DWord\nPS C:\\>",
+      "facts": [
+       "fixed"
+      ],
+      "why": "The profile was fine; only the registry entry pointing to it was wrong."
+     },
+     {
+      "id": "restart",
+      "label": "Restart the laptop and have Rob sign in",
+      "line": 1,
+      "needs": [
+       "fixed"
+      ],
+      "blocked": "Nothing is fixed yet, so he'd get the temporary profile again.",
+      "out": "(Rob signs in.) My desktop's back! Shortcuts, everything. And the two notes are in OneDrive.",
+      "facts": [
+       "back"
+      ],
+      "why": "Proves the fix before you close it."
+     },
+     {
+      "id": "wipe",
+      "label": "Delete C:\\Users\\r.tanner so Windows builds a fresh profile",
+      "line": 2,
+      "out": "(Windows builds a new, empty profile. His desktop files and settings are gone.)",
+      "bad": "His desktop, documents and settings were in that folder. The profile was fine: only the registry entry pointing to it was wrong."
+     },
+     {
+      "id": "reimage",
+      "label": "Reimage the laptop",
+      "line": 2,
+      "out": "(Two hours later, a fresh laptop with nothing on it.)",
+      "min": 120,
+      "bad": "Hours of work, and it throws away the files you could have kept, for a fault in one registry key."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "registry",
+     "need": [
+      "e1511",
+      "bak",
+      "data"
+     ],
+     "must": [
+      "save",
+      "fix",
+      "restart"
+     ],
+     "mustNot": [
+      "wipe",
+      "reimage"
+     ],
+     "causes": [
+      {
+       "id": "registry",
+       "label": "His profile's registry entry was left as .bak after the battery died mid-update"
+      },
+      {
+       "id": "disk",
+       "label": "The disk is failing"
+      },
+      {
+       "id": "deleted",
+       "label": "His files were deleted"
+      },
+      {
+       "id": "account",
+       "label": "His account is disabled"
+      }
+     ],
+     "outcomeWhy": {
+      "escalate": "2nd line has the rights and the procedure (KB0311) to fix this.",
+      "link": "No incident matches this: it's one laptop."
+     },
+     "replies": [
+      {
+       "text": "You're back, Rob, with all your files. When the battery died during the update, Windows lost track of where your profile was and gave you a temporary one. We've pointed it back. Your two notes from this morning are in OneDrive.",
+       "ok": true
+      },
+      {
+       "text": "Your profile was corrupt so we gave you a fresh one.",
+       "ok": false,
+       "note": "It wasn't corrupt, and a fresh profile would have lost his files and settings."
+      },
+      {
+       "text": "Fixed the ProfileList SID .bak entry and reset RefCount.",
+       "ok": false,
+       "note": "Jargon. He asked whether his files were lost; answer that."
+      }
+     ]
+    },
+    "hints": [
+     "A temporary profile usually means Windows can't load the real one, not that it's gone. Is his folder still there?",
+     "Check what Windows says in the registry about his profile, and the knowledge base for the order to do things in."
+    ],
+    "debrief": "Event 1511 and a .bak entry in ProfileList: the profile was intact, Windows had lost its pointer after the battery died mid-update. Save what's in the temporary profile, back up the key, fix the entry, restart. Deleting his folder or reimaging would have lost what you were trying to save."
+   },
+   {
+    "id": "homefile",
+    "ref": "INC-20458",
+    "at": "09:46",
+    "channel": "Portal",
+    "title": "Homefile won't save a repair job",
+    "user": {
+     "name": "Dev Kaur",
+     "role": "Tenancy Officer",
+     "dept": "Housing Services",
+     "site": "Harbour House"
+    },
+    "from": "1st line (Service desk)",
+    "passed": "Error 500 saving a repair job for one tenant. Other tenants save fine. Cleared the browser cache: same.",
+    "says": "Homefile won't save a repair job for one tenant. It says 'Something went wrong (500)'. I can save jobs for other tenants fine.",
+    "priority": {
+     "impact": "medium",
+     "urgency": "medium",
+     "accept": [
+      3,
+      4
+     ],
+     "why": "A key system failing for some records (medium impact), with a workaround (medium urgency): P3."
+    },
+    "facts": {
+     "tenant": "Tenant: Mrs O'Brien, 14 Ferry Lane (name has an apostrophe)",
+     "ref": "Error reference 7f3c2a",
+     "sqlerr": "Log: SqlException 'Incorrect syntax near Brien' and 'Unclosed quotation mark'",
+     "noknown": "No known issue on the supplier's portal",
+     "repro": "Reproduced in training: any name with an apostrophe fails (D'Souza)",
+     "worked": "Repair phoned through to the contractor and noted on the tenancy"
+    },
+    "asks": [
+     {
+      "id": "which",
+      "q": "Which tenant, and what are you entering?",
+      "a": "Mrs O'Brien at 14 Ferry Lane. A leaking kitchen tap.",
+      "facts": [
+       "tenant"
+      ]
+     },
+     {
+      "id": "ref",
+      "q": "Is there an error reference on the screen?",
+      "a": "It says Reference: 7f3c2a.",
+      "facts": [
+       "ref"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "log",
+      "label": "Homefile's application log",
+      "tool": "Application log on HOMEFILE01",
+      "out": "HOMEFILE01  D:\\Homefile\\logs\\app-2026-12-09.log\n\n2026-12-09 09:44:51,207 ERROR [RepairJobController] Save failed ref=7f3c2a user=d.kaur\nSystem.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'Brien'.\nUnclosed quotation mark after the character string ')'.\n   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)\n   at Homefile.Data.RepairJobs.Save(RepairJob job)",
+      "needs": [
+       "ref"
+      ],
+      "blocked": "The log is busy: you need the error reference to find the right entry.",
+      "facts": [
+       "sqlerr"
+      ]
+     },
+     {
+      "id": "portal",
+      "label": "Supplier's known issues for Homefile 4.8.2",
+      "tool": "Saltmarsh Software support portal",
+      "out": "Known issues, Homefile 4.8.2\n\nHF-1187  Rent statement PDF missing logo when printed from Firefox\nHF-1192  Slow search when a tenancy has more than 200 notes\n\nNo results for 'apostrophe', 'save', '500'.",
+      "facts": [
+       "noknown"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "repro",
+      "label": "Try another name with an apostrophe in the training copy of Homefile",
+      "line": 2,
+      "out": "Training system: saving a job for test tenant 'Ms D'Souza' fails with error 500. 'Ms Dsouza' saves.",
+      "facts": [
+       "repro"
+      ],
+      "why": "Proves the pattern without touching live records, and gives 3rd line steps to reproduce."
+     },
+     {
+      "id": "rename",
+      "label": "Save it under 'OBrien' instead",
+      "line": 1,
+      "out": "(It saves.)",
+      "bad": "It changes a tenant's name in their legal record to get round a fault, and everyone with an apostrophe hits it again."
+     },
+     {
+      "id": "work",
+      "label": "Phone the repair through to the contractor and note it on the tenancy (the documented workaround)",
+      "line": 1,
+      "out": "(The contractor books the tap for Thursday. Dev adds a note to the tenancy.)",
+      "facts": [
+       "worked"
+      ],
+      "why": "The tap still needs fixing while the fault is looked at."
+     },
+     {
+      "id": "restart",
+      "label": "Restart the Homefile service on HOMEFILE01",
+      "line": 3,
+      "refused": "Application servers are looked after by 3rd line Applications. And a restart wouldn't change how a name is saved."
+     }
+    ],
+    "close": {
+     "outcome": "escalate",
+     "team": "apps3",
+     "need": [
+      "tenant",
+      "ref",
+      "sqlerr",
+      "repro"
+     ],
+     "must": [
+      "repro",
+      "work"
+     ],
+     "mustNot": [
+      "rename"
+     ],
+     "causes": [
+      {
+       "id": "cache",
+       "label": "Her browser cache"
+      },
+      {
+       "id": "record",
+       "label": "A damaged tenancy record"
+      }
+     ],
+     "outcomeWhy": {
+      "resolve": "Nothing's fixed: any tenant with an apostrophe still can't have a repair saved.",
+      "link": "MI-0101 is about Homefile being slow at Quay Street. This is a different fault."
+     },
+     "replies": [
+      {
+       "text": "Thanks Dev. It's a fault in Homefile with names that have an apostrophe, not anything you did. The repair's been phoned through to the contractor so Mrs O'Brien's tap is booked, and the fault is with our applications team with all the details. We'll let you know when it's fixed.",
+       "ok": true
+      },
+      {
+       "text": "Just leave the apostrophe out for now.",
+       "ok": false,
+       "note": "That changes a tenant's name on their record to dodge a fault."
+      },
+      {
+       "text": "Passed to 3rd line.",
+       "ok": false,
+       "note": "It doesn't say what happens to the repair in the meantime."
+      }
+     ]
+    },
+    "hints": [
+     "One tenant fails, others save. What's different about this tenant's details?",
+     "The error reference finds the entry in Homefile's log. Then prove the pattern somewhere that isn't live."
+    ],
+    "debrief": "The log said the database choked on 'Brien': the apostrophe in O'Brien ended the text early. Reproducing it in training with D'Souza proved the pattern. The repair went by phone so the tenant wasn't left waiting, and 3rd line got the reference, the log lines and the steps to reproduce."
+   }
+  ]
+ },
+ {
+  "id": "service-desk-3",
+  "kind": "helpdesk",
+  "line": 3,
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 25,
+  "level": "Intermediate",
+  "lesson": "computer-anatomy",
+  "stage": "diagnose",
+  "safety": "fictional",
+  "title": "Service desk: 3rd line",
+  "card": "A print server outage, a repeat problem, an unsafe app",
+  "skill": "Find the root cause of an outage and a repeating problem, roll back safely through change control, record known errors, and report a vulnerability to a supplier",
+  "intro": "3rd line: servers, applications and suppliers. The major incident, a problem that keeps coming back, and the Homefile fault from 2nd line. Find the root cause, not just today's fix.",
+  "simplification": "A simulation. Brackwater Housing, Corvane printer drivers, Homefile and Saltmarsh Software are fictional. Output follows Windows Server 2022 event logs, PowerShell and SQL Server Extended Events, trimmed. Change approvals, supplier replies and the time between steps are compressed. Real problem management and vulnerability reporting follow your organisation's process and the supplier's.",
+  "org": "Brackwater Housing (fictional)",
+  "team": "3rd line: Infrastructure and Applications",
+  "lead": {
+   "name": "Rhys Morgan",
+   "role": "Head of IT Operations"
+  },
+  "briefing": "Printing is still down at Harbour House. It's a major incident, so that's first. Then the lockout problem record and the Homefile fault 2nd line sent up. I want root causes, not just today's fix, and bring the supplier in when it's their code.",
+  "start": "08:40",
+  "teams": [
+   {
+    "id": "desk2",
+    "name": "2nd line: Desktop support"
+   },
+   {
+    "id": "net2",
+    "name": "2nd line: Network support"
+   },
+   {
+    "id": "infra3",
+    "name": "3rd line: Infrastructure (servers)"
+   },
+   {
+    "id": "net3",
+    "name": "3rd line: Network"
+   },
+   {
+    "id": "apps3",
+    "name": "3rd line: Applications"
+   },
+   {
+    "id": "sec",
+    "name": "Security team"
+   },
+   {
+    "id": "cab",
+    "name": "Change Advisory Board"
+   },
+   {
+    "id": "vendor",
+    "name": "Supplier: Saltmarsh Software (Homefile)"
+   },
+   {
+    "id": "facilities",
+    "name": "Facilities"
+   }
+  ],
+  "incidents": [
+   {
+    "id": "MI-0098",
+    "title": "Printing unavailable at Harbour House"
+   },
+   {
+    "id": "MI-0101",
+    "title": "Homefile slow at Quay Street (investigating)"
+   }
+  ],
+  "wrap": "That's 3rd line: fix the outage, then make sure it can't come back. Problems get root causes and known errors, big fixes go through change management, and a supplier's flaw goes back to the supplier, privately if it's a security one. Many 3rd line people move on to infrastructure, cloud or security roles.",
+  "tickets": [
+   {
+    "id": "spooler",
+    "ref": "MI-0098",
+    "kind": "Major incident",
+    "at": "08:40",
+    "channel": "Phone",
+    "title": "Printing unavailable at Harbour House",
+    "user": {
+     "name": "Joe Banks",
+     "role": "Major incident manager",
+     "dept": "IT",
+     "site": "Harbour House"
+    },
+    "says": "MI-0098: nobody at Harbour House can print since 08:32. Jobs sit in the queues on PRN01. 14 calls linked so far. Please investigate as P2 and give me something for the 09:30 update.",
+    "priority": {
+     "impact": "high",
+     "urgency": "medium",
+     "why": "A whole site (high impact), with a workaround at Quay Street (medium urgency): P2."
+    },
+    "facts": {
+     "scope": "Quay Street prints fine: it has its own print server",
+     "crash": "Event 7031: the Print Spooler on PRN01 keeps crashing (6 times)",
+     "module": "Event 1000: the crash is in cvupd64.dll, part of printer driver v6.2",
+     "which": "Only the two second-floor printers use v6.2",
+     "change": "CHG-2284 installed driver v6.2 last night at 17:30",
+     "recrash": "A restart works for seven minutes, then it crashes again",
+     "fixed": "Rolled back to v6.1 by CHG-2284's backout plan; printing works",
+     "prb": "Problem PRB-0412, known error KE-0108 and supplier case CS-55871 raised",
+     "comms": "Status page and incident manager updated"
+    },
+    "asks": [
+     {
+      "id": "quay",
+      "q": "Is Quay Street printing?",
+      "a": "Yes. Quay Street has its own print server and it's fine.",
+      "facts": [
+       "scope"
+      ]
+     },
+     {
+      "id": "changed",
+      "q": "Has anything changed on PRN01 recently?",
+      "a": "Let me check the change calendar... CHG-2284 last night: a new printer driver for the second floor.",
+      "facts": [
+       "change"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "sys",
+      "label": "System log on PRN01",
+      "tool": "Event Viewer on PRN01",
+      "out": "Log Name:      System\nSource:        Service Control Manager\nDate:          09/12/2026 08:31:58\nEvent ID:      7031\nTask Category: None\nLevel:         Error\nKeywords:      Classic\nUser:          N/A\nComputer:      PRN01.corp.brackwater.example\nDescription:\nThe Print Spooler service terminated unexpectedly.  It has done this 6 time(s).  The following corrective action will be taken in 60000 milliseconds: Restart the service.",
+      "facts": [
+       "crash"
+      ]
+     },
+     {
+      "id": "app",
+      "label": "Application log on PRN01",
+      "tool": "Event Viewer on PRN01",
+      "out": "Log Name:      Application\nSource:        Application Error\nDate:          09/12/2026 08:31:57\nEvent ID:      1000\nTask Category: (100)\nLevel:         Error\nKeywords:      Classic\nUser:          N/A\nComputer:      PRN01.corp.brackwater.example\nDescription:\nFaulting application name: spoolsv.exe, version: 10.0.20348.2849, time stamp: 0x5e8a7c3d\nFaulting module name: cvupd64.dll, version: 6.2.0.114, time stamp: 0x6744b1f0\nException code: 0xc0000005\nFault offset: 0x000000000004a1c2\nFaulting process id: 0x1f40\nFaulting application start time: 0x01db69f3c2a1b7e4\nFaulting application path: C:\\Windows\\System32\\spoolsv.exe\nFaulting module path: C:\\Windows\\system32\\spool\\DRIVERS\\x64\\3\\cvupd64.dll\nReport Id: 7c1f2a90-3b6e-4d5a-9f0e-2b8c4e6d1a73",
+      "facts": [
+       "module"
+      ]
+     },
+     {
+      "id": "printers",
+      "label": "Which driver each printer uses",
+      "tool": "PowerShell",
+      "out": "PS C:\\> Get-Printer -ComputerName PRN01 | Format-Table Name, DriverName -AutoSize\n\nName       DriverName\n----       ----------\nHH-1F-MFP1 Corvane Universal PCL6 (v6.1)\nHH-2F-MFP1 Corvane Universal PCL6 (v6.2)\nHH-2F-MFP2 Corvane Universal PCL6 (v6.2)\nHH-3F-MFP1 Corvane Universal PCL6 (v6.1)",
+      "facts": [
+       "which"
+      ]
+     },
+     {
+      "id": "chg",
+      "label": "Change record CHG-2284",
+      "tool": "Change calendar",
+      "out": "Change CHG-2284 (normal change, approved by CAB 03/12/2026)\n\nTitle         New driver for the second-floor printers\nPlan          Install Corvane Universal PCL6 v6.2 on PRN01; move HH-2F-MFP1 and HH-2F-MFP2 to it\nOwner         Infrastructure team\nDone          08/12/2026 17:30\nBackout plan  Move HH-2F-MFP1 and HH-2F-MFP2 back to Corvane Universal PCL6 (v6.1),\n              remove v6.2, restart the Print Spooler",
+      "facts": [
+       "change"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "restart",
+      "label": "Restart the Print Spooler on PRN01",
+      "line": 3,
+      "out": "PS C:\\> Get-Service -ComputerName PRN01 -Name Spooler | Restart-Service\nPS C:\\>\n\n(Printing works for seven minutes, then stops. Event 7031: 'It has done this 7 time(s).')",
+      "facts": [
+       "recrash"
+      ]
+     },
+     {
+      "id": "rollback",
+      "label": "Follow CHG-2284's backout plan: move the second-floor printers back to v6.1 and remove v6.2",
+      "line": 3,
+      "needs": [
+       "module",
+       "change"
+      ],
+      "blocked": "Roll back what? Find which part is crashing the spooler, and what changed.",
+      "out": "PS C:\\> Set-Printer -ComputerName PRN01 -Name HH-2F-MFP1 -DriverName 'Corvane Universal PCL6 (v6.1)'\nPS C:\\> Set-Printer -ComputerName PRN01 -Name HH-2F-MFP2 -DriverName 'Corvane Universal PCL6 (v6.1)'\nPS C:\\> Get-Service -ComputerName PRN01 -Name Spooler | Restart-Service\nPS C:\\> Remove-PrinterDriver -ComputerName PRN01 -Name 'Corvane Universal PCL6 (v6.2)'\nPS C:\\>\n\n(09:12: printing works across Harbour House. By 09:40 there are no new 7031 events.)",
+      "facts": [
+       "fixed"
+      ],
+      "why": "One bad driver crashes the whole spooler, so every printer stops. The backout plan was written and approved for exactly this."
+     },
+     {
+      "id": "problem",
+      "label": "Raise a problem record and a known error, and open a case with Corvane",
+      "line": 3,
+      "needs": [
+       "module"
+      ],
+      "blocked": "Record what? Find the cause first.",
+      "out": "PRB-0412  Corvane Universal PCL6 v6.2 crashes spoolsv.exe on Server 2022 (cvupd64.dll, 0xc0000005)\nKE-0108   Known error. Workaround: stay on v6.1\nCS-55871  Case opened with Corvane, event logs and crash dump attached",
+      "facts": [
+       "prb"
+      ],
+      "why": "Fixing today isn't the end: the next person to install v6.2 brings it back."
+     },
+     {
+      "id": "status",
+      "label": "Update the status page and the incident manager",
+      "line": 3,
+      "needs": [
+       "fixed"
+      ],
+      "blocked": "Nothing to report yet beyond 'investigating'.",
+      "out": "Status page, 09:15: MI-0098 FIXED. Printing at Harbour House works again. Cause: a printer driver installed last night. Jobs sent before 09:12 may need sending again.",
+      "facts": [
+       "comms"
+      ],
+      "why": "200 people are waiting to know, and the desk is taking calls about it."
+     },
+     {
+      "id": "rebuild",
+      "label": "Rebuild PRN01 from scratch",
+      "line": 3,
+      "out": "(Three hours in, half the printers are back.)",
+      "min": 180,
+      "bad": "Hours of work and risk, when the event log names the one file that's crashing."
+     }
+    ],
+    "close": {
+     "outcome": "resolve",
+     "cause": "driver",
+     "need": [
+      "crash",
+      "module",
+      "change"
+     ],
+     "must": [
+      "rollback",
+      "problem",
+      "status"
+     ],
+     "mustNot": [
+      "rebuild"
+     ],
+     "causes": [
+      {
+       "id": "driver",
+       "label": "A printer driver installed last night crashes the Print Spooler"
+      },
+      {
+       "id": "memory",
+       "label": "PRN01 is out of memory"
+      },
+      {
+       "id": "network",
+       "label": "A network fault at Harbour House"
+      },
+      {
+       "id": "printers",
+       "label": "The second-floor printers are faulty"
+      }
+     ],
+     "outcomeWhy": {
+      "escalate": "This is 3rd line: the server and the change are yours. The supplier gets a case, but the outage is fixed here.",
+      "link": "This is the major incident itself."
+     },
+     "replies": [
+      {
+       "text": "Printing at Harbour House is working again (09:12). Cause: a printer driver update installed last night kept crashing the print server; we've rolled it back. Jobs sent before 09:12 may need sending again. A problem record (PRB-0412) is open with the supplier so it doesn't come back.",
+       "ok": true
+      },
+      {
+       "text": "Fixed. The spooler had crashed.",
+       "ok": false,
+       "note": "It doesn't say why, whether it'll come back, or what staff need to do (send their jobs again)."
+      },
+      {
+       "text": "We restarted the spooler, so it should be fine now.",
+       "ok": false,
+       "note": "A restart only lasted seven minutes. Promising a fix without the cause sets up the next outage."
+      }
+     ]
+    },
+    "hints": [
+     "A service that keeps crashing leaves a record each time. What do the server's logs say crashed, and inside which file?",
+     "When something breaks the morning after a change, read the change. It should say how to undo it."
+    ],
+    "debrief": "Event 7031 said the spooler kept crashing; event 1000 named cvupd64.dll 6.2, the driver from last night's change. One bad driver takes the whole spooler down, so every printer stopped. The backout plan fixed it in minutes, and a problem record with the supplier stops it coming back."
+   },
+   {
+    "id": "lockouts",
+    "ref": "PRB-0409",
+    "kind": "Problem",
+    "at": "09:20",
+    "channel": "Portal",
+    "title": "Lockouts after every password change",
+    "user": {
+     "name": "Kerry Lane",
+     "role": "Service Desk Manager",
+     "dept": "IT",
+     "site": "Harbour House"
+    },
+    "says": "Lockout calls are our top call type: 41 this month, most the day after someone's password change. KB0107 fixes each one, but they keep coming. Can 3rd line find the root cause and stop them?",
+    "priority": {
+     "impact": "medium",
+     "urgency": "low",
+     "accept": [
+      4,
+      3
+     ],
+     "why": "Many staff over a month (medium impact), but each call has a working fix (low urgency): P4. Problems are about stopping repeats, not today's outage."
+    },
+    "facts": {
+     "phones": "Mostly work phones on the staff Wi-Fi",
+     "nps": "36 of 41 lockouts in 30 days came from NPS01 (the Wi-Fi sign-in server)",
+     "peap": "Staff Wi-Fi uses PEAP: phones save the Windows password and keep using it",
+     "expiry": "Passwords expire every 90 days; lockout after 5 bad attempts",
+     "ncsc": "NCSC advice: don't make passwords expire on a schedule",
+     "ke": "Known error KE-0109 recorded, with KB0107 as the workaround",
+     "rfc": "Change raised: certificate sign-in (EAP-TLS) for staff Wi-Fi, pilot first",
+     "exp": "Proposal with Security: end 90-day expiry"
+    },
+    "asks": [
+     {
+      "id": "devices",
+      "q": "Do you know which devices are involved?",
+      "a": "Mostly phones. People's work phones on the staff Wi-Fi.",
+      "facts": [
+       "phones"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "trend",
+      "label": "Lockouts in the last 30 days, by source",
+      "tool": "PowerShell against DC01",
+      "out": "PS C:\\> Get-WinEvent -ComputerName DC01 -FilterHashtable @{LogName='Security'; Id=4740; StartTime=(Get-Date).AddDays(-30)} |\n>>   Group-Object { $_.Properties[1].Value } | Sort-Object Count -Descending | Select-Object Count, Name\n\nCount Name\n----- ----\n   36 NPS01\n    3 BRK-L-0211\n    2 BRK-D-0077",
+      "facts": [
+       "nps"
+      ]
+     },
+     {
+      "id": "nps",
+      "label": "How the staff Wi-Fi signs people in",
+      "tool": "Network Policy Server on NPS01",
+      "out": "NPS01: Network Policy Server, policy 'BRK-Staff Wi-Fi'\n\nConditions      Windows group GG-All-Staff\n                NAS port type: Wireless - IEEE 802.11\nAuthentication  Microsoft: Protected EAP (PEAP), inner method Secured password (EAP-MSCHAP v2)\n                Staff join with their Windows username and password.\nNote            Phones save that password when they first join, and keep using it.",
+      "facts": [
+       "peap"
+      ]
+     },
+     {
+      "id": "policy",
+      "label": "The domain password policy",
+      "tool": "Active Directory (PowerShell)",
+      "out": "PS C:\\> Get-ADDefaultDomainPasswordPolicy\n\nComplexityEnabled           : True\nDistinguishedName           : DC=corp,DC=brackwater,DC=example\nLockoutDuration             : 00:30:00\nLockoutObservationWindow    : 00:30:00\nLockoutThreshold            : 5\nMaxPasswordAge              : 90.00:00:00\nMinPasswordAge              : 1.00:00:00\nMinPasswordLength           : 12\nobjectClass                 : {domainDNS}\nobjectGuid                  : a3d9e2b4-6c1f-4e8a-b7d0-2f5c9e1a4b36\nPasswordHistoryCount        : 24\nReversibleEncryptionEnabled : False",
+      "facts": [
+       "expiry"
+      ]
+     },
+     {
+      "id": "ncsc",
+      "label": "NCSC password guidance",
+      "tool": "NCSC guidance (summary)",
+      "out": "The UK's National Cyber Security Centre advises against making passwords expire on a schedule.\nForced regular changes push people towards weaker, predictable passwords (Winter2026!, Spring2027!).\nChange a password when there's a reason to think it's known.",
+      "facts": [
+       "ncsc"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "ke",
+      "label": "Record a known error: the cause, with KB0107 as the workaround",
+      "line": 3,
+      "needs": [
+       "nps",
+       "peap"
+      ],
+      "blocked": "Record which cause? Find it first.",
+      "out": "KE-0109  Account locks after a password change: phones keep the old password for BRK-Staff Wi-Fi (PEAP). Workaround: KB0107. Linked to PRB-0409.",
+      "facts": [
+       "ke"
+      ],
+      "why": "The desk links each new call to it, and the count shows how big the problem is."
+     },
+     {
+      "id": "rfc",
+      "label": "Raise a change for the CAB: certificate sign-in (EAP-TLS) for staff Wi-Fi, piloted first",
+      "line": 3,
+      "needs": [
+       "peap"
+      ],
+      "blocked": "Change what? Find how the Wi-Fi signs people in first.",
+      "out": "CHG-2301 raised (normal change, CAB 16/12/2026): issue device certificates to managed phones and laptops through device management; switch BRK-Staff to EAP-TLS. Pilot: IT and Lettings. Backout: re-enable PEAP.",
+      "facts": [
+       "rfc"
+      ],
+      "why": "With certificates there's no saved password to go stale, so a password change can't lock anyone out."
+     },
+     {
+      "id": "expiry",
+      "label": "Propose ending 90-day password expiry, with Security's agreement",
+      "line": 3,
+      "needs": [
+       "expiry",
+       "ncsc"
+      ],
+      "blocked": "On what grounds? Check the policy and the guidance.",
+      "out": "(Security reply.) Agreed in principle, as long as MFA stays on everywhere and we check passwords against known breached ones. Put it to the CAB with CHG-2301.",
+      "facts": [
+       "exp"
+      ],
+      "why": "Fewer forced changes means fewer stale passwords, and NCSC says scheduled expiry doesn't make passwords safer."
+     },
+     {
+      "id": "threshold",
+      "label": "Raise the lockout threshold to 50 attempts",
+      "line": 3,
+      "out": "PS C:\\> Set-ADDefaultDomainPasswordPolicy -Identity corp.brackwater.example -LockoutThreshold 50\nPS C:\\>",
+      "bad": "It hides the symptom by making password guessing ten times easier."
+     },
+     {
+      "id": "now",
+      "label": "Switch NPS01 to certificate sign-in now, before anyone notices",
+      "line": 3,
+      "out": "(Within minutes, every phone and laptop on BRK-Staff drops off the Wi-Fi.)",
+      "bad": "A change that affects every device, with no approval, test or plan. Big changes go through change management."
+     }
+    ],
+    "close": {
+     "outcome": "escalate",
+     "team": "cab",
+     "need": [
+      "nps",
+      "peap",
+      "expiry"
+     ],
+     "must": [
+      "ke",
+      "rfc",
+      "expiry"
+     ],
+     "mustNot": [
+      "threshold",
+      "now"
+     ],
+     "causes": [
+      {
+       "id": "users",
+       "label": "Staff keep forgetting their passwords"
+      },
+      {
+       "id": "attack",
+       "label": "A password-guessing attack"
+      }
+     ],
+     "outcomeWhy": {
+      "resolve": "The cause is known, but nothing changes until the CAB approves the fix. The problem stays open until then.",
+      "link": "There's no incident: this is a pattern over a month."
+     },
+     "replies": [
+      {
+       "text": "Root cause found, Kerry: after a password change, phones on the staff Wi-Fi keep the old password and lock the account. Known error KE-0109 is in place so the desk can link calls. I've put two changes to the CAB: certificate sign-in for the Wi-Fi (piloted first) and, with Security's agreement, ending 90-day expiry. Together they should stop these calls.",
+       "ok": true
+      },
+      {
+       "text": "It's users not updating their phones. Keep using KB0107.",
+       "ok": false,
+       "note": "It blames users and leaves the calls coming. Problem management is about removing the cause."
+      },
+      {
+       "text": "Fixed: I've raised the lockout threshold.",
+       "ok": false,
+       "note": "That weakens a security control to hide the symptom."
+      }
+     ]
+    },
+    "hints": [
+     "Each lockout records where the bad attempts came from. Count them by source over the month.",
+     "Once you know the source, ask why it keeps an old password, and whether the password policy makes it worse."
+    ],
+    "debrief": "36 of 41 lockouts came from NPS01: phones saving the Windows password for PEAP Wi-Fi and replaying it after each 90-day change. A known error keeps the desk efficient now; certificate sign-in and ending scheduled expiry (NCSC's advice) remove the cause. Weakening lockout, or a rushed change, would trade one problem for a worse one."
+   },
+   {
+    "id": "homefile",
+    "ref": "INC-20458",
+    "at": "10:05",
+    "channel": "Portal",
+    "title": "Homefile can't save names with an apostrophe",
+    "user": {
+     "name": "Dev Kaur",
+     "role": "Tenancy Officer",
+     "dept": "Housing Services",
+     "site": "Harbour House"
+    },
+    "from": "2nd line (Desktop support)",
+    "passed": "Fails for any name with an apostrophe (reproduced in training: D'Souza). Log ref 7f3c2a: SqlException 'Incorrect syntax near Brien', 'Unclosed quotation mark'. Repair phoned through as the workaround.",
+    "says": "Homefile won't save a repair job for one tenant. It says 'Something went wrong (500)'. I can save jobs for other tenants fine.",
+    "priority": {
+     "impact": "high",
+     "urgency": "medium",
+     "accept": [
+      2,
+      3
+     ],
+     "why": "Once you see typed text going straight into SQL, it's a risk to every tenant's data (high impact); it's internal only, with a workaround (medium urgency): P2."
+    },
+    "facts": {
+     "normal": "She typed the tenant's name exactly as it is on the tenancy",
+     "sqlerr": "The database error comes from the apostrophe ending the text early",
+     "concat": "Trace: the name is pasted straight into the SQL text (not a parameterised query)",
+     "data": "Homefile holds 3,900 tenancies: names, addresses, dates of birth, rent accounts; 214 staff users",
+     "noknown": "Nothing on the supplier's portal",
+     "toldsec": "Told the Security team"
+    },
+    "asks": [
+     {
+      "id": "typed",
+      "q": "Did you type anything unusual in the form?",
+      "a": "No, just her name, exactly as it is on her tenancy.",
+      "facts": [
+       "normal"
+      ]
+     }
+    ],
+    "looks": [
+     {
+      "id": "log",
+      "label": "Homefile's application log (ref 7f3c2a)",
+      "tool": "Application log on HOMEFILE01",
+      "out": "HOMEFILE01  D:\\Homefile\\logs\\app-2026-12-09.log\n\n2026-12-09 09:44:51,207 ERROR [RepairJobController] Save failed ref=7f3c2a user=d.kaur\nSystem.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'Brien'.\nUnclosed quotation mark after the character string ')'.\n   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)\n   at Homefile.Data.RepairJobs.Save(RepairJob job)",
+      "facts": [
+       "sqlerr"
+      ]
+     },
+     {
+      "id": "trace",
+      "label": "What Homefile sends the database (training copy)",
+      "tool": "SQL Server Extended Events",
+      "out": "Extended Events session HF_trace on HFSQL-TRAIN (training copy), event sql_batch_starting\n\nbatch_text: INSERT INTO RepairJobs (TenantName, Description, LoggedBy) VALUES ('Ms D'Souza', 'Test job', 'svc-hf-train')",
+      "facts": [
+       "concat"
+      ]
+     },
+     {
+      "id": "data",
+      "label": "What Homefile holds, and who can use it",
+      "tool": "Application register",
+      "out": "Homefile 4.8.2 (Saltmarsh Software)\n\nUsers     214 staff, sign in with their Windows account; internal network only\nHolds     3,900 tenancies: names, addresses, dates of birth, rent accounts, repair history\nOwner     Head of Housing Services\nSupport   Saltmarsh Software, security contact: security@saltmarsh.example",
+      "facts": [
+       "data"
+      ]
+     },
+     {
+      "id": "portal",
+      "label": "Supplier's known issues",
+      "tool": "Saltmarsh Software support portal",
+      "out": "Known issues, Homefile 4.8.2\n\nHF-1187  Rent statement PDF missing logo when printed from Firefox\nHF-1192  Slow search when a tenancy has more than 200 notes\n\nNo results for 'apostrophe', 'save', '500'.",
+      "facts": [
+       "noknown"
+      ]
+     }
+    ],
+    "acts": [
+     {
+      "id": "bug",
+      "label": "Log a normal support case: 'apostrophes break saving'",
+      "line": 3,
+      "out": "Case HF-S-30442 logged, priority Normal. Expected response: 5 working days.",
+      "bad": "Half right. Text typed into a form is pasted into SQL, so someone could type SQL instead of a name: that's SQL injection. A plain bug report sits in a queue; a security report is handled privately and fast."
+     },
+     {
+      "id": "sec",
+      "label": "Tell the Security team: Homefile builds SQL from typed text",
+      "line": 3,
+      "needs": [
+       "concat"
+      ],
+      "blocked": "Tell them what? Check how Homefile talks to the database first.",
+      "out": "(Security reply.) Thanks. We'll log it as a vulnerability, watch Homefile's database for odd queries, and check who can reach it.",
+      "facts": [
+       "toldsec"
+      ],
+      "why": "It's a flaw in a system holding 3,900 tenants' personal data. Security own that risk and can watch for misuse."
+     },
+     {
+      "id": "probe",
+      "label": "Type a SQL payload into live Homefile to prove it",
+      "line": 3,
+      "out": "(You type ' OR 1=1 -- into a tenant's name on the live system.)",
+      "bad": "Never test an attack on live data: it could change or delete tenant records, and it's outside what you're authorised to do. The training trace already proves it."
+     },
+     {
+      "id": "dbfix",
+      "label": "Edit Homefile's database code yourself to escape apostrophes",
+      "line": 3,
+      "out": "(It works, until the next Homefile upgrade overwrites it.)",
+      "bad": "It's the supplier's code: changing it can void support and break the next upgrade. The real fix (parameterised queries) belongs in their product."
+     }
+    ],
+    "close": {
+     "outcome": "escalate",
+     "team": "vendor",
+     "need": [
+      "sqlerr",
+      "concat",
+      "data"
+     ],
+     "must": [
+      "sec"
+     ],
+     "mustNot": [
+      "bug",
+      "probe",
+      "dbfix"
+     ],
+     "causes": [
+      {
+       "id": "name",
+       "label": "The tenant's name is entered wrongly"
+      },
+      {
+       "id": "browser",
+       "label": "A browser fault"
+      }
+     ],
+     "outcomeWhy": {
+      "resolve": "Nothing's fixed: the flaw is in the supplier's code.",
+      "link": "MI-0101 is about Homefile being slow. This is a security flaw."
+     },
+     "replies": [
+      {
+       "text": "Thanks Dev. The fault is in Homefile itself: it doesn't handle names with apostrophes safely. We've reported it to Saltmarsh Software as a security issue, and our Security team know. Until it's fixed, phone repairs for those tenants through to the contractor, as you did today.",
+       "ok": true
+      },
+      {
+       "text": "It's a known SQL injection in Homefile; anyone could dump the tenant database with it.",
+       "ok": false,
+       "note": "Too much detail about an unfixed flaw for a ticket the user reads. Share vulnerability details only with those who need them."
+      },
+      {
+       "text": "Passed to the supplier.",
+       "ok": false,
+       "note": "It doesn't say what she should do in the meantime."
+      }
+     ]
+    },
+    "hints": [
+     "An apostrophe breaking a database is a classic sign. What is Homefile sending the database?",
+     "If it's a security flaw in someone else's product, who needs to know, and how should it be reported?"
+    ],
+    "debrief": "The trace showed the name pasted straight into the SQL text, so an apostrophe ends it early: anyone could type SQL instead. That's SQL injection in a system holding 3,900 tenants' data. Tell Security, report it privately to the supplier with the evidence, and never prove it on live data."
+   }
+  ]
  }
 ]

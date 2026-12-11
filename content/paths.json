@@ -1158,6 +1158,18 @@
     "id": "slow-network"
    },
    {
+    "type": "lab",
+    "id": "service-desk-1"
+   },
+   {
+    "type": "lab",
+    "id": "service-desk-2"
+   },
+   {
+    "type": "lab",
+    "id": "service-desk-3"
+   },
+   {
     "type": "lesson",
     "id": "phishing"
    },

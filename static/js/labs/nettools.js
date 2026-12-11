@@ -5,6 +5,7 @@
 // createNetShell() is pure logic (tested in tests/labs.test.mjs); mount() is the on-page terminal.
 import { ipToInt, intToIp, maskOf } from "./subnet.js";
 import { guide, dock } from "./guide.js";
+import * as SAVE from "./labsave.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const isIp = s => ipToInt(s) !== null;
@@ -354,16 +355,18 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const next = lab.tasks.find(t => !done.has(t.id));
     $("t-tasks").innerHTML = lab.tasks.map(t => `<li class="${done.has(t.id) ? "got" : t === next ? "now" : ""}">${done.has(t.id) ? "✓ " : ""}${esc(t.text)}</li>`).join("");
     $("t-count").textContent = `${done.size}/${lab.tasks.length}`;
-    if (!next) { if ($("t-next")) $("t-next").hidden = false; if (!finished) { finished = true; onComplete(); } }
+    if (!next) { if ($("t-next")) $("t-next").hidden = false; if (!finished) { finished = true; rec.clear(); onComplete(); } }
   }
   const ps = () => { $("t-ps").textContent = sh.prompt(); };
   // Objective strip, on-demand hints with Run it, tips and the rescue (static/js/labs/guide.js). Some steps are meant to fail (a DNS server that's down, an
   // out-of-scope target), so a step that matches moves the walk on whatever the tool answered.
   const g = guide($("t-now"), lab, { done, input, form: $("t-form"), same: sh.same, advanceOnError: true });
 
-  $("t-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const line = input.value;
+  // Saving part-way (labsave.js): every command is kept on this device and can be played back next time.
+  const rec = SAVE.recorder(lab.id);
+  $("t-form").addEventListener("submit", e => { e.preventDefault(); exec(input.value); });
+  function exec(line) {
+    if (line.trim()) rec.push(["run", line]);
     print(`<div><span class="term-ps">${esc(sh.prompt())}</span> ${esc(line)}</div>`);
     const pre = g.before(), res = sh.run(line);
     if (res.clear) out.innerHTML = ""; else print(format(res));
@@ -372,7 +375,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     input.value = ""; histI = null; ps(); renderTasks(); g.after(line, res, pre); g.draw();
     const ev = sh.state.events[sh.state.events.length - 1];
     if (ev && ev.cmd === "discover" && $("scan-grid") && ev !== lastScan) { lastScan = ev; sweep(sweepPlan(lab.net, ev.target, ev.refused)); }
-  });
+  }
   // The sweep: a beam crosses the scanned addresses in order; hosts that answered light up with their ports.
   let lastScan = null;
   function sweep(plan) {
@@ -397,4 +400,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
 
   print(`<div class="muted">Type <b>help</b> to list commands. ↑/↓ for history, Tab to complete names.</div>`);
   ps(); renderTasks(); g.draw();
+  const saved = SAVE.load(lab.id);
+  if (finished) SAVE.clear(lab.id);
+  else SAVE.offer(root.querySelector(".term-grid"), lab.id, saved, { onGo: list => { rec.replay(list, ([kind, line]) => kind === "run" && exec(line)); input.focus({ preventScroll: true }); } });
 }

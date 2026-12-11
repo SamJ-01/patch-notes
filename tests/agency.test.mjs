@@ -551,3 +551,64 @@ test("every shift says which jobs do this work, in a short line (20 Nov: On the 
     assert.ok(sh.job.text.split(/\s+/).length <= 40 && !sh.job.text.includes("—"), `${sh.id}: short, no em dash`);
   }
 });
+
+// The client's admin centre (10 Dec): pages you open (costing time once, recording what they plainly show) and
+// requests you carry out there yourself, with a reason, through the same rules as any other request.
+test("admin centre: well formed, and its pages and requests agree with the shift", () => {
+  for (const sh of shifts.filter(x => x.portal)) {
+    const all = A.findings(sh), ids = new Set();
+    assert.ok(sh.portal.name && sh.portal.about && sh.portal.simplification, `${sh.id}: portal needs a name, about and simplification`);
+    for (const pg of sh.portal.pages) {
+      assert.ok(!ids.has(pg.id), `${sh.id}: duplicate page ${pg.id}`); ids.add(pg.id);
+      assert.ok(["user", "group"].includes(pg.kind) && pg.title && pg.fields?.length, `${sh.id}: ${pg.id} needs a kind, title and fields`);
+      for (const f of pg.findings || []) assert.ok(all[f], `${sh.id}: ${pg.id} records unknown finding ${f}`);
+      for (const [, v] of pg.fields) assert.doesNotMatch(String(v), /\b(?!(192\.0\.2|198\.51\.100|203\.0\.113)\.)\d+\.\d+\.\d+\.\d+\b/, `${sh.id}: documentation addresses only`);
+    }
+    const portalReqs = Object.entries(sh.departments).flatMap(([d, dep]) => dep.requests.filter(r => r.portal).map(r => [`${d}:${r.id}`, r]));
+    assert.ok(portalReqs.length, `${sh.id}: a portal with nothing to do in it`);
+    for (const [ref, r] of portalReqs) {
+      assert.ok(ids.has(r.portal.page) && r.portal.button, `${ref}: portal needs a real page and a button`);
+      // A change in the portal shows on its page once done: every effect is a fact some field reads.
+      const facts = new Set(sh.portal.pages.flatMap(pg => pg.fields.map(f => f[2]).filter(Boolean)));
+      for (const k of Object.keys(r.effects || {})) assert.ok(facts.has(k), `${ref}: effect ${k} is shown on no page`);
+    }
+  }
+});
+
+test("admin centre: opening a page costs time once and records only what it shows; changes show on the page", () => {
+  const sh = shifts.find(x => x.id === "shift-05");
+  let s = A.start(sh, { level: "standard" }).state;
+  const t0 = s.clock;
+  let r = A.act(sh, s, ["view", "u-kmarsh"]);
+  assert.deepEqual(r.state.found, ["still-enabled"]); assert.equal(r.state.clock, t0 + sh.costs.search);
+  r = A.act(sh, r.state, ["view", "u-kmarsh"]);
+  assert.equal(r.state.clock, t0 + sh.costs.search, "a second look is free");
+  assert.equal(A.act(sh, r.state, ["view", "nope"]).state, r.state);
+  s = r.state;
+  const page = A.portalPage(sh, "u-kmarsh"), acct = page.fields.find(f => f[0] === "Account");
+  assert.equal(A.fieldValue(s, acct), "Enabled");
+  const st = A.portalStatus(sh, s, "identity:disable-account");
+  assert.equal(st.offered, true); assert.equal(st.canSend, true);
+  s = A.act(sh, s, ["ask", "identity:disable-account", "still-enabled"]).state;
+  assert.equal(A.portalStatus(sh, s, "identity:disable-account").canSend, false, "no second go while it's being done");
+  s = A.act(sh, s, ["wait"]).state;
+  assert.match(A.fieldValue(s, acct), /^Disabled/);
+  // The shadow uses the admin centre for these requests too, and stays a perfect shift.
+  const { steps, report } = A.shadow(sh);
+  assert.ok(steps.some(x => x.kind === "ask" && x.portal));
+  assert.equal(report.passed, report.checks.length);
+  // shift-02: the reset shows on Rhian's page, and blocking Owen's new laptop there is still a step too far.
+  const fh = shifts.find(x => x.id === "shift-02");
+  let f = A.act(fh, A.start(fh, { level: "standard" }).state, ["view", "u-rhughes"]).state;
+  assert.ok(f.found.includes("push-mfa"), "Rhian's page plainly shows push MFA");
+  f = A.act(fh, f, ["ask", "identity:reset-rhughes", "push-mfa"]).state;
+  f = A.act(fh, A.act(fh, f, ["wait"]).state, ["ask", "identity:block-device", "push-mfa"]).state;
+  f = A.act(fh, f, ["wait"]).state;
+  const rh = A.portalPage(fh, "u-rhughes").fields, op = A.portalPage(fh, "u-opryce").fields;
+  assert.match(A.fieldValue(f, rh.find(x => x[0] === "Signed-in sessions")), /^0 active/);
+  assert.match(A.fieldValue(f, op.find(x => x[0] === "Devices")), /blocked/);
+  assert.ok(A.debrief(fh, f).costs.some(c => c.ref === "identity:block-device"), "blocking the planned laptop counts as going too far");
+  // A save with page views replays.
+  const back = A.replay(sh, { level: "standard", acts: [["view", "g-catravel"], ["view", "x"]] });
+  assert.deepEqual(back.acts, [["view", "g-catravel"]]); assert.deepEqual(back.state.found, ["never-reviewed"]);
+});

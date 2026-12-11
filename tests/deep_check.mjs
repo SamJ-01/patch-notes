@@ -12,7 +12,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".json": "applicatio
 const s = createServer((q, r) => { let f = join(SITE, normalize(decodeURIComponent(q.url.split("?")[0]))); if (f.endsWith("/")) f += "index.html"; if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[extname(f)] || "application/octet-stream" }); r.end(readFileSync(f)); }).listen(0);
 const base = `http://localhost:${s.address().port}/`, b = await chromium.launch(), out = [];
 const p0 = await b.newPage(); await p0.goto(base); await p0.waitForTimeout(800);
-let routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "agency", "exams", "progress", "news", "cves", "play", "careers", "glossary", "review", "feedback", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
+let routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "service-desk", "build", "agency", "exams", "progress", "news", "cves", "play", "careers", "glossary", "review", "feedback", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
   DATA.lessons.forEach(x => r.push("lesson-" + x.id)); DATA.labs.forEach(x => r.push("lab-" + x.id)); DATA.missions.forEach(x => r.push("mission-" + x.id)); DATA.paths.forEach(x => r.push("path-" + x.id));
   DATA.certs.forEach(x => { r.push("cert-" + x.id); (x.pbqs || []).forEach(q => r.push("pbq-" + q.id)); }); DATA.agency.forEach(x => r.push("agency-" + x.id)); return r; });
 await p0.close();

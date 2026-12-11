@@ -416,7 +416,9 @@
       ],
       "labIds": [
         "slow-network",
-        "change-broke-it"
+        "change-broke-it",
+        "service-desk-2",
+        "service-desk-3"
       ],
       "relationships": [
         {
@@ -494,7 +496,9 @@
         "install-or-upgrade",
         "windows-settings-desk",
         "mac-desk",
-        "ticket-manner"
+        "ticket-manner",
+        "service-desk-1",
+        "service-desk-2"
       ],
       "relationships": [
         {
@@ -752,7 +756,8 @@
       "labIds": [
         "guard-your-account",
         "signin-spray",
-        "zero-trust-decision"
+        "zero-trust-decision",
+        "service-desk-1"
       ],
       "relationships": [
         {
@@ -1113,7 +1118,8 @@
       "labIds": [
         "sqli-log",
         "sqli-shop",
-        "xss-review"
+        "xss-review",
+        "service-desk-3"
       ],
       "relationships": [
         {

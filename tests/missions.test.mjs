@@ -496,3 +496,26 @@ test("markText: matches the raw text, merges overlaps, and escapes once (found i
   assert.equal(engine.markText("Quote&amp", ["amp"]), "Quote&amp;<mark>amp</mark>");
   assert.equal(engine.markText("x", ["", null]), "x");
 });
+
+test("a mission saved part-way plays back through the rules, after every step", () => {
+  const plan = [["tool", "ipconfig"], ["tool", "link"], ["hint"], ["tool", "service"], ["tool", "start"], ["tool", "renew"],
+    ["rc", 2], ["rc", dhcp.modes.challenge.rootCause.answer]];
+  let s = engine.start(dhcp, "challenge");
+  for (let i = 0; i < plan.length; i++) {
+    s = engine.apply(dhcp, s, plan[i]).state;
+    const back = engine.replay(dhcp, { mode: "challenge", acts: plan.slice(0, i + 1) });
+    assert.deepEqual(back.state, s, `step ${i + 1}`);
+  }
+  const done = engine.apply(dhcp, s, ["ev", required()]);
+  assert.ok(done.state.complete);
+  // An edited save can't do more than a learner could: junk, unknown kinds and no-op steps are dropped.
+  const junk = engine.replay(dhcp, { mode: "challenge", acts: ["x", ["rc", 1], ["constructor"], ["tool", "nope"], ...plan.slice(0, 2), 5] });
+  assert.deepEqual(junk.acts, plan.slice(0, 2));
+  assert.equal(engine.replay(dhcp, { mode: "nope", acts: plan }), null);
+  assert.equal(engine.replay(dhcp, { mode: "__proto__", acts: plan }), null);
+  assert.deepEqual(engine.replay(dhcp, { mode: "guided", acts: "junk" }).acts, []);
+  // Guided steps and practice answers are actions too.
+  const g = engine.replay(dhcp, { mode: "guided", acts: [["next"], ["next"]] });
+  assert.equal(g.state.pos, 2);
+  for (const [f, m] of allMissions) for (const mode of Object.keys(m.modes)) assert.ok(engine.replay(m, { mode, acts: [] }), `${f} ${mode}`);
+});
