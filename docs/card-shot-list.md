@@ -162,7 +162,7 @@ Portrait (Agency, same style as the other portraits; attach `img/agency/marcus.w
 
 ### The service desk labs (8 December 2026)
 
-Three cards on drawn scenes until these arrive (`AWAITING_PHOTO` in tests/test_core.py; add each to `CARD_PHOTOS` in
+Made by Grok on 11 Dec and now on the site. They were three cards on drawn scenes until then (`AWAITING_PHOTO` in tests/test_core.py; add each to `CARD_PHOTOS` in
 07-labs and take it off the list). Attach `img/cards/ticket-manner.webp` and `img/cards/printer-faults.webp` as style
 references, with the shared opening above.
 

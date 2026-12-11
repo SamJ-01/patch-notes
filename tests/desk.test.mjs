@@ -55,7 +55,7 @@ test("desk.js stays self-contained, so build.py can inline it into the page", ()
 
 // Shifts whose client portrait and scene are still to be made (docs/agency-prompts-shift-06.md). Until then the client
 // shows initials and the card its drawn art. Take a shift off this list in the commit that adds its pictures.
-const AWAITING_PICTURES = new Set(["shift-06"]);
+const AWAITING_PICTURES = new Set([]);  // empty since 11 Dec (shift-06 got Hollie and the studio)
 
 test("every shift alert has a ticket number and every team a named contact", () => {
   // Every shift, not only the first (7 Dec): a later shift's missing portrait went unchecked before.

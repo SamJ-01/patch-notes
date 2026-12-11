@@ -992,7 +992,8 @@
    "name": "Hollie Brennan (Kell & Ashby)",
    "contact": {
     "name": "Hollie Brennan",
-    "role": "Client: Kell & Ashby practice manager"
+    "role": "Client: Kell & Ashby practice manager",
+    "photo": "img/agency/hollie.webp"
    },
    "requests": [
     {
@@ -1043,5 +1044,12 @@
  "handover": {
   "links": "SOC-40701 and SOC-40702 were one intrusion: the gateway was exploited before the mitigation went on, the attacker made corvid-sync and took svc-vpnldap's password from the gateway, then used both to reach the file server.",
   "model": "Real incident (zero-day): CRV-2026-014 was exploited on vpn.kellashby.example at 21:47 on 2 December from 198.51.100.212, 12 hours before Nettlecombe's mitigation (CHG-2240). The attacker planted files in /var/www/portal/res/, created a local VPN account (corvid-sync), and at 02:13 used it with svc-vpnldap's password, taken from the gateway, to open \\\\ks-fs01\\Projects; 2.1 GB went down the VPN. Gateway off the internet for a rebuild, corvid-sync disabled, svc-vpnldap reset and limited, Hollie told (data protection lead assessing). Second incident (supply chain): the signed Draftwell 4.2.1 update beacons to cdn.draftwell-sync.example and ran reconnaissance on KS-CAD03; Draftwell has pulled it. CAD01 to 04 isolated, domain blocked. Scan: Fernway Forms on the website patched tonight (KEV, internet-facing); the print server goes in the 14-day cycle. Noise: CHG-2231 restarts. Next shift: confirm the rebuild uses new credentials, watch for 198.51.100.212 and draftwell-sync, and move the gateway to 9.2.7 on 9 December."
+ },
+ "clientImage": {
+  "src": "img/agency/kell-ashby-studio.webp",
+  "small": "img/agency/kell-ashby-studio-800.webp",
+  "width": 1536,
+  "height": 538,
+  "alt": "Kell & Ashby's studio at night: a red-brick warehouse on a wet street, tall arched windows lit warm, drawing boards and a white model building inside, a brass plaque by the dark front door"
  }
 }

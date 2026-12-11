@@ -1275,7 +1275,7 @@ class CardPhotos(unittest.TestCase):
     # 6 Dec (the owner's screenshot): "Guard your account" showed the network drawing, because a card with no photo and
     # no drawn scene of its own fell back to SCENE.networking. Command-line stops show a terminal instead (TOOL_PROMPT).
     # The 7 Dec photo batch filled all fourteen missing labs; future additions still need their own picture.
-    AWAITING_PHOTO = {"service-desk-1", "service-desk-2", "service-desk-3"}  # the service desk (8 Dec): prompts in docs/card-shot-list.md
+    AWAITING_PHOTO = set()  # empty since 11 Dec, when the service desk cards got their photos
 
     def test_every_card_has_its_own_picture(self):
         js = (ROOT / "src" / "app" / "07-labs.js").read_text()
