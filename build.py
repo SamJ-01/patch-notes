@@ -179,9 +179,13 @@ def unexplained(stories, glossary, cwe, top=25):
     outlets = {w.lower() for f in news.FEEDS for w in f["name"].split()}
     known = outlets | {a.lower() for g in glossary for a in g["aliases"]} | {g["term"].lower() for g in glossary} | {k.lower() for k in cwe}
     words = re.compile(r"\b(?:[A-Z]{2,8}[0-9]*|[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[A-Za-z]+[0-9]{2,})\b")
+    # Names such as PAN-OS, ASP.NET or Java SE are explained whole; drop them first so their parts aren't counted.
+    compound = sorted({a for g in glossary for a in g["aliases"] if re.search(r"[^A-Za-z0-9]", a)}, key=len, reverse=True)
+    whole = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(re.escape(a) for a in compound) + r")(?![A-Za-z0-9])", re.I) if compound else None
     counts = collections.Counter()
     for s in stories:
-        for w in set(words.findall(f"{s['title']} {s['snippet']}")):
+        text = f"{s['title']} {s['snippet']}"
+        for w in set(words.findall(whole.sub(" ", text) if whole else text)):
             base = w[:-1] if w.endswith("s") and w[:-1].isupper() else w
             if base in STOPWORDS or base.lower() in known or re.fullmatch(r"CVE|[A-Z]{2}\d+", base):
                 continue

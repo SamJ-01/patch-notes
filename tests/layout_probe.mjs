@@ -72,7 +72,7 @@ export function measureEscapes() {
 export function measureText() {
   const main = document.querySelector("main"); if (!main) return [];
   const t = main.innerText, out = [];
-  for (const [re, name] of [[/\bundefined\b/, "undefined"], [/\bNaN\b/, "NaN"], [/\[object Object\]/, "[object Object]"], [/(?<!\/dev\/|for |a |is |to )\bnull\b(?! (byte|session|route|pointer|cipher|hypothesis|value|before))/, "null"], [/\$\{/, "${"]])
+  for (const [re, name] of [[/\bundefined\b/, "undefined"], [/\bNaN\b/, "NaN"], [/\[object Object\]/, "[object Object]"], [/(?<!\/dev\/|for |a |is |to |the )\bnull\b(?! (byte|session|route|pointer|cipher|hypothesis|value|before))/, "null"], [/\$\{/, "${"]])
     if (re.test(t)) { const i = t.search(re); out.push(`shows "${name}": …${t.slice(Math.max(0, i - 40), i + 30).replace(/\s+/g, " ")}…`); }
   return out;
 }

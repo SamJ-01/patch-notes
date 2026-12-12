@@ -28,6 +28,20 @@ def content(name):
     return json.loads((CONTENT / name).read_text())
 
 
+class UnexplainedTerms(unittest.TestCase):
+    """The news gap report counts jargon the glossary lacks, not pieces of names it already explains."""
+
+    def test_compound_names_are_not_split(self):
+        gloss = [{"id": "pan", "term": "Palo Alto Networks", "aliases": ["PAN-OS"]},
+                 {"id": "java", "term": "Java", "aliases": ["Java SE", "ASP.NET"]}]
+        stories = [{"title": "PAN-OS flaw and an ASP.NET bug", "snippet": "Oracle Java SE fix; also ZORBLAT"}]
+        self.assertEqual(build.unexplained(stories, gloss, {}), [("ZORBLAT", 1)])
+
+    def test_a_name_inside_a_longer_word_is_still_counted(self):
+        gloss = [{"id": "pan", "term": "Palo Alto Networks", "aliases": ["PAN-OS"]}]
+        self.assertEqual(sorted(build.unexplained([{"title": "XPAN-OSX", "snippet": ""}], gloss, {})), [("OSX", 1), ("XPAN", 1)])
+
+
 class Prioritisation(unittest.TestCase):
     def cve(self, kev=None, epss=None, cvss=None):
         return {"kev": kev, "epss": epss, "cvss": cvss}

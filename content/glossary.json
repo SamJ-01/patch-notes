@@ -2491,9 +2491,10 @@
   "kind": "Product",
   "aliases": [
    "F5",
-   "BIG-IP"
+   "BIG-IP",
+   "BIG-IP APM"
   ],
-  "short": "Load balancers and application gateways that sit in front of big websites and apps. Exploited bugs can expose everything behind them.",
+  "short": "Load balancers and application gateways that sit in front of big websites and apps (APM is its remote-access login part). Exploited bugs can expose everything behind them.",
   "see": [
    "appliance"
   ]
@@ -7109,6 +7110,78 @@
   "lesson": "wireless",
   "see": [
    "dot1x"
+  ]
+ },
+ {
+  "id": "iis",
+  "term": "IIS (Internet Information Services)",
+  "kind": "Product",
+  "aliases": [
+   "IIS",
+   "Microsoft IIS",
+   "Internet Information Services"
+  ],
+  "short": "Microsoft's web server, built into Windows Server. Many company websites and internal apps run on it, so its bugs are widely attacked.",
+  "see": [
+   "aspnet",
+   "http"
+  ]
+ },
+ {
+  "id": "aspnet",
+  "term": "ASP.NET",
+  "kind": "Technology",
+  "aliases": [
+   "ASP.NET",
+   "ASP.NET Core"
+  ],
+  "short": "Microsoft's framework for building web apps, often run on IIS. Its machine keys sign login cookies, so a stolen key lets attackers forge them.",
+  "see": [
+   "iis",
+   "cookie",
+   "session-hijacking"
+  ]
+ },
+ {
+  "id": "openjdk",
+  "term": "Java / OpenJDK",
+  "kind": "Technology",
+  "aliases": [
+   "OpenJDK",
+   "Java SE"
+  ],
+  "short": "Java is a programming language whose programs run on a Java runtime. OpenJDK is its free, open-source version; Oracle's Java SE is built from it.",
+  "see": [
+   "log4j"
+  ]
+ },
+ {
+  "id": "terraform",
+  "term": "Terraform (HashiCorp)",
+  "kind": "Product",
+  "aliases": [
+   "Terraform",
+   "HCP Terraform",
+   "HashiCorp"
+  ],
+  "short": "HashiCorp's infrastructure-as-code tool: files describe servers, networks and cloud settings, then it builds them. Its state files and tokens can hold secrets.",
+  "see": [
+   "iac",
+   "cloud",
+   "supply-chain"
+  ]
+ },
+ {
+  "id": "dhs",
+  "term": "DHS",
+  "kind": "Organisation",
+  "aliases": [
+   "DHS",
+   "Department of Homeland Security"
+  ],
+  "short": "The US Department of Homeland Security. CISA, the US government's cyber defence agency, is part of it.",
+  "see": [
+   "cisa"
   ]
  }
 ]
