@@ -628,7 +628,7 @@ function topicsOf(hash, here = true) {
   return here && kind === "cert" && $("ex-root") && proveTopic ? [proveTopic] : [];
 }
 // Back up to the steps: from the end of a page you can go deeper on the topic or take the route's next stop.
-const toTopButton = () => `<button type="button" class="btn ghost to-top" data-to-top>↑ Back to the top: go deeper or move on</button>`;
+const toTopButton = () => `<button type="button" class="btn ghost to-top" data-to-top>↑ Back to the top</button>`;
 document.addEventListener("click", e => { if (!e.target.closest("[data-to-top]")) return;
   const strip = main.querySelector(".loopwrap") || main;
   window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

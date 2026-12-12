@@ -434,6 +434,24 @@ test("pick up where you left off: only a known, unfinished activity is offered",
   assert.equal(c.f("agency:shift-01").kind, "Agency shift");
   for (const bad of ["lab:nope", "lab:<img src=x>", "javascript:alert(1)", "agency:shift-01\nlab:x", "", null, "lesson:phishing"]) assert.equal(c.f(bad), null, String(bad));
 });
+test("carry on: the last unfinished activity first, then the next stop of the path you're on, else nothing", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(extract("function carryOnPick(last, paths, trail)") + "; this.f = carryOnPick;", c);
+  const st = (id, done, optional) => ({ href: "#lesson-" + id, label: id, done, optional });
+  const soc = { id: "soc", title: "Path to SOC Analyst", steps: [st("a", true), st("side", false, true), st("b", false), st("c", false)] };
+  const it = { id: "it", title: "Path to IT Support", steps: [st("x", true), st("y", true), st("z", false)] };
+  const fresh = { id: "net", title: "Path to Network Engineer", steps: [st("n", false)] };
+  const done = { id: "basics", title: "Basics", steps: [st("q", true)], finished: true };
+  const last = { href: "#lab-hashing", label: "Hashing", kind: "Lab" };
+  assert.equal(c.f(last, [soc], "soc").href, "#lab-hashing", "an unfinished activity beats the path");
+  assert.equal(c.f(last, [], null).trail, null);
+  const most = c.f(null, [soc, it, fresh, done], null);
+  assert.equal(most.href, "#lesson-z", "the path with the most stops done"); assert.equal(most.trail, "it"); assert.match(most.why, /2 of 3 done/);
+  const on = c.f(null, [soc, it], "soc");
+  assert.equal(on.href, "#lesson-b", "this visit's route first, skipping optional side trips"); assert.match(on.why, /1 of 3 done/);
+  assert.equal(c.f(null, [fresh, done], null), null, "nothing started or everything finished: keep Start with the basics");
+  assert.equal(c.f(null, [], "soc"), null);
+});
 test("safety notes: escaped, steps picked by lab kind, folds only when there is something to fold", () => {
   const safety = JSON.parse(readFileSync(new URL("content/safety.json", root), "utf8"));
   const c = { DATA: { safety: { ...safety, evil: { tone: "warn", title: "<b>x</b>", text: "<img src=x onerror=alert(1)>", more: { summary: "<i>s</i>", items: ["<script>"] } } } }, gloss: (t) => c.esc(t) };

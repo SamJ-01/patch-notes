@@ -397,7 +397,7 @@ details.eli .ai-note { font-size: 0.78rem; color: var(--muted); }
 .panel { background: var(--panel-bg); border-color: var(--line); position: relative; }
 .continue::before { content: ""; position: absolute; left: -1px; top: -1px; width: 14px; height: 14px; border-left: 2px solid var(--brand); border-top: 2px solid var(--brand); border-top-left-radius: var(--radius); opacity: 0.8; pointer-events: none; }
 .panel-title h2, .panel > h2, .panel > h3, .dir h3 { font: 600 1.12rem/1.25 var(--font-display); letter-spacing: 0.01em; color: var(--ink); }
-.panel-title h2::before, .panel > h2::before, .dir h3::before { content: "▸ "; color: var(--sun); }
+.panel-title h2::before, .panel > h2::before, .dir h3::before { content: ""; display: inline-block; width: 3px; height: 0.85em; margin-right: 0.5em; border-radius: 2px; background: var(--sun); vertical-align: -0.05em; }
 /* 6 Dec: an eyebrow used as a section label inside a panel title reads like every other eyebrow (small grey mono, no
    marker). The panel-title rule above had made Practise's "Follow a learning journey" a large uppercase heading. */
 .panel-title h2.eyebrow { font: 500 0.7rem/1.2 var(--font-mono); letter-spacing: 0.14em; color: var(--muted); }
@@ -1355,6 +1355,15 @@ body.life { background-image: none; }
 .badge { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
 /* Unearned badges read as "not yet" through a recessed surface and a dimmed star, never through low opacity,
    which would drop the name and description below the contrast floor. */
+/* You page, phones (12 Dec): the rank track had been squeezed to a stub beside the wrapping rank names; it now takes
+   its own line. Badges sit two to a row instead of one long column of 17. */
+.rank-progress .trk { flex: 1 1 auto; }
+@media (max-width: 600px) {
+  .rank-progress { flex-wrap: wrap; row-gap: 8px; } .rank-progress .trk { flex: 1 1 100%; }
+  .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .badge { grid-template-columns: 1.3rem minmax(0, 1fr); gap: 8px; padding: 10px; } .badge .ico { font-size: 1.1rem; }
+  .badge b { font-size: 0.88rem; } .badge .stack > span { font-size: 0.8rem; }
+}
 .badge:not(.got) { background: color-mix(in srgb, var(--bg) 30%, var(--surface)); }
 .badge:not(.got) .ico { color: var(--muted); }
 .badge.got { border-color: rgba(var(--sun-rgb), 0.45); box-shadow: 0 0 20px rgba(var(--sun-rgb), 0.08); }
@@ -2353,6 +2362,9 @@ button.try-row { font: inherit; text-align: left; cursor: pointer; width: 100%; 
 .hh-sub { color: var(--ink); opacity: 0.9; max-width: 46ch; margin: 20px 0 28px; font-size: clamp(1rem, 1.5vw, 1.16rem); line-height: 1.55; }
 .hh-cta { display: flex; gap: 14px; justify-content: flex-start; flex-wrap: wrap; }
 .btn.lg { padding: 12px 24px; font-size: 1.02rem; border-radius: 999px; }
+.hh-resume { margin: 0 0 12px; font-size: 0.95rem; line-height: 1.45; max-width: 46ch; color: #DCE6F2; }  /* the hero glass is dark in both themes */
+.hh-resume span { color: #A7B6C8; }
+.hh-resume b { color: #FFFFFF; }
 .hh-trust { margin: 24px 0 0; color: var(--muted); font: 500 0.82rem/1.5 var(--font-mono); max-width: 50ch; }
 /* Once hero.js has run, the photo sits in a stage sized like object-fit: cover, so the live screen can be pinned to the
    monitor's corners; the slow drift moves the stage, so the screen drifts with the photo. */
@@ -5793,7 +5805,7 @@ details.vl-front .vl-panel-wrap { max-width: 100%; overflow-x: auto; }
 /* One accent (20 Nov, Pass B): the rank badge and the panel-title markers use the cyan brand colour; amber stays for
    warnings and the PATCH//NOTES mark. */
 a.xp .lvl, .xp .lvl { background: var(--brand); color: var(--brand-ink); }
-.panel-title h2::before, .panel > h2::before, .dir h3::before { color: var(--brand); }
+.panel-title h2::before, .panel > h2::before, .dir h3::before { background: var(--brand); }
 /* Risk register lab heat map (20 Nov): blind cells are plain until the scoring questions are answered. */
 .lab-matrix { margin-top: 4px; }
 .rm-cell.rm-blind { background: color-mix(in srgb, var(--ink) 5%, transparent); }
@@ -7133,6 +7145,11 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 .xc-fp.gone { border-style: dashed; color: var(--muted); }
 .xc-fp.gone span:not(.sr-only) { text-decoration: line-through; }
 .xc-pic:empty { display: none; }
+.xc-term { margin: 0; padding: 12px 14px; background: #05080C; color: #DCE6F2; border: 1px solid #1E2A3A; border-radius: 6px; font: 0.82rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: break-word; min-height: 3.6em; }
+.xc-linux .xc-o b, .xc-linux .xc-row b { font-family: var(--font-mono); }
+.xc-term .xc-pr { color: #3DDC97; }
+.xc-term .xc-cur { animation: blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .xc-term .xc-cur { animation: none; } }
 @media (max-width: 820px) { .xc-grid { grid-template-columns: minmax(0, 1fr); } .xc-opts { order: -1; } }
 @media (max-width: 480px) { .xc-office { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 

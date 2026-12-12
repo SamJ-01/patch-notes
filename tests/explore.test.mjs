@@ -3,14 +3,16 @@
 // worm needs patching), picks are cleaned, and the copy is plain and fictional.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanPicks } from "../static/js/explore/chooser.js";
+import { cleanPicks, esc } from "../static/js/explore/chooser.js";
 import * as FW from "../static/js/explore/frameworks.js";
 import * as MW from "../static/js/explore/malware.js";
 import * as SC from "../static/js/explore/supplychain.js";
 import * as LAW from "../static/js/explore/law.js";
 import * as OS from "../static/js/explore/osint.js";
+import * as APT from "../static/js/explore/apt.js";
+import * as LX from "../static/js/explore/linux.js";
 
-const MODELS = [FW, MW, SC, LAW, OS].map(m => m.MODEL);
+const MODELS = [FW, MW, SC, LAW, OS, APT, LX].map(m => m.MODEL);
 const scen = m => Object.keys(m.scenarios);
 const kinds = (m, picks) => scen(m).map(k => m.assess(k, picks).verdict.kind);
 
@@ -100,4 +102,35 @@ test("fictional, documentation-safe addresses and plain copy", () => {
   const text = JSON.stringify([FW.ORGS, FW.FRAMEWORKS, MW.KINDS, MW.DEFENCES, SC.ATTACKS, SC.CONTROLS, LAW.CASES, LAW.ACTIONS, OS.FOOTPRINT, OS.FIXES, OS.ATTACKS, MODELS.map(m => [m.brief, m.foot])]);
   assert.ok(!/—/.test(text), "no em dashes");
   for (const m of text.matchAll(/[\w.-]+@([\w-]+(?:\.[\w-]+)*)/g)) assert.match(m[1], /\.example$/, m[0]);
+});
+
+test("nation-state: antivirus sees nothing, hunting finds the inside but not the ends, and one plan covers all four", () => {
+  assert.ok(scen(APT.MODEL).every(k => APT.result(k, ["av"]).kind === "none"), "living off the land: no malware to match");
+  assert.deepEqual(Object.fromEntries(scen(APT.MODEL).map(k => [k, APT.result(k, ["hunt"]).kind])), { edge: "none", lotl: "spotted", dwell: "spotted", ot: "none" });
+  assert.equal(APT.assess("ot", ["mfa"]).verdict.kind, "part", "slowed isn't seen");
+  assert.ok(kinds(APT.MODEL, APT.MODEL.best()).every(k => k === "good"));
+  for (const d of Object.keys(APT.DEFENCES)) assert.ok(kinds(APT.MODEL, [d]).some(k => k !== "good"), `${d} alone isn't enough`);
+  // No other plan of three covers every stage: patching and separation are both needed.
+  const keys = Object.keys(APT.DEFENCES), good = [];
+  for (let a = 0; a < keys.length; a++) for (let b = a + 1; b < keys.length; b++) for (let c = b + 1; c < keys.length; c++) {
+    const p = [keys[a], keys[b], keys[c]]; if (kinds(APT.MODEL, p).every(k => k === "good")) good.push(p.join());
+  }
+  assert.ok(good.length && good.every(p => p.includes("patch") && p.includes("segment")), good.join(" | "));
+});
+
+test("linux: each job's answer shows its real command; extras and half answers aren't full marks", () => {
+  for (const [k, j] of Object.entries(LX.JOBS)) {
+    const r = LX.assess(k, j.answer);
+    assert.equal(r.verdict.kind, "good", k); assert.ok(r.picture.includes(esc(j.cmd)) && r.picture.includes(esc(j.out)), k);
+    assert.equal(j.answer.length > 1, j.cmd.includes("|"), `${k}: two commands means a pipe`);
+    for (const c of j.answer) assert.ok(Object.hasOwn(LX.COMMANDS, c) && j.why[c], `${k}/${c}`);
+    for (const c of Object.keys(j.not)) assert.ok(Object.hasOwn(LX.COMMANDS, c) && !j.answer.includes(c), `${k}: not ${c}`);
+    assert.doesNotMatch(LX.assess(k, []).picture, new RegExp(j.cmd.split(" ")[0] + " "), `${k}: no answer before a pick`);
+  }
+  assert.equal(LX.assess("failed", ["grep"]).verdict.kind, "part");
+  assert.equal(LX.assess("where", ["find", "ls"]).verdict.kind, "part");
+  assert.equal(LX.assess("where", ["grep"]).verdict.kind, "bad");
+  assert.match(LX.assess("where", ["grep"]).rows[0].text, /inside files/);
+  const ips = Object.values(LX.JOBS).map(j => j.out).join(" ").match(/\b\d+\.\d+\.\d+\.\d+\b/g) || [];
+  assert.ok(ips.every(ip => /^(0\.0\.0\.0|203\.0\.113\.|198\.51\.100\.|192\.0\.2\.)/.test(ip)), ips.join());
 });

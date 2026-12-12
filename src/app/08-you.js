@@ -71,7 +71,7 @@ VIEWS.progress = () => {
       <p>${r.next ? `${(r.next - P.xp).toLocaleString()} XP to <strong>${esc(r.nextName)}</strong>.` : "Top access level reached. You are root."}</p>
       <p>Where this leads: <a href="#careers">entry-level career paths</a>, what each job involves, and a learning path for each.</p>
       <p class="hint">Levels and badges show practice here. They aren't a qualification.</p></div>
-    <div class="progress"><span class="trk" aria-hidden="true" style="flex:1 1 auto"><i style="width:${Math.round(prog * 100)}%;background:var(--sun)"></i></span><span class="mono">${RANKS.map(x => x[1]).join(" → ")}</span></div>
+    <div class="progress rank-progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(prog * 100)}%;background:var(--sun)"></i></span><span class="mono">${RANKS.map(x => x[1]).join(" → ")}</span></div>
     <div class="stat-row kpi">${stats.map(([k, v]) => `<div class="stat${k === "XP" ? " hl" : ""}"><span class="eyebrow">${k}</span><b>${v}</b></div>`).join("")}</div>
     ${reviewCardHtml()}
     <section class="stack"><h2 class="eyebrow" style="font-size:0.8rem">Badges</h2>

@@ -82,7 +82,7 @@ export function assess(attack, picks) {
   }[r.kind] || { kind: "bad", title: "It worked" };
   verdict.text = r.by ? (r.kind === "stopped" ? `${CONTROLS[r.by].label} stopped it.` : `${CONTROLS[r.by].label} was the best you had here.`) : a.none.text;
   if (attack === "vendor" && r.kind !== "hit") verdict.text += " Nothing in this list prevents a trusted vendor's signed update: plan to spot it early.";
-  return { rows: rows.length ? rows : [{ state: "bad", title: "No controls picked", text: a.none.text }], verdict };
+  return { rows: rows.length ? rows : [{ state: "none", title: "No controls picked yet", text: "Tick up to three above to see what each one does to this attack." }], verdict };
 }
 
 export const MODEL = {

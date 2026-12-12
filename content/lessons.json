@@ -2030,7 +2030,11 @@
     "label": "Hard to spot",
     "text": "They use built-in admin tools to blend in."
    }
-  ]
+  ],
+  "explore": {
+   "kind": "apt",
+   "why": "Follow a patient, state-backed attacker through four stages and see which defences stop it, spot it or miss it."
+  }
  },
  {
   "id": "ddos",
@@ -3380,7 +3384,7 @@
    }
   ]
  },
-    {
+ {
   "id": "networking",
   "job": {
    "roles": [
@@ -3548,7 +3552,9 @@
   "job": {
    "roles": [
     "it-support",
-    "soc", "network-engineer"],
+    "soc",
+    "network-engineer"
+   ],
    "text": "Network engineers plan wireless coverage, secure access points and investigate interference and roaming problems."
   },
   "title": "Wi-Fi & wireless security",
@@ -3762,7 +3768,9 @@
   "id": "network-ops",
   "job": {
    "roles": [
-    "it-support", "network-engineer"],
+    "it-support",
+    "network-engineer"
+   ],
    "text": "Network engineers monitor availability, plan changes and recover services when infrastructure fails."
   },
   "title": "Running a network",
@@ -3987,7 +3995,9 @@
   "job": {
    "roles": [
     "cloud",
-    "it-support", "network-engineer"],
+    "it-support",
+    "network-engineer"
+   ],
    "text": "Network engineers work with IPv6, software-defined networks and newer ways to connect and secure services."
   },
   "title": "Modern networks: IPv6, SDN and zero trust",
@@ -4713,7 +4723,11 @@
     "label": "Logs",
     "text": "System and security logs are commonly kept under /var/log."
    }
-  ]
+  ],
+  "explore": {
+   "kind": "linux",
+   "why": "Match everyday jobs to the commands that do them, and see the real command line and output."
+  }
  },
  {
   "id": "soc",

@@ -345,6 +345,112 @@
      "why": "Reviewing footage finds and records what happened."
     }
    ]
+  },
+  {
+   "id": "sp-pbq-crypto",
+   "kind": "match",
+   "objectives": [
+    "1.4"
+   ],
+   "minutes": 5,
+   "title": "Pick the right cryptographic tool",
+   "scenario": "Halstead & Rowe's IT lead has eight jobs on the list. Each needs a different cryptographic tool.",
+   "prompt": "Choose the tool that fits each job best.",
+   "choices": [
+    "Hashing",
+    "Symmetric encryption",
+    "Asymmetric encryption",
+    "Digital signature",
+    "Salting",
+    "Key stretching",
+    "Tokenisation",
+    "Full-disk encryption",
+    "Steganography",
+    "Data masking"
+   ],
+   "items": [
+    {
+     "id": "iso",
+     "text": "Check a downloaded installer hasn't changed since the vendor published it",
+     "answer": "Hashing",
+     "why": "Compare the file's SHA-256 with the vendor's: any change gives a completely different hash."
+    },
+    {
+     "id": "backup",
+     "text": "Encrypt a 2 TB nightly backup quickly, with a key only the backup server holds",
+     "answer": "Symmetric encryption",
+     "why": "One shared key (such as AES-256) is fast enough for bulk data."
+    },
+    {
+     "id": "sign",
+     "text": "Let clients prove a contract PDF really came from the firm and wasn't edited",
+     "answer": "Digital signature",
+     "why": "Signed with the firm's private key, checked with its public key: origin and integrity together."
+    },
+    {
+     "id": "swap",
+     "text": "Agree a secret with a partner firm you've never exchanged keys with",
+     "answer": "Asymmetric encryption",
+     "why": "Public key cryptography lets two strangers set up a shared secret over an open network."
+    },
+    {
+     "id": "salt",
+     "text": "Make sure two staff with the same password don't end up with the same stored hash",
+     "answer": "Salting",
+     "why": "A random salt per account makes identical passwords hash differently, so one cracked hash doesn't give away the others."
+    },
+    {
+     "id": "slow",
+     "text": "Make every password guess against a stolen hash file take far longer",
+     "answer": "Key stretching",
+     "why": "bcrypt, scrypt, Argon2 or PBKDF2 run the hash many times so each guess is slow."
+    },
+    {
+     "id": "token",
+     "text": "Keep card numbers out of the billing database but still match repeat payments",
+     "answer": "Tokenisation",
+     "why": "The database holds a stand-in token; the real number sits in a separate vault."
+    },
+    {
+     "id": "laptop",
+     "text": "Protect client files if a partner's laptop is left on a train",
+     "answer": "Full-disk encryption",
+     "why": "Everything on the drive is unreadable without the key, which a TPM and PIN protect."
+    }
+   ],
+   "simplification": "Real systems often combine these, for example a signature is a hash encrypted with a private key."
+  },
+  {
+   "id": "sp-pbq-vulncycle",
+   "kind": "order",
+   "objectives": [
+    "4.3"
+   ],
+   "minutes": 4,
+   "title": "Work a vulnerability through its life cycle",
+   "scenario": "The weekly scan flags a critical flaw in Wrenfield & Co's web server. Put these actions in the order the vulnerability management life cycle uses.",
+   "steps": [
+    {
+     "text": "Run the authenticated weekly scan of the web servers",
+     "why": "Identify: scans, threat feeds and advisories find the vulnerability."
+    },
+    {
+     "text": "Check CVSS, whether it's on CISA's KEV list and its EPSS score, and that the server faces the internet",
+     "why": "Analyse: confirm it's real and rank it by severity, exploitation and exposure."
+    },
+    {
+     "text": "Raise a change and apply the vendor's patch in the next emergency window",
+     "why": "Respond: remediate (patch), or mitigate or accept the risk with an owner."
+    },
+    {
+     "text": "Rescan the server and confirm the finding has gone",
+     "why": "Validate: a rescan or test proves the fix worked."
+    },
+    {
+     "text": "Record the fix and the time it took in the monthly vulnerability report",
+     "why": "Report: track remediation times and what is still open."
+    }
+   ]
   }
  ]
 }

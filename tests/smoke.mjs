@@ -235,6 +235,16 @@ await journey("pick and see in the lesson Explore views", async () => {
       if ((await page.locator('.xc-o[aria-pressed="true"]').count()) !== 0) problems.push(`explore ${id} @${width}: Start again left picks`);
       await overflow(page, `explore ${id} @${width}`); await page.close();
     }
+    page = await open("#lesson-nation-state", width, theme);
+    await page.waitForSelector('.xc-apt [data-xo="hunt"]');
+    for (const d of ["patch", "segment", "hunt"]) await page.click(`[data-xo="${d}"]`);
+    if ((await page.locator(".xc-res.good").count()) !== 4) problems.push(`explore apt @${width}: patch, separate and hunt didn't cover all four stages`);
+    await overflow(page, `explore apt @${width}`); await page.close();
+    page = await open("#lesson-linux", width, theme);
+    await page.waitForSelector('.xc-linux [data-xo="grep"]');
+    for (const c of ["grep", "wc"]) await page.click(`[data-xo="${c}"]`);
+    if (!/wc -l\s+412/.test(await page.locator(".xc-term").innerText())) problems.push(`explore linux @${width}: the right pair didn't show its command and output`);
+    await overflow(page, `explore linux @${width}`); await page.close();
   }
 });
 
@@ -278,6 +288,8 @@ const SIGNATURE = {
   "#lesson-supply-chain": [".xc-supply .xc-o", ".xc-tally"],
   "#lesson-law": [".xc-law .xc-o", ".xc-rows"],
   "#lesson-osint": [".xc-osint .xc-foot", ".xc-rows"],
+  "#lesson-nation-state": [".xc-apt .xc-tally", ".xc-rows"],
+  "#lesson-linux": [".xc-linux .xc-term", ".xc-rows"],
   "#lab-service-desk-1": [".hd-app .hd-titlebar", ".hd-signin [data-start]", ".hd-statusbar [data-askrestart]", ".hd-ladder", ".hd-list .hd-qitem", ".hd-work"],
   "#lesson-ransomware": ["main .xpl"],
   "#lesson-computer-anatomy": [".pc-shot img", ".pc-pin", ".pc-detail", ".pc-part-list"],

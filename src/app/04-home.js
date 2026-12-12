@@ -93,6 +93,27 @@ addEventListener("resize", () => { clearTimeout(routeTimer); routeTimer = setTim
 // Someone who hasn't done anything yet gets a calmer home page: four ways in, their route, a beginner question,
 // and the news as one line. Once they've earned any XP or finished anything, the full page returns.
 const isNewcomer = () => !P.xp && !count(P.done) && !count(P.labs) && !count(P.missions) && !count(P.agency);
+// Carry on (12 Dec, the owner): someone coming back gets "Carry on" as the hero's first button instead of "Start with
+// the basics". Pure: the unfinished activity they last opened (lastActivity) comes first; otherwise the next core stop
+// of the path they're on (this visit's trail first, then the started path with the most stops done). Null for a
+// first visit, or when every started path is finished, so the basics button stays.
+function carryOnPick(last, paths, trail) {
+  if (last) return { href: last.href, label: last.label, why: `${last.kind} you started`, trail: null };
+  const live = paths.map(p => ({ p, core: p.steps.filter(st => !st.optional) }))
+    .map(x => ({ ...x, done: x.core.filter(st => st.done).length }))
+    .filter(x => x.done > 0 && x.done < x.core.length && !x.p.finished);
+  const pick = live.find(x => x.p.id === trail) || live.sort((a, b) => b.done - a.done)[0];
+  if (!pick) return null;
+  const st = pick.core.find(s => !s.done);
+  return { href: st.href, label: st.label, why: `Next in ${pick.p.title} (${pick.done} of ${pick.core.length} done)`, trail: pick.p.id };
+}
+function carryOnHtml() {
+  let raw = null; try { raw = localStorage.getItem(LAST_KEY); } catch (e) {}
+  const c = carryOnPick(lastActivity(raw), DATA.paths.map(p => ({ id: p.id, title: p.title, steps: pathSteps(p), finished: !!P.paths[p.id] })), trailId());
+  if (!c) return null;
+  return { cta: `<a class="btn brand lg" href="${esc(c.href)}"${c.trail ? ` data-trail="${esc(c.trail)}"` : ""}>Carry on&nbsp;→</a>`,
+    line: `<p class="hh-resume"><span>${esc(c.why)}:</span> <b>${esc(c.label)}</b></p>` };
+}
 // The journey: pick a role (or start with the basics) and follow its ladder. Certs live under Exams, not here, so the
 // list answers one question — "who do you want to become?" — instead of mixing roles, exams and levels.
 // Every job on the site has one name, from content/careers.json (`name`); the path and the careers page use it too (20 Nov,
@@ -216,12 +237,14 @@ VIEWS.today = () => {
 
   // The desk photo's monitor shows a live terminal (static/js/hero.js), warped onto the screen's corners.
   const liveHero = () => import("./js/hero.js").then(m => { const el = main.querySelector(".home-hero"); if (el) m.mount(el, { kev: DATA.kev, news: DATA.news, lessons: DATA.lessons }); }).catch(() => {});
+  const carry = carryOnHtml();
+  const cta = `${carry ? carry.line : ""}<div class="hh-cta">${carry ? carry.cta : '<a class="btn brand lg" href="#path-awareness" data-trail="awareness">Start with the basics&nbsp;→</a>'}<a class="btn ghost lg" href="#learn">Browse every topic</a></div>`;
   const photoHero = `<section class="home-hero"><div class="hh-bg" aria-hidden="true"><img class="hh-img" src="img/hero-desk.webp" srcset="img/hero-desk-800.webp 800w, img/hero-desk.webp 1914w" sizes="100vw" alt="" width="1914" height="822" decoding="async" fetchpriority="high"><div class="hh-scrim"></div></div>
     <div class="hh-inner">
       <p class="hh-eyebrow">Hands-on cyber security &amp; IT</p>
       <h1 class="hh-title">Learn it. Break it. <em class="accent">Understand it.</em></h1>
       <p class="hh-sub">See how real attacks work, learn to defend against them, and understand the news behind every headline. Free, visual, and built for real exams.</p>
-      <div class="hh-cta"><a class="btn brand lg" href="#path-awareness" data-trail="awareness">Start with the basics&nbsp;→</a><a class="btn ghost lg" href="#learn">Browse every topic</a></div>
+      ${cta}
       <p class="hh-trust">No account needed · progress stays in your browser</p>
     </div></section>`;
   // The hero is a screen (19 Nov, the owner's choice over the desk photo): a monitor bezel, the headline on its glass and the
@@ -231,7 +254,7 @@ VIEWS.today = () => {
       <p class="hh-eyebrow">Hands-on cyber security &amp; IT</p>
       <h1 class="hh-title">Learn it. Break it. <em class="accent">Understand it.</em></h1>
       <p class="hh-sub">See how real attacks work, learn to defend against them, and understand the news behind every headline. Free, visual, and built for real exams.</p>
-      <div class="hh-cta"><a class="btn brand lg" href="#path-awareness" data-trail="awareness">Start with the basics&nbsp;→</a><a class="btn ghost lg" href="#learn">Browse every topic</a></div>
+      ${cta}
       <p class="hh-trust">No account needed · progress stays in your browser</p>
     </div>
       <div class="hm-term" aria-hidden="true"></div></div>
