@@ -53,7 +53,7 @@ VIEWS.learn = () => {
   const map = learnMap(LEARN_LESSONS, P.done, LESSON_TRACKS), nextL = map.next && DATA.lessons.find(l => l.id === map.next);
   const mapHtml = () => `<section class="lmap" aria-labelledby="lmap-h">
       <div class="lmap-head"><div><h2 id="lmap-h">Your map</h2><p class="muted">${map.done} of ${map.total} lessons done${LS.track === "All" ? "" : ` · showing ${esc(LS.track)}`}</p></div>
-        ${nextL ? `<a class="btn brand" href="#lesson-${esc(nextL.id)}">${map.done ? `Next: ${esc(nextL.title)}` : `New to IT? ${esc(shortTitle(nextL.title))}`} →</a>` : `<a class="btn brand" href="#missions">Every lesson done: practise →</a>`}</div>
+        ${nextL ? `<a class="btn brand" href="#lesson-${esc(nextL.id)}">${map.done ? `Next: ${esc(nextL.title)}` : `New to IT? ${esc(shortTitle(nextL.title))}`} →</a>` : `<a class="btn brand" href="#missions">Every lesson done: practise →</a>`}</div>
       <ol class="lmap-route" id="ltracks" aria-label="Topic areas: choose one to show only its lessons">${map.stops.map(x => `<li><button type="button" class="lmap-stop${x.done === x.total ? " full" : ""}" data-t="${esc(x.track)}" aria-pressed="${LS.track === x.track}">
         <b>${esc(x.track)}</b><span class="lmap-n">${x.done} of ${x.total}</span>
         <span class="lmap-dots" aria-hidden="true">${x.dots.map(d => `<i class="${d.done ? "on" : d.id === map.next ? "next" : ""}" title="${esc(d.title)}"></i>`).join("")}</span></button></li>`).join("")}</ol>
@@ -129,8 +129,8 @@ function leadsToHtml(p, career) {
   if (!career && !routes.length && !next.length) return "";
   return `<section class="leads panel" aria-labelledby="leads-h"><h2 id="leads-h">Where this leads</h2>
     ${career ? `<p><b>${esc(career.name)}.</b> ${esc(career.tagline)} Job titles: ${career.titles.map(esc).join(", ")}. <a href="#careers">Read the career guide</a>.</p>` : ""}
-    <div class="row leads-next">${routes.map(({ route, cert }, i) => `<a class="btn ${i ? "ghost" : "brand"}" href="#path-${esc(route.id)}">${i ? "Then" : "Next"}: the ${esc(cert ? cert.name : route.title)} exam route →</a>`).join("")}
-      ${next.map(n => `<a class="btn ${routes.length ? "ghost" : "brand"}" href="#path-${esc(n.id)}">Next: ${esc(n.title)} →</a>`).join("")}</div></section>`;
+    <div class="row leads-next">${routes.map(({ route, cert }, i) => `<a class="btn ${i ? "ghost" : "brand"}" href="#path-${esc(route.id)}">${i ? "Then" : "Next"}: the ${esc(cert ? cert.name : route.title)} exam route →</a>`).join("")}
+      ${next.map(n => `<a class="btn ${routes.length ? "ghost" : "brand"}" href="#path-${esc(n.id)}">Next: ${esc(n.title)} →</a>`).join("")}</div></section>`;
 }
 function pathView(id) {
   const p = DATA.paths.find(x => x.id === id); if (!p) return notFound(VIEWS.learn);
@@ -148,7 +148,7 @@ function pathView(id) {
     <div class="stack" style="gap:8px"><div class="eyebrow">${p.optional ? "Optional learning path" : "Learning path"} · ${done}/${total} done${extras ? ` · ${extras} optional` : ""}</div><h1>${esc(p.title)}</h1><p class="hook">${esc(p.blurb)}</p></div>
     ${locked ? `<p class="muted">This path stays shut until you finish <a href="#path-${esc(need.id)}">${esc(need.title)}</a>. The stops are listed so you can see what is coming.</p>` : ""}
     ${!locked && held ? `<p class="muted">The Agency shifts stay shut until you finish <a href="#path-linux">Linux</a>.</p>` : ""}
-    ${(p.tool || p.guided) && !locked && nextI >= 0 ? `<p class="muted">One stop at a time. The next one opens when this one is done.</p><p><a class="btn brand" href="${steps[nextI].href}">${keepOn ? "Continue" : "Start"}: ${esc(steps[nextI].label)} →</a></p>` : ""}
+    ${(p.tool || p.guided) && !locked && nextI >= 0 ? `<p class="muted">One stop at a time. The next one opens when this one is done.</p><p><a class="btn brand" href="${steps[nextI].href}">${keepOn ? "Continue" : "Start"}: ${esc(steps[nextI].label)} →</a></p>` : ""}
     <div class="progress"><span class="trk" aria-hidden="true" style="flex-basis:100%"><i style="width:${Math.round(done / total * 100)}%"></i></span></div>
     ${p.id === "python" ? `<p class="muted">New to Python? The <a href="#python">Python workshop</a> teaches it in nine short lessons with a real editor (${pyDone()} of ${PY_TOPICS.length} done). This path then puts it to work at a terminal.</p>` : ""}
     <ol class="steps" data-trail="${esc(p.id)}">${steps.map((st, i) => {
@@ -158,7 +158,7 @@ function pathView(id) {
     }).join("")}</ol>
     ${leadsToHtml(p, career)}
     <p class="muted">${P.paths[p.id] ? `Completed on ${esc(P.paths[p.id])}. Nice work.` : `Finish every step to earn <strong>+${PATH_XP} XP</strong> and the Pathfinder badge.`}${career ? ` See the <a href="#careers">${esc(career.name || career.role)}</a> career guide.` : ""}</p>
-    ${(() => { const d = p.drill && DATA.labs.find(l => l.id === p.drill); if (!d || !P.paths[p.id]) return ""; const done = !!(P.labs || {})[d.id]; return `<p><a class="btn ${done ? "ghost" : "brand"}" href="#lab-${esc(d.id)}">${done ? "Drill done" : "One more"}: ${esc(d.title)} →</a></p>`; })()}
+    ${(() => { const d = p.drill && DATA.labs.find(l => l.id === p.drill); if (!d || !P.paths[p.id]) return ""; const done = !!(P.labs || {})[d.id]; return `<p><a class="btn ${done ? "ghost" : "brand"}" href="#lab-${esc(d.id)}">${done ? "Drill done" : "One more"}: ${esc(d.title)} →</a></p>`; })()}
     ${P.paths[p.id] ? pathRecordHtml(p, steps) : ""}
   </article></div>`;
   if (P.paths[p.id]) wirePathRecord();
@@ -222,7 +222,7 @@ function toolLabShut(lab, gate) {
     <h1>${esc(lab.title)}</h1>
     <p class="hook">${hook}</p>
     <p>${line}</p>
-    <a class="btn brand" href="${esc(href)}">${gate.reason === "stop" ? "Continue" : gate.reason === "drill" ? "Back to the path" : "Go to that path"} →</a>
+    <a class="btn brand" href="${esc(href)}">${gate.reason === "stop" ? "Continue" : gate.reason === "drill" ? "Back to the path" : "Go to that path"} →</a>
   </article></div>`;
 }
 function wirePathRecord() {
@@ -299,7 +299,7 @@ const PBQ_KINDS = { match: "Match", order: "Put in order", subnet: "Fill in the 
 function pbqNext(q, c) {
   const all = c.pbqs || [], i = all.findIndex(x => x.id === q.id), nx = all.length > 1 ? all[(i + 1) % all.length] : null;
   const lab = q.lab && LAB[q.lab];
-  return `<nav class="pbq-next row" aria-label="What next">${nx ? `<a class="btn brand" href="#pbq-${esc(nx.id)}">Next PBQ: ${esc(nx.title)} →</a>` : ""}
+  return `<nav class="pbq-next row" aria-label="What next">${nx ? `<a class="btn brand" href="#pbq-${esc(nx.id)}">Next PBQ: ${esc(nx.title)} →</a>` : ""}
     ${lab ? `<a class="btn ghost" href="#lab-${esc(lab.id)}">Practise in the lab: ${esc(lab.title)}</a>` : ""}<a class="btn ghost" href="#cert-${esc(c.id)}">All ${esc(c.name)} practice</a></nav>`;
 }
 function pbqView(id) {
@@ -480,8 +480,8 @@ function certView(id) {
     <div class="stack" style="gap:8px"><div class="eyebrow">Exam prep · ${esc(c.exam)}</div><h1>${esc(c.name)}</h1></div>
     ${c.versionNote ? `<aside class="cert-version" role="note"><b>Which version?</b> ${esc(c.versionNote.text)} <a href="${esc(c.versionNote.url)}" target="_blank" rel="noopener">${esc(c.versionNote.label)} ↗</a></aside>` : ""}
     <p class="muted cert-note">${esc(c.note)} Objectives last checked ${esc(reviewed)} against <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.label)} ↗</a>.</p>
-    ${(jobs => jobs.length ? `<p class="cert-jobs"><span class="eyebrow">Jobs this exam supports</span> ${jobs.map(p => `<a class="chip" href="#path-${esc(p.id)}">${esc(p.title.replace(/^Path to /, ""))} →</a>`).join(" ")}</p>` : "")(DATA.paths.filter(p => p.career && leadExams(p.leadsTo).includes(c.id)))}
-    ${(r => r ? `<a class="btn brand" href="#path-${esc(r.id)}" style="justify-self:start">Follow the ${esc(r.title.replace(/^Path to /, ""))} route: ${r.steps.length} stops →</a>` : "")(DATA.paths.find(p => p.exam === c.id))}
+    ${(jobs => jobs.length ? `<p class="cert-jobs"><span class="eyebrow">Jobs this exam supports</span> ${jobs.map(p => `<a class="chip" href="#path-${esc(p.id)}">${esc(p.title.replace(/^Path to /, ""))} →</a>`).join(" ")}</p>` : "")(DATA.paths.filter(p => p.career && leadExams(p.leadsTo).includes(c.id)))}
+    ${(r => r ? `<a class="btn brand" href="#path-${esc(r.id)}" style="justify-self:start">Follow the ${esc(r.title.replace(/^Path to /, ""))} route: ${r.steps.length} stops →</a>` : "")(DATA.paths.find(p => p.exam === c.id))}
     <section class="panel wide"><div class="panel-title"><h2>Your progress</h2><span class="eyebrow">${practised} of ${objs.length} objectives practised</span></div>
       <div class="progress"><span class="trk" aria-hidden="true" style="flex:1 1 auto"><i style="width:${Math.round(practised / objs.length * 100)}%"></i></span></div>
       <p class="muted" style="margin:0">Coverage on Patch Notes: ${cov("strong")} with hands-on practice · ${cov("partial")} partly covered · ${cov("none")} not covered yet.</p>
@@ -765,7 +765,7 @@ const ledeOf = text => {
 };
 // "On the job" (20 Nov): which of the site's five jobs use this topic and how, linking to each job's path, so a lesson
 // always answers "who does this at work?". Every lesson has a `job` { roles: [career ids], text } (tested).
-const jobLinks = roles => roles.map(r => { const c = DATA.careers.paths.find(x => x.id === r), p = DATA.paths.find(x => x.career === r); return c && p ? `<a class="chip" href="#path-${esc(p.id)}">${esc(c.name)} →</a>` : ""; }).join("");
+const jobLinks = roles => roles.map(r => { const c = DATA.careers.paths.find(x => x.id === r), p = DATA.paths.find(x => x.career === r); return c && p ? `<a class="chip" href="#path-${esc(p.id)}">${esc(c.name)} →</a>` : ""; }).join("");
 globalThis.PN_jobLinks = jobLinks;  // the Agency debrief (static/js/agency/ui.js) links its jobs the same way
 function jobBlock(l, seen) {
   if (!l.job) return "";

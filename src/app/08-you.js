@@ -174,7 +174,7 @@ function reviewCardHtml() {
   const due = reviewDueCount();
   return `<section class="panel rev-cta"><div class="eyebrow">Spaced repetition</div><h2>Review${due ? ` · ${due} due` : ""}</h2>
     <p class="muted" style="max-width:66ch">${due ? `${due} card${due === 1 ? "" : "s"} ready to review. A few minutes keeps them for the exam, and the ones you find hard come back sooner.` : `All caught up. ${ids.length} card${ids.length === 1 ? "" : "s"} in your deck.`}</p>
-    <a class="btn ${due ? "brand" : "ghost"}" href="#review" style="justify-self:start">${due ? "Review now →" : "Open review"}</a></section>`;
+    <a class="btn ${due ? "brand" : "ghost"}" href="#review" style="justify-self:start">${due ? "Review now →" : "Open review"}</a></section>`;
 }
 VIEWS.review = () => {
   main.innerHTML = `<div class="view"><div class="view-head"><a class="link-btn" href="#progress">← You</a><div class="eyebrow">Spaced repetition</div><h1>Review</h1>
@@ -190,7 +190,7 @@ function mountReview(R) {
   const ids = reviewDeckIds(), today = R.dayNum();
   if (!ids.length) { root.innerHTML = `<section class="panel"><h2>Your deck fills as you learn</h2>
     <p class="muted">Tap an underlined term, finish a topic, or get an exam question wrong, and it's added here. Then come back daily to lock it in.</p>
-    <a class="btn brand" href="#learn" style="justify-self:start">Start a lesson →</a></section>`; return; }
+    <a class="btn brand" href="#learn" style="justify-self:start">Start a lesson →</a></section>`; return; }
   const queue = R.dueCards(ids, P.review, today);
   if (!queue.length) { const nd = R.nextDue(ids, P.review, today), d = nd == null ? null : nd - today;
     root.innerHTML = `<section class="panel rev-done"><div class="eyebrow">Spaced repetition</div><h2>All caught up ✓</h2>
@@ -234,7 +234,7 @@ function mountReview(R) {
       root.querySelectorAll("#rev-opts .opt").forEach((btn, k) => { btn.disabled = true; if (q.options[k].correct) btn.classList.add("right"); else if (k === j) btn.classList.add("wrong"); });
       const s = P.exam[qid] || (P.exam[qid] = { r: 0, w: 0, last: 0 }); if (correct) { s.r++; s.last = 1; } else { s.w++; s.last = 0; }
       $("rev-fb").innerHTML = `<div class="feedback">${correct ? '<b class="ok">Correct.</b>' : '<b class="no">Not quite.</b>'} ${gloss(q.options[j].why || q.options[correctIdx].why, 3)}</div>
-        <div class="row"><button type="button" class="btn brand" id="rev-next">Next →</button></div>`;
+        <div class="row"><button type="button" class="btn brand" id="rev-next">Next →</button></div>`;
       $("rev-next").addEventListener("click", () => grade(correct ? "good" : "again"));
       $("rev-next").focus();
     }));
@@ -364,7 +364,7 @@ VIEWS.careers = () => {
       <h4>Start here</h4><ul>${p.start.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
       <h4>First job titles</h4><p class="muted" style="font-size:0.88rem">${p.titles.map(esc).join(" · ")}</p>
       <h4>Lessons for this path</h4><div class="row">${p.lessons.filter(id => LESSON[id]).map(id => `<a class="topic" href="#lesson-${esc(id)}">${esc(LESSON[id].title)}</a>`).join("")}</div>
-      ${(lp => lp ? `<a class="btn brand career-go" href="#path-${esc(lp.id)}">Start this path<span class="sr-only"> to ${esc(p.name || p.role)}</span> →</a>` : "")(DATA.paths.find(x => x.career === p.id))}
+      ${(lp => lp ? `<a class="btn brand career-go" href="#path-${esc(lp.id)}">Start this path<span class="sr-only"> to ${esc(p.name || p.role)}</span> →</a>` : "")(DATA.paths.find(x => x.career === p.id))}
     </article>`).join("")}</div>
     <section class="stack">
       <div class="view-head"><h2>The best of the rest</h2></div>

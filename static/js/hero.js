@@ -204,7 +204,7 @@ function play(hero, scr, cap, list) {
   const row = ([kind, text, tone, ps]) => kind === "pause" ? "" : `<div class="hs-line ${kind}${tone ? " " + tone : ""}">${kind === "cmd" ? `<span class="hs-ps">${esc(ps || "$")}</span> ` : ""}<span class="hs-t">${esc(text)}</span></div>`;
   const body = scr.querySelector(".hs-body"), tab = scr.querySelector(".hs-tab");
   let si = 0, li = 0, ch = 0, visible = true, timer = null;
-  const caption = s => { if (!cap) return; cap.innerHTML = `<span class="hh-now-k">On screen:</span> ${esc(s.title.split(" · ")[1] || s.title)} <a href="${esc(s.link[0])}">Try it: ${esc(s.link[1])} →</a>`; };
+  const caption = s => { if (!cap) return; cap.innerHTML = `<span class="hh-now-k">On screen:</span> ${esc(s.title.split(" · ")[1] || s.title)} <a href="${esc(s.link[0])}">Try it: ${esc(s.link[1])} →</a>`; };
   // Each scene ends by waiting, then typing `clear` at that scene's prompt; "wipe" empties the screen for the next one.
   const seq = i => { const L = list[i].lines; if (list.length < 2) return L; const ps = L.filter(l => l[0] === "cmd").pop()?.[3]; return L.concat([["wait"], ["cmd", "clear", "", ps], ["wipe"]]); };
   const startScene = () => { const s = list[si]; tab.textContent = s.title; body.innerHTML = ""; li = 0; ch = 0; caption(s); };

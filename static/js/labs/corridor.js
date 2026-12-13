@@ -202,7 +202,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (r.pass && !done.has(host().id)) {
       done.add(host().id); onPart(host().id); renderParts();
       if (done.size >= hosts.length) { onComplete(); box.innerHTML += `<p class="co-done">Every host hardened. Nice work.</p>`; }
-      else box.innerHTML += `<button class="btn brand" type="button" id="co-next" style="margin-top:10px">Next host →</button>`;
+      else box.innerHTML += `<button class="btn brand" type="button" id="co-next" style="margin-top:10px">Next host →</button>`;
       const nx = $("co-next"); if (nx) nx.onclick = nextHost;
     }
     // Patch reacts in character: a nod when every host is hardened, or a warning when a risky door is left open.

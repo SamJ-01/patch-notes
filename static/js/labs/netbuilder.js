@@ -294,7 +294,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (course.i >= STEPS.length) {
       try { localStorage.setItem(COURSE_DONE_KEY, "1"); } catch {}
       box.innerHTML = `<p class="nb-c-done"><b>✓ Course finished.</b> You built a local network, configured and tested computers, reached another IP network, used DHCP and separated traffic with VLANs. You have seen the foundations; the later labs will return to the details and protections.</p>
-        <div class="row"><a class="btn brand" href="${esc(backHref)}">Return to ${esc(backLabel)} →</a><button type="button" class="btn ghost" data-c="free">Continue in Free build</button><button type="button" class="btn ghost" data-c="again">Start the course again</button></div>`;
+        <div class="row"><a class="btn brand" href="${esc(backHref)}">Return to ${esc(backLabel)} →</a><button type="button" class="btn ghost" data-c="free">Continue in Free build</button><button type="button" class="btn ghost" data-c="again">Start the course again</button></div>`;
       return;
     }
     const st = STEPS[course.i];

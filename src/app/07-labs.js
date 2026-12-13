@@ -307,7 +307,7 @@ VIEWS.missions = () => {
     <section class="stack pr-journeys" aria-labelledby="pr-journeys-h"><div class="panel-title"><h2 class="eyebrow" id="pr-journeys-h">Follow a learning journey</h2><span class="muted">Connected lessons and practical work</span></div><div class="start-grid">
       ${PRACTISE_JOURNEYS.map(id => { const p = DATA.paths.find(x => x.id === id); if (!p) return ""; const { done, total } = pathTally(pathSteps(p)); return `<a class="lcard path-card" href="#path-${esc(p.id)}"><span class="eyebrow">${p.optional ? "Optional · simulations" : "Career pathway"}</span><h3>${esc(p.title)}</h3><p>${esc(p.card || p.blurb)}</p><div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></span><span>${done}/${total}</span></div></a>`; }).join("")}
     </div></section>
-    ${featItem && !compact ? `<section class="pr-feature" aria-labelledby="pr-feature-h"><h2 class="eyebrow" id="pr-feature-h">${esc(feat.why)}</h2>${featItem.html.replace(/<\/a>\s*$/, `<span class="start-cta pr-feature-go">${esc(feat.cta)} →</span></a>`)}</section>` : lastActivityHtml()}
+    ${featItem && !compact ? `<section class="pr-feature" aria-labelledby="pr-feature-h"><h2 class="eyebrow" id="pr-feature-h">${esc(feat.why)}</h2>${featItem.html.replace(/<\/a>\s*$/, `<span class="start-cta pr-feature-go">${esc(feat.cta)} →</span></a>`)}</section>` : lastActivityHtml()}
     ${compact ? "" : `<details class="stack pr-start"${PS.track === "All" ? "" : " hidden"}><summary>Or start in another track <span class="n">${picks.length}</span></summary><div class="lessons">${picks.map(p => p.html).join("")}</div></details>`}
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
       <div class="row pr-tracks" role="group" aria-label="Show a track">${["All", ...cats].map(c => `<button type="button" class="chip" data-t="${esc(c)}" aria-pressed="${PS.track === c}">${esc(c)} <span class="n">${c === "All" ? items.length : items.filter(i => i.cat === c).length}</span></button>`).join("")}</div>
@@ -408,7 +408,7 @@ function calcView(h) {
   const [, ipS = "", preS = ""] = h.match(/^subnet-calc\/?([^/]*)\/?(\d*)/) || [];
   main.innerHTML = `<div class="view"><div class="view-head"><a class="link-btn" href="#missions">← Missions</a><div class="eyebrow">Tool · Networking</div><h1>Subnet calculator</h1>
     <p>Type an address, drag the prefix, enter a mask or say how many hosts you need. Everything updates as you go.</p></div>
-    <section class="panel"><div class="panel-title"><h2>Calculator</h2><a class="link-btn" href="#lab-subnetting">Practise in the lab →</a></div><div id="calc-root"><div class="empty">Loading…</div></div></section></div>`;
+    <section class="panel"><div class="panel-title"><h2>Calculator</h2><a class="link-btn" href="#lab-subnetting">Practise in the lab →</a></div><div id="calc-root"><div class="empty">Loading…</div></div></section></div>`;
   import("./js/labs/subnet.js").then(mod => {
     if (parseRoute().path !== "tools/subnet-calc") return;
     const addr = mod.ipToInt(ipS), p = Number(preS);
@@ -600,7 +600,7 @@ function agencyView(id, { shadow = false } = {}) {
       <h1>${esc(sh.title)}</h1>
       <p class="hook">This shift opens once you have worked your first shift, or finished Linux.</p>
       <p>Your first shift is open now. Or finish <a href="#path-linux">Linux</a>: the stops are tasks at a prompt, with no list of commands to copy.</p>
-      <div class="row"><a class="btn brand" href="#agency-${esc(firstShiftOf(id))}">Work your first shift →</a><a class="btn ghost" href="#path-linux">Start Linux</a></div>
+      <div class="row"><a class="btn brand" href="#agency-${esc(firstShiftOf(id))}">Work your first shift →</a><a class="btn ghost" href="#path-linux">Start Linux</a></div>
     </article></div>`;
     return;
   }

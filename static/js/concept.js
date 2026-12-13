@@ -194,9 +194,9 @@ export function matrixHtml(c) {
     return `<div class="rm-cell ${blind ? "rm-blind" : `rm-${riskBand(s).key}`}${over(s) ? " over" : ""}">${blind ? "" : `<span class="rm-s" aria-hidden="true">${s}</span>`}${here.map(x => `<button type="button" class="rm-dot" data-k="${x.k}" tabindex="-1" aria-label="${esc(x.it.label)}: likelihood ${l}, impact ${i}">${x.k + 1}</button>`).join("")}</div>`; };
   return `<figure class="concept cc-matrix${blind ? " rm-is-blind" : ""}"><figcaption class="cc-title">${esc(c.title)}</figcaption>
     <div class="rm-stage">
-      <div class="rm-plot"><span class="rm-ylab" aria-hidden="true">Likelihood →</span>
+      <div class="rm-plot"><span class="rm-ylab" aria-hidden="true">Likelihood →</span>
         <div class="rm-grid">${rows.map(l => `<div class="rm-row">${cols.map(i => cell(l, i)).join("")}</div>`).join("")}</div>
-        <span class="rm-xlab" aria-hidden="true">Impact →</span></div>
+        <span class="rm-xlab" aria-hidden="true">Impact →</span></div>
       <div class="rm-side"><div class="rm-detail" aria-live="polite"></div>
         <ol class="rm-list">${c.items.map((it, k) => `<li><button type="button" class="rm-pick" data-k="${k}"><span class="rm-n" aria-hidden="true">${k + 1}</span>${esc(it.label)}${blind ? "" : `<span class="rm-b rm-${riskBand(riskScore(it.l, it.i)).key}">${riskScore(it.l, it.i)}</span>`}</button></li>`).join("")}</ol>
         ${blind ? `<p class="rm-key">${esc(c.blindNote || "Each risk sits at its likelihood and impact. Work out the scores yourself: the colours appear once you have.")}</p>`

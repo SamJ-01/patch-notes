@@ -374,7 +374,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       <div class="eyebrow">Lab · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     <div class="row osi-progress" id="sn-parts"></div>
     <section class="panel">
-      <div class="panel-title"><h2>See the split</h2><a class="link-btn" href="#subnet-calc">Full-page calculator →</a></div>
+      <div class="panel-title"><h2>See the split</h2><a class="link-btn" href="#subnet-calc">Full-page calculator →</a></div>
       <div id="sn-calc"></div>
     </section>
     <section class="panel" id="sn-prac"></section>

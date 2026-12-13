@@ -64,7 +64,7 @@ function drawRoute() {
   const short = t => t.replace(/^Path to /, "");
   const now = next === -1
     ? `<header class="route-now"><h1 id="route-h">Route complete</h1><p class="muted">${esc(short(p.title))}. Pick another below.</p></header>`
-    : `<header class="route-now"><p class="eyebrow">${esc(short(p.title))} · ${done} of ${total}</p><h1 id="route-h">${esc(steps[next].label)}</h1><a class="btn brand" href="${steps[next].href}">${done ? "Continue" : "Start"} →</a></header>`;
+    : `<header class="route-now"><p class="eyebrow">${esc(short(p.title))} · ${done} of ${total}</p><h1 id="route-h">${esc(steps[next].label)}</h1><a class="btn brand" href="${steps[next].href}">${done ? "Continue" : "Start"} →</a></header>`;
   box.innerHTML = `${now}
     ${isNewcomer() ? "" : `<div class="row route-paths" role="group" aria-label="Choose a route">${DATA.paths.map(x => `<button type="button" class="chip" data-route="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(short(x.title))}</button>`).join("")}</div>`}
     <svg class="route-map" viewBox="0 0 ${W} ${L.height}" role="group" aria-label="${esc(`${p.title}: ${total} stops, ${done} done.`)}">
@@ -138,7 +138,7 @@ const HOW = [
 // Four tiles in the order a learner meets them (20 Nov: square tiles, no numbers, arrows or footnote, the owner's call).
 function howItWorks() {
   return `<section class="how" aria-labelledby="how-h"><h2 id="how-h" class="eyebrow how-label">How it works</h2>
-    <ol class="how-steps">${HOW.map(([k, t, d, h, ic]) => `<li class="how-${k}"><a href="${h}"><span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${t}</b><span class="how-d">${d}</span><span class="how-go" aria-hidden="true">Open →</span></a></li>`).join("")}</ol></section>`;
+    <ol class="how-steps">${HOW.map(([k, t, d, h, ic]) => `<li class="how-${k}"><a href="${h}"><span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${t}</b><span class="how-d">${d}</span><span class="how-go" aria-hidden="true">Open →</span></a></li>`).join("")}</ol></section>`;
 }
 // A visible route into BUILD, using the existing Network Builder as the flagship practical environment.
 // This is a signpost to existing experiences, not a new learning product or duplicate catalogue.
@@ -147,11 +147,11 @@ function buildHomeFeature() {
     <div class="home-build-copy"><p class="eyebrow">BUILD · INTERACTIVE WORKSHOPS</p>
       <h2 id="home-build-h">Don't just read about it. <em>Build it.</em></h2>
       <p>Connect devices, configure systems and experiment with the technology behind the lessons. Start with a network and watch it grow as you learn.</p>
-      <div class="home-build-links"><a class="btn brand" href="#build">Explore BUILD →</a><a class="link-btn" href="#build-network-builder">Open Network Builder ↗</a></div>
+      <div class="home-build-links"><a class="btn brand" href="#build">Explore BUILD →</a><a class="link-btn" href="#build-network-builder">Open Network Builder ↗</a></div>
     </div>
     <a class="home-build-feature" href="#build-network-builder" aria-label="Open Network Builder: build your first network">
       <span class="home-build-art" aria-hidden="true"><img src="img/build-network-feature.webp" alt="" loading="lazy"></span>
-      <span class="home-build-feature-copy"><span class="eyebrow">FLAGSHIP EXPERIENCE · NETWORKING</span><b>Network Builder</b><span>Start with two computers. Build towards switches, routers, VLANs and network security.</span><strong>Build your first network →</strong></span>
+      <span class="home-build-feature-copy"><span class="eyebrow">FLAGSHIP EXPERIENCE · NETWORKING</span><b>Network Builder</b><span>Start with two computers. Build towards switches, routers, VLANs and network security.</span><strong>Build your first network →</strong></span>
     </a>
   </section>`;
 }
@@ -176,7 +176,7 @@ function examCards() {
     return `<a class="xcard xc-${x.tone}" href="#cert-${esc(c.id)}">
       <svg class="xa" viewBox="0 0 400 200" aria-hidden="true">${x.art}<g class="xa-badge" transform="translate(200 100)"><path class="xa-hex" d="M0-62L54-31V31L0 62L-54 31V-31z"/><path class="xa-hex2" d="M0-50L43-25V25L0 50L-43 25V-25z"/><text class="xa-mono" y="10" text-anchor="middle">${x.mono}</text></g></svg>
       <span class="xc-code">${esc(c.exam)}</span><h3>${esc(c.name.replace(/^CompTIA /, ""))}</h3><p>${esc(x.line)}</p>
-      <span class="xc-meta">${objs} objectives · ${(c.questions || []).length} questions${(c.pbqs || []).length ? ` · ${c.pbqs.length} PBQs` : ""}</span><span class="xc-go">Start prep →</span></a>`;
+      <span class="xc-meta">${objs} objectives · ${(c.questions || []).length} questions${(c.pbqs || []).length ? ` · ${c.pbqs.length} PBQs` : ""}</span><span class="xc-go">Start prep →</span></a>`;
   };
   return `<section class="how exams-home" aria-labelledby="xh-h"><h2 id="xh-h" class="how-title">Going for a certificate?</h2>
     <div class="xgrid">${DATA.certs.map(card).join("")}</div></section>`;
@@ -189,7 +189,7 @@ function roleCard(r, featured = false) {
   const cta = done ? "Look again" : n ? "Continue" : r.cta || "Start the path";
   return `<a class="lcard art-card start-card role-card${featured ? " role-feature" : ""}" href="#path-${esc(r.id)}" data-trail="${esc(r.id)}">${cardArt(r.img)}
       ${done ? '<span class="done">DONE</span>' : ""}<span class="eyebrow">${esc(r.eyebrow)}</span><h3>${esc(r.title || jobName(r.id) || p.title)}</h3><p>${esc(r.text)}</p>
-      <span class="role-meta">${done ? total + " stops, finished" : n ? n + " of " + total + " stops" : total + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
+      <span class="role-meta">${done ? total + " stops, finished" : n ? n + " of " + total + " stops" : total + " stops"}</span><span class="start-cta">${esc(cta)} →</span></a>`;
 }
 function roleCards() {
   const [starter, ...paths] = ROLES;
@@ -216,10 +216,10 @@ function toolCards() {
     const content = `
       <span class="tool-screen" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(r.host || "web-01")}</span></span><span class="tool-line"><span class="ps">${esc(r.prompt)}</span><span class="cur"></span></span>${locked ? '<span class="tool-lock">Finish Linux first</span>' : ""}</span>
       ${done ? '<span class="done">DONE</span>' : ""}<h3>${esc(r.title)}</h3><p>${esc(r.text)}</p>
-      <span class="role-meta">${locked ? "Locked until Linux is finished" : done ? steps + " stops, finished" : nDone ? nDone + " of " + steps + " stops" : steps + " stops"}</span><span class="start-cta">${esc(cta)} →</span>`;
+      <span class="role-meta">${locked ? "Locked until Linux is finished" : done ? steps + " stops, finished" : nDone ? nDone + " of " + steps + " stops" : steps + " stops"}</span><span class="start-cta">${esc(cta)} →</span>`;
     const href = drillLeft ? "#lab-" + esc(p.drill) : "#path-" + esc(r.id);
     if (r.id === "python") return `<article class="tool-card tool-card-python"><a class="tool-card-main" href="${href}" data-trail="${esc(r.id)}">${content}</a>
-      <a class="tool-workshop-link" href="#python">Open the Python workshop · ${pyDone() ? `${pyDone()} of ${PY_TOPICS.length} lessons done` : "nine guided lessons"} →</a></article>`;
+      <a class="tool-workshop-link" href="#python">Open the Python workshop · ${pyDone() ? `${pyDone()} of ${PY_TOPICS.length} lessons done` : "nine guided lessons"} →</a></article>`;
     return `<a class="tool-card${locked ? " locked" : ""}" href="${href}" data-trail="${esc(r.id)}">${content}</a>`;
   };
   return `<section class="start tools-home" aria-labelledby="tools-h"><h2 id="tools-h" class="how-title">The tools</h2>
@@ -269,7 +269,7 @@ VIEWS.today = () => {
     ${toolCards()}
     ${examCards()}
       <div class="split"><section class="panel" id="daily"></section>
-        <aside class="panel news-line"><div class="eyebrow">This week</div><p><b>${news.length} stories</b> from ${sources} outlets, each linked to a lesson that explains it.</p><a class="btn ghost" href="#news">Read the news →</a></aside></div>
+        <aside class="panel news-line"><div class="eyebrow">This week</div><p><b>${news.length} stories</b> from ${sources} outlets, each linked to a lesson that explains it.</p><a class="btn ghost" href="#news">Read the news →</a></aside></div>
     </div>`;
     renderDaily(); animateBriefing(); liveHero();
     return;
@@ -297,7 +297,7 @@ VIEWS.today = () => {
           </div>
         </section>
         <section class="panel">
-          <div class="panel-title"><h2>Top stories</h2><a class="link-btn" href="#news">All ${news.length} stories →</a></div>
+          <div class="panel-title"><h2>Top stories</h2><a class="link-btn" href="#news">All ${news.length} stories →</a></div>
           <div class="stories">${featured.slice(0, 3).map(storyHtml).join("")}</div>
         </section>
       </div>
@@ -305,7 +305,7 @@ VIEWS.today = () => {
         <section class="panel" id="daily"></section>
         ${stackItems().length ? stackCard() : ""}
         <section class="panel">
-          <div class="panel-title"><h2>Patch these first</h2><a class="link-btn" href="#cves" data-radar-prio="1">Radar →</a></div>
+          <div class="panel-title"><h2>Patch these first</h2><a class="link-btn" href="#cves" data-radar-prio="1">Radar →</a></div>
           <div class="kev-list">${kev.slice(0, 5).map(c => `<div class="kev-item"><b>${esc(c.kev.name)}</b><span>${esc(c.id)} · added ${esc(c.kev.added)}${c.kev.ransomware ? " · used by ransomware" : ""}</span></div>`).join("") || '<p class="muted">None this week.</p>'}</div>
         </section>
       </aside>
@@ -329,7 +329,7 @@ VIEWS.build = () => {
     <section class="build-grid" aria-label="Build experiences">${cards.map(c => `<article class="build-card build-card-${c.n} ${c.state === "AVAILABLE" ? "is-ready" : "is-planned"}">
       <div class="build-card-media">${c.prompt ? `<span class="tool-screen build-prompt" aria-hidden="true"><span class="tool-top"><i></i><i></i><i></i><span>${esc(c.prompt[0])}</span></span><span class="tool-line"><span class="ps">${esc(c.prompt[1])} </span><span class="cur"></span></span></span>` : `<img src="${c.image}" alt="${c.alt}" loading="lazy">`}<span class="build-card-number">${c.n}</span>${c.state === "AVAILABLE" ? "" : `<span class="build-state">${c.state}</span>`}</div>
       <div class="build-card-body"><p class="eyebrow">${c.kind}</p><h2>${c.title}</h2><p>${c.desc}</p><div class="build-meta">${c.meta}</div>
-      ${c.state === "AVAILABLE" ? `<a class="btn brand" href="${c.href}">${c.cta}<span class="sr-only">: ${c.title}</span> →</a>` : `<span class="build-soon">${c.cta}</span>`}</div>
+      ${c.state === "AVAILABLE" ? `<a class="btn brand" href="${c.href}">${c.cta}<span class="sr-only">: ${c.title}</span> →</a>` : `<span class="build-soon">${c.cta}</span>`}</div>
     </article>`).join("")}</section>
   </div>`;
 };

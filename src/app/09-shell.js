@@ -446,7 +446,7 @@ function patchSay(tip, hold = 8000) {
   if (!patchEl || patchEl.classList.contains("open")) return false;
   const fig = patchEl.querySelector(".pn-co-figure"), bubble = patchEl.querySelector(".pn-co-bubble");
   const was = bubble.hidden ? null : bubble.innerHTML;
-  bubble.innerHTML = `${gloss(tip.text, 1)}${tip.href ? ` <a href="${esc(tip.href)}">${esc(tip.cta)} →</a>` : ""}`;
+  bubble.innerHTML = `${gloss(tip.text, 1)}${tip.href ? ` <a href="${esc(tip.href)}">${esc(tip.cta)} →</a>` : ""}`;
   bubble.hidden = false;
   if (patchCovers(patchHome(bubble), (x, y) => document.elementsFromPoint(x, y), x => patchEl.contains(x))) {
     if (was === null) bubble.hidden = true; else bubble.innerHTML = was;
@@ -558,7 +558,7 @@ function helpAct(id) {
   if (id === "review") { helpClose(); location.hash = "#review"; return; }
   if (id === "next") {
     const n = helpNext();
-    return helpOpen(c, n ? `${esc(n.why)}: <a href="${esc(n.href)}">${esc(n.label)} →</a>` : "You've done every lesson. Try a timed mock on the exams tab.");
+    return helpOpen(c, n ? `${esc(n.why)}: <a href="${esc(n.href)}">${esc(n.label)} →</a>` : "You've done every lesson. Try a timed mock on the exams tab.");
   }
 }
 // Bridge so on-demand lab modules (static/js/labs/*.js) can let Patch react in character to a moment in a lab.

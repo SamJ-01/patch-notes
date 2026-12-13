@@ -111,7 +111,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (phase === "done") {
       const moreAfter = pi < packets.length - 1;
       $("fwg-actions").innerHTML = backBtn
-        + (moreAfter ? `<button class="btn brand" type="button" id="fwg-next">Next packet →</button>` : "")
+        + (moreAfter ? `<button class="btn brand" type="button" id="fwg-next">Next packet →</button>` : "")
         + `<button class="btn ghost" type="button" id="fwg-reset">↺ Reset lab</button>`;
       if ($("fwg-next")) $("fwg-next").onclick = next;
     } else {

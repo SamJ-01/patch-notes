@@ -73,7 +73,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Experiment · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     <section class="panel bw-send" aria-labelledby="bw-send-h"><h2 id="bw-send-h">Send a word down the wire</h2>
-      <form class="bw-form" id="bw-form"><label for="bw-text">Message</label><input id="bw-text" maxlength="12" value="Hi" autocomplete="off" spellcheck="false"><button class="btn brand" id="bw-go">Send →</button></form>
+      <form class="bw-form" id="bw-form"><label for="bw-text">Message</label><input id="bw-text" maxlength="12" value="Hi" autocomplete="off" spellcheck="false"><button class="btn brand" id="bw-go">Send →</button></form>
       <p class="bw-bad" id="bw-bad" hidden></p>
       <div class="bw-stage">
         <svg class="bw-wire" viewBox="0 56 600 104" aria-hidden="true">

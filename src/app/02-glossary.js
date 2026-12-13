@@ -76,7 +76,7 @@ function popHtml(id) {
   return `<button class="x" aria-label="Close">×</button>
     <div class="pk">${esc(g.kind)}</div><h4>${esc(g.term)}</h4><p>${esc(g.short)}</p>${g.more ? `<p class="more-t">${esc(g.more)}</p>` : ""}
     ${see.length ? `<div class="see">Related: ${see.map(x => `<button data-gsee="${x}">${esc(GLOSS[x].term)}</button>`).join("")}</div>` : ""}
-    <div class="acts">${g.lesson && LESSON[g.lesson] ? `<a href="#lesson-${esc(g.lesson)}">Lesson: ${esc(LESSON[g.lesson].title)} →</a>` : ""}<a href="#glossary" data-gl-focus="${esc(id)}">Full glossary</a></div>`;
+    <div class="acts">${g.lesson && LESSON[g.lesson] ? `<a href="#lesson-${esc(g.lesson)}">Lesson: ${esc(LESSON[g.lesson].title)} →</a>` : ""}<a href="#glossary" data-gl-focus="${esc(id)}">Full glossary</a></div>`;
 }
 function placePop() {
   if (!popAnchor || pop.hidden) return;
