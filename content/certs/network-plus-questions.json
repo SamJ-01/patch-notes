@@ -248,6 +248,87 @@
    ]
   },
   {
+   "id": "np-1.4-4",
+   "objective": "1.4",
+   "stem": "A firewall rule allows TCP port 22 to a Linux server from the admin subnet. What can the admins now do?",
+   "options": [
+    {
+     "text": "Manage it over SSH",
+     "correct": true,
+     "why": "SSH uses TCP 22 for encrypted remote command-line access (and SFTP file transfer)."
+    },
+    {
+     "text": "Connect with Remote Desktop",
+     "correct": false,
+     "why": "RDP uses TCP 3389."
+    },
+    {
+     "text": "Browse its shared folders over SMB",
+     "correct": false,
+     "why": "SMB uses TCP 445."
+    },
+    {
+     "text": "Poll it with SNMP",
+     "correct": false,
+     "why": "SNMP polling uses UDP 161."
+    }
+   ]
+  },
+  {
+   "id": "np-1.4-5",
+   "objective": "1.4",
+   "stem": "One mail server passes an email to another company's mail server. Which protocol and port does it use?",
+   "options": [
+    {
+     "text": "SMTP on TCP 25",
+     "correct": true,
+     "why": "Server-to-server mail transfer uses SMTP on port 25 (587 is for users' mail apps submitting mail)."
+    },
+    {
+     "text": "IMAP on TCP 143",
+     "correct": false,
+     "why": "IMAP is how a mail app reads mail held on a server, not how servers send it on."
+    },
+    {
+     "text": "POP3 on TCP 110",
+     "correct": false,
+     "why": "POP3 downloads mail to a client; it doesn't move mail between servers."
+    },
+    {
+     "text": "LDAP on TCP 389",
+     "correct": false,
+     "why": "LDAP queries a directory such as Active Directory; it doesn't carry mail."
+    }
+   ]
+  },
+  {
+   "id": "np-1.4-6",
+   "objective": "1.4",
+   "stem": "Many DNS servers around the world share one IP address, and routing sends each user to the nearest. Which traffic type is this?",
+   "options": [
+    {
+     "text": "Anycast",
+     "correct": true,
+     "why": "Anycast advertises the same address from several places; routing delivers each packet to the nearest one."
+    },
+    {
+     "text": "Multicast",
+     "correct": false,
+     "why": "Multicast sends one stream to a group of receivers that joined it."
+    },
+    {
+     "text": "Broadcast",
+     "correct": false,
+     "why": "Broadcast goes to every device on the local network, and isn't routed."
+    },
+    {
+     "text": "Unicast to a single server",
+     "correct": false,
+     "why": "Plain unicast means one address belongs to one server in one place."
+    }
+   ]
+  },
+  {
    "id": "np-1.5-1",
    "objective": "1.5",
    "stem": "Which cabling is immune to electromagnetic interference and suits long runs between buildings?",
@@ -437,6 +518,87 @@
    ]
   },
   {
+   "id": "np-1.7-4",
+   "objective": "1.7",
+   "stem": "A host is 192.0.2.77/26. What is the broadcast address of its subnet?",
+   "options": [
+    {
+     "text": "192.0.2.127",
+     "correct": true,
+     "why": "A /26 splits the last octet into blocks of 64, so .77 sits in .64 to .127; the last address, .127, is the broadcast."
+    },
+    {
+     "text": "192.0.2.64",
+     "correct": false,
+     "why": "192.0.2.64 is the subnet's network address, the first one."
+    },
+    {
+     "text": "192.0.2.63",
+     "correct": false,
+     "why": "192.0.2.63 is the broadcast of the block before, .0 to .63."
+    },
+    {
+     "text": "192.0.2.255",
+     "correct": false,
+     "why": "That would be right for a /24, not a /26."
+    }
+   ]
+  },
+  {
+   "id": "np-1.7-5",
+   "objective": "1.7",
+   "stem": "Which subnet mask is the same as /22?",
+   "options": [
+    {
+     "text": "255.255.252.0",
+     "correct": true,
+     "why": "22 one-bits: 8 + 8 + 6, and six one-bits in the third octet is 252."
+    },
+    {
+     "text": "255.255.254.0",
+     "correct": false,
+     "why": "That is /23."
+    },
+    {
+     "text": "255.255.248.0",
+     "correct": false,
+     "why": "That is /21."
+    },
+    {
+     "text": "255.255.255.252",
+     "correct": false,
+     "why": "That is /30."
+    }
+   ]
+  },
+  {
+   "id": "np-1.7-6",
+   "objective": "1.7",
+   "stem": "Using traditional subnetting, with a network and a broadcast address in each subnet, which prefix gives a link between two routers exactly two usable addresses?",
+   "options": [
+    {
+     "text": "/30",
+     "correct": true,
+     "why": "A /30 has 4 addresses: the network, two usable and the broadcast."
+    },
+    {
+     "text": "/29",
+     "correct": false,
+     "why": "A /29 has 8 addresses, 6 usable, so 4 are wasted on a two-router link."
+    },
+    {
+     "text": "/28",
+     "correct": false,
+     "why": "A /28 has 16 addresses, 14 usable."
+    },
+    {
+     "text": "/24",
+     "correct": false,
+     "why": "A /24 has 254 usable addresses, far more than two routers need."
+    }
+   ]
+  },
+  {
    "id": "np-1.8-1",
    "objective": "1.8",
    "stem": "What does SD-WAN mainly do?",
@@ -514,6 +676,87 @@
      "text": "ff00::/8",
      "correct": false,
      "why": "That's multicast."
+    }
+   ]
+  },
+  {
+   "id": "np-1.8-4",
+   "objective": "1.8",
+   "stem": "What does infrastructure as code (IaC) mean for a network team?",
+   "options": [
+    {
+     "text": "Configuration is written as files, kept under version control and applied automatically",
+     "correct": true,
+     "why": "IaC treats device and cloud settings like software: reviewed, versioned, repeatable and less prone to hand-typed mistakes."
+    },
+    {
+     "text": "Routers run code downloaded from the internet",
+     "correct": false,
+     "why": "IaC is about describing the setup in files, not devices fetching software."
+    },
+    {
+     "text": "Every change is typed by hand on each device",
+     "correct": false,
+     "why": "Hand-typed changes are what IaC replaces."
+    },
+    {
+     "text": "The network is replaced with cloud services",
+     "correct": false,
+     "why": "IaC can manage on-premises kit as well as cloud."
+    }
+   ]
+  },
+  {
+   "id": "np-1.8-5",
+   "objective": "1.8",
+   "stem": "What does VXLAN do?",
+   "options": [
+    {
+     "text": "Carries layer 2 segments across a layer 3 network by wrapping Ethernet frames in UDP",
+     "correct": true,
+     "why": "VXLAN encapsulates frames so one layer 2 segment can stretch across a routed network, with about 16 million segment IDs."
+    },
+    {
+     "text": "Encrypts Wi-Fi traffic between access points",
+     "correct": false,
+     "why": "VXLAN isn't an encryption or wireless technology."
+    },
+    {
+     "text": "Assigns IPv6 addresses automatically",
+     "correct": false,
+     "why": "That's SLAAC or DHCPv6."
+    },
+    {
+     "text": "Replaces VLANs with physical cabling",
+     "correct": false,
+     "why": "VXLAN is a virtual overlay; it doesn't add cabling."
+    }
+   ]
+  },
+  {
+   "id": "np-1.8-6",
+   "objective": "1.8",
+   "stem": "What does SASE (secure access service edge) bring together?",
+   "options": [
+    {
+     "text": "Wide-area networking and security services, delivered from the cloud",
+     "correct": true,
+     "why": "SASE combines SD-WAN with cloud-delivered security such as a secure web gateway, CASB and zero trust access."
+    },
+    {
+     "text": "Two internet lines at the same office",
+     "correct": false,
+     "why": "That's simply link redundancy."
+    },
+    {
+     "text": "Spanning tree and link aggregation",
+     "correct": false,
+     "why": "Those are switching features inside a LAN."
+    },
+    {
+     "text": "Physical security and CCTV",
+     "correct": false,
+     "why": "SASE is about network and security services, not building security."
     }
    ]
   },
@@ -653,6 +896,87 @@
    ]
   },
   {
+   "id": "np-2.2-4",
+   "objective": "2.2",
+   "stem": "On an 802.1Q trunk, frames from which VLAN cross the link without a tag?",
+   "options": [
+    {
+     "text": "The native VLAN",
+     "correct": true,
+     "why": "The native VLAN's frames are sent untagged; both ends must agree on it."
+    },
+    {
+     "text": "The management VLAN",
+     "correct": false,
+     "why": "The management VLAN is tagged like any other unless it's also the native VLAN."
+    },
+    {
+     "text": "The voice VLAN",
+     "correct": false,
+     "why": "Voice traffic is normally tagged so the switch can prioritise it."
+    },
+    {
+     "text": "Every VLAN",
+     "correct": false,
+     "why": "Tagging is how a trunk keeps the VLANs apart; only the native VLAN goes untagged."
+    }
+   ]
+  },
+  {
+   "id": "np-2.2-5",
+   "objective": "2.2",
+   "stem": "Four links between two switches are combined into one logical link for more bandwidth and redundancy. What is this?",
+   "options": [
+    {
+     "text": "Link aggregation (LACP, 802.3ad)",
+     "correct": true,
+     "why": "Link aggregation bundles ports into one logical channel; traffic spreads across them and survives one link failing."
+    },
+    {
+     "text": "Spanning Tree Protocol",
+     "correct": false,
+     "why": "STP would block the extra links to avoid a loop, not combine them."
+    },
+    {
+     "text": "Port mirroring",
+     "correct": false,
+     "why": "Mirroring copies traffic to an analyser port."
+    },
+    {
+     "text": "A trunk",
+     "correct": false,
+     "why": "A trunk carries several VLANs over a link; on its own it doesn't combine links."
+    }
+   ]
+  },
+  {
+   "id": "np-2.2-6",
+   "objective": "2.2",
+   "stem": "Which switch feature powers an IP phone or wireless access point through its network cable?",
+   "options": [
+    {
+     "text": "Power over Ethernet (PoE)",
+     "correct": true,
+     "why": "PoE (802.3af, at and bt) sends power along the data cable, so the device needs no separate power supply."
+    },
+    {
+     "text": "Jumbo frames",
+     "correct": false,
+     "why": "Jumbo frames raise the maximum frame size; they don't carry power."
+    },
+    {
+     "text": "A voice VLAN",
+     "correct": false,
+     "why": "A voice VLAN separates and prioritises phone traffic, but doesn't power the phone."
+    },
+    {
+     "text": "Auto-MDIX",
+     "correct": false,
+     "why": "Auto-MDIX sorts out straight-through versus crossover cabling."
+    }
+   ]
+  },
+  {
    "id": "np-2.3-1",
    "objective": "2.3",
    "stem": "Which Wi-Fi band reaches furthest but suffers the most interference from other devices?",
@@ -730,6 +1054,87 @@
      "text": "They reach further",
      "correct": false,
      "why": "Range doesn't depend on the channel number."
+    }
+   ]
+  },
+  {
+   "id": "np-2.3-4",
+   "objective": "2.3",
+   "stem": "Which IEEE standard is Wi-Fi 6?",
+   "options": [
+    {
+     "text": "802.11ax",
+     "correct": true,
+     "why": "Wi-Fi 6 is 802.11ax, working in 2.4 and 5 GHz (Wi-Fi 6E adds 6 GHz)."
+    },
+    {
+     "text": "802.11ac",
+     "correct": false,
+     "why": "802.11ac is Wi-Fi 5, 5 GHz only."
+    },
+    {
+     "text": "802.11n",
+     "correct": false,
+     "why": "802.11n is Wi-Fi 4."
+    },
+    {
+     "text": "802.11g",
+     "correct": false,
+     "why": "802.11g is an older 2.4 GHz standard, up to 54 Mbit/s."
+    }
+   ]
+  },
+  {
+   "id": "np-2.3-5",
+   "objective": "2.3",
+   "stem": "Staff join the office Wi-Fi with their own usernames and passwords, checked by a RADIUS server, rather than one shared passphrase. Which mode is this?",
+   "options": [
+    {
+     "text": "WPA2 or WPA3 Enterprise (802.1X)",
+     "correct": true,
+     "why": "Enterprise mode authenticates each person through 802.1X and RADIUS, so one leaver's access can be removed without changing everyone's."
+    },
+    {
+     "text": "WPA2 or WPA3 Personal",
+     "correct": false,
+     "why": "Personal mode uses one pre-shared passphrase for everyone."
+    },
+    {
+     "text": "An open network with a captive portal",
+     "correct": false,
+     "why": "A captive portal is a web sign-in page; the Wi-Fi itself is unencrypted."
+    },
+    {
+     "text": "WEP",
+     "correct": false,
+     "why": "WEP is broken and has no per-user logins."
+    }
+   ]
+  },
+  {
+   "id": "np-2.3-6",
+   "objective": "2.3",
+   "stem": "Wi-Fi is needed along one long warehouse aisle. Which antenna type focuses signal in one direction?",
+   "options": [
+    {
+     "text": "A directional antenna, such as a Yagi or patch",
+     "correct": true,
+     "why": "Directional antennas concentrate signal into a beam, reaching further along one line."
+    },
+    {
+     "text": "An omnidirectional antenna",
+     "correct": false,
+     "why": "Omnidirectional antennas spread signal all round, wasting it on the walls either side."
+    },
+    {
+     "text": "A second SSID",
+     "correct": false,
+     "why": "Another network name doesn't change where the signal goes."
+    },
+    {
+     "text": "A lower channel number",
+     "correct": false,
+     "why": "The channel picks a frequency, not a direction."
     }
    ]
   },
@@ -1031,6 +1436,87 @@
    ]
   },
   {
+   "id": "np-3.4-4",
+   "objective": "3.4",
+   "stem": "A network printer must always get the same address from DHCP. What should you set?",
+   "options": [
+    {
+     "text": "A DHCP reservation for the printer's MAC address",
+     "correct": true,
+     "why": "A reservation ties one address to one MAC address, so the printer always gets it."
+    },
+    {
+     "text": "A longer lease time",
+     "correct": false,
+     "why": "A long lease makes changes rarer but doesn't guarantee the same address."
+    },
+    {
+     "text": "An exclusion range",
+     "correct": false,
+     "why": "An exclusion keeps addresses out of the pool; it doesn't give one to the printer."
+    },
+    {
+     "text": "A different default gateway option",
+     "correct": false,
+     "why": "The gateway option doesn't affect which address the printer gets."
+    }
+   ]
+  },
+  {
+   "id": "np-3.4-5",
+   "objective": "3.4",
+   "stem": "Why is a DHCP relay (an IP helper) needed when clients and the DHCP server are on different subnets?",
+   "options": [
+    {
+     "text": "A client's first DHCP message is a broadcast, and routers don't forward broadcasts",
+     "correct": true,
+     "why": "The relay hears the broadcast and passes it to the server as a unicast, then returns the reply."
+    },
+    {
+     "text": "DHCP only works over TCP",
+     "correct": false,
+     "why": "DHCP uses UDP 67 and 68."
+    },
+    {
+     "text": "Routers block port 53",
+     "correct": false,
+     "why": "Port 53 is DNS, not DHCP."
+    },
+    {
+     "text": "DHCP servers can only serve one subnet",
+     "correct": false,
+     "why": "One server can hold scopes for many subnets; it just has to hear the requests."
+    }
+   ]
+  },
+  {
+   "id": "np-3.4-6",
+   "objective": "3.4",
+   "stem": "Which DNS record makes one name an alias for another name?",
+   "options": [
+    {
+     "text": "CNAME",
+     "correct": true,
+     "why": "A CNAME points a name at another name, which is then looked up for its address."
+    },
+    {
+     "text": "A",
+     "correct": false,
+     "why": "An A record maps a name to an IPv4 address."
+    },
+    {
+     "text": "MX",
+     "correct": false,
+     "why": "An MX record names a domain's mail servers."
+    },
+    {
+     "text": "PTR",
+     "correct": false,
+     "why": "A PTR record maps an address back to a name (reverse lookup)."
+    }
+   ]
+  },
+  {
    "id": "np-3.5-1",
    "objective": "3.5",
    "stem": "An admin plugs into a switch's console port because the network itself is down. What's this called?",
@@ -1108,6 +1594,87 @@
      "text": "Split tunnel",
      "correct": false,
      "why": "Split tunnelling describes which traffic goes through a VPN, not what it connects."
+    }
+   ]
+  },
+  {
+   "id": "np-3.5-4",
+   "objective": "3.5",
+   "stem": "Which protocol should replace Telnet for managing a switch's command line?",
+   "options": [
+    {
+     "text": "SSH",
+     "correct": true,
+     "why": "SSH encrypts the session, including the login, which Telnet sends in plain text."
+    },
+    {
+     "text": "HTTP",
+     "correct": false,
+     "why": "HTTP is unencrypted too, and isn't the switch's command line."
+    },
+    {
+     "text": "TFTP",
+     "correct": false,
+     "why": "TFTP copies files with no login or encryption."
+    },
+    {
+     "text": "SNMPv1",
+     "correct": false,
+     "why": "SNMPv1 reads and sets values with a plain-text community string; it isn't a command line."
+    }
+   ]
+  },
+  {
+   "id": "np-3.5-5",
+   "objective": "3.5",
+   "stem": "Remote staff send only company traffic through the VPN; their general web browsing goes straight to the internet. What is this?",
+   "options": [
+    {
+     "text": "Split tunnel",
+     "correct": true,
+     "why": "In a split tunnel only traffic for company networks uses the VPN."
+    },
+    {
+     "text": "Full tunnel",
+     "correct": false,
+     "why": "A full tunnel sends all traffic, browsing included, through the VPN."
+    },
+    {
+     "text": "Site-to-site VPN",
+     "correct": false,
+     "why": "Site-to-site joins two networks, not individual remote staff."
+    },
+    {
+     "text": "Out-of-band management",
+     "correct": false,
+     "why": "Out-of-band is a separate path for managing devices."
+    }
+   ]
+  },
+  {
+   "id": "np-3.5-6",
+   "objective": "3.5",
+   "stem": "Staff reach an internal web app in their browser over HTTPS, with no VPN software installed. What kind of VPN is this?",
+   "options": [
+    {
+     "text": "A clientless VPN",
+     "correct": true,
+     "why": "A clientless VPN runs through the browser over TLS, so no software has to be installed."
+    },
+    {
+     "text": "A site-to-site VPN",
+     "correct": false,
+     "why": "Site-to-site links two networks' gateways, not a user's browser."
+    },
+    {
+     "text": "A full-tunnel client VPN",
+     "correct": false,
+     "why": "A client VPN needs software installed on the device."
+    },
+    {
+     "text": "A jump box",
+     "correct": false,
+     "why": "A jump box is a hardened server admins connect through, not a browser VPN."
     }
    ]
   },
@@ -1248,6 +1815,87 @@
    ]
   },
   {
+   "id": "np-4.2-4",
+   "objective": "4.2",
+   "stem": "ARP replies on a LAN claim the gateway's IP address belongs to an attacker's MAC address, and traffic now passes through the attacker. What is this?",
+   "options": [
+    {
+     "text": "ARP spoofing (ARP poisoning), giving the attacker an on-path position",
+     "correct": true,
+     "why": "Poisoned ARP caches send frames meant for the gateway to the attacker, who can read or change them."
+    },
+    {
+     "text": "MAC flooding",
+     "correct": false,
+     "why": "MAC flooding fills the switch's table so it floods frames; it doesn't claim the gateway's address."
+    },
+    {
+     "text": "DNS poisoning",
+     "correct": false,
+     "why": "DNS poisoning gives out wrong addresses for names, not wrong MAC addresses for IPs."
+    },
+    {
+     "text": "A rogue DHCP server",
+     "correct": false,
+     "why": "A rogue DHCP server hands out bad settings; this is about forged ARP replies."
+    }
+   ]
+  },
+  {
+   "id": "np-4.2-5",
+   "objective": "4.2",
+   "stem": "An attacker sends frames with two 802.1Q tags, the outer one matching the trunk's native VLAN, to reach a VLAN they shouldn't. What is this?",
+   "options": [
+    {
+     "text": "VLAN hopping by double tagging",
+     "correct": true,
+     "why": "The first switch strips the native VLAN tag; the next one reads the inner tag and delivers the frame into the target VLAN."
+    },
+    {
+     "text": "MAC flooding",
+     "correct": false,
+     "why": "MAC flooding overflows the MAC address table; it doesn't use VLAN tags."
+    },
+    {
+     "text": "An evil twin",
+     "correct": false,
+     "why": "An evil twin is a fake Wi-Fi access point."
+    },
+    {
+     "text": "ARP spoofing",
+     "correct": false,
+     "why": "ARP spoofing works within one VLAN by forging IP to MAC mappings."
+    }
+   ]
+  },
+  {
+   "id": "np-4.2-6",
+   "objective": "4.2",
+   "stem": "Staff type the correct address for their bank, but the office DNS resolver returns an attacker's address and they land on a fake site. What happened?",
+   "options": [
+    {
+     "text": "DNS cache poisoning",
+     "correct": true,
+     "why": "False records in the resolver's cache send everyone who asks to the attacker's address."
+    },
+    {
+     "text": "A typosquatted domain",
+     "correct": false,
+     "why": "Typosquatting relies on people mistyping; here the name was typed correctly."
+    },
+    {
+     "text": "MAC flooding",
+     "correct": false,
+     "why": "MAC flooding affects how a switch forwards frames, not name lookups."
+    },
+    {
+     "text": "A DDoS attack",
+     "correct": false,
+     "why": "A DDoS overwhelms a service; it doesn't send users to a fake one."
+    }
+   ]
+  },
+  {
    "id": "np-4.3-1",
    "objective": "4.3",
    "stem": "Which switch feature limits which MAC addresses may use a port?",
@@ -1325,6 +1973,87 @@
      "text": "Allows web traffic only",
      "correct": false,
      "why": "No protocol is allowed by default."
+    }
+   ]
+  },
+  {
+   "id": "np-4.3-4",
+   "objective": "4.3",
+   "stem": "Which switch feature drops DHCP offers arriving on ports that aren't trusted?",
+   "options": [
+    {
+     "text": "DHCP snooping",
+     "correct": true,
+     "why": "DHCP snooping trusts only the ports leading to real DHCP servers, stopping rogue servers."
+    },
+    {
+     "text": "Port security",
+     "correct": false,
+     "why": "Port security limits MAC addresses on a port."
+    },
+    {
+     "text": "Dynamic ARP inspection",
+     "correct": false,
+     "why": "DAI checks ARP messages, though it uses DHCP snooping's records to do it."
+    },
+    {
+     "text": "BPDU guard",
+     "correct": false,
+     "why": "BPDU guard reacts to spanning tree messages."
+    }
+   ]
+  },
+  {
+   "id": "np-4.3-5",
+   "objective": "4.3",
+   "stem": "What does BPDU guard do on an access port?",
+   "options": [
+    {
+     "text": "Shuts the port down if spanning tree messages arrive, such as from a switch someone plugged in",
+     "correct": true,
+     "why": "Access ports should only have end devices, so a BPDU there means an unexpected switch; the port is error-disabled."
+    },
+    {
+     "text": "Encrypts the port's traffic",
+     "correct": false,
+     "why": "BPDU guard has nothing to do with encryption."
+    },
+    {
+     "text": "Speeds up spanning tree on trunk links",
+     "correct": false,
+     "why": "It belongs on access ports, not trunks."
+    },
+    {
+     "text": "Limits the port to one MAC address",
+     "correct": false,
+     "why": "That's port security."
+    }
+   ]
+  },
+  {
+   "id": "np-4.3-6",
+   "objective": "4.3",
+   "stem": "A laptop is checked before it joins the network; missing updates put it in a quarantine VLAN until it's fixed. What is this?",
+   "options": [
+    {
+     "text": "Network access control (NAC)",
+     "correct": true,
+     "why": "NAC checks a device's identity and health and decides what network access it gets."
+    },
+    {
+     "text": "A screened subnet",
+     "correct": false,
+     "why": "A screened subnet (DMZ) holds public-facing servers."
+    },
+    {
+     "text": "Port mirroring",
+     "correct": false,
+     "why": "Port mirroring copies traffic for analysis."
+    },
+    {
+     "text": "A honeypot",
+     "correct": false,
+     "why": "A honeypot is a decoy to attract attackers."
     }
    ]
   },
@@ -1900,6 +2629,87 @@
    ]
   },
   {
+   "id": "np-1.1-4",
+   "objective": "1.1",
+   "stem": "Which OSI layer formats data for the application, including character encoding and encryption?",
+   "options": [
+    {
+     "text": "Layer 6, presentation",
+     "correct": true,
+     "why": "In the OSI model the presentation layer translates, formats and encrypts data so the application can use it."
+    },
+    {
+     "text": "Layer 5, session",
+     "correct": false,
+     "why": "The session layer sets up, manages and ends conversations between applications; it doesn't format the data."
+    },
+    {
+     "text": "Layer 4, transport",
+     "correct": false,
+     "why": "Transport handles ports, segmenting and reliable delivery (TCP) or quick delivery (UDP)."
+    },
+    {
+     "text": "Layer 3, network",
+     "correct": false,
+     "why": "The network layer handles IP addressing and routing between networks."
+    }
+   ]
+  },
+  {
+   "id": "np-1.1-5",
+   "objective": "1.1",
+   "stem": "What is the unit of data called at layer 2, data link?",
+   "options": [
+    {
+     "text": "A frame",
+     "correct": true,
+     "why": "Layer 2 wraps the packet in a frame with source and destination MAC addresses."
+    },
+    {
+     "text": "A packet",
+     "correct": false,
+     "why": "A packet is the layer 3 unit, carrying IP addresses."
+    },
+    {
+     "text": "A segment",
+     "correct": false,
+     "why": "A segment (TCP) or datagram (UDP) is the layer 4 unit."
+    },
+    {
+     "text": "Bits",
+     "correct": false,
+     "why": "Bits on the wire, light or radio are layer 1, physical."
+    }
+   ]
+  },
+  {
+   "id": "np-1.1-6",
+   "objective": "1.1",
+   "stem": "A PC's network port shows no link light at all. Working up the OSI model, where do you start?",
+   "options": [
+    {
+     "text": "Layer 1: the cable, the port and the switch at the other end",
+     "correct": true,
+     "why": "No link light means no physical connection, so check the bottom layer first: cable, patch panel, port and power."
+    },
+    {
+     "text": "Layer 3: the IP address and default gateway",
+     "correct": false,
+     "why": "Addressing only matters once there is a working link underneath it."
+    },
+    {
+     "text": "Layer 7: the browser and DNS settings",
+     "correct": false,
+     "why": "Application settings can't help when nothing reaches the wire."
+    },
+    {
+     "text": "Layer 4: the firewall's port rules",
+     "correct": false,
+     "why": "Port rules filter traffic, but with no link no traffic is even sent."
+    }
+   ]
+  },
+  {
    "id": "np-1.2-3",
    "objective": "1.2",
    "stem": "Which appliance sits in front of web servers, receives clients' requests and forwards them on, often handling TLS and caching too?",
@@ -1923,6 +2733,87 @@
      "text": "A wireless controller",
      "correct": false,
      "why": "That manages access points, not web traffic."
+    }
+   ]
+  },
+  {
+   "id": "np-1.2-4",
+   "objective": "1.2",
+   "stem": "Staff browsing goes through a server that caches web pages and blocks banned sites before requests reach the internet. What is it?",
+   "options": [
+    {
+     "text": "A forward proxy",
+     "correct": true,
+     "why": "A forward proxy sits between internal users and the internet, making requests for them, caching and filtering."
+    },
+    {
+     "text": "A reverse proxy",
+     "correct": false,
+     "why": "A reverse proxy sits in front of servers, handling requests coming in from outside."
+    },
+    {
+     "text": "A load balancer",
+     "correct": false,
+     "why": "A load balancer spreads incoming requests across several servers; it doesn't filter staff browsing."
+    },
+    {
+     "text": "A NAS",
+     "correct": false,
+     "why": "Network-attached storage shares files; it isn't in the browsing path."
+    }
+   ]
+  },
+  {
+   "id": "np-1.2-5",
+   "objective": "1.2",
+   "stem": "Several database servers need shared block-level storage over a dedicated high-speed network. Which fits?",
+   "options": [
+    {
+     "text": "A SAN (storage area network)",
+     "correct": true,
+     "why": "A SAN presents block storage to servers over its own network (for example Fibre Channel or iSCSI), so each server sees it as a local disk."
+    },
+    {
+     "text": "A NAS (network-attached storage)",
+     "correct": false,
+     "why": "A NAS shares files (SMB or NFS) over the normal network, not raw blocks."
+    },
+    {
+     "text": "DAS (direct-attached storage)",
+     "correct": false,
+     "why": "Direct-attached storage is cabled to one server, so it isn't shared over a network."
+    },
+    {
+     "text": "A CDN (content delivery network)",
+     "correct": false,
+     "why": "A CDN caches website content near users; it isn't server storage."
+    }
+   ]
+  },
+  {
+   "id": "np-1.2-6",
+   "objective": "1.2",
+   "stem": "A company's images and videos are copied to servers in many countries so visitors load them from somewhere nearby. What is this?",
+   "options": [
+    {
+     "text": "A content delivery network (CDN)",
+     "correct": true,
+     "why": "A CDN keeps cached copies of content at edge locations close to users, cutting latency and load on the origin."
+    },
+    {
+     "text": "A VPN",
+     "correct": false,
+     "why": "A VPN makes an encrypted tunnel; it doesn't spread copies of content around the world."
+    },
+    {
+     "text": "A reverse proxy in the head office",
+     "correct": false,
+     "why": "One reverse proxy is still in one place, so distant visitors still wait."
+    },
+    {
+     "text": "An IPS",
+     "correct": false,
+     "why": "An intrusion prevention system blocks attacks; it doesn't serve content."
     }
    ]
   },
@@ -1954,6 +2845,87 @@
    ]
   },
   {
+   "id": "np-1.3-4",
+   "objective": "1.3",
+   "stem": "A company runs some workloads in its own data centre and others with a public cloud provider, connected so they work together. Which deployment model is this?",
+   "options": [
+    {
+     "text": "Hybrid cloud",
+     "correct": true,
+     "why": "Hybrid combines private (on-premises) and public cloud, with data and workloads moving between them."
+    },
+    {
+     "text": "Public cloud",
+     "correct": false,
+     "why": "Public cloud alone means everything runs on the provider's shared infrastructure."
+    },
+    {
+     "text": "Private cloud",
+     "correct": false,
+     "why": "Private cloud is infrastructure used by one organisation only, with no public cloud part."
+    },
+    {
+     "text": "Community cloud",
+     "correct": false,
+     "why": "Community cloud is shared by organisations with common needs, such as several councils."
+    }
+   ]
+  },
+  {
+   "id": "np-1.3-5",
+   "objective": "1.3",
+   "stem": "A developer uploads code and the provider runs it on an operating system and runtime the provider manages. Which service model is this?",
+   "options": [
+    {
+     "text": "PaaS (platform as a service)",
+     "correct": true,
+     "why": "With PaaS you bring the code and data; the provider runs the servers, operating system and runtime."
+    },
+    {
+     "text": "IaaS (infrastructure as a service)",
+     "correct": false,
+     "why": "With IaaS you get virtual machines and manage the operating system yourself."
+    },
+    {
+     "text": "SaaS (software as a service)",
+     "correct": false,
+     "why": "SaaS is a finished application you use, not somewhere to run your own code."
+    },
+    {
+     "text": "On-premises hosting",
+     "correct": false,
+     "why": "On-premises means you run everything yourself in your own building."
+    }
+   ]
+  },
+  {
+   "id": "np-1.3-6",
+   "objective": "1.3",
+   "stem": "Servers in a VPC's private subnet must download updates from the internet but must never accept connections started from the internet. What do they use?",
+   "options": [
+    {
+     "text": "A NAT gateway",
+     "correct": true,
+     "why": "A NAT gateway lets private instances start outbound connections while blocking connections started from outside."
+    },
+    {
+     "text": "Public IP addresses through an internet gateway",
+     "correct": false,
+     "why": "Public addresses with an internet gateway make the servers reachable from the internet, which is what must be avoided."
+    },
+    {
+     "text": "VPC peering",
+     "correct": false,
+     "why": "Peering connects two VPCs to each other, not to the internet."
+    },
+    {
+     "text": "A direct connection to the office",
+     "correct": false,
+     "why": "A private link to the office doesn't, on its own, give a route to the internet."
+    }
+   ]
+  },
+  {
    "id": "np-1.5-3",
    "objective": "1.5",
    "stem": "Which transceiver form factor is common in modern switches for 10 Gbit/s fibre or copper links?",
@@ -1977,6 +2949,87 @@
      "text": "DB-9",
      "correct": false,
      "why": "DB-9 is an old serial connector, sometimes used for consoles."
+    }
+   ]
+  },
+  {
+   "id": "np-1.5-4",
+   "objective": "1.5",
+   "stem": "Two sites 20 km apart need a fibre link. Which fibre type suits that distance?",
+   "options": [
+    {
+     "text": "Single-mode fibre",
+     "correct": true,
+     "why": "Single-mode carries one narrow path of laser light with little spreading, so it reaches many kilometres."
+    },
+    {
+     "text": "Multimode fibre",
+     "correct": false,
+     "why": "Multimode's light spreads over distance, so it's used for runs of hundreds of metres, not kilometres."
+    },
+    {
+     "text": "Cat 6a twisted pair",
+     "correct": false,
+     "why": "Copper twisted pair is rated to 100 metres."
+    },
+    {
+     "text": "Coaxial cable",
+     "correct": false,
+     "why": "Coax is used for cable broadband and older networks, not a 20 km data link."
+    }
+   ]
+  },
+  {
+   "id": "np-1.5-5",
+   "objective": "1.5",
+   "stem": "Which copper cable category supports 10 Gbit/s Ethernet over the full 100 metres?",
+   "options": [
+    {
+     "text": "Cat 6a",
+     "correct": true,
+     "why": "Cat 6a is rated for 10GBASE-T to 100 metres."
+    },
+    {
+     "text": "Cat 6",
+     "correct": false,
+     "why": "Cat 6 carries 10 Gbit/s only on shorter runs, about 55 metres."
+    },
+    {
+     "text": "Cat 5e",
+     "correct": false,
+     "why": "Cat 5e is rated for 1 Gbit/s."
+    },
+    {
+     "text": "Cat 3",
+     "correct": false,
+     "why": "Cat 3 is old telephone-grade cable, rated for 10 Mbit/s."
+    }
+   ]
+  },
+  {
+   "id": "np-1.5-6",
+   "objective": "1.5",
+   "stem": "Cable is being run through the space above a suspended ceiling that also carries air for the heating and cooling. What must it be?",
+   "options": [
+    {
+     "text": "Plenum-rated",
+     "correct": true,
+     "why": "Plenum-rated cable gives off less smoke and toxic fumes when it burns, which matters where the building's air circulates."
+    },
+    {
+     "text": "Direct-burial rated",
+     "correct": false,
+     "why": "Direct-burial cable is made to go underground, not through air-handling spaces."
+    },
+    {
+     "text": "Fibre only",
+     "correct": false,
+     "why": "Copper is allowed in a plenum space as long as the cable is plenum-rated."
+    },
+    {
+     "text": "Shielded (STP)",
+     "correct": false,
+     "why": "Shielding stops interference; it says nothing about how the cable behaves in a fire."
     }
    ]
   },
@@ -2008,6 +3061,87 @@
    ]
   },
   {
+   "id": "np-1.6-4",
+   "objective": "1.6",
+   "stem": "In a traditional three-tier campus network, which layer do users' PCs and phones plug into?",
+   "options": [
+    {
+     "text": "Access",
+     "correct": true,
+     "why": "The access layer is the edge switches that end devices connect to."
+    },
+    {
+     "text": "Distribution",
+     "correct": false,
+     "why": "The distribution layer joins the access switches together and applies policy between them."
+    },
+    {
+     "text": "Core",
+     "correct": false,
+     "why": "The core is the fast backbone between distribution blocks; devices don't plug into it."
+    },
+    {
+     "text": "Application",
+     "correct": false,
+     "why": "Application is an OSI layer, not a tier of the campus design."
+    }
+   ]
+  },
+  {
+   "id": "np-1.6-5",
+   "objective": "1.6",
+   "stem": "Branch offices each connect only to head office, which links them all. What is the main weakness of this hub-and-spoke design?",
+   "options": [
+    {
+     "text": "If head office goes down, the branches lose their links to each other",
+     "correct": true,
+     "why": "Everything passes through the hub, so it's a single point of failure."
+    },
+    {
+     "text": "It needs a link from every site to every other site",
+     "correct": false,
+     "why": "That's a full mesh, which is the opposite design."
+    },
+    {
+     "text": "Branches can't reach head office",
+     "correct": false,
+     "why": "Reaching the hub is exactly what each spoke's link is for."
+    },
+    {
+     "text": "It only works for wireless networks",
+     "correct": false,
+     "why": "Hub-and-spoke describes how sites are linked, wired or not."
+    }
+   ]
+  },
+  {
+   "id": "np-1.6-6",
+   "objective": "1.6",
+   "stem": "In a data centre, traffic between servers inside it, such as a web server querying a database, is described as what?",
+   "options": [
+    {
+     "text": "East-west traffic",
+     "correct": true,
+     "why": "East-west is traffic moving sideways between systems inside the data centre."
+    },
+    {
+     "text": "North-south traffic",
+     "correct": false,
+     "why": "North-south is traffic entering or leaving the data centre, to and from users and the internet."
+    },
+    {
+     "text": "Broadcast traffic",
+     "correct": false,
+     "why": "Broadcast is a traffic type (to every device), not a direction through the data centre."
+    },
+    {
+     "text": "Out-of-band traffic",
+     "correct": false,
+     "why": "Out-of-band means management over a separate path, not server-to-server traffic."
+    }
+   ]
+  },
+  {
    "id": "np-2.1-3",
    "objective": "2.1",
    "stem": "Which routing protocol connects different organisations' networks across the internet?",
@@ -2031,6 +3165,87 @@
      "text": "STP",
      "correct": false,
      "why": "Spanning Tree stops switching loops; it doesn't route."
+    }
+   ]
+  },
+  {
+   "id": "np-2.1-4",
+   "objective": "2.1",
+   "stem": "A router has a route to 198.51.100.0/24 and another to 198.51.100.128/25. A packet arrives for 198.51.100.200. Which route does it use?",
+   "options": [
+    {
+     "text": "198.51.100.128/25, because it's the longer, more specific match",
+     "correct": true,
+     "why": "Routers pick the longest prefix that matches; .200 falls within .128 to .255, so the /25 wins."
+    },
+    {
+     "text": "198.51.100.0/24, because it was learned first",
+     "correct": false,
+     "why": "The order routes were learned doesn't decide; specificity does."
+    },
+    {
+     "text": "Both, alternating packets",
+     "correct": false,
+     "why": "Load sharing happens between equal routes to the same prefix, not between different prefixes."
+    },
+    {
+     "text": "Neither: it uses the default route",
+     "correct": false,
+     "why": "The default route is only used when nothing more specific matches."
+    }
+   ]
+  },
+  {
+   "id": "np-2.1-5",
+   "objective": "2.1",
+   "stem": "What is the IPv4 default route?",
+   "options": [
+    {
+     "text": "0.0.0.0/0, used when no more specific route matches",
+     "correct": true,
+     "why": "The default route matches every address, so it catches anything the routing table has nothing better for."
+    },
+    {
+     "text": "255.255.255.255/32, the broadcast route",
+     "correct": false,
+     "why": "255.255.255.255 is the limited broadcast address, not a route."
+    },
+    {
+     "text": "127.0.0.1/8, the loopback",
+     "correct": false,
+     "why": "Loopback is the device talking to itself."
+    },
+    {
+     "text": "The route with the lowest metric",
+     "correct": false,
+     "why": "A low metric makes a route preferred among routes to the same network; it doesn't make it the default."
+    }
+   ]
+  },
+  {
+   "id": "np-2.1-6",
+   "objective": "2.1",
+   "stem": "Two routers share one virtual default gateway address, so PCs keep working if one router fails. What provides this?",
+   "options": [
+    {
+     "text": "A first hop redundancy protocol such as VRRP or HSRP",
+     "correct": true,
+     "why": "FHRPs let routers share a virtual IP and MAC; if the active one fails, the standby takes the address over."
+    },
+    {
+     "text": "OSPF",
+     "correct": false,
+     "why": "OSPF shares routes between routers; PCs still point at one gateway address."
+    },
+    {
+     "text": "Spanning Tree Protocol",
+     "correct": false,
+     "why": "STP prevents layer 2 loops; it doesn't provide a gateway address."
+    },
+    {
+     "text": "DHCP",
+     "correct": false,
+     "why": "DHCP hands out the gateway address but doesn't keep it working when a router fails."
     }
    ]
   },
@@ -2062,6 +3277,87 @@
    ]
   },
   {
+   "id": "np-2.4-4",
+   "objective": "2.4",
+   "stem": "How does an IDF differ from the MDF?",
+   "options": [
+    {
+     "text": "An IDF is a smaller wiring room serving one floor or area, linked back to the main distribution frame",
+     "correct": true,
+     "why": "The MDF is the building's central point (often where the provider's lines arrive); IDFs extend the network out to floors."
+    },
+    {
+     "text": "An IDF holds the internet connection; the MDF holds the user switches",
+     "correct": false,
+     "why": "That's the wrong way round: the MDF is usually where outside lines come in."
+    },
+    {
+     "text": "They're two names for the same room",
+     "correct": false,
+     "why": "They're different levels in the cabling hierarchy."
+    },
+    {
+     "text": "An IDF is only for telephone lines",
+     "correct": false,
+     "why": "Both carry data cabling; phones are not their only use."
+    }
+   ]
+  },
+  {
+   "id": "np-2.4-5",
+   "objective": "2.4",
+   "stem": "How much vertical rack space does a 2U server take?",
+   "options": [
+    {
+     "text": "3.5 inches (about 89 mm), as one rack unit is 1.75 inches",
+     "correct": true,
+     "why": "1U is 1.75 inches (44.45 mm), so 2U is 3.5 inches."
+    },
+    {
+     "text": "2 inches",
+     "correct": false,
+     "why": "A rack unit is 1.75 inches, not 1 inch."
+    },
+    {
+     "text": "2 cm",
+     "correct": false,
+     "why": "Rack units are measured in 1.75 inch steps, not centimetres."
+    },
+    {
+     "text": "Half the rack",
+     "correct": false,
+     "why": "A full-height rack is usually 42U or more, so 2U is a small part of it."
+    }
+   ]
+  },
+  {
+   "id": "np-2.4-6",
+   "objective": "2.4",
+   "stem": "Which fire suppression suits a server room, putting a fire out without soaking the equipment?",
+   "options": [
+    {
+     "text": "A clean agent gas system",
+     "correct": true,
+     "why": "Clean agent gases put a fire out and leave no water or residue on the equipment."
+    },
+    {
+     "text": "Wet-pipe sprinklers",
+     "correct": false,
+     "why": "Sprinklers spray water, which damages powered electronics."
+    },
+    {
+     "text": "Foam",
+     "correct": false,
+     "why": "Foam leaves residue and is meant for flammable liquid fires."
+    },
+    {
+     "text": "Opening the room's windows",
+     "correct": false,
+     "why": "More air feeds a fire; it doesn't put it out."
+    }
+   ]
+  },
+  {
    "id": "np-3.1-3",
    "objective": "3.1",
    "stem": "Which document says how long logs and backups must be kept before they're deleted?",
@@ -2085,6 +3381,87 @@
      "text": "A service level agreement",
      "correct": false,
      "why": "An SLA sets the service a provider promises, such as uptime."
+    }
+   ]
+  },
+  {
+   "id": "np-3.1-4",
+   "objective": "3.1",
+   "stem": "What does an IPAM (IP address management) tool do?",
+   "options": [
+    {
+     "text": "Tracks which subnets and addresses are in use, and by what, often tied to DHCP and DNS",
+     "correct": true,
+     "why": "IPAM keeps one record of the address plan, so clashes and running-out are spotted early."
+    },
+    {
+     "text": "Encrypts traffic between sites",
+     "correct": false,
+     "why": "That's a VPN."
+    },
+    {
+     "text": "Blocks attacks at the network edge",
+     "correct": false,
+     "why": "That's a firewall or IPS."
+    },
+    {
+     "text": "Measures link speed",
+     "correct": false,
+     "why": "That's a monitoring or testing tool."
+    }
+   ]
+  },
+  {
+   "id": "np-3.1-5",
+   "objective": "3.1",
+   "stem": "A provider's contract says outages will be fixed within four hours, with service credits if not. What is this document?",
+   "options": [
+    {
+     "text": "A service level agreement (SLA)",
+     "correct": true,
+     "why": "An SLA sets the level of service promised and what happens if it's missed."
+    },
+    {
+     "text": "A non-disclosure agreement (NDA)",
+     "correct": false,
+     "why": "An NDA keeps information confidential."
+    },
+    {
+     "text": "An acceptable use policy (AUP)",
+     "correct": false,
+     "why": "An AUP says how staff may use company systems."
+    },
+    {
+     "text": "A memorandum of understanding (MOU)",
+     "correct": false,
+     "why": "An MOU records a shared intention, usually not binding promises with credits."
+    }
+   ]
+  },
+  {
+   "id": "np-3.1-6",
+   "objective": "3.1",
+   "stem": "A switch model reaches end of support. Why does that matter?",
+   "options": [
+    {
+     "text": "It stops getting security fixes, so new flaws stay open; plan its replacement",
+     "correct": true,
+     "why": "After end of support the vendor issues no patches, so the risk grows with every new vulnerability found."
+    },
+    {
+     "text": "It stops forwarding traffic on that date",
+     "correct": false,
+     "why": "Hardware keeps working; it's the fixes and support that stop."
+    },
+    {
+     "text": "Its warranty doubles",
+     "correct": false,
+     "why": "Support and warranty end; they don't grow."
+    },
+    {
+     "text": "Nothing, if it's still working",
+     "correct": false,
+     "why": "Working isn't the same as safe: unpatched kit is a common way in."
     }
    ]
   },
@@ -2116,6 +3493,87 @@
    ]
   },
   {
+   "id": "np-3.2-4",
+   "objective": "3.2",
+   "stem": "Which protocol sends devices' log messages, each with a severity from 0 to 7, to a central server?",
+   "options": [
+    {
+     "text": "Syslog",
+     "correct": true,
+     "why": "Syslog carries log messages (UDP 514 traditionally) with severities from 0, emergency, to 7, debug."
+    },
+    {
+     "text": "SNMP",
+     "correct": false,
+     "why": "SNMP reads counters and sends traps; it isn't the log message format with 0 to 7 severities."
+    },
+    {
+     "text": "NTP",
+     "correct": false,
+     "why": "NTP synchronises clocks."
+    },
+    {
+     "text": "NetFlow",
+     "correct": false,
+     "why": "NetFlow summarises traffic flows, not device log messages."
+    }
+   ]
+  },
+  {
+   "id": "np-3.2-5",
+   "objective": "3.2",
+   "stem": "Which shows who talked to whom, how much, and on which ports, without capturing whole packets?",
+   "options": [
+    {
+     "text": "Flow data, such as NetFlow or IPFIX",
+     "correct": true,
+     "why": "Flow records summarise conversations (addresses, ports, bytes, times) at a fraction of the storage of a full capture."
+    },
+    {
+     "text": "A full packet capture",
+     "correct": false,
+     "why": "A packet capture records the whole packets, contents included."
+    },
+    {
+     "text": "Syslog",
+     "correct": false,
+     "why": "Syslog holds device messages, not a summary of every conversation."
+    },
+    {
+     "text": "Polling interface counters with SNMP",
+     "correct": false,
+     "why": "Interface counters give totals per port, not who talked to whom."
+    }
+   ]
+  },
+  {
+   "id": "np-3.2-6",
+   "objective": "3.2",
+   "stem": "Which SNMP version adds authentication and encryption?",
+   "options": [
+    {
+     "text": "SNMPv3",
+     "correct": true,
+     "why": "SNMPv3 adds user-based authentication and encryption."
+    },
+    {
+     "text": "SNMPv2c",
+     "correct": false,
+     "why": "v2c uses community strings sent in plain text."
+    },
+    {
+     "text": "SNMPv1",
+     "correct": false,
+     "why": "v1 also uses plain-text community strings."
+    },
+    {
+     "text": "No version: SNMP is always unencrypted",
+     "correct": false,
+     "why": "SNMPv3 can encrypt."
+    }
+   ]
+  },
+  {
    "id": "np-3.3-3",
    "objective": "3.3",
    "stem": "A core switch fails on average every 50,000 hours and takes 4 hours to replace. What does the 4 hours describe?",
@@ -2139,6 +3597,87 @@
      "text": "RTO (recovery time objective)",
      "correct": false,
      "why": "RTO is a target for restoring a service, set by the business, not a measured average for one device."
+    }
+   ]
+  },
+  {
+   "id": "np-3.3-4",
+   "objective": "3.3",
+   "stem": "What does RTO (recovery time objective) describe?",
+   "options": [
+    {
+     "text": "The longest a service can be down before it must be running again",
+     "correct": true,
+     "why": "RTO is a target for how fast service returns; RPO is how much data you can lose."
+    },
+    {
+     "text": "How much data you can afford to lose",
+     "correct": false,
+     "why": "That's the RPO."
+    },
+    {
+     "text": "The average time between failures",
+     "correct": false,
+     "why": "That's MTBF."
+    },
+    {
+     "text": "How long backups are kept",
+     "correct": false,
+     "why": "That's set by the retention policy."
+    }
+   ]
+  },
+  {
+   "id": "np-3.3-5",
+   "objective": "3.3",
+   "stem": "Two firewalls run as an active-passive pair. What does the passive one do?",
+   "options": [
+    {
+     "text": "Waits on standby, kept in sync, and takes over if the active one fails",
+     "correct": true,
+     "why": "In active-passive only one unit handles traffic; the other is ready to take over."
+    },
+    {
+     "text": "Handles half of the traffic all the time",
+     "correct": false,
+     "why": "Sharing the load is active-active."
+    },
+    {
+     "text": "Stays switched off until someone installs it",
+     "correct": false,
+     "why": "A cold spare is not a passive member of a pair; the pair's passive unit is running and in sync."
+    },
+    {
+     "text": "Logs traffic but never forwards it",
+     "correct": false,
+     "why": "It forwards traffic once it becomes active."
+    }
+   ]
+  },
+  {
+   "id": "np-3.3-6",
+   "objective": "3.3",
+   "stem": "The team talks through a disaster scenario around a table, step by step, without touching any systems. Which kind of test is this?",
+   "options": [
+    {
+     "text": "A tabletop exercise",
+     "correct": true,
+     "why": "A tabletop exercise walks through roles and decisions in discussion, finding gaps cheaply and safely."
+    },
+    {
+     "text": "A failover test",
+     "correct": false,
+     "why": "A failover test actually switches service to the backup systems."
+    },
+    {
+     "text": "A restore test",
+     "correct": false,
+     "why": "A restore test recovers real data from backup to prove it works."
+    },
+    {
+     "text": "A penetration test",
+     "correct": false,
+     "why": "A penetration test looks for security weaknesses, not recovery readiness."
     }
    ]
   },
@@ -2170,6 +3709,87 @@
    ]
   },
   {
+   "id": "np-4.1-4",
+   "objective": "4.1",
+   "stem": "Which gives non-repudiation for an email, so the sender can't later deny sending it?",
+   "options": [
+    {
+     "text": "A digital signature made with the sender's private key",
+     "correct": true,
+     "why": "Only the sender holds the private key, so a valid signature ties the message to them."
+    },
+    {
+     "text": "Encrypting it with the recipient's public key",
+     "correct": false,
+     "why": "That keeps it confidential but proves nothing about who sent it."
+    },
+    {
+     "text": "A hash of the message on its own",
+     "correct": false,
+     "why": "A hash shows the content wasn't changed, but anyone can make one."
+    },
+    {
+     "text": "Copying the sender's manager in",
+     "correct": false,
+     "why": "A copy isn't proof of who sent the message."
+    }
+   ]
+  },
+  {
+   "id": "np-4.1-5",
+   "objective": "4.1",
+   "stem": "In AAA, what does accounting do?",
+   "options": [
+    {
+     "text": "Records what users did and when, such as logins and commands",
+     "correct": true,
+     "why": "Accounting keeps the trail: who connected, for how long, and what they did."
+    },
+    {
+     "text": "Checks who the user is",
+     "correct": false,
+     "why": "That's authentication."
+    },
+    {
+     "text": "Decides what the user may do",
+     "correct": false,
+     "why": "That's authorisation."
+    },
+    {
+     "text": "Bills users for network use",
+     "correct": false,
+     "why": "In AAA, accounting means tracking activity, not charging money."
+    }
+   ]
+  },
+  {
+   "id": "np-4.1-6",
+   "objective": "4.1",
+   "stem": "What does defence in depth mean?",
+   "options": [
+    {
+     "text": "Several layers of controls, so one failing doesn't expose everything",
+     "correct": true,
+     "why": "A firewall, patching, MFA, segmentation and monitoring each catch what another misses."
+    },
+    {
+     "text": "Putting all the effort into one very strong firewall",
+     "correct": false,
+     "why": "One control is a single point of failure."
+    },
+    {
+     "text": "Keeping the network design secret",
+     "correct": false,
+     "why": "Secrecy alone is security through obscurity, not layered defence."
+    },
+    {
+     "text": "Buying equipment from one vendor only",
+     "correct": false,
+     "why": "That's a purchasing choice, not a security principle."
+    }
+   ]
+  },
+  {
    "id": "np-5.1-3",
    "objective": "5.1",
    "stem": "You've found the probable cause and fixed it. Following the CompTIA method, what comes next?",
@@ -2193,6 +3813,87 @@
      "text": "Establish a theory of probable cause",
      "correct": false,
      "why": "That's already been done."
+    }
+   ]
+  },
+  {
+   "id": "np-5.1-4",
+   "objective": "5.1",
+   "stem": "You've identified the problem. Following the CompTIA method, what's the next step?",
+   "options": [
+    {
+     "text": "Establish a theory of probable cause, questioning the obvious",
+     "correct": true,
+     "why": "Step 2 is a theory, starting with simple causes such as a cable or a recent change."
+    },
+    {
+     "text": "Implement the fix",
+     "correct": false,
+     "why": "You can't fix anything before you have a cause in mind and have tested it."
+    },
+    {
+     "text": "Document the findings",
+     "correct": false,
+     "why": "Documenting comes last."
+    },
+    {
+     "text": "Verify full system functionality",
+     "correct": false,
+     "why": "Verification comes after the fix."
+    }
+   ]
+  },
+  {
+   "id": "np-5.1-5",
+   "objective": "5.1",
+   "stem": "You test your theory of the cause and it turns out to be wrong. What now?",
+   "options": [
+    {
+     "text": "Establish a new theory, or escalate",
+     "correct": true,
+     "why": "The method loops back: form another theory, or pass it on if it's beyond you."
+    },
+    {
+     "text": "Implement the fix anyway",
+     "correct": false,
+     "why": "Fixing a cause you've ruled out wastes time and can cause new faults."
+    },
+    {
+     "text": "Close the ticket",
+     "correct": false,
+     "why": "The problem is still there."
+    },
+    {
+     "text": "Start again by replacing all the hardware",
+     "correct": false,
+     "why": "Swapping everything isn't a method and can hide the real cause."
+    }
+   ]
+  },
+  {
+   "id": "np-5.1-6",
+   "objective": "5.1",
+   "stem": "You've confirmed the cause: a core switch needs a reboot during working hours. What step comes next?",
+   "options": [
+    {
+     "text": "Establish a plan of action and identify the potential effects",
+     "correct": true,
+     "why": "A reboot affects everyone, so plan it: timing, who's told, rollback, and approval."
+    },
+    {
+     "text": "Reboot it straight away",
+     "correct": false,
+     "why": "Acting without a plan can take down far more than the original fault."
+    },
+    {
+     "text": "Document it and close the ticket",
+     "correct": false,
+     "why": "Nothing's fixed yet."
+    },
+    {
+     "text": "Question the user again",
+     "correct": false,
+     "why": "Questioning users belongs to identifying the problem, which is done."
     }
    ]
   },
@@ -2224,6 +3925,88 @@
    ]
   },
   {
+   "id": "np-5.2-4",
+   "objective": "5.2",
+   "scenario": "Switch# show interfaces fastEthernet 0/5\nFastEthernet0/5 is up, line protocol is up (connected)\n  Half-duplex, 100Mb/s, media type is 10/100BaseTX\n     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored\n     2194 output errors, 2194 collisions, 0 interface resets\n     0 babbles, 1873 late collision, 0 deferred",
+   "stem": "A Cisco switch shows this for a slow link. What's the most likely cause?",
+   "options": [
+    {
+     "text": "A duplex mismatch: this end is half duplex and the other end full",
+     "correct": true,
+     "why": "Late collisions on a half-duplex port are the classic sign that the device at the other end is sending as if it were full duplex."
+    },
+    {
+     "text": "A broken cable pair",
+     "correct": false,
+     "why": "A damaged cable usually shows CRC and input errors; here those are zero."
+    },
+    {
+     "text": "The wrong VLAN on the port",
+     "correct": false,
+     "why": "A wrong VLAN stops traffic reaching the right network; it doesn't cause collisions."
+    },
+    {
+     "text": "A DNS fault",
+     "correct": false,
+     "why": "DNS is an application-layer service; these are physical-layer counters."
+    }
+   ]
+  },
+  {
+   "id": "np-5.2-5",
+   "objective": "5.2",
+   "stem": "Which tool finds how far along a long copper cable a break is?",
+   "options": [
+    {
+     "text": "A time-domain reflectometer (TDR)",
+     "correct": true,
+     "why": "A TDR sends a pulse and times the reflection from the fault, giving its distance (an OTDR does the same for fibre)."
+    },
+    {
+     "text": "A toner and probe",
+     "correct": false,
+     "why": "A toner traces which cable is which; it doesn't measure the distance to a fault."
+    },
+    {
+     "text": "A loopback plug",
+     "correct": false,
+     "why": "A loopback plug tests that a port can send and receive."
+    },
+    {
+     "text": "A Wi-Fi analyser",
+     "correct": false,
+     "why": "A Wi-Fi analyser reads radio signals, not copper cables."
+    }
+   ]
+  },
+  {
+   "id": "np-5.2-6",
+   "objective": "5.2",
+   "stem": "A new PoE camera gets no power, though its cable tests fine. The switch log says the PoE budget is used up. What's the fix?",
+   "options": [
+    {
+     "text": "Free up PoE budget, or power the camera from a switch or injector with more to give",
+     "correct": true,
+     "why": "A switch has a total PoE power budget; once it's spent, new devices get no power whatever the cable."
+    },
+    {
+     "text": "Replace the cable",
+     "correct": false,
+     "why": "The cable has already tested fine."
+    },
+    {
+     "text": "Move the camera to another VLAN",
+     "correct": false,
+     "why": "VLANs separate traffic; they don't supply power."
+    },
+    {
+     "text": "Use a crossover cable",
+     "correct": false,
+     "why": "Cabling type doesn't change the switch's power budget."
+    }
+   ]
+  },
+  {
    "id": "np-5.3-3",
    "objective": "5.3",
    "stem": "A laptop shows an address of 169.254.12.7 and can't reach anything. What does that address tell you?",
@@ -2251,6 +4034,88 @@
    ]
   },
   {
+   "id": "np-5.3-4",
+   "objective": "5.3",
+   "stem": "Users on one floor stop getting addresses. The DHCP server's log says the scope has no free addresses left. What's happening?",
+   "options": [
+    {
+     "text": "DHCP scope exhaustion: shorten the lease time or enlarge the scope",
+     "correct": true,
+     "why": "When every address is leased, new clients get nothing; more addresses or shorter leases free them up."
+    },
+    {
+     "text": "A DNS fault",
+     "correct": false,
+     "why": "DNS turns names into addresses; it doesn't hand out client addresses."
+    },
+    {
+     "text": "A duplex mismatch",
+     "correct": false,
+     "why": "A duplex mismatch slows a link; it doesn't empty the DHCP pool."
+    },
+    {
+     "text": "An expired certificate",
+     "correct": false,
+     "why": "Certificates aren't involved in getting a DHCP lease."
+    }
+   ]
+  },
+  {
+   "id": "np-5.3-5",
+   "objective": "5.3",
+   "scenario": "C:\\> ipconfig\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix  . :\n   IPv4 Address. . . . . . . . . . . : 192.0.2.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . :",
+   "stem": "A Windows PC can print to a printer on its own subnet but reaches nothing on any other network. What's wrong?",
+   "options": [
+    {
+     "text": "It has no default gateway, so it can't send traffic off its own subnet",
+     "correct": true,
+     "why": "Local traffic works without a gateway; anything on another network needs one, and this field is empty."
+    },
+    {
+     "text": "Its subnet mask is wrong",
+     "correct": false,
+     "why": "255.255.255.0 is a normal mask, and local printing works."
+    },
+    {
+     "text": "It has an APIPA address",
+     "correct": false,
+     "why": "APIPA addresses start 169.254; this is a normal address."
+    },
+    {
+     "text": "Its network cable is unplugged",
+     "correct": false,
+     "why": "It can reach the printer, so the cable works."
+    }
+   ]
+  },
+  {
+   "id": "np-5.3-6",
+   "objective": "5.3",
+   "stem": "A PC moved to a new desk now gets an address from another department's subnet. What's the likely cause?",
+   "options": [
+    {
+     "text": "The new desk's switch port is in the wrong VLAN",
+     "correct": true,
+     "why": "The PC gets its address from whichever VLAN its port is in, so the port needs moving to the right one."
+    },
+    {
+     "text": "The PC's network card is faulty",
+     "correct": false,
+     "why": "It got a valid address, so the card works."
+    },
+    {
+     "text": "The DHCP server is down",
+     "correct": false,
+     "why": "It received an address, so a DHCP server answered."
+    },
+    {
+     "text": "DNS is misconfigured",
+     "correct": false,
+     "why": "DNS doesn't decide which subnet a PC's address comes from."
+    }
+   ]
+  },
+  {
    "id": "np-5.4-3",
    "objective": "5.4",
    "stem": "Which measurement tells you how long a packet takes to reach its destination and come back?",
@@ -2274,6 +4139,88 @@
      "text": "Packet loss",
      "correct": false,
      "why": "That's the share of packets that never arrive."
+    }
+   ]
+  },
+  {
+   "id": "np-5.4-4",
+   "objective": "5.4",
+   "stem": "A file copy to the data centre is slow every afternoon. The uplink shows 95% use at those times and its output drops keep climbing. What's the most likely cause?",
+   "options": [
+    {
+     "text": "Congestion: the link is a bottleneck at busy times",
+     "correct": true,
+     "why": "Near-full use and rising output drops mean more traffic than the link can send; QoS or more bandwidth would help."
+    },
+    {
+     "text": "A duplex mismatch",
+     "correct": false,
+     "why": "A mismatch shows collisions and errors at all times, not only when busy."
+    },
+    {
+     "text": "A DNS fault",
+     "correct": false,
+     "why": "The copy starts and runs; it's slow, not failing to find the server."
+    },
+    {
+     "text": "An APIPA address",
+     "correct": false,
+     "why": "APIPA would stop the copy completely."
+    }
+   ]
+  },
+  {
+   "id": "np-5.4-5",
+   "objective": "5.4",
+   "stem": "A laptop at the far end of the office shows a Wi-Fi signal of -82 dBm and slow speeds. What does that reading suggest?",
+   "options": [
+    {
+     "text": "The signal is weak: it's too far from the access point or blocked",
+     "correct": true,
+     "why": "dBm readings are negative and closer to zero is stronger; -82 is weak, where about -67 or better is the usual target for voice and video."
+    },
+    {
+     "text": "The signal is very strong",
+     "correct": false,
+     "why": "Closer to zero is stronger, so -82 is weak, not strong."
+    },
+    {
+     "text": "The laptop has the wrong IP address",
+     "correct": false,
+     "why": "Signal strength is about radio, not addressing."
+    },
+    {
+     "text": "The channel is in the 6 GHz band",
+     "correct": false,
+     "why": "The reading says how strong the signal is, not which band it's on."
+    }
+   ]
+  },
+  {
+   "id": "np-5.4-6",
+   "objective": "5.4",
+   "scenario": "Ping statistics for 192.0.2.1:\n    Packets: Sent = 100, Received = 88, Lost = 12 (12% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 2ms, Maximum = 5ms, Average = 3ms",
+   "stem": "What does this Windows ping summary show?",
+   "options": [
+    {
+     "text": "Packet loss: 12 of 100 replies never came back, though the round trip times are low",
+     "correct": true,
+     "why": "Lost = 12 means 12% packet loss; the 2 to 5 ms times show the replies that did arrive were quick."
+    },
+    {
+     "text": "High latency",
+     "correct": false,
+     "why": "An average of 3 ms is very low latency."
+    },
+    {
+     "text": "A DNS failure",
+     "correct": false,
+     "why": "The ping went to an address and most replies came back, so DNS isn't involved."
+    },
+    {
+     "text": "High jitter",
+     "correct": false,
+     "why": "Times of 2 to 5 ms vary very little, so jitter is low."
     }
    ]
   }

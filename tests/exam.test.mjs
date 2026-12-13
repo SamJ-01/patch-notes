@@ -114,6 +114,8 @@ test("mock options: lengths the bank can fill, safe settings, and only exam cond
   }
   const sp = read("../content/certs/security-plus.json"), spBank = read("../content/certs/security-plus-questions.json").questions;
   assert.ok(ex.mockLengths(spBank, sp.domains).includes(90), "Security+ offers a full-length 90-question mock");
+  const np = read("../content/certs/network-plus.json"), npBank = read("../content/certs/network-plus-questions.json").questions;
+  assert.ok(ex.mockLengths(npBank, np.domains).includes(90), "Network+ offers a full-length 90-question mock (12 Dec)");
   assert.deepEqual(ex.mockSettings({}), { n: 20, timed: true, feedback: "end", minutes: 20, real: true }, "the default is exam conditions");
   assert.deepEqual(ex.mockSettings({ n: 90 }), { n: 90, timed: true, feedback: "end", minutes: 90, real: true }, "default pace: one minute a question");
   assert.equal(ex.mockSettings({ n: 45, timed: false }).minutes, null, "untimed has no clock");
@@ -162,7 +164,7 @@ test("command-line scenarios show as terminal text; prose scenarios don't", () =
     return (d.questions || d).filter(q => q.scenario);
   });
   const cli = bank.filter(q => ex.isCli(q.scenario)).map(q => q.id).sort();
-  assert.deepEqual(cli, ["np-5.5-12", "np-5.5-7", "np-5.5-8", "pt-4.10-2", "pt-4.10-3", "sp-4.6-6", "sp-4.9-6"]);
+  assert.deepEqual(cli, ["np-5.2-4", "np-5.3-5", "np-5.4-6", "np-5.5-12", "np-5.5-7", "np-5.5-8", "pt-4.10-2", "pt-4.10-3", "sp-4.6-6", "sp-4.9-6"]);
   assert.ok(!ex.isCli("A user can reach 8.8.8.8 but not websites."));
   assert.ok(ex.isCli("PS C:\\Users\\tester> Get-ChildItem") && !ex.isCli("PS: please reply by Friday."));
   assert.ok(ex.isCli("R1> en") && ex.isCli("$ ls -la") && ex.isCli("drwxr-xr-x 2 root root 4096 Oct 1 09:00 etc"));
