@@ -141,6 +141,59 @@ export function check(q, input) {
   return v === q.answer;
 }
 
+// Failsafes (13 Dec, the lab depth standard: a wrong move is explained, and a rejected one never counts). Pure, tested in
+// tests/subnet-mistakes.test.mjs.
+const ADDR = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+// An answer that isn't in the shape the question asks for: returned as a sentence, and the question stays open (not marked).
+export function formatProblem(q, input) {
+  const v = String(input || "").trim().replace(/\s+/g, "");
+  if (!v) return null;
+  if (q.type === "needs") return /^\/?\d{1,2}$/.test(v) && Number(v.replace("/", "")) <= 32 ? null : "Answer as a prefix: a slash and a number from 0 to 32, like /26.";
+  if (q.type === "hosts") return /^\d[\d,]*$/.test(v) ? null : "Answer with a number of hosts, like 62.";
+  const m = v.match(ADDR);
+  if (!m) return /^\/?\d{1,2}$/.test(v) && q.type === "mask" ? "That's a prefix. Write the mask as four numbers with dots, like 255.255.255.0." : "Write an address as four numbers from 0 to 255 with dots between them, like 192.168.1.0.";
+  if (m.slice(1).some(n => Number(n) > 255)) return "Each of the four numbers in an address goes from 0 to 255.";
+  return null;
+}
+// What a wrong but well-formed answer most likely mixed up, in one sentence; null when it isn't a known slip. Never repeats
+// the answer itself (the feedback line already gives it, with the working).
+export function mistake(q, input) {
+  const v = String(input || "").trim().replace(/\s+/g, "");
+  if (check(q, v) || formatProblem(q, v)) return null;
+  if (q.type === "needs") {
+    const p = Number(v.replace("/", "")), h = usableHosts(p);
+    if (p > q.prefix) return `/${p} gives only ${h} usable host${h === 1 ? "" : "s"}, fewer than the ${q.n} needed.`;
+    return `/${p} fits ${q.n} hosts, but it isn't the smallest: it gives ${h}, and a longer prefix still fits.`;
+  }
+  if (q.type === "hosts") {
+    const n = Number(v.replace(/,/g, "")), h = 32 - q.prefix;
+    if (n === 2 ** h) return "That counts every address in the block. Take away the network and broadcast addresses: they can't be given to a device.";
+    if (n === 2 ** h - 1) return "Take away two, not one: the network address and the broadcast address are both reserved.";
+    if (n === 2 ** (32 - q.prefix + 1) - 2 || n === 2 ** (32 - q.prefix - 1) - 2) return `That's the count for a prefix one bit away. Host bits are 32 − ${q.prefix}.`;
+    if (n === q.prefix || n === 32 - q.prefix) return `That's a number of bits. Hosts = 2 to the power of the host bits, minus 2.`;
+    return null;
+  }
+  const i = subnetInfo(q.ip, q.prefix);
+  if (q.type === "mask") {
+    for (let p = Math.max(0, q.prefix - 8); p <= Math.min(32, q.prefix + 8); p++) if (p !== q.prefix && subnetInfo("0.0.0.0", p).mask === v) return `That's the mask for /${p}. Count ${q.prefix} one bits from the left.`;
+    if (v === i.wildcard) return "That's the wildcard mask (the mask with every bit flipped), which ACLs use. The subnet mask has the 1s on the left.";
+    return null;
+  }
+  const n = ipToInt(v);
+  const named = { [i.network]: "the network address", [i.broadcast]: "the broadcast address", [i.first]: "the first usable host", [i.last]: "the last usable host" };
+  if (v === q.ip && !named[v]) return "That's the address you were given. Find the block it falls in first.";
+  if (named[v]) {
+    const fix = { network: "The network address is the start of the block.", broadcast: "The broadcast is the last address in the block.", first: "The first host is one after the network address.", last: "The last host is one before the broadcast." }[q.type];
+    return `That's ${named[v]} of this subnet. ${fix}`;
+  }
+  if (n == null) return null;
+  const wide = subnetInfo(q.ip, Math.floor(q.prefix / 8) * 8 || 8);
+  if (wide.prefix !== q.prefix && v === wide[q.type]) return `That's the answer for /${wide.prefix}, a whole octet. The split for /${q.prefix} is inside the ${["1st", "2nd", "3rd", "4th"][i.octet]} octet.`;
+  const other = subnetInfo(n, q.prefix);
+  if (other.networkInt !== i.networkInt && Math.abs(other.networkInt - i.networkInt) <= 4 * i.total) return `That belongs to a neighbouring block. With a block size of ${i.block}, check which block ${q.ip.split(".")[i.octet]} falls in.`;
+  return null;
+}
+
 // The working, step by step, using the block-size method.
 export function explain(q) {
   if (q.type === "needs") return `Hosts per subnet = 2^(host bits) − 2. 2^${32 - q.prefix} − 2 = ${usableHosts(q.prefix)} fits ${q.n}${q.prefix < 30 ? `, but /${q.prefix + 1} only gives ${usableHosts(q.prefix + 1)}` : ""}. So /${q.prefix}.`;
@@ -423,18 +476,21 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     box.innerHTML = `<div class="panel-title"><h2>Practice</h2><span class="mono">${z.i + 1}/${z.qs.length}</span></div>
       ${q.ip ? `<p class="sn-given mono">${esc(q.ip)}/${q.prefix}</p>` : ""}
       <p class="q">${esc(q.q)}</p>
-      <form class="row" id="sp-form"><input id="sp-in" class="sn-input" aria-label="Your answer" autocomplete="off" spellcheck="false" inputmode="${q.type === "hosts" ? "numeric" : "text"}" value="${esc(z.given ?? "")}" ${answered ? "disabled" : ""}><button class="btn brand" ${answered ? "disabled" : ""}>Check</button></form>
+      <form class="row" id="sp-form"><input id="sp-in" class="sn-input" aria-label="Your answer" autocomplete="off" spellcheck="false" inputmode="${q.type === "hosts" ? "numeric" : "text"}" value="${esc(z.given ?? z.typed ?? "")}" ${answered ? "disabled" : ""}><button class="btn brand" ${answered ? "disabled" : ""}>Check</button></form>
       ${answered ? "" : helpHtml(help, levels, "data-qh")}
-      ${answered ? `<div class="feedback">${ok ? (shown ? '<b class="ok">That\'s it.</b> (Shown, so not counted.)' : '<b class="ok">Correct.</b>') : `<b class="no">The answer is ${esc(q.answer)}.</b>`} ${esc(explain(q))}</div>
+      ${!answered && z.bad ? `<p class="sp-format" role="alert">${esc(z.bad)} <span class="muted">Not marked: try again.</span></p>` : ""}
+      ${answered ? `<div class="feedback">${ok ? (shown ? '<b class="ok">That\'s it.</b> (Shown, so not counted.)' : '<b class="ok">Correct.</b>') : `${(m => (m ? `<p class="sp-slip"><b>What went wrong:</b> ${esc(m)}</p>` : ""))(mistake(q, z.given))}<b class="no">The answer is ${esc(q.answer)}.</b>`} ${esc(explain(q))}</div>
         <button class="btn brand" id="sp-next" style="justify-self:start">${z.i + 1 < z.qs.length ? "Next ›" : "See score"}</button>` : ""}`;
     $("sp-form").addEventListener("submit", e => {
       e.preventDefault();
       const v = $("sp-in").value; if (!v.trim()) return;
-      z.given = v; if (check(q, v) && !shown) z.score++; else z.wrong.push(q);
+      const bad = formatProblem(q, v);
+      if (bad) { z.bad = bad; z.typed = v; drawPrac(); $("sp-in")?.focus(); return; }  // a malformed answer is explained and never marked
+      z.bad = null; z.typed = null; z.given = v; if (check(q, v) && !shown) z.score++; else z.wrong.push(q);
       drawPrac(); $("sp-next")?.focus();
     });
     box.querySelector("[data-qh]")?.addEventListener("click", () => { useHelp(help, levels); drawPrac(); (box.querySelector("[data-qh]") || box.querySelector(".qh p:last-child"))?.focus(); });
-    $("sp-next")?.addEventListener("click", () => { z.i++; z.given = null; drawPrac(); $("sp-in")?.focus(); });
+    $("sp-next")?.addEventListener("click", () => { z.i++; z.given = null; z.bad = null; z.typed = null; drawPrac(); $("sp-in")?.focus(); });
   }
   function start(qs) { prac = { qs, i: 0, score: 0, wrong: [], given: null }; drawPrac(); $("sp-in")?.focus(); }
 

@@ -86,6 +86,87 @@
    ]
   },
   {
+   "id": "ap2-1.1-4",
+   "objective": "1.1",
+   "stem": "Which filesystem do current Macs use on their startup disk?",
+   "options": [
+    {
+     "text": "APFS",
+     "correct": true,
+     "why": "APFS (Apple File System) has been the macOS default since High Sierra, built for SSDs with snapshots and encryption."
+    },
+    {
+     "text": "NTFS",
+     "correct": false,
+     "why": "NTFS is the Windows filesystem; macOS can read it but doesn't boot from it."
+    },
+    {
+     "text": "ext4",
+     "correct": false,
+     "why": "ext4 is the usual Linux filesystem."
+    },
+    {
+     "text": "FAT32",
+     "correct": false,
+     "why": "FAT32 is an old, simple filesystem for removable media, with a 4 GB file limit."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.1-5",
+   "objective": "1.1",
+   "stem": "A phone maker stops releasing updates for a model after five years. What does the company's IT policy need to plan for?",
+   "options": [
+    {
+     "text": "Replacing those phones before they stop getting security updates",
+     "correct": true,
+     "why": "A device past its vendor support end gets no fixes, so a refresh before that date keeps it safe to use for work."
+    },
+    {
+     "text": "Reinstalling the same OS version every year",
+     "correct": false,
+     "why": "Reinstalling doesn't add any missing security fixes."
+    },
+    {
+     "text": "Turning off automatic updates",
+     "correct": false,
+     "why": "That leaves devices less protected, not more."
+    },
+    {
+     "text": "Switching the phones to a different filesystem",
+     "correct": false,
+     "why": "The filesystem has nothing to do with whether the vendor still patches the OS."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.1-6",
+   "objective": "1.1",
+   "stem": "Which operating system family runs on most Chromebooks?",
+   "options": [
+    {
+     "text": "ChromeOS, a Linux-based OS built around the Chrome browser",
+     "correct": true,
+     "why": "ChromeOS is Google's Linux-based OS, with apps mostly running in or alongside the browser."
+    },
+    {
+     "text": "Windows 11 in S mode",
+     "correct": false,
+     "why": "S mode is a locked-down Windows setting, not what Chromebooks run."
+    },
+    {
+     "text": "iPadOS",
+     "correct": false,
+     "why": "iPadOS runs only on Apple's iPads."
+    },
+    {
+     "text": "macOS",
+     "correct": false,
+     "why": "macOS runs only on Apple's Mac computers."
+    }
+   ]
+  },
+  {
    "id": "ap2-1.2-1",
    "objective": "1.2",
    "stem": "A new 4 TB drive will hold Windows and must boot with UEFI and Secure Boot. Which partition style should it use?",
@@ -163,6 +244,87 @@
      "text": "Turn off the network permanently",
      "correct": false,
      "why": "Updates and activation need the network."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.2-4",
+   "objective": "1.2",
+   "stem": "A PC will boot Windows Setup from the network instead of a USB stick. What must the network card and firmware support?",
+   "options": [
+    {
+     "text": "PXE (Preboot Execution Environment)",
+     "correct": true,
+     "why": "PXE lets the firmware fetch a boot image from a server over the network, which is how network installs start."
+    },
+    {
+     "text": "Wake-on-LAN only",
+     "correct": false,
+     "why": "Wake-on-LAN powers a PC on remotely; it doesn't load an installer."
+    },
+    {
+     "text": "BitLocker",
+     "correct": false,
+     "why": "BitLocker encrypts drives; it isn't a boot method."
+    },
+    {
+     "text": "Hyper-V",
+     "correct": false,
+     "why": "Hyper-V runs virtual machines; it doesn't boot a physical PC from the network."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.2-5",
+   "objective": "1.2",
+   "stem": "A technician must keep the old Windows installation and add Linux so the user picks one at start-up. What is this called?",
+   "options": [
+    {
+     "text": "A dual boot (multiboot) installation",
+     "correct": true,
+     "why": "Dual boot puts two operating systems on separate partitions with a boot menu to choose between them."
+    },
+    {
+     "text": "A clean install",
+     "correct": false,
+     "why": "A clean install wipes the drive and installs one fresh OS."
+    },
+    {
+     "text": "An in-place upgrade",
+     "correct": false,
+     "why": "An in-place upgrade replaces the OS version while keeping apps and files."
+    },
+    {
+     "text": "A repair installation",
+     "correct": false,
+     "why": "A repair install reinstalls the same OS to fix system files."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.2-6",
+   "objective": "1.2",
+   "stem": "A new drive uses the MBR partition style. What limit will the technician hit?",
+   "options": [
+    {
+     "text": "Four primary partitions and a 2 TB maximum disk size",
+     "correct": true,
+     "why": "MBR allows four primary partitions (or three plus an extended one) and addresses at most 2 TB."
+    },
+    {
+     "text": "A 4 GB maximum file size",
+     "correct": false,
+     "why": "The 4 GB file limit belongs to the FAT32 filesystem, not the partition style."
+    },
+    {
+     "text": "128 partitions and no practical size limit",
+     "correct": false,
+     "why": "That describes GPT, the newer partition style."
+    },
+    {
+     "text": "It can't hold an NTFS partition",
+     "correct": false,
+     "why": "MBR disks can hold NTFS partitions."
     }
    ]
   },
@@ -248,6 +410,87 @@
    ]
   },
   {
+   "id": "ap2-1.3-4",
+   "objective": "1.3",
+   "stem": "A business wants a Windows edition with Group Policy, BitLocker and domain join, but doesn't need enterprise volume features. Which fits?",
+   "options": [
+    {
+     "text": "Windows 11 Pro",
+     "correct": true,
+     "why": "Pro adds domain join, Group Policy, BitLocker and Remote Desktop hosting over Home."
+    },
+    {
+     "text": "Windows 11 Home",
+     "correct": false,
+     "why": "Home can't join a domain and has no Group Policy editor or full BitLocker."
+    },
+    {
+     "text": "Windows 11 in S mode",
+     "correct": false,
+     "why": "S mode only runs Store apps; it is a restriction, not a business edition."
+    },
+    {
+     "text": "Windows 11 Education only",
+     "correct": false,
+     "why": "Education is licensed to schools and universities, not ordinary businesses."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.3-5",
+   "objective": "1.3",
+   "stem": "A Windows 11 Home PC is upgraded to Pro. What is the usual way to do it?",
+   "options": [
+    {
+     "text": "Enter a Pro product key or buy the upgrade in Settings, Activation",
+     "correct": true,
+     "why": "Windows changes edition in place with a Pro key; no reinstall is needed."
+    },
+    {
+     "text": "Wipe the drive and install Pro from scratch",
+     "correct": false,
+     "why": "That works but loses everything; an edition upgrade keeps apps and files."
+    },
+    {
+     "text": "Run sfc /scannow",
+     "correct": false,
+     "why": "System File Checker repairs system files; it doesn't change edition."
+    },
+    {
+     "text": "Join the PC to the domain first",
+     "correct": false,
+     "why": "Home can't join a domain, which is often why the upgrade is needed."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.3-6",
+   "objective": "1.3",
+   "stem": "Which Windows edition supports Hyper-V, Windows Sandbox and BitLocker, but is meant for individual businesses rather than large volume licensing?",
+   "options": [
+    {
+     "text": "Pro",
+     "correct": true,
+     "why": "Windows Pro includes Hyper-V, Windows Sandbox and BitLocker; Enterprise adds features for large organisations."
+    },
+    {
+     "text": "Home",
+     "correct": false,
+     "why": "Home doesn't include Hyper-V, Sandbox or BitLocker management."
+    },
+    {
+     "text": "Home with a Microsoft account",
+     "correct": false,
+     "why": "Signing Home in with a Microsoft account adds device encryption on some PCs, but not Hyper-V or Sandbox."
+    },
+    {
+     "text": "S mode",
+     "correct": false,
+     "why": "S mode is a locked mode of Home or Pro, not an edition with extra features."
+    }
+   ]
+  },
+  {
    "id": "ap2-1.4-1",
    "objective": "1.4",
    "stem": "A PC is slow. Which tool shows which processes are using the CPU and memory right now?",
@@ -325,6 +568,87 @@
      "text": "System Information",
      "correct": false,
      "why": "That shows details but doesn't change start-up programs."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.4-4",
+   "objective": "1.4",
+   "stem": "Which Windows tool shows a timeline of errors, such as a service crash at 09:14, that a technician can filter by source?",
+   "options": [
+    {
+     "text": "Event Viewer",
+     "correct": true,
+     "why": "Event Viewer holds the System, Application and Security logs, each entry with time, source and event ID."
+    },
+    {
+     "text": "Disk Management",
+     "correct": false,
+     "why": "Disk Management handles partitions and volumes."
+    },
+    {
+     "text": "Device Manager",
+     "correct": false,
+     "why": "Device Manager lists hardware and drivers, not a log of events."
+    },
+    {
+     "text": "Task Scheduler",
+     "correct": false,
+     "why": "Task Scheduler runs jobs at set times; its history isn't the main error log."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.4-5",
+   "objective": "1.4",
+   "stem": "A new drive appears in Windows but has no drive letter and shows as unallocated. Which tool sets it up?",
+   "options": [
+    {
+     "text": "Disk Management (diskmgmt.msc)",
+     "correct": true,
+     "why": "Disk Management initialises disks, creates and formats volumes and assigns letters."
+    },
+    {
+     "text": "Device Manager",
+     "correct": false,
+     "why": "Device Manager shows the drive's driver, but can't partition or format it."
+    },
+    {
+     "text": "Resource Monitor",
+     "correct": false,
+     "why": "Resource Monitor shows live disk activity, not partitions."
+    },
+    {
+     "text": "System Information",
+     "correct": false,
+     "why": "msinfo32 reports hardware details but changes nothing."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.4-6",
+   "objective": "1.4",
+   "stem": "A service called Print Spooler must start automatically at boot. Where is that changed?",
+   "options": [
+    {
+     "text": "Services (services.msc)",
+     "correct": true,
+     "why": "The Services console sets each service's start-up type (Automatic, Manual, Disabled) and can start or stop it."
+    },
+    {
+     "text": "Task Manager's Startup tab",
+     "correct": false,
+     "why": "The Startup tab controls apps that run at sign-in, not Windows services' start type."
+    },
+    {
+     "text": "Local Users and Groups",
+     "correct": false,
+     "why": "That manages accounts and groups, not services."
+    },
+    {
+     "text": "Performance Monitor",
+     "correct": false,
+     "why": "Performance Monitor records counters; it doesn't configure services."
     }
    ]
   },
@@ -437,6 +761,60 @@
    ]
   },
   {
+   "id": "ap2-1.5-5",
+   "objective": "1.5",
+   "stem": "A technician wants to see a PC's IP address, subnet mask, default gateway and DNS servers in one command. Which?",
+   "options": [
+    {
+     "text": "ipconfig /all",
+     "correct": true,
+     "why": "ipconfig /all lists every adapter with its address, mask, gateway, DNS servers, DHCP state and MAC address."
+    },
+    {
+     "text": "netstat -an",
+     "correct": false,
+     "why": "netstat lists connections and listening ports, not adapter settings."
+    },
+    {
+     "text": "tracert",
+     "correct": false,
+     "why": "tracert shows the routers on the path to a destination."
+    },
+    {
+     "text": "hostname",
+     "correct": false,
+     "why": "hostname only prints the computer's name."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.5-6",
+   "objective": "1.5",
+   "stem": "Which command copies a whole folder tree, keeping permissions and retrying failed files, and is often used for big file moves?",
+   "options": [
+    {
+     "text": "robocopy",
+     "correct": true,
+     "why": "Robocopy (Robust File Copy) copies folder trees, can keep NTFS permissions with /COPYALL, mirror with /MIR and retry on errors."
+    },
+    {
+     "text": "copy",
+     "correct": false,
+     "why": "copy handles individual files, not whole trees with permissions."
+    },
+    {
+     "text": "format",
+     "correct": false,
+     "why": "format erases a volume; it doesn't copy anything."
+    },
+    {
+     "text": "diskpart",
+     "correct": false,
+     "why": "diskpart manages disks and partitions, not files."
+    }
+   ]
+  },
+  {
    "id": "ap2-1.6-1",
    "objective": "1.6",
    "stem": "A user can't see file extensions, so a file called invoice.pdf.exe looks like invoice.pdf. Where is this changed?",
@@ -514,6 +892,87 @@
      "text": "Fast startup",
      "correct": false,
      "why": "Fast startup speeds boot after a shutdown; it doesn't keep open work."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.6-4",
+   "objective": "1.6",
+   "stem": "A user wants a second monitor to show the same picture as the laptop screen for a presentation. Where is that set?",
+   "options": [
+    {
+     "text": "Settings, System, Display: duplicate these displays",
+     "correct": true,
+     "why": "Display settings choose duplicate or extend for multiple screens (Windows key + P is the shortcut)."
+    },
+    {
+     "text": "Device Manager",
+     "correct": false,
+     "why": "Device Manager updates the display driver but doesn't choose duplicate or extend."
+    },
+    {
+     "text": "Personalisation, Themes",
+     "correct": false,
+     "why": "Themes change colours and wallpaper, not how screens are arranged."
+    },
+    {
+     "text": "Power options",
+     "correct": false,
+     "why": "Power options control sleep and the lid, not screen layout."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.6-5",
+   "objective": "1.6",
+   "stem": "A user with poor eyesight needs everything on screen larger and high-contrast colours. Which settings area?",
+   "options": [
+    {
+     "text": "Accessibility",
+     "correct": true,
+     "why": "Accessibility holds text size, magnifier, contrast themes, narrator and other aids."
+    },
+    {
+     "text": "Privacy and security",
+     "correct": false,
+     "why": "Privacy controls app permissions and security features."
+    },
+    {
+     "text": "Windows Update",
+     "correct": false,
+     "why": "Windows Update installs patches."
+    },
+    {
+     "text": "Apps, Default apps",
+     "correct": false,
+     "why": "Default apps choose which program opens each file type."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.6-6",
+   "objective": "1.6",
+   "stem": "A shared PC must open .pdf files in the company's PDF editor rather than the browser. Where is that changed?",
+   "options": [
+    {
+     "text": "Settings, Apps, Default apps",
+     "correct": true,
+     "why": "Default apps sets which program opens each file type or link type."
+    },
+    {
+     "text": "Device Manager",
+     "correct": false,
+     "why": "Device Manager handles hardware drivers."
+    },
+    {
+     "text": "File Explorer options, View tab",
+     "correct": false,
+     "why": "That shows or hides extensions and hidden files; it doesn't choose the program."
+    },
+    {
+     "text": "System, About",
+     "correct": false,
+     "why": "About shows the PC's name, edition and specifications."
     }
    ]
   },
@@ -599,6 +1058,87 @@
    ]
   },
   {
+   "id": "ap2-1.7-4",
+   "objective": "1.7",
+   "stem": "A PC gets the address 169.254.33.8. What does that tell you?",
+   "options": [
+    {
+     "text": "It couldn't reach a DHCP server, so Windows gave itself an APIPA address",
+     "correct": true,
+     "why": "169.254.0.0/16 is APIPA: Windows picks one when no DHCP server answers, so check the cable, Wi-Fi or DHCP server."
+    },
+    {
+     "text": "It has a valid public address",
+     "correct": false,
+     "why": "169.254.x.x is link-local, never a public address."
+    },
+    {
+     "text": "DNS is down but DHCP worked",
+     "correct": false,
+     "why": "A DHCP-issued address would be in the office's own range; this one is self-assigned."
+    },
+    {
+     "text": "It has an IPv6 address",
+     "correct": false,
+     "why": "169.254.33.8 is IPv4."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.7-5",
+   "objective": "1.7",
+   "stem": "A laptop must use a fixed address, 192.0.2.50, on one office network. Where in Windows is it set?",
+   "options": [
+    {
+     "text": "The adapter's IPv4 properties (or Settings, Network, Edit IP assignment) set to manual",
+     "correct": true,
+     "why": "Setting the adapter to manual lets you enter the address, mask, gateway and DNS servers yourself."
+    },
+    {
+     "text": "The hosts file",
+     "correct": false,
+     "why": "The hosts file maps names to addresses; it doesn't set the PC's own address."
+    },
+    {
+     "text": "Windows Defender Firewall",
+     "correct": false,
+     "why": "The firewall filters traffic; it doesn't set addresses."
+    },
+    {
+     "text": "Credential Manager",
+     "correct": false,
+     "why": "Credential Manager stores saved passwords."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.7-6",
+   "objective": "1.7",
+   "stem": "Staff connect to the office from home and must reach internal servers securely. What is configured on their laptops?",
+   "options": [
+    {
+     "text": "A VPN connection",
+     "correct": true,
+     "why": "A VPN builds an encrypted tunnel from the laptop to the office so internal resources can be reached safely."
+    },
+    {
+     "text": "A metered connection",
+     "correct": false,
+     "why": "Metered limits background data use; it doesn't reach the office network."
+    },
+    {
+     "text": "A proxy for web browsing only",
+     "correct": false,
+     "why": "A browsing proxy doesn't give encrypted access to internal servers."
+    },
+    {
+     "text": "Network discovery on a public network",
+     "correct": false,
+     "why": "That exposes the laptop on untrusted networks and doesn't reach the office."
+    }
+   ]
+  },
+  {
    "id": "ap2-1.8-1",
    "objective": "1.8",
    "stem": "A Mac user wants hourly backups to an external drive using a built-in tool. Which one?",
@@ -676,6 +1216,87 @@
      "text": "Open Disk Utility",
      "correct": false,
      "why": "That manages drives."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.8-4",
+   "objective": "1.8",
+   "stem": "A Mac user wants to find a file quickly by typing part of its name from anywhere. Which built-in feature?",
+   "options": [
+    {
+     "text": "Spotlight",
+     "correct": true,
+     "why": "Spotlight (Command + Space) searches files, apps and settings across the Mac."
+    },
+    {
+     "text": "Mission Control",
+     "correct": false,
+     "why": "Mission Control shows all open windows and desktops."
+    },
+    {
+     "text": "Keychain Access",
+     "correct": false,
+     "why": "Keychain stores passwords and certificates."
+    },
+    {
+     "text": "Boot Camp",
+     "correct": false,
+     "why": "Boot Camp let older Intel Macs install Windows."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.8-5",
+   "objective": "1.8",
+   "stem": "A Mac's startup disk has errors. Which built-in tool checks and repairs it?",
+   "options": [
+    {
+     "text": "Disk Utility's First Aid",
+     "correct": true,
+     "why": "Disk Utility's First Aid checks and repairs disk and filesystem problems, including from macOS Recovery."
+    },
+    {
+     "text": "Activity Monitor",
+     "correct": false,
+     "why": "Activity Monitor shows running processes and resource use."
+    },
+    {
+     "text": "Terminal's ls command",
+     "correct": false,
+     "why": "ls lists files; it doesn't repair disks."
+    },
+    {
+     "text": "System Settings, General, Software Update",
+     "correct": false,
+     "why": "Software Update installs macOS updates."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.8-6",
+   "objective": "1.8",
+   "stem": "Where are a Mac user's saved website and Wi-Fi passwords kept?",
+   "options": [
+    {
+     "text": "Keychain (Keychain Access)",
+     "correct": true,
+     "why": "macOS stores passwords, keys and certificates in the keychain, synced by iCloud Keychain if turned on."
+    },
+    {
+     "text": "FileVault",
+     "correct": false,
+     "why": "FileVault encrypts the startup disk."
+    },
+    {
+     "text": "Time Machine",
+     "correct": false,
+     "why": "Time Machine makes backups."
+    },
+    {
+     "text": "The Dock",
+     "correct": false,
+     "why": "The Dock is the app launcher bar."
     }
    ]
   },
@@ -761,6 +1382,87 @@
    ]
   },
   {
+   "id": "ap2-1.9-4",
+   "objective": "1.9",
+   "stem": "On a Linux server, which command shows the running processes with their CPU and memory use, updating live?",
+   "options": [
+    {
+     "text": "top",
+     "correct": true,
+     "why": "top lists processes and refreshes their CPU and memory use every few seconds."
+    },
+    {
+     "text": "ls -l",
+     "correct": false,
+     "why": "ls -l lists files with permissions."
+    },
+    {
+     "text": "chmod",
+     "correct": false,
+     "why": "chmod changes file permissions."
+    },
+    {
+     "text": "pwd",
+     "correct": false,
+     "why": "pwd prints the current folder."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.9-5",
+   "objective": "1.9",
+   "stem": "A Linux user needs to run one command with administrator rights. What do they type in front of it?",
+   "options": [
+    {
+     "text": "sudo",
+     "correct": true,
+     "why": "sudo runs a single command as root if the user is allowed to, and logs it."
+    },
+    {
+     "text": "su -",
+     "correct": false,
+     "why": "su - switches to a root shell for everything that follows, not one command."
+    },
+    {
+     "text": "chown",
+     "correct": false,
+     "why": "chown changes who owns a file."
+    },
+    {
+     "text": "grep",
+     "correct": false,
+     "why": "grep searches text."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.9-6",
+   "objective": "1.9",
+   "stem": "Which Linux command shows the network interfaces and their IP addresses?",
+   "options": [
+    {
+     "text": "ip addr (ip a)",
+     "correct": true,
+     "why": "ip addr lists each interface with its IPv4 and IPv6 addresses; ifconfig is the older equivalent."
+    },
+    {
+     "text": "ipconfig",
+     "correct": false,
+     "why": "ipconfig is the Windows command."
+    },
+    {
+     "text": "df -h",
+     "correct": false,
+     "why": "df -h shows disk space."
+    },
+    {
+     "text": "cat /etc/passwd",
+     "correct": false,
+     "why": "That lists user accounts."
+    }
+   ]
+  },
+  {
    "id": "ap2-1.10-1",
    "objective": "1.10",
    "stem": "A 64-bit application won't install on a PC. What is the most likely reason?",
@@ -838,6 +1540,87 @@
      "text": "Email it to yourself",
      "correct": false,
      "why": "That doesn't install anything."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.10-4",
+   "objective": "1.10",
+   "stem": "A user can't install an app because their account isn't an administrator. What is the right fix?",
+   "options": [
+    {
+     "text": "IT installs it (or approves it) with an admin account, after checking it is licensed and allowed",
+     "correct": true,
+     "why": "Installs that need admin rights go through IT, who check the app is approved and licensed."
+    },
+    {
+     "text": "Give the user permanent admin rights",
+     "correct": false,
+     "why": "Permanent admin rights break least privilege and let malware install too."
+    },
+    {
+     "text": "Turn off User Account Control",
+     "correct": false,
+     "why": "Disabling UAC weakens the whole PC."
+    },
+    {
+     "text": "Download a portable version from any website",
+     "correct": false,
+     "why": "Unvetted downloads are a common way malware gets in."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.10-5",
+   "objective": "1.10",
+   "stem": "An app's requirements say 'Windows 10 or later, 8 GB RAM, 20 GB free disk'. The PC has 4 GB of RAM. What should happen?",
+   "options": [
+    {
+     "text": "Don't install it there: add memory or use a PC that meets the requirements",
+     "correct": true,
+     "why": "Below the stated requirements the app may not run or be supported, so meet them first."
+    },
+    {
+     "text": "Install it anyway; requirements are only suggestions",
+     "correct": false,
+     "why": "An app below its minimums often fails or is unsupported by the vendor."
+    },
+    {
+     "text": "Increase the page file to 4 GB to make up for it",
+     "correct": false,
+     "why": "Virtual memory is far slower and doesn't meet a RAM requirement."
+    },
+    {
+     "text": "Free up 20 GB of disk space only",
+     "correct": false,
+     "why": "Disk space doesn't make up for missing memory."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.10-6",
+   "objective": "1.10",
+   "stem": "Why would a business pick a site licence or volume licence for an app?",
+   "options": [
+    {
+     "text": "It covers many installs under one agreement, easier to track than single copies",
+     "correct": true,
+     "why": "Volume and site licences cover a set number of installs (or a whole site) with one key or agreement."
+    },
+    {
+     "text": "It lets anyone outside the company use the app free",
+     "correct": false,
+     "why": "Licences cover the organisation, not the public."
+    },
+    {
+     "text": "It removes the need to install updates",
+     "correct": false,
+     "why": "Licensing doesn't change patching."
+    },
+    {
+     "text": "It makes the app open source",
+     "correct": false,
+     "why": "Open source is a different kind of licence entirely."
     }
    ]
   },
@@ -923,6 +1706,87 @@
    ]
   },
   {
+   "id": "ap2-1.11-4",
+   "objective": "1.11",
+   "stem": "Two staff edit the same spreadsheet at once in a cloud office suite. What feature makes this work?",
+   "options": [
+    {
+     "text": "Real-time collaboration on a file stored in the cloud",
+     "correct": true,
+     "why": "Cloud suites let several people edit one copy together, showing each other's changes as they happen."
+    },
+    {
+     "text": "Email attachments",
+     "correct": false,
+     "why": "Attachments create separate copies that drift apart."
+    },
+    {
+     "text": "A USB stick passed between them",
+     "correct": false,
+     "why": "Only one person can edit that copy at a time."
+    },
+    {
+     "text": "Offline files only",
+     "correct": false,
+     "why": "Offline editing syncs later; it isn't live co-editing."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.11-5",
+   "objective": "1.11",
+   "stem": "A leaver's cloud mailbox must be kept for legal reasons after their account is removed. What feature does this?",
+   "options": [
+    {
+     "text": "A retention policy or litigation hold",
+     "correct": true,
+     "why": "Retention and holds keep mail and files for a set time even after deletion or account removal."
+    },
+    {
+     "text": "Single sign-on",
+     "correct": false,
+     "why": "SSO lets users sign in once; it doesn't keep data."
+    },
+    {
+     "text": "Mail forwarding to a personal address",
+     "correct": false,
+     "why": "Forwarding company mail to a personal address leaks data."
+    },
+    {
+     "text": "Lowering the mailbox quota",
+     "correct": false,
+     "why": "A quota limits size; it doesn't keep data."
+    }
+   ]
+  },
+  {
+   "id": "ap2-1.11-6",
+   "objective": "1.11",
+   "stem": "Staff should sign in to the cloud email, file storage and chat apps once with their work account. What provides that?",
+   "options": [
+    {
+     "text": "Single sign-on (SSO) with the identity provider",
+     "correct": true,
+     "why": "SSO lets one sign-in, ideally with MFA, open every connected app."
+    },
+    {
+     "text": "A shared password for all apps",
+     "correct": false,
+     "why": "Sharing passwords removes accountability and spreads risk."
+    },
+    {
+     "text": "Saving passwords in the browser",
+     "correct": false,
+     "why": "That is convenience, not central sign-in, and IT can't control it."
+    },
+    {
+     "text": "A VPN",
+     "correct": false,
+     "why": "A VPN tunnels traffic; it doesn't sign the user in to cloud apps."
+    }
+   ]
+  },
+  {
    "id": "ap2-2.1-1",
    "objective": "2.1",
    "stem": "Two sets of doors where the first must close before the second opens, so only one person enters at a time. What is it?",
@@ -1000,6 +1864,87 @@
      "text": "A fingerprint on the device",
      "correct": false,
      "why": "Biometrics on the device are stronger than SMS."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.1-4",
+   "objective": "2.1",
+   "stem": "Which is an example of something you are, used as an authentication factor?",
+   "options": [
+    {
+     "text": "A fingerprint",
+     "correct": true,
+     "why": "Biometrics such as fingerprints or face scans are the 'something you are' factor."
+    },
+    {
+     "text": "A PIN",
+     "correct": false,
+     "why": "A PIN is something you know."
+    },
+    {
+     "text": "A smart card",
+     "correct": false,
+     "why": "A smart card is something you have."
+    },
+    {
+     "text": "An authenticator app code",
+     "correct": false,
+     "why": "The phone running the app is something you have."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.1-5",
+   "objective": "2.1",
+   "stem": "A server room door needs a lock that records who opened it and when. Which fits best?",
+   "options": [
+    {
+     "text": "A badge reader with an access log",
+     "correct": true,
+     "why": "Badge readers check each person's card and log every entry, which keys and simple locks can't."
+    },
+    {
+     "text": "A standard key lock",
+     "correct": false,
+     "why": "Keys can be copied and leave no record of who used them."
+    },
+    {
+     "text": "A sign on the door",
+     "correct": false,
+     "why": "A sign deters but stops and records nothing."
+    },
+    {
+     "text": "A shared door code",
+     "correct": false,
+     "why": "A shared code can't show which person entered."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.1-6",
+   "objective": "2.1",
+   "stem": "Staff accounts get only the rights each job needs and no more. What principle is this?",
+   "options": [
+    {
+     "text": "Least privilege",
+     "correct": true,
+     "why": "Least privilege gives every account the minimum access its job needs, limiting damage if it is misused."
+    },
+    {
+     "text": "Defence in depth",
+     "correct": false,
+     "why": "Defence in depth is layering several controls."
+    },
+    {
+     "text": "Separation of duties",
+     "correct": false,
+     "why": "Separation of duties splits a sensitive task between people."
+    },
+    {
+     "text": "Implicit trust",
+     "correct": false,
+     "why": "Implicit trust assumes access is safe, the opposite of least privilege."
     }
    ]
   },
@@ -1085,6 +2030,87 @@
    ]
   },
   {
+   "id": "ap2-2.2-4",
+   "objective": "2.2",
+   "stem": "Windows Defender Firewall should block an app from accepting connections on public networks only. Where is that set?",
+   "options": [
+    {
+     "text": "The firewall's allowed apps list, ticked for Private but not Public",
+     "correct": true,
+     "why": "Windows Firewall rules apply per network profile, so an app can be allowed on Private networks and blocked on Public ones."
+    },
+    {
+     "text": "Device Manager",
+     "correct": false,
+     "why": "Device Manager handles hardware drivers."
+    },
+    {
+     "text": "BitLocker settings",
+     "correct": false,
+     "why": "BitLocker encrypts drives."
+    },
+    {
+     "text": "Windows Update",
+     "correct": false,
+     "why": "Windows Update installs patches."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.2-5",
+   "objective": "2.2",
+   "stem": "A file is moved from one folder to another on the same NTFS volume. What usually happens to its permissions?",
+   "options": [
+    {
+     "text": "It keeps its original permissions",
+     "correct": true,
+     "why": "A move within one NTFS volume keeps the file's permissions; copying, or moving to another volume, takes the new folder's."
+    },
+    {
+     "text": "It takes the destination folder's permissions",
+     "correct": false,
+     "why": "That happens when copying, or moving across volumes."
+    },
+    {
+     "text": "All permissions are removed",
+     "correct": false,
+     "why": "Files always have permissions on NTFS."
+    },
+    {
+     "text": "It becomes read-only for everyone",
+     "correct": false,
+     "why": "Moving doesn't change a file to read-only."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.2-6",
+   "objective": "2.2",
+   "stem": "Which Windows sign-in option uses a PIN or face tied to that one device, instead of typing the account password?",
+   "options": [
+    {
+     "text": "Windows Hello",
+     "correct": true,
+     "why": "Windows Hello signs in with a PIN, face or fingerprint bound to the device's TPM, so the PIN alone is useless elsewhere."
+    },
+    {
+     "text": "Credential Manager",
+     "correct": false,
+     "why": "Credential Manager stores saved passwords for sites and shares."
+    },
+    {
+     "text": "EFS",
+     "correct": false,
+     "why": "EFS encrypts individual files."
+    },
+    {
+     "text": "Local Security Policy",
+     "correct": false,
+     "why": "Local Security Policy sets rules such as lockout; it isn't a sign-in method."
+    }
+   ]
+  },
+  {
    "id": "ap2-2.3-1",
    "objective": "2.3",
    "stem": "Which is the most secure option for a new office Wi-Fi network?",
@@ -1166,6 +2192,87 @@
    ]
   },
   {
+   "id": "ap2-2.3-4",
+   "objective": "2.3",
+   "stem": "A Wi-Fi network uses WPA3-Personal. What does it use instead of WPA2's pre-shared key handshake?",
+   "options": [
+    {
+     "text": "SAE (Simultaneous Authentication of Equals)",
+     "correct": true,
+     "why": "WPA3-Personal uses SAE, which resists offline guessing of the passphrase from a captured handshake."
+    },
+    {
+     "text": "TKIP",
+     "correct": false,
+     "why": "TKIP is old WPA encryption and is deprecated."
+    },
+    {
+     "text": "WEP keys",
+     "correct": false,
+     "why": "WEP is long broken."
+    },
+    {
+     "text": "Open authentication",
+     "correct": false,
+     "why": "Open networks need no password at all."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.3-5",
+   "objective": "2.3",
+   "stem": "Which protocol is commonly used between a Wi-Fi access point and a central server to check staff credentials?",
+   "options": [
+    {
+     "text": "RADIUS",
+     "correct": true,
+     "why": "In WPA2/WPA3-Enterprise the access point passes 802.1X/EAP sign-ins to a RADIUS server to check them."
+    },
+    {
+     "text": "SMTP",
+     "correct": false,
+     "why": "SMTP sends email."
+    },
+    {
+     "text": "TFTP",
+     "correct": false,
+     "why": "TFTP transfers files simply, without authentication."
+    },
+    {
+     "text": "SNMP",
+     "correct": false,
+     "why": "SNMP monitors devices; it doesn't sign users in."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.3-6",
+   "objective": "2.3",
+   "stem": "Why is WPS (Wi-Fi Protected Setup) PIN mode often turned off on routers?",
+   "options": [
+    {
+     "text": "Its 8-digit PIN can be brute-forced quickly, giving away the Wi-Fi password",
+     "correct": true,
+     "why": "WPS PIN checks the PIN in two halves, so it can be guessed in hours and then reveals the network key."
+    },
+    {
+     "text": "It slows Wi-Fi to 802.11b speeds",
+     "correct": false,
+     "why": "WPS doesn't change the radio speed."
+    },
+    {
+     "text": "It only works with WEP",
+     "correct": false,
+     "why": "WPS works with WPA2; its weakness is the PIN method."
+    },
+    {
+     "text": "It turns off the firewall",
+     "correct": false,
+     "why": "WPS doesn't touch the router's firewall."
+    }
+   ]
+  },
+  {
    "id": "ap2-2.4-1",
    "objective": "2.4",
    "stem": "Malware hides itself deep in the operating system so normal tools can't see it. What type is that?",
@@ -1243,6 +2350,87 @@
      "text": "Disk Cleanup",
      "correct": false,
      "why": "That removes temporary files."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.4-4",
+   "objective": "2.4",
+   "stem": "Malware records every key the user presses and sends it to the attacker. What is it?",
+   "options": [
+    {
+     "text": "A keylogger",
+     "correct": true,
+     "why": "A keylogger captures keystrokes, including passwords, and sends them out."
+    },
+    {
+     "text": "A worm",
+     "correct": false,
+     "why": "A worm spreads itself across networks."
+    },
+    {
+     "text": "Adware",
+     "correct": false,
+     "why": "Adware shows unwanted ads."
+    },
+    {
+     "text": "A boot sector virus",
+     "correct": false,
+     "why": "A boot sector virus infects the start-up code of a disk."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.4-5",
+   "objective": "2.4",
+   "stem": "A program that looks like a free game also opens a hidden backdoor. What type of malware is it?",
+   "options": [
+    {
+     "text": "A Trojan",
+     "correct": true,
+     "why": "A Trojan pretends to be something useful while carrying a hidden malicious payload."
+    },
+    {
+     "text": "A worm",
+     "correct": false,
+     "why": "A worm spreads by itself without the user running it."
+    },
+    {
+     "text": "Ransomware",
+     "correct": false,
+     "why": "Ransomware encrypts files for payment."
+    },
+    {
+     "text": "Spyware only",
+     "correct": false,
+     "why": "Spyware watches the user; a backdoor gives the attacker access."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.4-6",
+   "objective": "2.4",
+   "stem": "Antivirus keeps missing a rootkit on a running PC. What removal approach helps?",
+   "options": [
+    {
+     "text": "Scan from a trusted boot environment, such as a recovery or rescue disk, so the rootkit isn't running",
+     "correct": true,
+     "why": "Booting from clean media stops the rootkit hiding itself, so scanners can see and remove it; reimaging is often safest."
+    },
+    {
+     "text": "Run the same scan again in normal mode",
+     "correct": false,
+     "why": "The rootkit is running and can hide from that scan again."
+    },
+    {
+     "text": "Turn off the antivirus",
+     "correct": false,
+     "why": "That removes protection without finding anything."
+    },
+    {
+     "text": "Delete the browser history",
+     "correct": false,
+     "why": "Browser history has nothing to do with a rootkit."
     }
    ]
   },
@@ -1355,6 +2543,60 @@
    ]
   },
   {
+   "id": "ap2-2.5-5",
+   "objective": "2.5",
+   "stem": "An attacker phones the help desk pretending to be a manager locked out before a board meeting. What technique is this?",
+   "options": [
+    {
+     "text": "Vishing using pretexting and urgency",
+     "correct": true,
+     "why": "A voice call with a made-up story (pretext) and time pressure is classic vishing."
+    },
+    {
+     "text": "Shoulder surfing",
+     "correct": false,
+     "why": "Shoulder surfing is watching someone type."
+    },
+    {
+     "text": "Dumpster diving",
+     "correct": false,
+     "why": "Dumpster diving is searching bins for information."
+    },
+    {
+     "text": "A DDoS attack",
+     "correct": false,
+     "why": "A DDoS floods a service with traffic."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.5-6",
+   "objective": "2.5",
+   "stem": "Someone watches a user type their PIN at a self-checkout. What is it?",
+   "options": [
+    {
+     "text": "Shoulder surfing",
+     "correct": true,
+     "why": "Shoulder surfing is watching a screen or keypad to read what someone enters."
+    },
+    {
+     "text": "Tailgating",
+     "correct": false,
+     "why": "Tailgating is following someone through a secure door."
+    },
+    {
+     "text": "Whaling",
+     "correct": false,
+     "why": "Whaling is phishing aimed at senior executives."
+    },
+    {
+     "text": "Evil twin",
+     "correct": false,
+     "why": "An evil twin is a fake Wi-Fi access point."
+    }
+   ]
+  },
+  {
    "id": "ap2-2.6-1",
    "objective": "2.6",
    "stem": "A home PC shows malware symptoms and you've confirmed them. What is the next step in CompTIA's malware removal procedure?",
@@ -1432,6 +2674,87 @@
      "text": "Delete the user's account",
      "correct": false,
      "why": "That isn't part of removal."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.6-4",
+   "objective": "2.6",
+   "stem": "During malware removal, after remediation and updating the anti-malware software, what comes next?",
+   "options": [
+    {
+     "text": "Schedule scans and run updates, then re-enable System Restore and create a restore point",
+     "correct": true,
+     "why": "CompTIA's steps finish by scheduling scans and updates, turning System Restore back on with a clean restore point, then educating the user."
+    },
+    {
+     "text": "Disable System Restore",
+     "correct": false,
+     "why": "System Restore is disabled earlier, before remediation."
+    },
+    {
+     "text": "Investigate and verify the symptoms",
+     "correct": false,
+     "why": "That is the first step."
+    },
+    {
+     "text": "Reconnect the PC to the network before scanning",
+     "correct": false,
+     "why": "The PC stays quarantined until it is clean."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.6-5",
+   "objective": "2.6",
+   "stem": "Why is an infected PC disconnected from the network early in malware removal?",
+   "options": [
+    {
+     "text": "To quarantine it so the malware can't spread or send data out",
+     "correct": true,
+     "why": "Quarantining the system stops infection spreading to other machines and cuts off its command server."
+    },
+    {
+     "text": "To speed up the antivirus scan",
+     "correct": false,
+     "why": "Scan speed isn't the reason."
+    },
+    {
+     "text": "Because Windows Update needs to be paused",
+     "correct": false,
+     "why": "Updates come later in the process."
+    },
+    {
+     "text": "So the user can't report the problem",
+     "correct": false,
+     "why": "The user should keep IT informed."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.6-6",
+   "objective": "2.6",
+   "stem": "What is the final step in CompTIA's malware removal process?",
+   "options": [
+    {
+     "text": "Educate the end user",
+     "correct": true,
+     "why": "The last step is teaching the user how the infection happened and how to avoid it next time."
+    },
+    {
+     "text": "Quarantine the infected system",
+     "correct": false,
+     "why": "Quarantine is the second step."
+    },
+    {
+     "text": "Remediate the infected system",
+     "correct": false,
+     "why": "Remediation is in the middle."
+    },
+    {
+     "text": "Disable System Restore",
+     "correct": false,
+     "why": "That is done before remediation."
     }
    ]
   },
@@ -1517,6 +2840,87 @@
    ]
   },
   {
+   "id": "ap2-2.7-4",
+   "objective": "2.7",
+   "stem": "Which practice makes a Windows workstation harder to attack?",
+   "options": [
+    {
+     "text": "Disable or rename unused accounts such as Guest, and keep the OS patched",
+     "correct": true,
+     "why": "Hardening removes what isn't needed (accounts, services) and keeps the system up to date."
+    },
+    {
+     "text": "Give every user local admin so they can fix problems",
+     "correct": false,
+     "why": "Local admin for everyone lets malware run with full rights."
+    },
+    {
+     "text": "Turn off the screensaver lock",
+     "correct": false,
+     "why": "An unlocked screen lets anyone use the session."
+    },
+    {
+     "text": "Share the C: drive with Everyone",
+     "correct": false,
+     "why": "That exposes the whole disk on the network."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.7-5",
+   "objective": "2.7",
+   "stem": "A PC should lock itself if the user walks away for five minutes. Which setting?",
+   "options": [
+    {
+     "text": "A screen lock timeout (screensaver or lock after inactivity) needing a password",
+     "correct": true,
+     "why": "Locking after a short idle time stops anyone using an unattended session."
+    },
+    {
+     "text": "BIOS password only",
+     "correct": false,
+     "why": "A BIOS password protects start-up, not an open session."
+    },
+    {
+     "text": "Turning off Wi-Fi",
+     "correct": false,
+     "why": "That doesn't stop someone using the PC."
+    },
+    {
+     "text": "A longer password",
+     "correct": false,
+     "why": "A strong password doesn't help if the session is left open."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.7-6",
+   "objective": "2.7",
+   "stem": "Why set a BIOS/UEFI administrator password on office PCs?",
+   "options": [
+    {
+     "text": "To stop people changing firmware settings, such as booting from USB to bypass Windows",
+     "correct": true,
+     "why": "A firmware password blocks changes to boot order and security settings like Secure Boot."
+    },
+    {
+     "text": "To encrypt the hard drive",
+     "correct": false,
+     "why": "Encryption needs BitLocker or similar."
+    },
+    {
+     "text": "To speed up start-up",
+     "correct": false,
+     "why": "A password adds a step; it doesn't speed anything up."
+    },
+    {
+     "text": "To replace the Windows password",
+     "correct": false,
+     "why": "It works alongside the Windows sign-in, not instead of it."
+    }
+   ]
+  },
+  {
    "id": "ap2-2.8-1",
    "objective": "2.8",
    "stem": "A company phone is lost on a train. What protects the data on it?",
@@ -1594,6 +2998,87 @@
      "text": "Turning off updates",
      "correct": false,
      "why": "That reduces security."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.8-4",
+   "objective": "2.8",
+   "stem": "A company phone has been stolen. IT wants to erase it from the office. What lets them?",
+   "options": [
+    {
+     "text": "A remote wipe through MDM or the phone's find-my-device service",
+     "correct": true,
+     "why": "Remote wipe erases the phone over the internet so the data can't be read."
+    },
+    {
+     "text": "Changing the Wi-Fi password",
+     "correct": false,
+     "why": "The thief can use mobile data instead."
+    },
+    {
+     "text": "Blocking its MAC address on the network",
+     "correct": false,
+     "why": "The data on the phone stays readable."
+    },
+    {
+     "text": "Disabling Bluetooth",
+     "correct": false,
+     "why": "That doesn't protect the phone's data."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.8-5",
+   "objective": "2.8",
+   "stem": "Several wrong screen-lock attempts on a work phone should wipe it. Which setting is it?",
+   "options": [
+    {
+     "text": "Failed login attempts restrictions (wipe after a set number)",
+     "correct": true,
+     "why": "MDM can wipe or lock a device after too many wrong attempts, stopping guessing."
+    },
+    {
+     "text": "Screen timeout",
+     "correct": false,
+     "why": "Timeout locks the screen; it doesn't limit guesses."
+    },
+    {
+     "text": "Location services",
+     "correct": false,
+     "why": "Location tracks the phone; it doesn't count attempts."
+    },
+    {
+     "text": "App store restrictions",
+     "correct": false,
+     "why": "That controls which apps can be installed."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.8-6",
+   "objective": "2.8",
+   "stem": "Which built-in protection keeps a lost phone's data unreadable even if its storage is removed?",
+   "options": [
+    {
+     "text": "Device encryption with a screen lock",
+     "correct": true,
+     "why": "Modern iOS and Android encrypt storage tied to the passcode, so the data is useless without it."
+    },
+    {
+     "text": "A phone case",
+     "correct": false,
+     "why": "A case protects the screen, not the data."
+    },
+    {
+     "text": "Bluetooth pairing",
+     "correct": false,
+     "why": "Pairing has nothing to do with stored data."
+    },
+    {
+     "text": "A larger battery",
+     "correct": false,
+     "why": "Battery size doesn't protect data."
     }
    ]
   },
@@ -1679,6 +3164,87 @@
    ]
   },
   {
+   "id": "ap2-2.9-4",
+   "objective": "2.9",
+   "stem": "A company shreds old drives using a recycling firm. What should the firm give them?",
+   "options": [
+    {
+     "text": "A certificate of destruction",
+     "correct": true,
+     "why": "A certificate of destruction records which drives were destroyed, when and how, as proof."
+    },
+    {
+     "text": "A receipt for the scrap metal",
+     "correct": false,
+     "why": "A scrap receipt doesn't prove the data was destroyed."
+    },
+    {
+     "text": "The drives back for checking",
+     "correct": false,
+     "why": "The whole point is the drives are gone."
+    },
+    {
+     "text": "A backup of the data",
+     "correct": false,
+     "why": "A backup would defeat the purpose of destruction."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.9-5",
+   "objective": "2.9",
+   "stem": "A standard quick format is done on a drive before selling it. Is the data gone?",
+   "options": [
+    {
+     "text": "No: a quick format leaves the data recoverable with tools",
+     "correct": true,
+     "why": "A quick format only rebuilds the filesystem tables; the old data stays until overwritten."
+    },
+    {
+     "text": "Yes: a quick format overwrites every sector",
+     "correct": false,
+     "why": "A quick format doesn't overwrite the data."
+    },
+    {
+     "text": "Yes, but only on SSDs",
+     "correct": false,
+     "why": "SSDs need a secure erase or crypto-erase; a quick format isn't enough."
+    },
+    {
+     "text": "Only if the drive is encrypted afterwards",
+     "correct": false,
+     "why": "Encrypting later doesn't remove what was there."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.9-6",
+   "objective": "2.9",
+   "stem": "Which method is suited to wiping an SSD that will be reused?",
+   "options": [
+    {
+     "text": "The drive's built-in secure erase, or a cryptographic erase",
+     "correct": true,
+     "why": "SSD wear-levelling hides cells from overwrite tools, so the drive's own secure erase or a crypto-erase is the reliable method."
+    },
+    {
+     "text": "Degaussing",
+     "correct": false,
+     "why": "Degaussing affects magnetic media; SSDs store data in flash."
+    },
+    {
+     "text": "A single quick format",
+     "correct": false,
+     "why": "A quick format leaves data recoverable."
+    },
+    {
+     "text": "Deleting the files",
+     "correct": false,
+     "why": "Deleting files only removes their entries."
+    }
+   ]
+  },
+  {
    "id": "ap2-2.10-1",
    "objective": "2.10",
    "stem": "A home router has UPnP turned on. Why might you turn it off?",
@@ -1756,6 +3322,87 @@
      "text": "Content filtering; no risk",
      "correct": false,
      "why": "That limits outbound browsing."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.10-4",
+   "objective": "2.10",
+   "stem": "What should be changed on a new SOHO router before anything else?",
+   "options": [
+    {
+     "text": "The default admin password (and the firmware updated)",
+     "correct": true,
+     "why": "Default admin credentials are published online, so change them first and update the firmware."
+    },
+    {
+     "text": "The Wi-Fi channel",
+     "correct": false,
+     "why": "The channel affects performance, not who can manage the router."
+    },
+    {
+     "text": "The brightness of the status lights",
+     "correct": false,
+     "why": "Lights have no security effect."
+    },
+    {
+     "text": "The DHCP lease time",
+     "correct": false,
+     "why": "Lease time doesn't stop anyone taking over the router."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.10-5",
+   "objective": "2.10",
+   "stem": "A small office wants only its own laptops on the Wi-Fi. What is a weak control to rely on alone?",
+   "options": [
+    {
+     "text": "MAC address filtering",
+     "correct": true,
+     "why": "MAC addresses are sent in the clear and are easy to copy, so filtering alone is easily bypassed; use WPA2/WPA3 and strong keys."
+    },
+    {
+     "text": "WPA3 with a strong passphrase",
+     "correct": false,
+     "why": "WPA3 with a strong passphrase is a strong control."
+    },
+    {
+     "text": "A separate guest network",
+     "correct": false,
+     "why": "That keeps visitors off the staff network."
+    },
+    {
+     "text": "Updated router firmware",
+     "correct": false,
+     "why": "Updated firmware fixes known flaws, so it's a strong control."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.10-6",
+   "objective": "2.10",
+   "stem": "Why turn off remote management on a home router's internet side?",
+   "options": [
+    {
+     "text": "So attackers on the internet can't reach the admin page",
+     "correct": true,
+     "why": "Remote admin exposes the login page to the internet, where it can be guessed or exploited."
+    },
+    {
+     "text": "To speed up Wi-Fi",
+     "correct": false,
+     "why": "It doesn't change Wi-Fi speed."
+    },
+    {
+     "text": "To stop DHCP working",
+     "correct": false,
+     "why": "DHCP for the local network carries on."
+    },
+    {
+     "text": "To hide the SSID",
+     "correct": false,
+     "why": "SSID broadcast is a separate setting."
     }
    ]
   },
@@ -1841,6 +3488,87 @@
    ]
   },
   {
+   "id": "ap2-2.11-4",
+   "objective": "2.11",
+   "stem": "A user on a shared PC should leave no browsing history or saved cookies behind. What should they use?",
+   "options": [
+    {
+     "text": "A private (incognito) browsing window",
+     "correct": true,
+     "why": "Private browsing doesn't keep history, cookies or form data after the window closes."
+    },
+    {
+     "text": "A browser extension that blocks ads",
+     "correct": false,
+     "why": "An ad blocker doesn't stop history being saved."
+    },
+    {
+     "text": "A different search engine",
+     "correct": false,
+     "why": "That doesn't change what's saved on the PC."
+    },
+    {
+     "text": "Saving the password in the browser",
+     "correct": false,
+     "why": "That leaves more behind, not less."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.11-5",
+   "objective": "2.11",
+   "stem": "Why should a browser's password manager be protected with the device's sign-in or a primary password?",
+   "options": [
+    {
+     "text": "So someone using the unlocked browser can't view every saved password",
+     "correct": true,
+     "why": "Protecting saved passwords stops anyone at the keyboard reading them in plain text."
+    },
+    {
+     "text": "To make websites load faster",
+     "correct": false,
+     "why": "It has no effect on speed."
+    },
+    {
+     "text": "To block pop-ups",
+     "correct": false,
+     "why": "Pop-up blocking is a separate setting."
+    },
+    {
+     "text": "To stop extensions updating",
+     "correct": false,
+     "why": "It doesn't affect extensions."
+    }
+   ]
+  },
+  {
+   "id": "ap2-2.11-6",
+   "objective": "2.11",
+   "stem": "A company wants the same browser settings and approved extensions on every PC. What is the best way?",
+   "options": [
+    {
+     "text": "Manage the browser centrally with policies (for example Group Policy or MDM)",
+     "correct": true,
+     "why": "Browser policies push settings and allow or block extensions across the organisation."
+    },
+    {
+     "text": "Ask each user to change their settings",
+     "correct": false,
+     "why": "That is slow and inconsistent."
+    },
+    {
+     "text": "Install a different browser on each PC",
+     "correct": false,
+     "why": "That makes management harder."
+    },
+    {
+     "text": "Turn off browser updates",
+     "correct": false,
+     "why": "Unpatched browsers are a major risk."
+    }
+   ]
+  },
+  {
    "id": "ap2-3.1-1",
    "objective": "3.1",
    "stem": "A PC shows a blue screen after a new graphics driver was installed. What is a sensible first fix?",
@@ -1918,6 +3646,87 @@
      "text": "A new mouse",
      "correct": false,
      "why": "A mouse doesn't affect how long a profile takes to load."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.1-4",
+   "objective": "3.1",
+   "stem": "A Windows PC got slow after many apps were installed, and start-up takes minutes. What is a sensible first check?",
+   "options": [
+    {
+     "text": "Startup apps in Task Manager, and disable the ones that aren't needed",
+     "correct": true,
+     "why": "Too many start-up programs slow boot and sign-in; disabling them is a quick, safe fix."
+    },
+    {
+     "text": "Reinstall Windows straight away",
+     "correct": false,
+     "why": "Reinstalling is a last resort once simpler steps fail."
+    },
+    {
+     "text": "Replace the motherboard",
+     "correct": false,
+     "why": "There is no sign of a hardware fault."
+    },
+    {
+     "text": "Delete the Windows folder",
+     "correct": false,
+     "why": "That would break the PC."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.1-5",
+   "objective": "3.1",
+   "stem": "An app keeps crashing after a Windows update. Which tool can undo the system changes without touching user files?",
+   "options": [
+    {
+     "text": "System Restore to a point from before the update (or uninstall the update)",
+     "correct": true,
+     "why": "System Restore rolls back system files, drivers and settings to an earlier point, leaving documents alone."
+    },
+    {
+     "text": "Disk Cleanup",
+     "correct": false,
+     "why": "Disk Cleanup removes temporary files; it doesn't undo changes."
+    },
+    {
+     "text": "Format the drive",
+     "correct": false,
+     "why": "That erases everything."
+    },
+    {
+     "text": "Defragment the drive",
+     "correct": false,
+     "why": "Defragmenting doesn't undo an update."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.1-6",
+   "objective": "3.1",
+   "stem": "A PC repeatedly says 'Operating system not found' on boot after a USB stick was left in. What should be checked?",
+   "options": [
+    {
+     "text": "The boot order in UEFI/BIOS, and remove the USB stick",
+     "correct": true,
+     "why": "If the firmware tries the USB stick first, it can fail to find an OS there; fix the boot order."
+    },
+    {
+     "text": "The Wi-Fi password",
+     "correct": false,
+     "why": "Wi-Fi has nothing to do with booting."
+    },
+    {
+     "text": "The screen resolution",
+     "correct": false,
+     "why": "Display settings don't affect booting."
+    },
+    {
+     "text": "The printer driver",
+     "correct": false,
+     "why": "Printers don't affect the boot device."
     }
    ]
   },
@@ -2003,6 +3812,87 @@
    ]
   },
   {
+   "id": "ap2-3.2-4",
+   "objective": "3.2",
+   "stem": "A phone's battery drains much faster after a new app was installed. What should be checked first?",
+   "options": [
+    {
+     "text": "Battery usage in settings, to see which app is using it",
+     "correct": true,
+     "why": "The battery usage screen shows which app is draining power, so it can be restricted or removed."
+    },
+    {
+     "text": "Replace the battery immediately",
+     "correct": false,
+     "why": "A new app is the likelier cause; check usage first."
+    },
+    {
+     "text": "Factory reset the phone",
+     "correct": false,
+     "why": "A reset is a last resort."
+    },
+    {
+     "text": "Turn off the screen lock",
+     "correct": false,
+     "why": "That doesn't help battery life and weakens security."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.2-5",
+   "objective": "3.2",
+   "stem": "A phone won't connect to Bluetooth headphones that worked yesterday. What is a sensible first step?",
+   "options": [
+    {
+     "text": "Forget the device and pair it again, after checking Bluetooth is on",
+     "correct": true,
+     "why": "Removing and re-pairing clears a bad pairing record, which often fixes the connection."
+    },
+    {
+     "text": "Replace the phone",
+     "correct": false,
+     "why": "Far too drastic for a pairing problem."
+    },
+    {
+     "text": "Turn on airplane mode",
+     "correct": false,
+     "why": "Airplane mode can turn Bluetooth off."
+    },
+    {
+     "text": "Uninstall all apps",
+     "correct": false,
+     "why": "Apps are unlikely to be the cause."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.2-6",
+   "objective": "3.2",
+   "stem": "A phone app shows 'no connection' but the browser works. What should be checked?",
+   "options": [
+    {
+     "text": "The app's permission to use mobile data or the network, and whether the app needs an update",
+     "correct": true,
+     "why": "Phones let you block mobile data per app, and an outdated app may fail to reach its service."
+    },
+    {
+     "text": "The phone's screen brightness",
+     "correct": false,
+     "why": "Brightness doesn't affect connectivity."
+    },
+    {
+     "text": "The SIM card's PIN",
+     "correct": false,
+     "why": "The browser working shows the SIM and network are fine."
+    },
+    {
+     "text": "The phone's storage encryption",
+     "correct": false,
+     "why": "Encryption doesn't block an app's connection."
+    }
+   ]
+  },
+  {
    "id": "ap2-3.3-1",
    "objective": "3.3",
    "stem": "A phone shows a full-screen 'Your phone is infected! Install CleanerX now' warning in the browser. What is it?",
@@ -2080,6 +3970,87 @@
      "text": "It changes the phone number",
      "correct": false,
      "why": "It doesn't."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.3-4",
+   "objective": "3.3",
+   "stem": "A phone suddenly has high data use, new apps nobody installed and runs hot. What is the likely cause?",
+   "options": [
+    {
+     "text": "Malware on the device",
+     "correct": true,
+     "why": "Unexpected apps, high data use and heat from hidden activity are common malware signs."
+    },
+    {
+     "text": "A cracked screen",
+     "correct": false,
+     "why": "A cracked screen doesn't install apps."
+    },
+    {
+     "text": "Low brightness",
+     "correct": false,
+     "why": "Brightness doesn't cause these symptoms."
+    },
+    {
+     "text": "A full SIM card",
+     "correct": false,
+     "why": "SIM storage isn't related to these symptoms."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.3-5",
+   "objective": "3.3",
+   "stem": "A work phone gets texts with codes for accounts the user didn't sign in to. What does that suggest?",
+   "options": [
+    {
+     "text": "Someone has the password and is trying to sign in; change it and check the accounts",
+     "correct": true,
+     "why": "Unrequested MFA codes mean an attacker likely has the password; change it and review recent sign-ins."
+    },
+    {
+     "text": "The phone's battery is failing",
+     "correct": false,
+     "why": "Battery problems don't send verification codes."
+    },
+    {
+     "text": "The SIM card needs cleaning",
+     "correct": false,
+     "why": "Codes being sent is about the account, not the SIM."
+    },
+    {
+     "text": "Nothing; ignore them",
+     "correct": false,
+     "why": "Ignoring them leaves an attacker one step from access."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.3-6",
+   "objective": "3.3",
+   "stem": "A phone shows unexpected pop-ups even with the browser closed. What should be done?",
+   "options": [
+    {
+     "text": "Check recently installed apps and remove the one showing ads; scan with security software",
+     "correct": true,
+     "why": "Ad pop-ups outside the browser usually come from an installed app with adware."
+    },
+    {
+     "text": "Increase the screen timeout",
+     "correct": false,
+     "why": "That doesn't affect pop-ups."
+    },
+    {
+     "text": "Change the wallpaper",
+     "correct": false,
+     "why": "Wallpaper has nothing to do with pop-ups."
+    },
+    {
+     "text": "Turn off Wi-Fi only",
+     "correct": false,
+     "why": "The app can use mobile data instead."
     }
    ]
   },
@@ -2165,6 +4136,87 @@
    ]
   },
   {
+   "id": "ap2-3.4-4",
+   "objective": "3.4",
+   "stem": "A user's email account suddenly sends spam to all their contacts. What is the likely cause?",
+   "options": [
+    {
+     "text": "The account has been compromised; reset the password, enable MFA and check rules",
+     "correct": true,
+     "why": "Spam sent from a user's account usually means it was taken over; secure it and look for forwarding rules."
+    },
+    {
+     "text": "The mailbox is full",
+     "correct": false,
+     "why": "A full mailbox stops mail arriving; it doesn't send spam."
+    },
+    {
+     "text": "The PC needs more RAM",
+     "correct": false,
+     "why": "Memory doesn't cause spam to be sent."
+    },
+    {
+     "text": "The monitor is faulty",
+     "correct": false,
+     "why": "Display faults don't send email."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.4-5",
+   "objective": "3.4",
+   "stem": "A PC's desktop files have disappeared and the user is told to pay to get them back. What should IT do first?",
+   "options": [
+    {
+     "text": "Disconnect the PC from the network and report it as a security incident",
+     "correct": true,
+     "why": "Isolating the PC limits spread; then follow incident response and restore from backups."
+    },
+    {
+     "text": "Pay the ransom quickly",
+     "correct": false,
+     "why": "Paying funds crime and doesn't guarantee recovery."
+    },
+    {
+     "text": "Restart repeatedly until the files come back",
+     "correct": false,
+     "why": "Restarting doesn't decrypt files."
+    },
+    {
+     "text": "Delete the ransom note and carry on",
+     "correct": false,
+     "why": "The infection stays and may spread."
+    }
+   ]
+  },
+  {
+   "id": "ap2-3.4-6",
+   "objective": "3.4",
+   "stem": "A PC's antivirus has been turned off and won't start again. What could that indicate?",
+   "options": [
+    {
+     "text": "Malware disabled it to avoid being found",
+     "correct": true,
+     "why": "Many malware families disable security software, so a disabled antivirus is a sign of infection."
+    },
+    {
+     "text": "The screen needs recalibrating",
+     "correct": false,
+     "why": "Display settings don't affect antivirus."
+    },
+    {
+     "text": "The keyboard driver is faulty",
+     "correct": false,
+     "why": "Keyboard drivers don't stop antivirus."
+    },
+    {
+     "text": "The PC needs defragmenting",
+     "correct": false,
+     "why": "Fragmentation doesn't turn antivirus off."
+    }
+   ]
+  },
+  {
    "id": "ap2-4.1-1",
    "objective": "4.1",
    "stem": "Which belongs in a good ticket's resolution note?",
@@ -2242,6 +4294,87 @@
      "text": "The printer's status page",
      "correct": false,
      "why": "A printer page doesn't list a leaver's accounts and devices."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.1-4",
+   "objective": "4.1",
+   "stem": "What is a knowledge base article for?",
+   "options": [
+    {
+     "text": "Recording a known problem and how to fix it, so others can solve it faster",
+     "correct": true,
+     "why": "A knowledge base holds fixes and how-tos so the next person doesn't start from scratch."
+    },
+    {
+     "text": "Listing every user's password",
+     "correct": false,
+     "why": "Passwords never belong in a knowledge base."
+    },
+    {
+     "text": "Logging the time each engineer clocks in",
+     "correct": false,
+     "why": "That is timekeeping, not knowledge."
+    },
+    {
+     "text": "Replacing tickets",
+     "correct": false,
+     "why": "Articles support tickets; they don't replace them."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.1-5",
+   "objective": "4.1",
+   "stem": "Why is an up-to-date asset inventory useful to IT support?",
+   "options": [
+    {
+     "text": "It shows what hardware and software exists, who has it and its warranty and licence status",
+     "correct": true,
+     "why": "An inventory tracks every asset's owner, location, warranty and licences for support and security."
+    },
+    {
+     "text": "It replaces the need for backups",
+     "correct": false,
+     "why": "An inventory doesn't protect data."
+    },
+    {
+     "text": "It speeds up the network",
+     "correct": false,
+     "why": "It has no effect on network speed."
+    },
+    {
+     "text": "It stores customer complaints",
+     "correct": false,
+     "why": "Complaints go in tickets or CRM."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.1-6",
+   "objective": "4.1",
+   "stem": "A user rings with a problem. What should be done first in the ticketing system?",
+   "options": [
+    {
+     "text": "Log a ticket with the user's details, the problem and its impact",
+     "correct": true,
+     "why": "Every request is logged first so it is tracked, prioritised and has a record."
+    },
+    {
+     "text": "Close the ticket straight away",
+     "correct": false,
+     "why": "Nothing has been fixed yet."
+    },
+    {
+     "text": "Escalate to third line without asking anything",
+     "correct": false,
+     "why": "First line gathers details and tries basic fixes first."
+    },
+    {
+     "text": "Fix it without recording anything",
+     "correct": false,
+     "why": "Unrecorded work can't be tracked or learned from."
     }
    ]
   },
@@ -2327,6 +4460,87 @@
    ]
   },
   {
+   "id": "ap2-4.2-4",
+   "objective": "4.2",
+   "stem": "Who usually approves normal changes before they go ahead?",
+   "options": [
+    {
+     "text": "A change advisory board (CAB)",
+     "correct": true,
+     "why": "The CAB reviews changes for risk, timing and impact, then approves or rejects them."
+    },
+    {
+     "text": "The user who asked for the change",
+     "correct": false,
+     "why": "Requesters don't approve their own changes."
+    },
+    {
+     "text": "Any engineer on the team",
+     "correct": false,
+     "why": "Approval goes through a set process, not anyone."
+    },
+    {
+     "text": "Nobody; changes don't need approval",
+     "correct": false,
+     "why": "Uncontrolled changes cause outages."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.2-5",
+   "objective": "4.2",
+   "stem": "What part of a change request explains how to undo it if it goes wrong?",
+   "options": [
+    {
+     "text": "The rollback (backout) plan",
+     "correct": true,
+     "why": "The rollback plan sets out how to return to the previous working state."
+    },
+    {
+     "text": "The risk analysis",
+     "correct": false,
+     "why": "Risk analysis says what could go wrong, not how to undo it."
+    },
+    {
+     "text": "The scope",
+     "correct": false,
+     "why": "Scope says what the change covers."
+    },
+    {
+     "text": "The end-user acceptance",
+     "correct": false,
+     "why": "Acceptance confirms the change works for users."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.2-6",
+   "objective": "4.2",
+   "stem": "Before a change goes live on production servers, where should it be tried?",
+   "options": [
+    {
+     "text": "In a test (sandbox) environment",
+     "correct": true,
+     "why": "Testing in a sandbox finds problems before they hit live systems."
+    },
+    {
+     "text": "On the CEO's laptop",
+     "correct": false,
+     "why": "That risks a key user's work."
+    },
+    {
+     "text": "Nowhere; just deploy it",
+     "correct": false,
+     "why": "Untested changes are a common cause of outages."
+    },
+    {
+     "text": "On a backup tape",
+     "correct": false,
+     "why": "Backups store data; they don't test changes."
+    }
+   ]
+  },
+  {
    "id": "ap2-4.3-1",
    "objective": "4.3",
    "stem": "Backups run full on Sunday and copy only what changed since the last backup on other days. Which type is that?",
@@ -2404,6 +4618,87 @@
      "text": "It encrypts the backup",
      "correct": false,
      "why": "Testing doesn't encrypt."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.3-4",
+   "objective": "4.3",
+   "stem": "Which backup type copies everything changed since the last full backup, growing each day until the next full?",
+   "options": [
+    {
+     "text": "Differential",
+     "correct": true,
+     "why": "A differential copies all changes since the last full, so a restore needs only the full plus the latest differential."
+    },
+    {
+     "text": "Incremental",
+     "correct": false,
+     "why": "An incremental copies only changes since the last backup of any kind."
+    },
+    {
+     "text": "Full",
+     "correct": false,
+     "why": "A full copies everything every time."
+    },
+    {
+     "text": "Synthetic full only",
+     "correct": false,
+     "why": "A synthetic full is built from existing backups, not a daily change copy."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.3-5",
+   "objective": "4.3",
+   "stem": "Why keep one backup copy offsite or in a separate cloud account?",
+   "options": [
+    {
+     "text": "So a fire, flood or ransomware on the main site doesn't destroy every copy",
+     "correct": true,
+     "why": "Offsite copies survive disasters and attacks that hit the main site."
+    },
+    {
+     "text": "To make backups faster",
+     "correct": false,
+     "why": "Offsite copies are often slower."
+    },
+    {
+     "text": "Because onsite backups are illegal",
+     "correct": false,
+     "why": "Onsite backups are normal; offsite is extra protection."
+    },
+    {
+     "text": "To avoid testing restores",
+     "correct": false,
+     "why": "Restores should still be tested."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.3-6",
+   "objective": "4.3",
+   "stem": "A restore needs Sunday's full backup and every incremental since. Which is a downside of incrementals?",
+   "options": [
+    {
+     "text": "Restores need the full plus every incremental in order, so they take longer",
+     "correct": true,
+     "why": "Incrementals are quick to make but a restore needs the whole chain."
+    },
+    {
+     "text": "They use more space than full backups",
+     "correct": false,
+     "why": "Incrementals are the smallest."
+    },
+    {
+     "text": "They can't be encrypted",
+     "correct": false,
+     "why": "Incrementals can be encrypted."
+    },
+    {
+     "text": "They only work on SSDs",
+     "correct": false,
+     "why": "Backup types don't depend on the disk."
     }
    ]
   },
@@ -2489,6 +4784,87 @@
    ]
   },
   {
+   "id": "ap2-4.4-4",
+   "objective": "4.4",
+   "stem": "A technician must work on a PC's power supply. What is the safe approach?",
+   "options": [
+    {
+     "text": "Don't open it; replace the whole power supply as a unit",
+     "correct": true,
+     "why": "Power supplies hold dangerous charge in their capacitors even when unplugged, so they are replaced, not opened."
+    },
+    {
+     "text": "Open it while plugged in to test it",
+     "correct": false,
+     "why": "That risks a serious electric shock."
+    },
+    {
+     "text": "Use an ESD strap and then open it",
+     "correct": false,
+     "why": "An ESD strap protects parts from static, not you from mains voltage."
+    },
+    {
+     "text": "Pour water on it to discharge it",
+     "correct": false,
+     "why": "That is dangerous and damages the unit."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.4-5",
+   "objective": "4.4",
+   "stem": "Why use an antistatic (ESD) wrist strap when fitting memory?",
+   "options": [
+    {
+     "text": "To stop static from your body damaging sensitive components",
+     "correct": true,
+     "why": "Static discharge can damage chips without any visible spark, and the strap keeps you at the same potential."
+    },
+    {
+     "text": "To protect you from mains electricity",
+     "correct": false,
+     "why": "It doesn't protect against mains voltage."
+    },
+    {
+     "text": "To keep the memory cool",
+     "correct": false,
+     "why": "It has no cooling effect."
+    },
+    {
+     "text": "To make the memory faster",
+     "correct": false,
+     "why": "It has no effect on speed."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.4-6",
+   "objective": "4.4",
+   "stem": "A cable run crosses a walkway. What should be done?",
+   "options": [
+    {
+     "text": "Cover it with a cable protector or route it another way",
+     "correct": true,
+     "why": "Covering or rerouting cables stops trip hazards and damage."
+    },
+    {
+     "text": "Leave it; people will step over it",
+     "correct": false,
+     "why": "Loose cables are a trip hazard."
+    },
+    {
+     "text": "Tape a warning sign to it",
+     "correct": false,
+     "why": "A sign doesn't remove the hazard."
+    },
+    {
+     "text": "Hang it at head height",
+     "correct": false,
+     "why": "That creates a new hazard."
+    }
+   ]
+  },
+  {
    "id": "ap2-4.5-1",
    "objective": "4.5",
    "stem": "Where can you find how to handle and dispose of a toner cartridge or battery safely?",
@@ -2566,6 +4942,87 @@
      "text": "Store them in a hot cupboard",
      "correct": false,
      "why": "Heat makes damaged batteries more dangerous."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.5-4",
+   "objective": "4.5",
+   "stem": "A server room is too warm and humid. What protects the equipment?",
+   "options": [
+    {
+     "text": "Proper air conditioning with temperature and humidity monitoring",
+     "correct": true,
+     "why": "Cooling and humidity control keep equipment in its safe range; monitoring warns when it drifts."
+    },
+    {
+     "text": "Opening the windows",
+     "correct": false,
+     "why": "That lets in dust, moisture and intruders."
+    },
+    {
+     "text": "Turning servers off at night",
+     "correct": false,
+     "why": "That disrupts services and doesn't fix the room."
+    },
+    {
+     "text": "A larger UPS",
+     "correct": false,
+     "why": "A UPS covers power, not heat or humidity."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.5-5",
+   "objective": "4.5",
+   "stem": "A building has frequent brief voltage spikes. What protects PCs?",
+   "options": [
+    {
+     "text": "Surge protectors (or a UPS with surge protection)",
+     "correct": true,
+     "why": "A surge protector diverts voltage spikes away from equipment."
+    },
+    {
+     "text": "Longer power cables",
+     "correct": false,
+     "why": "Cable length doesn't stop surges."
+    },
+    {
+     "text": "Turning monitors to low brightness",
+     "correct": false,
+     "why": "Brightness doesn't affect surges."
+    },
+    {
+     "text": "Cleaning the PCs' fans",
+     "correct": false,
+     "why": "That helps cooling, not power quality."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.5-6",
+   "objective": "4.5",
+   "stem": "Why keep dust out of PCs and server racks?",
+   "options": [
+    {
+     "text": "Dust blocks airflow and causes overheating",
+     "correct": true,
+     "why": "Dust clogs fans and heatsinks, so parts run hot and can fail."
+    },
+    {
+     "text": "Dust slows down the network",
+     "correct": false,
+     "why": "Dust doesn't affect network speed."
+    },
+    {
+     "text": "Dust deletes files",
+     "correct": false,
+     "why": "Dust doesn't affect data directly."
+    },
+    {
+     "text": "Dust changes the IP address",
+     "correct": false,
+     "why": "Dust has nothing to do with addressing."
     }
    ]
   },
@@ -2651,6 +5108,87 @@
    ]
   },
   {
+   "id": "ap2-4.6-4",
+   "objective": "4.6",
+   "stem": "A technician finds a PC involved in a security incident. Why shouldn't they just switch it off and reimage it?",
+   "options": [
+    {
+     "text": "Evidence may be lost; follow the incident response process and preserve it",
+     "correct": true,
+     "why": "Volatile data and logs can be needed for the investigation, so preserve evidence and follow the process."
+    },
+    {
+     "text": "Reimaging takes too long",
+     "correct": false,
+     "why": "Time isn't the main reason."
+    },
+    {
+     "text": "PCs can't be reimaged after an incident",
+     "correct": false,
+     "why": "They can, after evidence is preserved."
+    },
+    {
+     "text": "Switching off damages the screen",
+     "correct": false,
+     "why": "It doesn't harm the screen."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.6-5",
+   "objective": "4.6",
+   "stem": "Which kind of data includes names, addresses and dates of birth that identify a person?",
+   "options": [
+    {
+     "text": "PII (personally identifiable information)",
+     "correct": true,
+     "why": "PII is data that identifies a person and must be protected by law and policy."
+    },
+    {
+     "text": "Open source data",
+     "correct": false,
+     "why": "Open source refers to software licensing."
+    },
+    {
+     "text": "Public domain data",
+     "correct": false,
+     "why": "Public domain means no one owns the rights."
+    },
+    {
+     "text": "Telemetry",
+     "correct": false,
+     "why": "Telemetry is usage data from systems."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.6-6",
+   "objective": "4.6",
+   "stem": "An app's licence allows personal use only. A company installs it on office PCs. What is the issue?",
+   "options": [
+    {
+     "text": "Commercial use breaks the licence; a business licence is needed",
+     "correct": true,
+     "why": "Personal-use licences exclude business use, so the company needs the commercial licence."
+    },
+    {
+     "text": "There is no issue",
+     "correct": false,
+     "why": "Using software outside its licence terms is a breach."
+    },
+    {
+     "text": "The app will run slower",
+     "correct": false,
+     "why": "Licensing doesn't affect speed."
+    },
+    {
+     "text": "Personal licences only work on Macs",
+     "correct": false,
+     "why": "Licence terms aren't about the platform."
+    }
+   ]
+  },
+  {
    "id": "ap2-4.7-1",
    "objective": "4.7",
    "stem": "A customer is angry that their laptop isn't fixed yet. What's the best response?",
@@ -2728,6 +5266,87 @@
      "text": "Mention it to the next customer",
      "correct": false,
      "why": "That's a breach of trust."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.7-4",
+   "objective": "4.7",
+   "stem": "A user explains their problem in a long, rambling way. What should the technician do?",
+   "options": [
+    {
+     "text": "Listen without interrupting, then repeat the key points back to confirm",
+     "correct": true,
+     "why": "Active listening and summarising shows respect and makes sure the problem is understood."
+    },
+    {
+     "text": "Interrupt to save time",
+     "correct": false,
+     "why": "Interrupting frustrates users and misses details."
+    },
+    {
+     "text": "Start fixing something else",
+     "correct": false,
+     "why": "That ignores the user's actual problem."
+    },
+    {
+     "text": "Use technical jargon to speed things up",
+     "correct": false,
+     "why": "Jargon confuses users."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.7-5",
+   "objective": "4.7",
+   "stem": "During a support call the technician's personal phone rings. What should they do?",
+   "options": [
+    {
+     "text": "Ignore it (or silence it) and stay focused on the customer",
+     "correct": true,
+     "why": "Avoiding personal calls and distractions is part of professionalism."
+    },
+    {
+     "text": "Answer it briefly",
+     "correct": false,
+     "why": "That is unprofessional and wastes the customer's time."
+    },
+    {
+     "text": "Hand the customer to someone else",
+     "correct": false,
+     "why": "That's disruptive and unnecessary."
+    },
+    {
+     "text": "Hang up on the customer",
+     "correct": false,
+     "why": "That is unacceptable."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.7-6",
+   "objective": "4.7",
+   "stem": "A fix will take longer than promised. What should the technician do?",
+   "options": [
+    {
+     "text": "Tell the customer early, explain why and give a new realistic time",
+     "correct": true,
+     "why": "Setting and updating expectations keeps trust."
+    },
+    {
+     "text": "Say nothing until it's done",
+     "correct": false,
+     "why": "Silence leaves the customer guessing."
+    },
+    {
+     "text": "Blame another team",
+     "correct": false,
+     "why": "Blaming others is unprofessional."
+    },
+    {
+     "text": "Close the ticket and reopen it later",
+     "correct": false,
+     "why": "That hides the real status."
     }
    ]
   },
@@ -2813,6 +5432,87 @@
    ]
   },
   {
+   "id": "ap2-4.8-4",
+   "objective": "4.8",
+   "stem": "Which file extension is a Windows batch script?",
+   "options": [
+    {
+     "text": ".bat",
+     "correct": true,
+     "why": ".bat (and .cmd) files are batch scripts run by the Windows command interpreter."
+    },
+    {
+     "text": ".sh",
+     "correct": false,
+     "why": ".sh is a Linux/macOS shell script."
+    },
+    {
+     "text": ".py",
+     "correct": false,
+     "why": ".py is a Python script."
+    },
+    {
+     "text": ".js",
+     "correct": false,
+     "why": ".js is JavaScript."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.8-5",
+   "objective": "4.8",
+   "stem": "A script loops forever and uses all the CPU. What is this an example of?",
+   "options": [
+    {
+     "text": "A risk of scripting: unintended resource use from a bug",
+     "correct": true,
+     "why": "Bugs like endless loops can crash systems, so scripts are tested before wide use."
+    },
+    {
+     "text": "A normal feature of all scripts",
+     "correct": false,
+     "why": "Scripts should end when done."
+    },
+    {
+     "text": "A virus",
+     "correct": false,
+     "why": "It's a bug in the script, not malware."
+    },
+    {
+     "text": "A licensing problem",
+     "correct": false,
+     "why": "It has nothing to do with licences."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.8-6",
+   "objective": "4.8",
+   "stem": "In a script, what is a variable?",
+   "options": [
+    {
+     "text": "A named place that stores a value the script can use and change",
+     "correct": true,
+     "why": "Variables hold values like a file path or a count for the script to use."
+    },
+    {
+     "text": "A comment ignored by the computer",
+     "correct": false,
+     "why": "Comments are notes for people."
+    },
+    {
+     "text": "A command that ends the script",
+     "correct": false,
+     "why": "That's an exit command."
+    },
+    {
+     "text": "A type of file",
+     "correct": false,
+     "why": "A variable lives inside the script, not as a file."
+    }
+   ]
+  },
+  {
    "id": "ap2-4.9-1",
    "objective": "4.9",
    "stem": "An admin needs a command line on a Linux server across the internet, encrypted. Which tool?",
@@ -2894,6 +5594,87 @@
    ]
   },
   {
+   "id": "ap2-4.9-4",
+   "objective": "4.9",
+   "stem": "Which remote access tool lets a technician see and control a user's Windows desktop with the user's permission?",
+   "options": [
+    {
+     "text": "Remote Assistance (or a similar screen-sharing support tool)",
+     "correct": true,
+     "why": "Remote Assistance lets the user invite a technician to view and control their session."
+    },
+    {
+     "text": "SSH",
+     "correct": false,
+     "why": "SSH gives a command line, usually on Linux."
+    },
+    {
+     "text": "FTP",
+     "correct": false,
+     "why": "FTP transfers files."
+    },
+    {
+     "text": "SMTP",
+     "correct": false,
+     "why": "SMTP sends email."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.9-5",
+   "objective": "4.9",
+   "stem": "Why should a remote support tool require the user to accept each session?",
+   "options": [
+    {
+     "text": "So nobody can watch or control their screen without their knowledge",
+     "correct": true,
+     "why": "Consent stops covert access and protects privacy."
+    },
+    {
+     "text": "To make the connection faster",
+     "correct": false,
+     "why": "Accepting doesn't speed things up."
+    },
+    {
+     "text": "Because the network needs it",
+     "correct": false,
+     "why": "It's a security and privacy measure, not a network need."
+    },
+    {
+     "text": "To save licence costs",
+     "correct": false,
+     "why": "Consent isn't about cost."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.9-6",
+   "objective": "4.9",
+   "stem": "An admin needs to manage servers remotely without exposing RDP to the internet. What is a safer option?",
+   "options": [
+    {
+     "text": "Connect through a VPN or a remote desktop gateway with MFA",
+     "correct": true,
+     "why": "A VPN or gateway with MFA keeps RDP off the open internet."
+    },
+    {
+     "text": "Open port 3389 to everyone",
+     "correct": false,
+     "why": "That invites brute-force and exploit attempts."
+    },
+    {
+     "text": "Share the admin password by email",
+     "correct": false,
+     "why": "That leaks credentials."
+    },
+    {
+     "text": "Use Telnet",
+     "correct": false,
+     "why": "Telnet is unencrypted, so logins could be read on the network."
+    }
+   ]
+  },
+  {
    "id": "ap2-4.10-1",
    "objective": "4.10",
    "stem": "An AI tool gives a confident answer that cites a law that doesn't exist. What is this called?",
@@ -2971,6 +5752,87 @@
      "text": "Private AI needs no policy",
      "correct": false,
      "why": "Appropriate use policies still apply."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.10-4",
+   "objective": "4.10",
+   "stem": "What is a large language model (LLM)?",
+   "options": [
+    {
+     "text": "An AI trained on lots of text that predicts and generates language",
+     "correct": true,
+     "why": "LLMs learn patterns from huge amounts of text and generate replies word by word."
+    },
+    {
+     "text": "A type of hard drive",
+     "correct": false,
+     "why": "It's software, not storage."
+    },
+    {
+     "text": "A database of verified facts",
+     "correct": false,
+     "why": "LLMs can make things up; they aren't fact databases."
+    },
+    {
+     "text": "A network protocol",
+     "correct": false,
+     "why": "It's an AI model, not a protocol."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.10-5",
+   "objective": "4.10",
+   "stem": "An AI tool's answers lean the same unfair way because of its training data. What is this called?",
+   "options": [
+    {
+     "text": "Bias",
+     "correct": true,
+     "why": "Bias is unfair skew in an AI's output that often comes from its training data."
+    },
+    {
+     "text": "Encryption",
+     "correct": false,
+     "why": "Encryption protects data; it isn't a lean in the answers."
+    },
+    {
+     "text": "Latency",
+     "correct": false,
+     "why": "Latency is delay in replies, not an unfair lean."
+    },
+    {
+     "text": "Hallucination",
+     "correct": false,
+     "why": "Hallucination is inventing false facts, not a consistent unfair lean."
+    }
+   ]
+  },
+  {
+   "id": "ap2-4.10-6",
+   "objective": "4.10",
+   "stem": "Before staff use an AI tool for work, what should a company check?",
+   "options": [
+    {
+     "text": "Its data handling: where prompts are stored and whether they train the model",
+     "correct": true,
+     "why": "Companies need to know whether prompts are kept or used for training before staff enter business data."
+    },
+    {
+     "text": "Only its colour scheme",
+     "correct": false,
+     "why": "Looks don't matter for data protection."
+    },
+    {
+     "text": "Whether it has a dark mode",
+     "correct": false,
+     "why": "That's a preference, not a risk."
+    },
+    {
+     "text": "Nothing; AI tools are always private",
+     "correct": false,
+     "why": "Many public tools keep prompts."
     }
    ]
   }

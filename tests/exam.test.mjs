@@ -116,6 +116,10 @@ test("mock options: lengths the bank can fill, safe settings, and only exam cond
   assert.ok(ex.mockLengths(spBank, sp.domains).includes(90), "Security+ offers a full-length 90-question mock");
   const np = read("../content/certs/network-plus.json"), npBank = read("../content/certs/network-plus-questions.json").questions;
   assert.ok(ex.mockLengths(npBank, np.domains).includes(90), "Network+ offers a full-length 90-question mock (12 Dec)");
+  for (const id of ["a-plus-core-1", "a-plus-core-2", "pentest-plus"]) {
+    const c = read(`../content/certs/${id}.json`), bank = read(`../content/certs/${id}-questions.json`).questions;
+    assert.ok(ex.mockLengths(bank, c.domains).includes(90), `${id} offers a full-length 90-question mock (13 Dec)`);
+  }
   assert.deepEqual(ex.mockSettings({}), { n: 20, timed: true, feedback: "end", minutes: 20, real: true }, "the default is exam conditions");
   assert.deepEqual(ex.mockSettings({ n: 90 }), { n: 90, timed: true, feedback: "end", minutes: 90, real: true }, "default pace: one minute a question");
   assert.equal(ex.mockSettings({ n: 45, timed: false }).minutes, null, "untimed has no clock");

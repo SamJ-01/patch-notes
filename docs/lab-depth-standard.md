@@ -74,6 +74,14 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
   changed nothing. On the way: the route hint now gives each PC an address in its own VLAN's network (it gave every PC the
   first VLAN's), and the route goal reads the ping's own "Routed" result, so a ping typed on any command line counts.
 - Every lab with objectives now has a guided route.
+- Done (13 Dec): subnetting failsafes. A malformed practice answer (not an address, a number over 255, a prefix where a mask
+  is asked) is explained by pure `formatProblem` and never marked; the typed text stays to correct. A wrong answer opens
+  with "What went wrong" from pure `mistake`: the broadcast or a host given for the network (and the reverse), the address
+  you were given, a neighbouring block, the /24 answer for a split inside the octet, hosts without the −2 (or −1), a bit
+  count, the mask for another prefix, the wildcard mask, and for host needs a prefix too small or not the smallest. Never
+  repeats the answer. Tests: subnet-mistakes.test. Network builder rechecked the same day against all seven rules: met
+  (model `issues` explain bad addresses, gateways off-network, duplicates, VLAN and trunk mismatches; pings give a reason;
+  cabling errors are explained; undo; the step-by-step course; per-goal hints and "Do the next step for me").
 - Done (30 Nov): the Linux tool stops (`tool-*`), held by `LabDepth` alongside the PowerShell stops (`DEEP_PREFIXES`).
 - Done (30 Nov): the CMD stops (13 `win-*`). `cmd.js` imitates cmd.exe on Windows 11: the real `dir` layout (volume header,
   <DIR>, sizes with CR LF line ends, File(s)/Dir(s) totals) and `dir /b`, the real `ipconfig`, `whoami` as pc-04\analyst,
