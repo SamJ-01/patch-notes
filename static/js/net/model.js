@@ -361,7 +361,7 @@ export function issues(topo, seg = segments(topo)) {
 
 // A free port on a device for a new link: the one asked for, or the first free one. Switches use their
 // gigabit uplinks for links to other switches and Fast Ethernet ports for everything else.
-function freePort(topo, id, other, want) {
+export function freePort(topo, id, other, want) {
   const d = topo.devices[id], free = portsOf(d).filter(p => !linkOf(topo, id, p));
   if (want) return free.includes(want) ? want : null;
   if (d.kind !== "switch") return free[0] ?? null;

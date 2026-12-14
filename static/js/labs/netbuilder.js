@@ -6,11 +6,36 @@ import * as M from "../net/model.js";
 import * as V from "../net/view.js";
 import { createCli, parseList, compress } from "./vlan.js";
 import { COURSE, STEPS } from "../net/course.js";
+import * as TR from "../net/trace.js";
+import * as FX from "../net/faults.js";
 import { hintLadder } from "./hints.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = v => JSON.parse(JSON.stringify(v));
 export const W = 900, H = 600, LIMIT = { devices: 30, links: 60, subs: 8 };
+// The canvas view (14 Dec, "a professional application"): a viewBox [x, y, w, h] over the 900 x 600 floor. Fit frames the
+// devices with room for their labels, never closer than MIN_FIT wide so a lone PC is drawn at its real size and about ten
+// devices fit; zooming keeps the point under the pointer still; panning keeps the view's centre over the floor.
+export const MIN_FIT = 640, ZOOM_LIMITS = [W / 6, W * 1.6];
+export function fitBox(pts, minW = MIN_FIT, aspect = W / H) {
+  if (!pts.length) return aspect === W / H ? [0, 0, W, H] : fitBox([[W / 2, H / 2]], W, aspect);
+  const [x0, y0, x1, y1] = [Math.min(...pts.map(p => p[0])) - 80, Math.min(...pts.map(p => p[1])) - 70, Math.max(...pts.map(p => p[0])) + 80, Math.max(...pts.map(p => p[1])) + 84];
+  let w = Math.max(x1 - x0, minW), h = Math.max(y1 - y0, minW / aspect);
+  if (w / h > aspect) h = w / aspect; else w = h * aspect;
+  return [Math.round((x0 + x1) / 2 - w / 2), Math.round((y0 + y1) / 2 - h / 2), Math.round(w), Math.round(h)];
+}
+export function zoomAt([x, y, w, h], factor, fx = x + w / 2, fy = y + h / 2) {
+  const nw = Math.min(ZOOM_LIMITS[1], Math.max(ZOOM_LIMITS[0], w / factor)), k = nw / w;
+  return clampView([fx - (fx - x) * k, fy - (fy - y) * k, nw, h * k]);
+}
+export function panBy([x, y, w, h], dx, dy) { return clampView([x + dx, y + dy, w, h]); }
+function clampView([x, y, w, h]) {
+  const cx = Math.min(W, Math.max(0, x + w / 2)), cy = Math.min(H, Math.max(0, y + h / 2));
+  return [cx - w / 2, cy - h / 2, w, h].map(n => Math.round(n * 10) / 10);
+}
+export const zoomPercent = vb => Math.round(W / vb[2] * 100);
+// Keyboard shortcuts, one place for the toolbar's titles and the handler. Never digits, "/" or "?" (the site's own).
+export const KEYS = { pc: "P", switch: "S", router: "R", connect: "C", del: "Delete", undo: "Ctrl+Z", redo: "Ctrl+Shift+Z", zin: "+", zout: "-", fit: "F", copy: "Ctrl+C", paste: "Ctrl+V", dup: "Ctrl+D", all: "Ctrl+A" };
 const MODES = ["access", "trunk", "dynamic auto", "dynamic desirable"];
 const ID = /^(PC|S|R)\d{1,3}$/;
 const str = (v, n = 40) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -90,6 +115,58 @@ export function freeSpotIn(taken, kind, nearX = W / 2) {
   return free[0] || spots.sort((a, b) => room(b) - room(a))[0];
 }
 
+// ---------- editing comforts (pure, tested in netedit.test)
+const numIp = n => [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join(".");
+const PREFIX = { pc: "PC", switch: "S", router: "R" };
+// A device's ports with no cable in them, in the device's own order.
+export const freePorts = (topo, id) => (topo.devices[id] ? M.portsOf(topo.devices[id]).filter(p => !M.linkOf(topo, id, p)) : []);
+// Every address in use (PCs and router interfaces).
+function usedIps(topo) {
+  const out = new Set();
+  for (const d of Object.values(topo.devices)) {
+    if (d.kind === "pc" && d.ip) out.add(d.ip);
+    if (d.kind === "router") for (const port of Object.values(d.ports)) for (const sub of port.subs) if (sub.ip) out.add(sub.ip);
+  }
+  return out;
+}
+// The next host address after ip on its own network that nobody has; null when the network is full.
+export function nextFreeIp(ip, mask, used) {
+  const n = M.ipNum(ip), pre = M.prefixOf(mask);
+  if (n == null || pre == null) return null;
+  const size = 2 ** (32 - pre), net = n - (n % size);
+  for (let k = 1; k < size; k++) { const c = numIp(net + ((n - net + k) % size)); if (M.hostOk(c, mask) && !used.has(c)) return c; }
+  return null;
+}
+// Copy devices with the cables between them (cables to devices left behind stay behind).
+export function copyDevices(topo, layout, ids) {
+  const keep = ids.filter(id => topo.devices[id]);
+  return { devices: Object.fromEntries(keep.map(id => [id, clone(topo.devices[id])])), layout: Object.fromEntries(keep.map(id => [id, [...(layout[id] || [W / 2, H / 2])]])),
+    links: topo.links.filter(l => keep.includes(l.a[0]) && keep.includes(l.b[0])).map(clone) };
+}
+// Paste a copy as new devices, `shift` down and right of the originals. Two devices can't share an address, so a pasted
+// PC takes the next free one on its network (a DHCP PC asks again), and a pasted router keeps its settings but not its
+// addresses or leases. Returns { made, map } or { error } (over the lab's limits).
+export function pasteDevices(topo, layout, clip, shift = 40) {
+  const ids = Object.keys(clip?.devices || {});
+  if (!ids.length) return { made: [], map: {} };
+  if (Object.keys(topo.devices).length + ids.length > LIMIT.devices) return { error: `That would go over the limit of ${LIMIT.devices} devices.` };
+  if (topo.links.length + clip.links.length > LIMIT.links) return { error: `That would go over the limit of ${LIMIT.links} cables.` };
+  const map = {}, used = usedIps(topo);
+  for (const id of ids) {
+    const d = clone(clip.devices[id]), nid = M.nextId(topo, PREFIX[d.kind] || "PC");
+    if (d.kind === "pc") {
+      if (d.dhcp) Object.assign(d, { ip: "", gw: "", dns: "", server: "" });
+      else if (d.ip) { d.ip = nextFreeIp(d.ip, d.mask, used) || ""; if (d.ip) used.add(d.ip); }
+    }
+    if (d.kind === "router") { for (const port of Object.values(d.ports)) for (const sub of port.subs) sub.ip = ""; if (d.dhcp) d.dhcp.bindings = {}; }
+    topo.devices[nid] = d; map[id] = nid;
+    const [x, y] = clip.layout[id] || [W / 2, H / 2];
+    layout[nid] = [Math.min(W - 50, Math.max(50, x + shift)), Math.min(H - 45, Math.max(45, y + shift))];
+  }
+  for (const l of clip.links) topo.links.push({ a: [map[l.a[0]], l.a[1]], b: [map[l.b[0]], l.b[1]] });
+  return { made: ids.map(i => map[i]), map };
+}
+
 // The goals: optional challenges that award the lab's XP. Each is checked against the live network and the
 // pings run so far ({ from, to, result, routed }).
 export const GOALS = {
@@ -119,7 +196,7 @@ export function nextStep(topo, pings, goal) {
   const addr = id => topo.devices[id].ip && M.hostOk(topo.devices[id].ip, topo.devices[id].mask);
   // Each step carries a `move` (30 Nov, "Do the next step for me"): what applyMove does for the learner, through the
   // builder's own actions and the devices' real command lines.
-  const need = (n, kind, label) => ({ text: `Add ${n === 1 ? `a ${label}` : `${n} more ${label}s`}: select + ${label === "PC" ? "PC" : label[0].toUpperCase() + label.slice(1)} in the toolbar above the network diagram.`, move: { add: kind } });
+  const need = (n, kind, label) => ({ text: `Add ${n === 1 ? `a ${label}` : `${n} more ${label}s`}: select Add ${label} in the toolbar above the network diagram.`, move: { add: kind } });
   const cable = (a, b) => ({ text: `Cable ${a} to ${b}: press Connect, then click ${a}, then ${b}. (Or select ${a} and use "Connect to" in its settings.)`, move: { cable: [a, b] } });
   const giveIp = (pc, ip, gw) => ({ text: `Give ${pc} an address: select it and, in Settings, type IP ${ip} and mask 255.255.255.0${gw ? `, gateway ${gw}` : ""}.`, move: { set: [pc, { ip, mask: "255.255.255.0", dhcp: false, ...(gw ? { gw } : {}) }] } });
   const ios = (dev, lines) => ({ ios: [dev, lines] });
@@ -196,7 +273,7 @@ export function nextStep(topo, pings, goal) {
     return far ? { text: `Ping across: select ${a} and ping ${far} (${topo.devices[far].ip}).`, cmd: [a, `ping ${topo.devices[far].ip}`], move: { ping: [a, topo.devices[far].ip] } } : { text: "Put a PC in each VLAN, then ping from one to the other." };
   }
   if (goal === "dhcp") {
-    if (!rts.length) return { text: "Load \"DHCP: hand out addresses\" under Start from for a head start, or add a router: press + Router.", move: { add: "router" } };
+    if (!rts.length) return { text: "Load \"DHCP: hand out addresses\" under Start from for a head start, or add a router: press Add router.", move: { add: "router" } };
     const r = rts[0];
     if (!peers(r).length) return sws[0] || pcs[0] ? cable(r, sws[0] || pcs[0]) : need(1, "switch", "switch");
     const ifs = Object.entries(topo.devices[r].ports).flatMap(([p, x]) => x.subs.filter(s => s.ip).map(s => ({ p, ...s })));
@@ -250,35 +327,50 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   const hintsOpen = new Set();
   const topo = { devices: {}, links: [] };
   let layout = {}, cli, pings = [], selected = null, focus = null, connectFrom = null, connecting = false, tab = "settings";
-  const undo = [], outs = {};
+  const undo = [], redo = [], outs = {};
+  let view = null;  // null: follow what's built (fit); otherwise the viewBox the learner zoomed or panned to
+  const remember = (snap = snapshot()) => { undo.push(snap); if (undo.length > 60) undo.shift(); redo.length = 0; };
 
   // ---------- load / save / undo
   function load(raw, quiet) {
     const x = expand(raw);
     topo.devices = x.topo.devices; topo.links = x.topo.links; layout = x.layout;
+    delete topo.macTables; delete topo.arpCaches; closeTrace(true);
     cli = createCli(topo); pings = cli.pings;
     for (const k of Object.keys(outs)) delete outs[k];
-    selected = null; focus = null; connectFrom = null;
+    selected = null; focus = null; connectFrom = null; view = null;
     if (!quiet) { save(); drawAll(); }
   }
   // A form edit changes a router behind its command line's back: let the command line re-read it.
   const refreshRouters = () => { for (const [id, d] of Object.entries(topo.devices)) if (d.kind === "router") cli.refresh(id); };
   const snapshot = () => clone({ devices: topo.devices, links: topo.links, layout });
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {} }
+  // Free build and the course share one saved canvas; Fix it keeps its own (the ticket being worked), so neither overwrites the other.
+  function save() { try { if (mode === "fix") localStorage.setItem(FKEY, JSON.stringify({ id: fixId, helped: fixHelped, net: snapshot() })); else localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {} }
   function change(fn) {  // every edit: remember the previous state, apply, save, redraw
-    undo.push(snapshot()); if (undo.length > 60) undo.shift();
+    remember(); closeTrace(true);
     fn(); refreshRouters(); save();
   }
   function undoLast() {
     const prev = undo.pop(); if (!prev) return say("Nothing to undo.");
-    const sel = selected; load(prev, true); selected = topo.devices[sel] ? sel : null; save(); drawAll(); say("Undone.");
+    redo.push(snapshot());
+    const sel = selected, v = view; load(prev, true); view = v; selected = topo.devices[sel] ? sel : null; save(); drawAll(); say("Undone.");
+  }
+  function redoLast() {
+    const next = redo.pop(); if (!next) return say("Nothing to redo.");
+    undo.push(snapshot());
+    const sel = selected, v = view; load(next, true); view = v; selected = topo.devices[sel] ? sel : null; save(); drawAll(); say("Redone.");
   }
 
   // ---------- step by step (net/course.js) and the two modes
-  const CKEY = "pn-nb-course-v2", MKEY = "pn-nb-mode", COURSE_DONE_KEY = "pn-nb-course-complete-v2";
+  const CKEY = "pn-nb-course-v2", MKEY = "pn-nb-mode", COURSE_DONE_KEY = "pn-nb-course-complete-v2", FKEY = "pn-nb-fix";
+  const faults = Array.isArray(lab.faults) ? lab.faults : [];
+  let fixId = null, fixHint = 0, fixHelped = false;
   const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  // Several devices can be selected at once (multi holds them all; selected is the one the side panel would open).
+  const multi = new Set();
+  let clip = null, pasteN = 0, autoPorts = stored("pn-nb-autoport") === "1";
   let course = (() => { try { const c = JSON.parse(stored(CKEY)); if (c && Number.isInteger(c.i) && c.i >= 0 && c.i <= STEPS.length) return { i: c.i, done: c.done === true, started: c.started === true }; } catch {} return { i: 0, done: false, started: false }; })();
-  let mode = ["step", "free"].includes(stored(MKEY)) ? stored(MKEY) : stored(KEY) ? "free" : "step";
+  let mode = ["step", "free", ...(faults.length ? ["fix"] : [])].includes(stored(MKEY)) ? stored(MKEY) : stored(KEY) ? "free" : "step";
   let stepStart = 0;
   const saveCourse = () => { try { localStorage.setItem(CKEY, JSON.stringify(course)); localStorage.setItem(MKEY, mode); } catch {} };
   const ctx = () => ({ topo, ran: cli.ran, pings: cli.pings.slice(Math.min(stepStart, cli.pings.length)), add: k => add(k), connect: (a, b) => cable(a, b),
@@ -287,6 +379,8 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const box = $("nb-course"); if (!box) return;
     const labRoot = root.querySelector(".nb-lab");
     labRoot.classList.toggle("nb-stepmode", mode === "step");
+    labRoot.classList.toggle("nb-fixmode", mode === "fix");
+    drawFix();
     labRoot.classList.toggle("nb-first-pc", mode === "step" && course.i === 0 && !course.done && !Object.keys(topo.devices).length);
     root.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     box.hidden = mode !== "step";
@@ -309,7 +403,59 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         : `<p class="nb-c-text">${esc(st.text)}</p>${courseLadder({ id: `c-${st.id}`, hints: st.hints })}<div class="row nb-c-act"><button type="button" class="btn ghost" data-c="do">Do this step for me</button>${course.i ? `<button type="button" class="link-btn" data-c="back">Back a step</button>` : ""}</div>`}`;
   }
   let courseLadder = () => "";
-  function setMode(m) { mode = m; saveCourse(); if (m === "step") stepStart = cli.pings.length; drawCourse(); say(m === "step" ? "Step by step: follow the guide above the network diagram. The highlighted toolbar button shows the next action." : "Free build: add anything, as many as you like."); }
+  function setMode(m) {
+    const prev = mode; mode = m; saveCourse();
+    if (m === "fix" && prev !== "fix") { const s = storedFix(); return openFix(FX.pick(faults, done, s?.id), false, true); }
+    if (prev === "fix" && m !== "fix") { let s = null; try { s = JSON.parse(stored(KEY) || "null"); } catch {} load(s && Object.keys(s.devices || {}).length ? s : m === "step" ? lab.scenarios.find(x => x.id === "blank").network : lab.scenarios[0].network, true); drawAll(); }
+    if (m === "step") stepStart = cli.pings.length;
+    drawCourse(); say(m === "step" ? "Step by step: follow the guide above the network diagram. The highlighted toolbar button shows the next action." : "Free build: add anything, as many as you like.");
+  }
+
+  // ---------- Fix it: broken networks from user tickets (net/faults.js). Solved only by your own fix, checked live.
+  const storedFix = () => { try { const s = JSON.parse(stored(FKEY) || "null"); return s && typeof s.id === "string" && s.net && typeof s.net === "object" ? s : null; } catch { return null; } };
+  function openFix(id, fresh, announce) {
+    const f = faults.find(x => x.id === id) || faults[0], s = storedFix();
+    const resume = !fresh && s?.id === f.id;
+    fixId = f.id; fixHint = 0; fixHelped = resume && s.helped === true; lastFixHtml = "";
+    undo.length = 0; redo.length = 0;  // undo stays inside this ticket
+    load(resume ? s.net : f.network, true); save(); drawAll(); drawCourse();
+    if (announce !== false) say(`${f.ref}: ${f.title}. ${resume ? "Your work on it is back." : "Read the ticket, then find the fault."}`);
+  }
+  let lastFixHtml = "";
+  function drawFix() {
+    const box = $("nb-fix"); if (!box) return;
+    box.hidden = mode !== "fix"; if (mode !== "fix" || !fixId) return;
+    const f = faults.find(x => x.id === fixId), cs = FX.checks(topo, f), ok = cs.every(c => c.ok), key = `fix-${f.id}`;
+    if (ok && !fixHelped && !done.has(key)) { done.add(key); onPart(key); say(`Fixed: ${f.ref} closed.`); globalThis.PN_patch?.("Ticket closed. That's real troubleshooting."); }
+    const got = x => done.has(`fix-${x.id}`), nFixed = faults.filter(got).length;
+    const next = faults.slice(faults.indexOf(f) + 1).find(x => !got(x)) || faults.find(x => !got(x) && x !== f);
+    const html = `<div class="nb-fx-top"><span class="eyebrow">Fix it · ${nFixed} of ${faults.length} fixed</span>
+      <div class="nb-fx-list" role="group" aria-label="Tickets">${faults.map(x => `<button type="button" class="chip" data-fx-open="${esc(x.id)}" aria-pressed="${x.id === f.id}" title="${esc(x.title)}">${got(x) ? "✓ " : ""}${esc(x.ref)}</button>`).join("")}</div></div>
+      <article class="nb-fx-ticket${ok ? " ok" : ""}" aria-labelledby="nb-fx-h">
+        <header><span class="mono">${esc(f.ref)}</span><span class="nb-fx-lv">${esc(f.level)}</span><span class="nb-fx-st">${ok ? "Fixed" : "Open"}</span></header>
+        <h2 id="nb-fx-h">${esc(f.title)}</h2>
+        <p class="nb-fx-from">From <b>${esc(f.from.name)}</b>, ${esc(f.from.role)}</p>
+        <blockquote>${esc(f.ticket)}</blockquote>
+      </article>
+      <div class="nb-fx-done"><h3>Fixed when</h3><ul>${cs.map(c => `<li class="${c.ok ? "ok" : ""}"><span aria-hidden="true">${c.ok ? "✓" : "○"}</span> ${esc(c.text)}<span class="sr-only">${c.ok ? " (done)" : " (not yet)"}</span></li>`).join("")}</ul></div>
+      ${ok ? `<div class="nb-fx-win" role="status"><p><b>${fixHelped ? "Fixed for you." : "✓ Fixed."}</b> ${esc(f.cause)}</p>${fixHelped ? `<p class="muted">Start this ticket again to find the fault yourself: only your own fix counts.</p>` : ""}
+          <div class="row">${next ? `<button type="button" class="btn brand" data-fx-open="${esc(next.id)}">Next ticket: ${esc(next.ref)} →</button>` : `<a class="btn brand" href="${esc(backHref)}">All ${faults.length} fixed. Return to ${esc(backLabel)} →</a>`}<button type="button" class="btn ghost" data-fx="again">Start this ticket again</button></div></div>`
+      : `<div class="nb-fx-help">${f.hints.slice(0, fixHint).map((h, i) => `<p class="nb-fx-hint" tabindex="-1"><b>Hint ${i + 1} of ${f.hints.length}</b> ${esc(h)}</p>`).join("")}
+          <div class="row">${fixHint < f.hints.length ? `<button type="button" class="btn ghost" data-fx="hint">${fixHint ? "Another hint" : "Hint"}</button>` : ""}<button type="button" class="btn ghost" data-fx="do">Fix it for me</button><button type="button" class="link-btn" data-fx="again">Start this ticket again</button></div>
+          <p class="muted nb-fx-how">Work it as you would on the job: ping, Step through, the Tables tab and each device's command line all work here. Things to check is off.</p></div>`}`;
+    if (html !== lastFixHtml) { box.innerHTML = html; lastFixHtml = html; }
+  }
+  function fixAction(a) {
+    const f = faults.find(x => x.id === fixId); if (!f) return;
+    if (a === "hint") { fixHint = Math.min(f.hints.length, fixHint + 1); drawFix(); [...$("nb-fix").querySelectorAll(".nb-fx-hint")].at(-1)?.focus(); return; }
+    if (a === "again") return openFix(f.id, true);
+    if (a === "do") {
+      fixHelped = true; let renew = [];
+      change(() => { renew = FX.applyFix(topo, f); });
+      for (const pc of renew) runCmd(pc, "ipconfig /renew");
+      save(); drawAll(); say(`Fixed for you. ${f.fix.length === 1 ? "One setting" : "The settings"} changed${renew.length ? `, then ipconfig /renew on ${renew.join(" and ")}` : ""}.`);
+    }
+  }
   function courseAction(c) {
     const st = STEPS[course.i];
     if (c === "next") { course = { i: course.i + 1, done: false, started: true }; if (course.i >= STEPS.length) { try { localStorage.setItem(COURSE_DONE_KEY, "1"); } catch {} } stepStart = cli.pings.length; saveCourse(); drawCourse(); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.setAttribute("tabindex", "-1"); $("nb-course").querySelector(".nb-c-text, .nb-c-done")?.focus(); return; }
@@ -339,15 +485,23 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   }
 
   // ---------- layout of the page
+  const ICON = {"pc": "<rect x=\"2.5\" y=\"3\" width=\"11\" height=\"7.5\" rx=\"1\"/><path d=\"M6 13.5h4M8 10.5v3\"/>", "switch": "<rect x=\"1.5\" y=\"5\" width=\"13\" height=\"6\" rx=\"1\"/><path d=\"M4 8h1M7 8h1M10 8h1\"/>", "router": "<rect x=\"1.5\" y=\"7\" width=\"13\" height=\"5\" rx=\"1\"/><path d=\"M5 7 3.5 3M11 7l1.5-4M5 9.5h1\"/>", "connect": "<circle cx=\"3.5\" cy=\"12.5\" r=\"1.8\"/><circle cx=\"12.5\" cy=\"3.5\" r=\"1.8\"/><path d=\"M5 11 11 5\"/>", "undo": "<path d=\"M5.5 4 2.5 7l3 3\"/><path d=\"M2.5 7h7a3.5 3.5 0 0 1 0 7H7\"/>", "redo": "<path d=\"M10.5 4l3 3-3 3\"/><path d=\"M13.5 7h-7a3.5 3.5 0 0 0 0 7H9\"/>", "zin": "<circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"M10.5 10.5 14 14M5 7h4M7 5v4\"/>", "zout": "<circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"M10.5 10.5 14 14M5 7h4\"/>", "fit": "<path d=\"M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4\"/>"};
+  const icon = k => `<svg class="nb-ico" viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+  const keyWord = k => (mac ? KEYS[k].replace("Ctrl+Shift+", "⇧⌘").replace("Ctrl+", "⌘") : KEYS[k]);
+  const ariaKey = k => KEYS[k].replace("Ctrl+", "Control+");
+  const tool = (attrs, ico, label, key) => `<button class="btn ghost nb-tool" type="button" ${attrs} title="${esc(label)} (${esc(keyWord(key))})" aria-keyshortcuts="${esc(ariaKey(key))}">${icon(ico)}<span>${esc(label)}</span><kbd aria-hidden="true">${esc(keyWord(key))}</kbd></button>`;
+  const ZB = { zout: "Zoom out", zin: "Zoom in", fit: "Fit to screen" };
   root.innerHTML = `<div class="nb-lab stack">
     <div class="view-head"><a class="link-btn" href="${esc(backHref)}">← ${esc(backLabel)}</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · sandbox</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
-    <div class="nb-modes" role="group" aria-label="How do you want to build?"><button type="button" class="chip" data-mode="step" aria-pressed="false">Step by step</button><button type="button" class="chip" data-mode="free" aria-pressed="false">Free build</button></div>
+    <div class="nb-modes" role="group" aria-label="How do you want to build?"><button type="button" class="chip" data-mode="step" aria-pressed="false">Step by step</button><button type="button" class="chip" data-mode="free" aria-pressed="false">Free build</button>${faults.length ? `<button type="button" class="chip" data-mode="fix" aria-pressed="false">Fix it</button>` : ""}</div>
     <section class="panel nb-course" id="nb-course" aria-label="Step by step course" hidden></section>
+    <section class="panel nb-fix" id="nb-fix" aria-label="Broken network to fix" hidden></section>
     <div class="nb-toolbar row" role="toolbar" aria-label="Network builder tools">
-      <button class="btn" type="button" data-add="pc">+ PC</button><button class="btn" type="button" data-add="switch">+ Switch</button><button class="btn" type="button" data-add="router">+ Router</button>
-      <button class="btn ghost" type="button" id="nb-connect" aria-pressed="false">Connect</button>
-      <button class="btn ghost" type="button" id="nb-undo">Undo</button>
+      <span class="nb-tgroup">${tool('data-add="pc"', "pc", "Add PC", "pc")}${tool('data-add="switch"', "switch", "Add switch", "switch")}${tool('data-add="router"', "router", "Add router", "router")}</span>
+      <span class="nb-tgroup">${tool('id="nb-connect" aria-pressed="false"', "connect", "Connect", "connect")}</span>
+      <span class="nb-tgroup">${tool('id="nb-undo"', "undo", "Undo", "undo")}${tool('id="nb-redo"', "redo", "Redo", "redo")}</span>
       <span class="nb-free row">
         <span class="nb-bulk"><label>Add <input type="number" id="nb-n" min="1" max="10" value="3" aria-label="How many to add"></label><select id="nb-kind" aria-label="What to add"><option value="pc">PCs</option><option value="switch">switches</option><option value="router">routers</option></select><button class="btn ghost" type="button" id="nb-addn">Add</button></span>
         <details class="nb-quick"><summary>Quick build</summary><div class="nb-quick-f"><label>A switch with <input type="number" id="nb-qn" min="1" max="12" value="4"> PCs,</label>
@@ -357,10 +511,14 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         <button class="btn ghost" type="button" id="nb-load">Load</button>
       </span>
     </div>
-    <p class="muted nb-help" id="nb-help"></p>
     <div class="nb-grid">
       <section class="panel nb-canvas" aria-labelledby="nb-canvas-h"><h2 class="sr-only" id="nb-canvas-h">Your network</h2>
-        <div id="nb-svg"></div><svg class="nb-fx" id="nb-fx" aria-hidden="true"></svg></section>
+        <div class="nb-stage"><div id="nb-svg"></div><svg class="nb-fx" id="nb-fx" aria-hidden="true"></svg>
+          <div class="nb-zoom" role="group" aria-label="Zoom">${["zout", "zin", "fit"].map(k => `<button type="button" class="nb-zb" id="nb-${k}" title="${ZB[k]} (${KEYS[k]})" aria-label="${ZB[k]}" aria-keyshortcuts="${ariaKey(k)}">${icon(k)}</button>`).join("")}</div>
+          <div class="nb-menu" id="nb-menu" role="menu" hidden></div>
+          <div class="nb-pp" id="nb-pp" role="group" aria-labelledby="nb-pp-h" hidden></div></div>
+        <section class="nb-trace" id="nb-trace" aria-label="Packet view" hidden></section>
+        <div class="nb-status"><p class="nb-help" id="nb-help"></p><span class="nb-st" id="nb-st-mode"></span><span class="nb-st" id="nb-st-counts"></span><span class="nb-st nb-st-sel" id="nb-st-sel"></span><span class="nb-st" id="nb-st-zoom" title="Ctrl + scroll or pinch to zoom; drag empty space to move around"></span><button type="button" class="nb-st nb-st-ports" id="nb-st-ports" title="When you connect two devices on the canvas: choose each end's port, or let the builder take the next free one"></button><button type="button" class="nb-st nb-st-prob" id="nb-st-prob"></button></div></section>
       <div class="stack">
         <aside class="panel nb-side" id="nb-side" aria-label="Selected device"></aside>
         <section class="panel nb-goals nb-free-only"><div class="panel-title"><h2>Goals</h2><span class="mono" id="nb-count"></span></div><ol id="nb-goals"></ol><p class="nb-goalmsg" id="nb-goalmsg" aria-live="polite"></p>
@@ -369,12 +527,12 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     </div>
     <div class="nb-grid2">
       <section class="panel"><h2>Who can talk to whom</h2><div id="nb-legend"></div></section>
-      <section class="panel"><h2>Things to check</h2><div id="nb-issues"></div></section>
+      <section class="panel nb-check-panel"><h2 tabindex="-1">Things to check</h2><div id="nb-issues"></div></section>
     </div>
     <p class="sr-only" id="nb-say" aria-live="polite"></p>
   </div>`;
   const $ = id => root.querySelector("#" + id);
-  const say = text => { $("nb-say").textContent = ""; setTimeout(() => { $("nb-say").textContent = text; }, 30); $("nb-help").textContent = text; };
+  const say = (text, quiet) => { if (!quiet) { $("nb-say").textContent = ""; setTimeout(() => { $("nb-say").textContent = text; }, 30); } $("nb-help").textContent = text; };
 
   // ---------- drawing
   function reachFrom(id) {
@@ -387,26 +545,50 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     }
     return out;
   }
-  // Frame what's been built: the devices' bounding box plus room for labels, never smaller than a third of the
-  // canvas, at the canvas's shape. Kept still while a device is being dragged so the view doesn't chase it.
+  // What the canvas shows: the learner's own zoom and pan, else what's built framed (fitBox). Kept still while a
+  // device is dragged so the view doesn't chase it.
   let frozen = null;
-  function viewBox() {
-    if (frozen) return frozen;
-    const pts = Object.values(layout);
-    if (!pts.length) return `0 0 ${W} ${H}`;
-    let [x0, y0, x1, y1] = [Math.min(...pts.map(p => p[0])) - 80, Math.min(...pts.map(p => p[1])) - 70, Math.max(...pts.map(p => p[0])) + 80, Math.max(...pts.map(p => p[1])) + 84];  // room below for the name and address under each device
-    let w = Math.max(x1 - x0, W / 3), h = Math.max(y1 - y0, H / 3);
-    if (w / h > W / H) h = w * H / W; else w = h * W / H;
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    return `${Math.round(cx - w / 2)} ${Math.round(cy - h / 2)} ${Math.round(w)} ${Math.round(h)}`;
+  // A phone's canvas is square and framed closer, so a network reads at a usable size without zooming first.
+  const narrow = () => ($("nb-svg")?.clientWidth || 999) < 560;
+  const vbNow = () => frozen || view || (narrow() ? fitBox(Object.values(layout), 420, 1) : fitBox(Object.values(layout)));
+  const viewBox = () => vbNow().join(" ");
+  // Zooming and panning only move the viewBox: no redraw.
+  function applyView() {
+    const vb = viewBox();
+    $("nb-svg").querySelector("svg")?.setAttribute("viewBox", vb); $("nb-fx").setAttribute("viewBox", vb);
+    drawStatus();
+  }
+  function setView(vb) { view = vb; applyView(); }
+  function zoomBy(f, fx, fy) { setView(zoomAt(vbNow(), f, fx, fy)); say(`Zoom ${zoomPercent(vbNow())}%.`, true); }
+  function fit() { view = null; applyView(); say("Fitted to your network.", true); }
+  function drawStatus() {
+    const n = Object.keys(topo.devices).length, c = topo.links.length, iss = M.issues(topo, M.segments(topo)).length;
+    $("nb-st-counts").textContent = `${n} device${n === 1 ? "" : "s"} · ${c} cable${c === 1 ? "" : "s"}`;
+    $("nb-st-sel").textContent = !selected ? "Nothing selected" : multi.size > 1 ? `Selected: ${multi.size} devices` : `Selected: ${selected}`;
+    const pp = $("nb-st-ports"); pp.hidden = mode === "step"; pp.textContent = `Ports: ${autoPorts ? "automatic" : "you pick"}`; pp.setAttribute("aria-pressed", String(!autoPorts));
+    $("nb-st-mode").textContent = connecting ? (connectFrom ? `Connect: pick the second device` : "Connect: pick the first device") : "Select";
+    $("nb-st-mode").classList.toggle("on", connecting);
+    $("nb-st-zoom").textContent = `${zoomPercent(vbNow())}%`;
+    const prob = $("nb-st-prob");
+    prob.textContent = iss ? `${iss} to check` : "No problems";
+    prob.classList.toggle("warn", !!iss);
+    prob.setAttribute("aria-label", iss ? `${iss} thing${iss === 1 ? "" : "s"} to check: go to the list` : "Nothing to check: go to the list");
+  }
+  const sel = () => [...multi].filter(id => topo.devices[id]);
+  // Keep the selection honest: gone devices drop out, and a single selection is a group of one.
+  function normalize() {
+    for (const id of [...multi]) if (!topo.devices[id]) multi.delete(id);
+    if (selected && !topo.devices[selected]) selected = null;
+    if (!selected) multi.clear(); else if (!multi.has(selected)) { multi.clear(); multi.add(selected); }
   }
   function drawCanvas() {
+    normalize();
     const seg = M.segments(topo), vb = viewBox();
     $("nb-fx").setAttribute("viewBox", vb);
     if (focus != null && !seg.segments[focus]) focus = null;
     $("nb-svg").innerHTML = Object.keys(topo.devices).length
-      ? V.svg(topo, { layout, width: W, height: H, viewBox: vb, seg, focus, selected, reach: reachFrom(selected), interactive: true })
-      : `<div class="empty nb-empty"><b>Your network starts here.</b><span>Select <strong>+ PC</strong> in the toolbar above to add your first computer.</span></div>`;
+      ? V.svg(topo, { layout, width: W, height: H, viewBox: vb, seg, focus, selected, reach: multi.size > 1 ? null : reachFrom(selected), interactive: true, pro: true })
+      : `<div class="empty nb-empty"><b>Your network starts here.</b><span>Select <strong>Add PC</strong> in the toolbar above, or press P, to add your first computer.</span></div>`;
     const stp = M.spanningTree(topo, 1);
     const alternate = Object.entries(stp.ports).filter(([, role]) => role === "alternate").map(([key]) => { const parts = key.split(":"); return { id: parts[0], port: parts[1] }; });
     const switchCount = Object.keys(topo.devices).filter(id => topo.devices[id].kind === "switch").length;
@@ -419,8 +601,10 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     $("nb-legend").innerHTML = V.legend(topo, seg, focus) + stpPanel;
     const iss = M.issues(topo, seg);
     $("nb-issues").innerHTML = iss.length ? `<ul class="nb-issues">${iss.map(i => `<li><button type="button" class="link-btn" data-pick="${esc(i.id)}">${esc(i.id)}</button> ${esc(i.text.replace(new RegExp(`^${i.id}:? `), ""))}</li>`).join("")}</ul>` : `<p class="muted">Nothing looks wrong.</p>`;
+    for (const id of multi) { const g = $("nb-svg").querySelector(`[data-node="${CSS.escape(id)}"]`); g?.classList.add("sel"); g?.setAttribute("aria-pressed", "true"); }
     if (connecting) root.querySelectorAll(".nv-dev").forEach(g => g.classList.toggle("nb-from", g.dataset.node === connectFrom));
-    drawGoals();
+    if (tr) $("nb-svg").querySelector(`[data-node="${CSS.escape(tr.steps[tr.i].at)}"]`)?.classList.add("nb-at");
+    drawStatus(); drawGoals();
   }
   function drawGoals() {
     for (const g of lab.goals) if (!done.has(g.id) && GOALS[g.id](topo, pings)) { done.add(g.id); onPart(g.id); $("nb-goalmsg").textContent = `Goal reached: ${g.text}`; }
@@ -436,17 +620,28 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
 
   // ---------- the side panel: settings or command line for the selected device
   function drawSide() {
+    normalize();
     const side = $("nb-side"), d = topo.devices[selected];
+    const pasteBtn = clip ? `<button type="button" class="btn ghost" data-grp="paste">Paste ${Object.keys(clip.devices).length === 1 ? Object.keys(clip.devices)[0] : `${Object.keys(clip.devices).length} devices`}</button>` : "";
     if (!d) {
-      side.innerHTML = `<h2>Nothing selected</h2><p class="muted">Click a device (or Tab to it and press Enter) to change its settings, open its command line, or see who it can reach. Drag devices to tidy the picture; arrow keys move the selected one.</p>`;
+      side.innerHTML = `<h2>Nothing selected</h2><p class="muted">Click a device (or Tab to it and press Enter) to change its settings, open its command line, or see who it can reach. Drag devices to tidy the picture; arrow keys move the selected one. Shift+click or Shift+drag selects several.</p>${pasteBtn ? `<div class="row">${pasteBtn}</div>` : ""}`;
+      return;
+    }
+    if (multi.size > 1) {
+      const ids = sel();
+      side.innerHTML = `<div class="panel-title"><h2>${ids.length} devices selected</h2></div>
+        <div class="row nb-group" role="group" aria-label="Open one of them">${ids.map(id => `<button type="button" class="chip" data-one="${esc(id)}">${esc(id)}</button>`).join("")}</div>
+        <div class="row"><button type="button" class="btn ghost" data-grp="dup">Duplicate</button><button type="button" class="btn ghost" data-grp="copy">Copy</button>${pasteBtn}<button type="button" class="btn ghost nb-delall" data-grp="del">Delete all ${ids.length}</button></div>
+        <p class="muted">Drag any of them to move them together; arrow keys nudge them all. A copy brings the cables between them. Shift or Ctrl+click adds or removes one.</p>`;
       return;
     }
     side.innerHTML = `<div class="panel-title"><h2>${esc(selected)}</h2><button class="link-btn" type="button" id="nb-del">Delete</button></div>
-      <div class="row" role="tablist" aria-label="${esc(selected)} views">${["settings", "console"].map(t => `<button type="button" role="tab" class="chip" data-tab="${t}" aria-selected="${tab === t}">${t === "settings" ? "Settings" : "Command line"}</button>`).join("")}</div>
+      <div class="row" role="tablist" aria-label="${esc(selected)} views">${["settings", "console", "tables"].map(t => `<button type="button" role="tab" class="chip" data-tab="${t}" aria-selected="${tab === t}">${{ settings: "Settings", console: "Command line", tables: "Tables" }[t]}</button>`).join("")}</div>
       <div id="nb-pane"></div>`;
     side.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; drawSide(); }));
-    $("nb-del").addEventListener("click", () => { const id = selected; change(() => { M.removeDevice(topo, id); delete layout[id]; cli.forget(id); }); selected = null; drawAll(); say(`${id} deleted.`); });
+    $("nb-del").addEventListener("click", delSel);
     if (tab === "console") return drawConsole();
+    if (tab === "tables") return drawTables();
     const pane = $("nb-pane");
     pane.innerHTML = (d.kind === "pc" ? pcForm(d) : d.kind === "switch" ? switchForm(d) : routerForm(d)) + linksList();
     wireForm(pane, d);
@@ -456,7 +651,14 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const mine = topo.links.filter(l => l.a[0] === selected || l.b[0] === selected);
     const others = Object.keys(topo.devices).filter(id => id !== selected);
     return `<h3 class="eyebrow">Cables</h3>${mine.length ? `<ul class="nb-cables">${mine.map((l, i) => { const [me, o] = l.a[0] === selected ? [l.a, l.b] : [l.b, l.a]; return `<li>${esc(me[1])} → ${esc(o[0])} ${o[1] === "NIC" ? "" : esc(o[1])} <button type="button" class="link-btn" data-unplug="${i}">Unplug</button></li>`; }).join("")}</ul>` : `<p class="muted">Not connected.</p>`}
-      ${others.length ? `<div class="row nb-plug"><label>Connect to <select id="nb-plug-to">${others.map(o => `<option>${esc(o)}</option>`).join("")}</select></label><button type="button" class="btn ghost" id="nb-plug">Connect</button></div>` : ""}`;
+      ${others.length ? `<div class="row nb-plug"><label>Connect to <select id="nb-plug-to">${others.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>${portPick("nb-plug-pa", selected, "From port")}<span id="nb-plug-pbw"></span><button type="button" class="btn ghost" id="nb-plug">Connect</button></div>` : ""}`;
+  }
+  // A port list for one end of a new cable: only when there's a real choice (a PC has one NIC).
+  function portPick(elId, id, label, other) {
+    const d = topo.devices[id]; if (!d || d.kind === "pc") return "";
+    const free = freePorts(topo, id); if (free.length < 2) return "";
+    const def = other ? M.freePort(topo, id, other) : null;
+    return `<label>${esc(label)} <select id="${elId}"><option value="">Next free${def ? ` (${esc(def)})` : ""}</option>${free.map(p => `<option>${esc(p)}</option>`).join("")}</select></label>`;
   }
   const field = (k, label, v, hint = "") => `<label class="nb-field">${label}<input data-k="${k}" value="${esc(v)}" spellcheck="false" autocomplete="off" inputmode="decimal">${hint ? `<span class="muted">${hint}</span>` : ""}</label>`;
   function pcForm(d) {
@@ -464,9 +666,9 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     const r = reachFrom(selected) || {};
     const auto = !!d.dhcp;
     return `<label class="nb-check nb-dhcp"><input type="checkbox" id="nb-dhcp"${auto ? " checked" : ""}> Get an address automatically (DHCP)</label>
-      ${auto ? `<p class="muted nb-dhcp-say">${d.server && !/^169\.254\./.test(d.ip) ? `Leased from the DHCP server at ${esc(d.server)}.` : /^169\.254\./.test(d.ip) ? "No DHCP server answered, so Windows gave itself a link-local (169.254) address. Set up a pool on the router, then run ipconfig /renew." : "Waiting for an address: run ipconfig /renew on this PC's command line."}</p>` : ""}
+      ${auto ? `<p class="muted nb-dhcp-say">${d.server && !/^169\.254\./.test(d.ip) ? `Leased from the DHCP server at ${esc(d.server)}.` : /^169\.254\./.test(d.ip) ? "No DHCP server answered, so Windows gave itself an APIPA address (169.254.x.x, link-local: it only reaches this network, with no gateway). Set up a pool on the router, then run ipconfig /renew." : "Waiting for an address: run ipconfig /renew on this PC's command line."}</p>` : ""}
       <div class="nb-form${auto ? " nb-auto" : ""}">${field("ip", "IP address", d.ip, d.ip && M.ipNum(d.ip) != null && M.prefixOf(d.mask) != null ? `Network ${M.network(d.ip, d.mask)}` : "")}${field("mask", "Subnet mask", d.mask)}${field("gw", "Default gateway", d.gw, "The router address this PC sends other networks' traffic to")}</div>
-      ${others.length ? `<h3 class="eyebrow">Can ${esc(selected)} reach them?</h3><ul class="nb-reach">${others.map(([id]) => r[id] ? `<li class="${r[id].result === "ok" ? "ok" : "no"}"><b>${r[id].result === "ok" ? "✓" : "✗"} ${esc(id)}</b> <span>${esc(r[id].reason)}</span> <button type="button" class="link-btn" data-ping="${esc(id)}">Ping</button></li>` : "").join("")}</ul>` : ""}`;
+      ${others.length ? `<h3 class="eyebrow">Can ${esc(selected)} reach them?</h3><ul class="nb-reach">${others.map(([id]) => r[id] ? `<li class="${r[id].result === "ok" ? "ok" : "no"}"><b>${r[id].result === "ok" ? "✓" : "✗"} ${esc(id)}</b> <span>${esc(r[id].reason)}</span> <button type="button" class="link-btn" data-ping="${esc(id)}">Ping</button> <button type="button" class="link-btn" data-trace="${esc(id)}">Step through</button></li>` : "").join("")}</ul>` : ""}`;
   }
   function switchForm(d) {
     const vl = Object.entries(d.vlans).map(([v, n]) => [Number(v), n]).sort((a, b) => a[0] - b[0]);
@@ -494,13 +696,21 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   // Settings edits apply as you type, so the picture changes live. Structural edits redraw the panel too.
   function wireForm(pane, d) {
     let typing = false;
-    const live = fn => { if (!typing) { undo.push(snapshot()); typing = true; } fn(); refreshRouters(); save(); drawCanvas(); };
+    const live = fn => { if (!typing) { remember(); typing = true; } fn(); refreshRouters(); save(); drawCanvas(); if (d.kind === "pc") freshReach(); };
+    // Typing a new address changes who this PC reaches: redraw that list (and the network hint) without touching the boxes being typed in.
+    function freshReach() {
+      const tmp = document.createElement("div"); tmp.innerHTML = pcForm(d);
+      const was = pane.querySelector(".nb-reach"), now = tmp.querySelector(".nb-reach");
+      if (was && now) { was.replaceWith(now); wireReach(now); }
+      const lab = pane.querySelector('[data-k="ip"]')?.closest("label"), hint = tmp.querySelector('[data-k="ip"]')?.closest("label")?.querySelector("span.muted");
+      if (lab) { lab.querySelector("span.muted")?.remove(); if (hint) lab.append(hint); }
+    }
     if (d.kind === "pc" && d.dhcp) pane.querySelectorAll("[data-k]").forEach(i => { i.readOnly = true; });
     $("nb-dhcp")?.addEventListener("change", e => {
       const on = e.target.checked, id = selected;
       const r = setDhcp(id, on);
       drawAll(); $("nb-dhcp")?.focus();
-      say(!on ? `${id} now has a fixed address: edit it below.` : r.ok ? `${id} got ${r.ip} from ${r.router}'s pool ${r.pool}.` : `No DHCP server answered ${id}, so it gave itself ${d.ip}. Set up a pool on a router in its network.`);
+      say(!on ? `${id} now has a fixed address: edit it below.` : r.ok ? `${id} got ${r.ip} from ${r.router}'s pool ${r.pool}.` : `No DHCP server answered ${id}, so it gave itself the APIPA address ${d.ip}. Set up a pool on a router in its network.`);
     });
     pane.querySelectorAll("[data-k]").forEach(i => {
       i.addEventListener("input", () => live(() => { d[i.dataset.k] = i.value.trim().slice(0, 15); }));
@@ -544,14 +754,20 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     pane.querySelectorAll("[data-subadd]").forEach(b => b.addEventListener("click", () => { const p = d.ports[b.dataset.subadd]; if (p.subs.length >= LIMIT.subs) return; change(() => { p.subs.push({ tag: null, ip: "", mask: "255.255.255.0" }); }); drawSide(); }));
     pane.querySelectorAll("[data-subdel]").forEach(b => b.addEventListener("click", () => { const [p, n] = b.dataset.subdel.split("|"); change(() => { d.ports[p].subs.splice(Number(n), 1); }); drawAll(); }));
     pane.querySelectorAll("[data-rshut]").forEach(i => i.addEventListener("change", () => { change(() => { d.ports[i.dataset.rshut].shutdown = i.checked; }); drawAll(); }));
-    pane.querySelectorAll("[data-ping]").forEach(b => b.addEventListener("click", () => pingTo(b.dataset.ping)));
+    wireReach(pane);
     pane.querySelectorAll("[data-unplug]").forEach(b => b.addEventListener("click", () => { const mine = topo.links.filter(l => l.a[0] === selected || l.b[0] === selected), l = mine[Number(b.dataset.unplug)]; change(() => M.disconnect(topo, l)); drawAll(); say("Cable unplugged."); }));
-    $("nb-plug")?.addEventListener("click", () => cable(selected, $("nb-plug-to").value));
+    const theirs = () => { const w = $("nb-plug-pbw"); if (w) w.innerHTML = portPick("nb-plug-pb", $("nb-plug-to").value, "Their port", selected); };
+    $("nb-plug-to")?.addEventListener("change", theirs); theirs();
+    $("nb-plug")?.addEventListener("click", () => cable(selected, $("nb-plug-to").value, $("nb-plug-pa")?.value || undefined, $("nb-plug-pb")?.value || undefined));
+  }
+  function wireReach(scope) {
+    scope.querySelectorAll("[data-ping]").forEach(b => b.addEventListener("click", () => pingTo(b.dataset.ping)));
+    scope.querySelectorAll("[data-trace]").forEach(b => b.addEventListener("click", () => startTrace(selected, b.dataset.trace)));
   }
 
   // Type a line on a device's command line (the console form, and the course's "Do this step for me").
   function runCmd(id, line) {
-    undo.push(snapshot());
+    remember();
     const ps = cli.prompt(id), res = cli.exec(id, line);
     outs[id] ??= "";
     outs[id] += `<div><span class="term-ps">${esc(ps)}</span>${esc(line)}</div>${res.out ? `<div class="${res.error ? "t-err" : ""}">${esc(res.out)}</div>` : ""}`;
@@ -604,13 +820,12 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     if (res.ping) markPing(selected, res.ping);
     drawCanvas(); drawSide();
   }
-  function markPing(from, r) {
+  function markPing(from, r, quiet) {
     const last = pings.at(-1);
     if (last) last.routed = r.result === "ok" && /^Routed/.test(r.reason || "");
     const hops = [from, ...(r.via || [])];
     const path = hops.slice(1).reduce((acc, h) => [...acc, ...M.route(topo, acc.at(-1), h).slice(1)], [from]);
-    say(`${r.result === "ok" ? "Reply" : "No reply"}: ${r.reason}`);
-    animate(path, r.result === "ok");
+    if (!quiet) { say(`${r.result === "ok" ? "Reply" : "No reply"}: ${r.reason}`); animate(path, r.result === "ok"); }
     drawGoals();
   }
   function animate(path, ok) {
@@ -631,6 +846,91 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     requestAnimationFrame(step);
   }
 
+  // ---------- the packet view: a ping one step at a time (net/trace.js), in a strip under the canvas
+  const ipOf = id => { const d = topo.devices[id]; return d.kind === "pc" ? d.ip : Object.values(d.ports).flatMap(p => p.subs).find(s => s.ip)?.ip; };
+  let tr = null;  // { from, ip, to, steps, i, sent }
+  function startTrace(from, to) {
+    const ip = ipOf(to); if (!ip) return;
+    tr = { from, to, ip, steps: TR.trace(topo, from, ip).steps, i: 0, sent: false };
+    drawTrace(); root.querySelector("#nb-trace [data-tr=next]")?.focus();
+    root.querySelector(".nb-canvas").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  }
+  function closeTrace(quiet) {
+    if (!tr) return;
+    tr = null; const box = $("nb-trace"); if (box) { box.hidden = true; box.innerHTML = ""; }
+    root.querySelectorAll(".nv-dev.nb-at").forEach(g => g.classList.remove("nb-at"));
+    if (!quiet) say("Packet view closed.", true);
+  }
+  // Reaching the last step sends the real ping: the console shows it, goals count it, and the tables learn from it.
+  function sendTraced() {
+    if (tr.sent) return; tr.sent = true;
+    const res = cli.exec(tr.from, `ping ${tr.ip}`);
+    outs[tr.from] = (outs[tr.from] || "") + `<div><span class="term-ps">C:\\&gt;</span>ping ${esc(tr.ip)}</div><div>${esc(res.out)}</div>`;
+    if (res.ping) markPing(tr.from, res.ping, true);
+    save(); drawSide();
+  }
+  const hdr = (label, rows) => `<div class="nb-tr-hdr"><span class="eyebrow">${label}</span>${rows.map(([k, v]) => `<span><i>${esc(k)}</i> <b class="mono">${esc(v)}</b></span>`).join("")}</div>`;
+  function drawTrace() {
+    const box = $("nb-trace"); if (!tr) return;
+    const st = tr.steps[tr.i], last = tr.i === tr.steps.length - 1, f = st.frame, p = st.packet;
+    if (last) sendTraced();
+    box.hidden = false;
+    box.innerHTML = `<div class="nb-tr-top"><b>${esc(tr.from)} → ${esc(tr.to)}</b> <span class="mono">ping ${esc(tr.ip)}</span><span class="nb-tr-n">Step ${tr.i + 1} of ${tr.steps.length}</span><button type="button" class="nb-tr-x" data-tr="close" aria-label="Close the packet view">×</button></div>
+      <div class="nb-tr-body" aria-live="polite"><h3 class="nb-tr-t ${st.tone}">${st.tone === "ok" ? "✓ " : st.tone === "no" ? "✗ " : ""}${esc(st.title)}</h3><p>${esc(st.text)}</p></div>
+      ${f || p ? `<div class="nb-tr-hdrs">${f ? hdr("Ethernet frame", [["from", f.src], ["to", f.dst === TR.BROADCAST ? `${f.dst} (everyone)` : f.dst], ...(f.vlan != null ? [["VLAN", `${f.vlan}${f.tagged ? ", 802.1Q tagged" : ""}`]] : [])]) : ""}${p ? hdr(p.type || "IP packet", [["from", p.src || "none"], ["to", p.dst], ...(p.ttl ? [["TTL", String(p.ttl)]] : [])]) : ""}</div>` : ""}
+      <div class="row nb-tr-nav"><button type="button" class="btn ghost" data-tr="back"${tr.i ? "" : " disabled"}>← Back</button><button type="button" class="btn brand" data-tr="next"${last ? " disabled" : ""}>Next step →</button>${last ? `<button type="button" class="btn ghost" data-tr="again">Step through again</button><span class="muted nb-tr-sent">Sent for real: see ${esc(tr.from)}'s command line and Tables.</span>` : ""}</div>`;
+    root.querySelectorAll(".nv-dev.nb-at").forEach(g => g.classList.remove("nb-at"));
+    $("nb-svg").querySelector(`[data-node="${CSS.escape(st.at)}"]`)?.classList.add("nb-at");
+    if (st.leg.length > 1) animate(st.leg, st.tone !== "no");
+    say(`Step ${tr.i + 1} of ${tr.steps.length}: ${st.title}.`, true);
+  }
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-tr]"); if (!b || !tr) return;
+    const a = b.dataset.tr;
+    if (a === "close") { const from = tr.from; closeTrace(); $("nb-svg").querySelector(`[data-node="${CSS.escape(from)}"]`)?.focus(); return; }
+    if (a === "next" && tr.i < tr.steps.length - 1) tr.i++;
+    if (a === "back" && tr.i > 0) tr.i--;
+    if (a === "again") { const { from, to } = tr; startTrace(from, to); return; }
+    drawTrace();
+    const keep = root.querySelector(`#nb-trace [data-tr="${a}"]:not([disabled])`) || root.querySelector("#nb-trace [data-tr=again], #nb-trace [data-tr=back]");
+    keep?.focus();
+  });
+
+  // ---------- live tables: what the selected device has learned (MAC table, ARP cache) or knows (routes)
+  const seenRows = {};
+  function whoHas(mac) {
+    for (const [id, d] of Object.entries(topo.devices)) {
+      if (d.kind === "pc" && M.macOf(id) === mac) return id;
+      if (d.kind === "router") for (const [p, port] of Object.entries(d.ports)) for (const sub of port.subs) if (TR.routerMac(id, p, sub.tag) === mac) return `${id} ${p}${sub.tag != null ? "." + (sub.sub ?? sub.tag) : ""}`;
+    }
+    return "";
+  }
+  function drawTables() {
+    const pane = $("nb-pane"), d = topo.devices[selected], first = !seenRows[selected], seen = seenRows[selected] ||= new Set();
+    const table = (cap, head, rows, keyOf) => rows.length ? `<table class="nb-tbl"><caption>${cap}</caption><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => { const k = keyOf(r), isNew = !first && !seen.has(k); seen.add(k); return `<tr${isNew ? ' class="new"' : ""}>${r.cells.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`; }).join("")}</tbody></table>` : "";
+    let html;
+    if (d.kind === "switch") {
+      const rows = TR.macRows(topo, selected).map(x => ({ ...x, cells: [String(x.vlan), x.mac, whoHas(x.mac) || "?", x.port] }));
+      html = `<p class="muted nb-tbl-why">${esc(selected)} learns which port each device is on from the <b>source</b> address of frames it receives, then sends frames for that address out of that port only.</p>`
+        + (table("MAC address table", ["VLAN", "MAC address", "Belongs to", "Port"], rows, x => `${x.vlan}|${x.mac}|${x.port}`) || `<p class="nb-tbl-empty">Empty: no frames have crossed ${esc(selected)} yet. Ping between two PCs (or use Step through) and look again.</p>`)
+        + (rows.length ? `<p class="nb-tbl-clear"><button type="button" class="link-btn" data-clear="mac">Clear the table</button> (like <span class="mono">clear mac address-table dynamic</span>)</p>` : "");
+    } else if (d.kind === "pc") {
+      const rows = TR.arpRows(topo, selected).map(x => ({ ...x, cells: [x.ip, x.mac, whoHas(x.mac) || "?", x.type] }));
+      html = `<p class="muted nb-tbl-why">The ARP cache: IP addresses ${esc(selected)} has already turned into MAC addresses. For another network it holds the <b>gateway's</b> MAC, never the far device's.</p>`
+        + (table("ARP cache", ["IP address", "MAC address", "Belongs to", "Type"], rows, x => `${x.ip}|${x.mac}`) || `<p class="nb-tbl-empty">Empty: ${esc(selected)} hasn't needed anyone's MAC address yet. Ping something and look again.</p>`)
+        + (rows.length ? `<p class="nb-tbl-clear"><button type="button" class="link-btn" data-clear="arp">Clear the cache</button> (like <span class="mono">arp -d *</span>)</p>` : "");
+    } else {
+      const rows = TR.routeRows(topo, selected).map(x => ({ ...x, cells: [x.code, x.net, x.iface] }));
+      html = `<p class="muted nb-tbl-why">The routing table: <b>C</b> is a network ${esc(selected)} is connected to, <b>L</b> its own address there. A packet for any other network has no route here and is dropped.</p>`
+        + (table("Routing table", ["Code", "Network", "Interface"], rows, x => `${x.code}|${x.net}|${x.iface}`) || `<p class="nb-tbl-empty">No routes yet: give a cabled port an address in Settings.</p>`);
+    }
+    pane.innerHTML = `<div class="nb-tables">${html}<p class="muted nb-tbl-note">New rows since you last looked are highlighted. Tables are learned from traffic and aren't saved with your network.</p></div>`;
+    pane.querySelector("[data-clear]")?.addEventListener("click", e => {
+      if (e.currentTarget.dataset.clear === "mac") delete topo.macTables?.[selected]; else delete topo.arpCaches?.[selected];
+      seenRows[selected] = new Set(); drawSide(); say("Cleared. The next ping has to learn it all again.");
+    });
+  }
+
   // ---------- adding, cabling, selecting and moving devices
   function add(kind, nearX) {
     if (Object.keys(topo.devices).length >= LIMIT.devices) return say(`That's the limit of ${LIMIT.devices} devices.`);
@@ -644,65 +944,276 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   }
   // Somewhere clear for a new device: routers along the top, switches in the middle, PCs along the bottom.
   const freeSpot = (kind, nearX) => freeSpotIn(Object.values(layout), kind, nearX);
-  function cable(a, b) {
+  function cable(a, b, pa, pb) {
     if (topo.links.length >= LIMIT.links) return say(`That's the limit of ${LIMIT.links} cables.`);
     let r;
-    change(() => { r = M.connect(topo, a, b); });
+    change(() => { r = M.connect(topo, a, b, pa, pb); });
     if (r.error) { undo.pop(); return say(r.error); }
     drawAll(); say(`Cabled ${r.link.a[0]} ${r.link.a[1]} to ${r.link.b[0]} ${r.link.b[1]}.`);
   }
-  function pick(id) {
+  function pick(id, ev) {
     if (connecting) {
       if (!connectFrom) { connectFrom = id; drawCanvas(); return say(`Connecting from ${id}: now pick the device to cable it to (Esc to stop).`); }
-      const from = connectFrom; connectFrom = null; cable(from, id);
+      const from = connectFrom; connectFrom = null;
+      if (mode !== "step" && !autoPorts && from !== id && [from, id].some(x => topo.devices[x].kind !== "pc" && freePorts(topo, x).length > 1)) { drawCanvas(); return openPorts(from, id); }
+      cable(from, id);
       // Step by step: one cable, then back to selecting, so the next instruction ("select PC1") works as it reads.
       if (mode === "step") { setConnecting(false); say(`Cabled ${from} to ${id}. Connect is off again: press it for another cable.`); }
       return;
     }
-    if (selected !== id) { selected = id; tab = "settings"; drawAll(); }
+    if (ev && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) {  // add to or take out of the selection
+      if (multi.has(id) && multi.size > 1) { multi.delete(id); selected = [...multi].at(-1); }
+      else if (multi.has(id)) { multi.clear(); selected = null; }
+      else { if (!selected) multi.clear(); multi.add(id); selected = id; }
+      drawAll(); return say(multi.size > 1 ? `${multi.size} devices selected: ${sel().join(", ")}.` : selected ? `${selected} selected.` : "Nothing selected.");
+    }
+    if (selected !== id || multi.size > 1) { multi.clear(); selected = id; if (tab !== "tables") tab = "settings"; drawAll(); }
     say(V.describe(topo, id, M.segments(topo)));
   }
+  function delSel() {
+    const ids = sel(); if (!ids.length) return;
+    change(() => { for (const id of ids) { M.removeDevice(topo, id); delete layout[id]; cli.forget(id); } });
+    selected = null; multi.clear(); drawAll(); say(ids.length === 1 ? `${ids[0]} deleted.` : `${ids.length} devices deleted: ${ids.join(", ")}.`);
+  }
+  const many = (n, one) => (n === 1 ? one : `${n} devices`);
+  function copySel() {
+    const ids = sel(); if (!ids.length) return say("Select a device to copy first.");
+    clip = copyDevices(topo, layout, ids); pasteN = 0; drawSide();
+    say(`Copied ${many(ids.length, ids[0])}${clip.links.length ? ` and the ${clip.links.length === 1 ? "cable" : `${clip.links.length} cables`} between them` : ""}. Paste with ${keyWord("paste")}.`);
+  }
+  function putCopy(c, shift) {
+    let r; change(() => { r = pasteDevices(topo, layout, c, shift); });
+    if (r.error) { undo.pop(); return say(r.error); }
+    multi.clear(); r.made.forEach(x => multi.add(x)); selected = r.made.at(-1); tab = "settings"; drawAll();
+    const pcs = r.made.filter(x => topo.devices[x].kind === "pc"), rt = r.made.some(x => topo.devices[x].kind === "router");
+    say(`Added ${r.made.join(", ")}.${pcs.length ? ` ${pcs.some(x => topo.devices[x].dhcp) ? "DHCP PCs need ipconfig /renew. " : ""}${pcs.some(x => topo.devices[x].ip) ? "Fixed addresses moved on to the next free ones." : ""}` : ""}${rt ? " The router copy has no addresses yet: two routers can't share one." : ""}`);
+  }
+  function pasteClip() { if (!clip) return say("Nothing copied yet."); pasteN++; putCopy(clip, 40 * pasteN); }
+  function dupSel() { const ids = sel(); if (!ids.length) return say("Select a device to duplicate first."); putCopy(copyDevices(topo, layout, ids), 40); }
+  function selectAll() { const ids = Object.keys(topo.devices); if (!ids.length) return; multi.clear(); ids.forEach(x => multi.add(x)); selected = ids.at(-1); drawAll(); say(`All ${ids.length} devices selected.`); }
+
+  // Choosing ports: Connect on the canvas opens this beside the two devices, each end's usual port already chosen.
+  let ppFor = null;
+  function openPorts(a, b) {
+    const box = $("nb-pp"), st = root.querySelector(".nb-stage").getBoundingClientRect();
+    const end = (id, other) => { const d = topo.devices[id]; if (d.kind === "pc") return `<p class="nb-pp-pc"><b>${esc(id)}</b> NIC (its only port)</p>`;
+      const free = freePorts(topo, id), def = M.freePort(topo, id, other);
+      return `<label><span><b>${esc(id)}</b> port</span><select data-pp="${esc(id)}">${free.map(p => `<option${p === def ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></label>`; };
+    box.innerHTML = `<form><h3 id="nb-pp-h">Cable ${esc(a)} to ${esc(b)}</h3>${end(a, b)}${end(b, a)}
+      <p class="muted">On these switches Fa ports run at up to 100 Mbit/s and Gi ports at 1 Gbit/s, so switches are usually linked on Gi.</p>
+      <label class="nb-check"><input type="checkbox" id="nb-pp-auto"> Always use the next free port</label>
+      <div class="row"><button type="submit" class="btn brand">Connect</button><button type="button" class="btn ghost" data-pp-cancel>Cancel</button></div></form>`;
+    ppFor = [a, b]; box.hidden = false;
+    const at = id => { const r = $("nb-svg").querySelector(`[data-node="${CSS.escape(id)}"]`)?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : [st.left + st.width / 2, st.top + st.height / 2]; };
+    const [ax, ay] = at(a), [bx, by] = at(b), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = `${Math.max(4, Math.min(st.width - w - 4, (ax + bx) / 2 - st.left - w / 2))}px`;
+    box.style.top = `${Math.max(4, Math.min(st.height - h - 4, (ay + by) / 2 - st.top - h / 2))}px`;
+    (box.querySelector("select") || box.querySelector("[type=submit]")).focus();
+    say(`Cable ${a} to ${b}: pick a port for each end, then Connect.`, true);
+  }
+  function closePorts(refocus) {
+    const box = $("nb-pp"); if (!box || box.hidden) return;
+    box.hidden = true; const f = ppFor; ppFor = null;
+    if (refocus && f) $("nb-svg").querySelector(`[data-node="${CSS.escape(f[1])}"]`)?.focus();
+  }
+  function setAuto(on) { autoPorts = on; try { localStorage.setItem("pn-nb-autoport", on ? "1" : "0"); } catch {} drawStatus(); }
   function setConnecting(on) { connecting = on; connectFrom = null; $("nb-connect").setAttribute("aria-pressed", on); root.querySelector(".nb-canvas").classList.toggle("connecting", on); drawCanvas(); say(on ? "Connect mode: pick two devices to cable together." : "Connect mode off."); }
 
   const svgPoint = e => { const s = $("nb-svg").querySelector("svg"), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); };
-  let drag = null;
+  let drag = null, pan = null, panned = false, band = null;
+  const touches = new Map();  // pointers down on the canvas, for a two-finger pinch
   $("nb-svg").addEventListener("pointerdown", e => {
-    const g = e.target.closest(".nv-dev"); if (!g) return;
+    closeMenu();
+    const g = e.target.closest(".nv-dev");
+    if (!g) {  // empty space: drag to pan, two fingers to pinch
+      if (!$("nb-svg").querySelector("svg") || e.button > 0) return;
+      if (e.shiftKey && e.pointerType !== "touch") { const p = svgPoint(e); band = { x: p.x, y: p.y, base: new Set(multi) }; panned = false; e.preventDefault(); return; }
+      touches.set(e.pointerId, [e.clientX, e.clientY]);
+      pan = { x: e.clientX, y: e.clientY, vb: vbNow(), moved: false, pinch: touches.size > 1 ? null : undefined };
+      panned = false;
+      return;
+    }
+    if (e.button > 0) return;
     const id = g.dataset.node, p = svgPoint(e);
-    drag = { id, dx: layout[id][0] - p.x, dy: layout[id][1] - p.y, moved: false, start: snapshot() };
+    const group = multi.has(id) && multi.size > 1 ? sel() : [id];
+    drag = { id, dx: layout[id][0] - p.x, dy: layout[id][1] - p.y, moved: false, start: snapshot(), mod: e.shiftKey || e.ctrlKey || e.metaKey, from: Object.fromEntries(group.map(x => [x, [...layout[x]]])) };
     frozen = viewBox();
     e.preventDefault();
   });
   window.addEventListener("pointermove", e => {
-    if (!alive() || !drag) return;
-    const p = svgPoint(e), x = Math.min(W - 45, Math.max(45, p.x + drag.dx)), y = Math.min(H - 40, Math.max(40, p.y + drag.dy));
-    if (!drag.moved && Math.hypot(x - layout[drag.id][0], y - layout[drag.id][1]) < 4) return;
-    drag.moved = true; layout[drag.id] = [x, y]; drawCanvas();
+    if (!alive()) return;
+    if (pan && touches.has(e.pointerId)) {
+      touches.set(e.pointerId, [e.clientX, e.clientY]);
+      const svgEl = $("nb-svg").querySelector("svg"), rect = svgEl.getBoundingClientRect(), vb = vbNow(), per = vb[2] / rect.width;
+      if (touches.size >= 2) {  // pinch: the gap between two fingers sets the zoom, around their midpoint
+        const [[ax, ay], [bx, by]] = [...touches.values()], gap = Math.hypot(bx - ax, by - ay), mx = (ax + bx) / 2, my = (ay + by) / 2;
+        if (pan.pinch) { const m = svgPoint({ clientX: mx, clientY: my }); setView(panBy(zoomAt(vb, gap / pan.pinch.gap, m.x, m.y), (pan.pinch.mx - mx) * per, (pan.pinch.my - my) * per)); }
+        pan.pinch = { gap: gap || 1, mx, my }; pan.moved = panned = true; return;
+      }
+      const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+      if (!pan.moved && Math.hypot(dx, dy) < 5) return;
+      pan.moved = panned = true; $("nb-svg").classList.add("panning");
+      setView(panBy(pan.vb, -dx * pan.vb[2] / rect.width, -dy * pan.vb[3] / rect.height));
+      return;
+    }
+    if (band) {
+      const p = svgPoint(e), [x, y, w, h] = [Math.min(band.x, p.x), Math.min(band.y, p.y), Math.abs(p.x - band.x), Math.abs(p.y - band.y)];
+      band.box = [x, y, w, h];
+      let r = $("nb-fx").querySelector(".nb-band"); if (!r) { $("nb-fx").insertAdjacentHTML("beforeend", `<rect class="nb-band" rx="3"/>`); r = $("nb-fx").querySelector(".nb-band"); }
+      r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", h);
+      return;
+    }
+    if (!drag) return;
+    const p = svgPoint(e), [sx, sy] = drag.from[drag.id];
+    const ddx = p.x + drag.dx - sx, ddy = p.y + drag.dy - sy;
+    if (!drag.moved && Math.hypot(ddx, ddy) < 4) return;
+    drag.moved = true;
+    for (const [id, [ox, oy]] of Object.entries(drag.from)) layout[id] = [Math.min(W - 45, Math.max(45, ox + ddx)), Math.min(H - 40, Math.max(40, oy + ddy))];
+    drawCanvas();
   }, { signal: ac.signal });
-  window.addEventListener("pointerup", () => {
+  const endPan = e => {
+    if (!alive() || !pan) return false;
+    touches.delete(e.pointerId);
+    if (touches.size) { pan.pinch = null; const [[x, y]] = [...touches.values()]; Object.assign(pan, { x, y, vb: vbNow() }); return true; }
+    pan = null; $("nb-svg").classList.remove("panning"); return true;
+  };
+  let wasNarrow = null;
+  window.addEventListener("resize", () => { if (!alive()) return; const n = narrow(); if (n !== wasNarrow) { wasNarrow = n; if (!view) applyView(); } }, { signal: ac.signal });
+  window.addEventListener("pointercancel", endPan, { signal: ac.signal });
+  window.addEventListener("pointerup", e => {
+    if (band && alive()) {  // Shift+drag on empty space: select everything inside the box, added to what was selected
+      const b = band; band = null; $("nb-fx").querySelector(".nb-band")?.remove();
+      if (!b.box || b.box[2] < 4 && b.box[3] < 4) return;
+      const [x, y, w, h] = b.box, inside = Object.keys(topo.devices).filter(id => { const [px, py] = layout[id] || [-1, -1]; return px >= x && px <= x + w && py >= y && py <= y + h; });
+      panned = true;
+      if (!inside.length) return say("Nothing inside that box.", true);
+      multi.clear(); b.base.forEach(id => multi.add(id)); inside.forEach(id => multi.add(id)); selected = inside.at(-1); drawAll();
+      return say(multi.size > 1 ? `${multi.size} devices selected: ${sel().join(", ")}.` : `${selected} selected.`);
+    }
+    if (endPan(e)) return;
     if (!alive() || !drag) return;
     const d = drag; drag = null; frozen = null;
-    if (d.moved) { undo.push(d.start); save(); drawCanvas(); } else pick(d.id);
+    if (d.moved) { remember(d.start); save(); drawCanvas(); } else pick(d.id, { shiftKey: d.mod });
   }, { signal: ac.signal });
   $("nb-svg").addEventListener("keydown", e => {
     const g = e.target.closest(".nv-dev"); if (!g) return;
     const id = g.dataset.node;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(id); $("nb-svg").querySelector(`[data-node="${id}"]`)?.focus(); return; }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(id, e); $("nb-svg").querySelector(`[data-node="${id}"]`)?.focus(); return; }
     const step = e.shiftKey ? 40 : 10, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-    if (mv) { e.preventDefault(); change(() => { layout[id] = [Math.min(W - 45, Math.max(45, layout[id][0] + mv[0])), Math.min(H - 40, Math.max(40, layout[id][1] + mv[1]))]; }); drawCanvas(); $("nb-svg").querySelector(`[data-node="${id}"]`)?.focus(); }
-    if (e.key === "Delete") { e.preventDefault(); selected = id; $("nb-del")?.click(); }
+    if (mv) { e.preventDefault(); const ids = multi.has(id) && multi.size > 1 ? sel() : [id]; change(() => { for (const x of ids) layout[x] = [Math.min(W - 45, Math.max(45, layout[x][0] + mv[0])), Math.min(H - 40, Math.max(40, layout[x][1] + mv[1]))]; }); drawCanvas(); $("nb-svg").querySelector(`[data-node="${id}"]`)?.focus(); }
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); if (!multi.has(id)) { selected = id; multi.clear(); } delSel(); return; }
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); const r = g.getBoundingClientRect(); if (!multi.has(id)) { selected = id; if (tab !== "tables") tab = "settings"; drawAll(); } openMenu(id, r.left + r.width / 2, r.top + r.height / 2); }
   });
+  // Ctrl + scroll (and a trackpad pinch, which browsers send as Ctrl + wheel) zooms around the pointer. A plain scroll
+  // still scrolls the page: the canvas sits in a long page, and hijacking the wheel would trap the learner in it.
+  $("nb-svg").addEventListener("wheel", e => {
+    if (!(e.ctrlKey || e.metaKey) || !$("nb-svg").querySelector("svg")) return;
+    e.preventDefault();
+    const p = svgPoint(e); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01), p.x, p.y);
+  }, { passive: false });
   // Clicking empty canvas, or Escape, lets go of the selection.
-  $("nb-svg").addEventListener("click", e => { if (!e.target.closest(".nv-dev") && !connecting && selected) { selected = null; drawAll(); } });
-  root.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !connecting && selected && !e.target.matches("input, select, textarea")) { selected = null; drawAll(); }
-    if (e.key === "Escape" && connecting) setConnecting(false); if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.target.matches("input, textarea")) { e.preventDefault(); undoLast(); } });
+  $("nb-svg").addEventListener("click", e => { if (panned) { panned = false; return; } if (!e.target.closest(".nv-dev") && !connecting && selected) { selected = null; drawAll(); } });
+  // Shortcuts work anywhere on the page except while typing (KEYS). The console, forms and the menu keep their own keys.
+  document.addEventListener("keydown", e => {
+    if (!alive() || e.defaultPrevented) return;
+    const t = e.target, typing = t.closest?.("input, select, textarea, [contenteditable]");
+    if (t !== document.body && !root.contains(t)) return;
+    if (e.key === "Escape") {
+      if (!$("nb-menu").hidden) { closeMenu(true); return; }
+      if (!$("nb-pp").hidden) { closePorts(true); return; }
+      if (tr) { const from = tr.from; closeTrace(); $("nb-svg").querySelector(`[data-node="${CSS.escape(from)}"]`)?.focus(); return; }
+      if (connecting) { setConnecting(false); return; }
+      if (selected && !typing) { selected = null; drawAll(); }
+      return;
+    }
+    if (typing || e.altKey) return;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod) {
+      if (k === "z" && e.shiftKey || k === "y") { e.preventDefault(); redoLast(); }
+      else if (k === "z") { e.preventDefault(); undoLast(); }
+      else if ("acvd".includes(k) && k.length === 1 && !e.shiftKey && (t.closest?.(".nb-grid") || selected) && !t.closest?.(".nb-menu, .nb-pp")) {
+        if (k === "c" && (!selected || String(getSelection?.() || ""))) return;  // leave the page's own copy alone
+        if (k === "v" && !clip) return;
+        e.preventDefault(); ({ a: selectAll, c: copySel, v: pasteClip, d: dupSel })[k]();
+      }
+      return;
+    }
+    const act = { p: () => add("pc"), s: () => add("switch"), r: () => add("router"), c: () => setConnecting(!connecting),
+      "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), f: () => fit(),
+      delete: () => delSel(), backspace: () => delSel() }[k];
+    if (!act || t.closest(".nb-menu")) return;
+    if ((k === "delete" || k === "backspace") && !selected) return;
+    e.preventDefault(); act();
+  }, { signal: ac.signal });
+
+  // Right-click (or the menu key, or Shift+F10) on a device: the things you do to one device.
+  const MENU = [["settings", "Open settings"], ["console", "Open command line"], ["connect", "Connect from here"], ["delete", "Delete"]];
+  let menuFor = null;
+  function openMenu(id, x, y) {
+    const m = $("nb-menu"), box = root.querySelector(".nb-stage").getBoundingClientRect();
+    menuFor = id;
+    const n = multi.has(id) ? multi.size : 1;
+    const items = n > 1 ? [["dup", `Duplicate ${n}`], ["copy", `Copy ${n}`], ["delete", `Delete ${n} devices`]]
+      : topo.devices[id].kind === "pc" ? [...MENU.slice(0, 2), ["trace", "Step through a ping"], ["tables", "Show tables"], MENU[2], ["dup", "Duplicate"], MENU[3]] : [...MENU.slice(0, 2), ["tables", "Show tables"], MENU[2], ["dup", "Duplicate"], MENU[3]];
+    m.innerHTML = `<p class="nb-menu-h" aria-hidden="true">${esc(n > 1 ? `${n} devices` : id)}</p>` + items.map(([a, label]) => `<button type="button" role="menuitem" tabindex="-1" data-menu="${a}"${a === "delete" ? ' class="bad"' : ""}>${esc(label)}</button>`).join("");
+    m.setAttribute("aria-label", n > 1 ? `Actions for ${n} devices` : `${id} actions`);
+    m.hidden = false;
+    const w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = `${Math.max(4, Math.min(box.width - w - 4, x - box.left))}px`;
+    m.style.top = `${Math.max(4, Math.min(box.height - h - 4, y - box.top))}px`;
+    m.querySelector("[role=menuitem]").focus();
+  }
+  function closeMenu(refocus) {
+    const m = $("nb-menu"); if (!m || m.hidden) return;
+    m.hidden = true; const id = menuFor; menuFor = null;
+    if (refocus && id) $("nb-svg").querySelector(`[data-node="${CSS.escape(id)}"]`)?.focus();
+  }
+  $("nb-svg").addEventListener("contextmenu", e => {
+    const g = e.target.closest(".nv-dev"); if (!g) return;
+    e.preventDefault(); if (connecting) setConnecting(false);
+    if (!multi.has(g.dataset.node)) { selected = g.dataset.node; multi.clear(); if (tab !== "tables") tab = "settings"; drawAll(); }
+    openMenu(g.dataset.node, e.clientX, e.clientY);
+  });
+  $("nb-menu").addEventListener("keydown", e => {
+    const items = [...$("nb-menu").querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to != null) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
+    if (e.key === "Tab") { e.preventDefault(); closeMenu(true); }
+  });
+  $("nb-menu").addEventListener("click", e => {
+    const b = e.target.closest("[data-menu]"), id = menuFor; if (!b || !topo.devices[id]) return;
+    closeMenu();
+    const a = b.dataset.menu;
+    if (["trace", "settings", "console", "tables"].includes(a)) multi.clear();
+    if (a === "trace") { selected = id; tab = "settings"; drawAll(); const b = $("nb-side").querySelector("[data-trace]"); if (b) b.focus(); else say(`${id} has nothing to ping yet: give it an address and another device one too.`); return; }
+    if (a === "settings" || a === "console" || a === "tables") { selected = id; tab = a; drawAll(); (a === "console" ? $("nb-in") : $("nb-side").querySelector("input, select, button"))?.focus(); say(`${id}: ${{ console: "command line", settings: "settings", tables: "tables" }[a]} open.`); }
+    else if (a === "connect") { setConnecting(true); connectFrom = id; drawCanvas(); say(`Connecting from ${id}: now pick the device to cable it to (Esc to stop).`); }
+    else if (a === "delete") delSel();
+    else if (a === "dup") dupSel();
+    else if (a === "copy") copySel();
+  });
+  window.addEventListener("pointerdown", e => { if (alive() && !e.target.closest?.(".nb-menu, .nv-dev")) closeMenu(); if (alive() && !e.target.closest?.(".nb-pp")) closePorts(); }, { signal: ac.signal });
+  $("nb-pp").addEventListener("submit", e => {
+    e.preventDefault(); const f = ppFor; if (!f) return;
+    const pick = id => $("nb-pp").querySelector(`[data-pp="${CSS.escape(id)}"]`)?.value || undefined;
+    const pa = pick(f[0]), pb = pick(f[1]);
+    if ($("nb-pp-auto").checked) setAuto(true);
+    closePorts(); if (topo.devices[f[0]] && topo.devices[f[1]]) cable(f[0], f[1], pa, pb);
+    $("nb-svg").querySelector(`[data-node="${CSS.escape(f[1])}"]`)?.focus();
+  });
+  $("nb-pp").addEventListener("click", e => { if (e.target.closest("[data-pp-cancel]")) { closePorts(true); say("No cable added.", true); } });
+  $("nb-st-ports").addEventListener("click", () => { setAuto(!autoPorts); say(autoPorts ? "Ports: automatic. Each cable takes the next free port." : "Ports: you pick. Connecting two devices asks which port to use at each end."); });
+  $("nb-side").addEventListener("click", e => {
+    const one = e.target.closest("[data-one]"); if (one && topo.devices[one.dataset.one]) { multi.clear(); selected = one.dataset.one; tab = "settings"; drawAll(); $("nb-side").querySelector("h2")?.setAttribute("tabindex", "-1"); $("nb-side").querySelector("h2")?.focus(); return; }
+    const g = e.target.closest("[data-grp]"); if (!g) return;
+    ({ dup: dupSel, copy: copySel, paste: pasteClip, del: delSel })[g.dataset.grp]?.();
+  });
   // "Do the next step for me" on a goal: carry out the step its hint names (one per press), through the same actions the
   // learner has, typing IOS into the device's own command line so they can see it. Undo takes it back.
   function goalStep(id) {
     const n = nextStep(topo, pings, id); if (!n.move) return;
     const ios = n.move.ios || n.move.ping || n.move.pcCmd;
-    if (!ios) undo.push(snapshot());
+    if (!ios) remember();
     const typed = applyMove(ctx(), n.move);
     if (n.move.set) { const d = n.move.set[0]; if (topo.devices[d].dhcp) setDhcp(d, true); }
     if (ios) { selected = ios[0]; tab = "console"; }
@@ -723,14 +1234,23 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   root.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => add(b.dataset.add)));
   $("nb-connect").addEventListener("click", () => setConnecting(!connecting));
   $("nb-undo").addEventListener("click", undoLast);
+  $("nb-redo").addEventListener("click", redoLast);
+  $("nb-zin").addEventListener("click", () => zoomBy(1.25));
+  $("nb-zout").addEventListener("click", () => zoomBy(0.8));
+  $("nb-fit").addEventListener("click", fit);
+  $("nb-st-prob").addEventListener("click", () => { const box = $("nb-issues"); box.closest("section").scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); (box.querySelector("button") || box.closest("section").querySelector("h2")).focus({ preventScroll: true }); });
   courseLadder = hintLadder($("nb-course"), drawCourse);
   root.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("nb-course").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) courseAction(b.dataset.c); });
   $("nb-addn").addEventListener("click", () => addMany($("nb-kind").value, Math.max(1, Math.min(10, Number($("nb-n").value) || 1))));
   $("nb-qgo").addEventListener("click", () => quickBuild(Math.max(1, Math.min(12, Number($("nb-qn").value) || 1)), root.querySelector('input[name="nb-qa"]:checked').value, $("nb-qip").value.trim()));
+  $("nb-fix").addEventListener("click", e => {
+    const o = e.target.closest("[data-fx-open]"); if (o) return openFix(o.dataset.fxOpen);
+    const b = e.target.closest("[data-fx]"); if (b) fixAction(b.dataset.fx);
+  });
   $("nb-load").addEventListener("click", () => {
     const s = lab.scenarios.find(x => x.id === $("nb-scenario").value);
-    undo.push(snapshot()); load(s.network); say(`Loaded: ${s.label}. ${s.about}`);
+    remember(); load(s.network); say(`Loaded: ${s.label}. ${s.about}`);
   });
 
   // Start from what this browser saved last time, or the first scenario.
@@ -741,6 +1261,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   // Step by step starts on an empty canvas; Free build starts from the first example (or the saved network).
   load(hasSaved ? saved : mode === "step" ? blank : lab.scenarios[0].network, true);
   if (!hasSaved && mode === "step") course.started = true;
+  if (mode === "fix") { const s = storedFix(); openFix(FX.pick(faults, done, s?.id), false, false); return { topo, cli: () => cli }; }
   drawAll();
   say(hasSaved ? "Your saved network is back." : mode === "step" ? "Step by step: follow the guide above the network diagram. The highlighted toolbar button shows the next action. Switch to Free build any time." : lab.scenarios[0].about);
   return { topo, cli: () => cli };

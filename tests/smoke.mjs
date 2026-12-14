@@ -101,6 +101,16 @@ await journey("STP loop prevention and recovery", async () => {
   if (!/Root bridge: S1/.test(await page.locator(".nb-stp-summary").innerText())) problems.push("STP: root bridge S1 wasn't shown");
   if (!/S3 Gi0\/2 is an alternate port/.test(await page.locator(".nb-stp-summary").innerText())) problems.push("STP: alternate port wasn't explained");
   if (!(await page.locator(".nv-stp-tag").count())) problems.push("STP: the blocked physical link wasn't labelled in the diagram");
+  if ((await page.locator(".nv-led.blocked").count()) !== 1) problems.push("STP: the alternate port's link light wasn't amber");
+  await page.keyboard.press("p");
+  if ((await page.locator(".nv-dev").count()) !== 6) problems.push("Builder: P didn't add a PC");
+  await page.keyboard.press("Control+z");
+  if ((await page.locator(".nv-dev").count()) !== 5) problems.push("Builder: Ctrl+Z didn't undo");
+  await page.click("#nb-zin");
+  if (!/1[3-9]\d%/.test(await page.locator("#nb-st-zoom").innerText())) problems.push("Builder: zoom in didn't show in the status bar");
+  await page.click('.nv-dev[data-node="S2"]', { button: "right" });
+  await page.click('[data-menu="console"]');
+  if (await page.locator('#nb-side [data-tab="console"]').getAttribute("aria-selected") !== "true") problems.push("Builder: the right-click menu didn't open the command line");
   await page.click('[data-stp-inspect="S3"]');
   if (!/alternate\s+blocking/.test(await page.locator("#nb-out").innerText())) problems.push("STP: switch CLI didn't show the alternate blocking port");
   await page.locator('.nv-dev[data-node="S1"]').click();
@@ -108,6 +118,89 @@ await journey("STP loop prevention and recovery", async () => {
   await page.click('[data-stp-inspect="S3"]');
   if (!/root\s+forwarding/.test(await page.locator("#nb-out").innerText())) problems.push("STP: alternate port wasn't promoted after the forwarding uplink failed");
   await page.close();
+});
+
+// The packet view and live tables: step a first ping hop by hop, then read what the switch learned.
+await journey("step a ping through the network builder", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#build-network-builder", width, "dark");
+    await page.click('[data-mode="free"]');
+    await page.selectOption("#nb-scenario", "redundant");
+    await page.click("#nb-load");
+    await page.click('.nv-dev[data-node="PC1"]');
+    await page.click('[data-trace="PC2"]');
+    const next = '#nb-trace [data-tr="next"]:not([disabled])';
+    await page.click(next);
+    if (!/ARP/.test(await page.locator("#nb-trace").innerText())) problems.push(`Packet view @${width}: the second step didn't ask with ARP`);
+    for (let i = 0; i < 20 && await page.locator(next).count(); i++) await page.click(next);
+    if (!/receives the ping/.test(await page.locator("#nb-trace h3").innerText())) problems.push(`Packet view @${width}: didn't end with PC2 receiving the ping`);
+    await page.click('.nv-dev[data-node="S1"]');
+    await page.click('#nb-side [data-tab="tables"]');
+    if ((await page.locator("#nb-side .nb-tbl tbody tr").count()) < 2) problems.push(`Packet view @${width}: S1's MAC table didn't fill`);
+    await page.click('.nv-dev[data-node="PC1"]');
+    if (!/PC2/.test(await page.locator("#nb-side .nb-tbl").innerText())) problems.push(`Packet view @${width}: PC1's ARP cache didn't show PC2`);
+    await overflow(page, `packet view @${width}`);
+    await page.close();
+  }
+});
+
+// Editing comforts: pick the port for a cable, select two PCs, duplicate them, delete them, and the reach list
+// following a new address as it's typed.
+await journey("choose ports and edit several devices in the network builder", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#build-network-builder", width, "dark");
+    await page.click('[data-mode="free"]');
+    await page.selectOption("#nb-scenario", "starter");
+    await page.click("#nb-load");
+    await page.click('[data-add="switch"]');
+    await page.click("#nb-connect");
+    await page.click('.nv-dev[data-node="S1"]');
+    await page.click('.nv-dev[data-node="S2"]');
+    if (!(await page.locator("#nb-pp").isVisible())) problems.push(`Builder ports @${width}: Connect didn't offer a port choice`);
+    else {
+      const want = await page.locator('#nb-pp [data-pp="S1"] option').last().textContent();
+      await page.selectOption('#nb-pp [data-pp="S1"]', want);
+      await page.click('#nb-pp [type="submit"]');
+      await page.keyboard.press("Escape");
+      await page.click('.nv-dev[data-node="S1"]');
+      if (!new RegExp(`${want} → S2`).test(await page.locator("#nb-side .nb-cables").innerText())) problems.push(`Builder ports @${width}: the cable didn't use ${want}`);
+    }
+    await page.click('.nv-dev[data-node="PC1"]');
+    await page.click('.nv-dev[data-node="PC2"]', { modifiers: ["Shift"] });
+    if (!/2 devices/.test(await page.locator("#nb-st-sel").innerText())) problems.push(`Builder edit @${width}: Shift+click didn't select two`);
+    const n = await page.locator(".nv-dev").count();
+    await page.click('#nb-side [data-grp="dup"]');
+    if ((await page.locator(".nv-dev").count()) !== n + 2) problems.push(`Builder edit @${width}: Duplicate didn't add two devices`);
+    await page.click('#nb-side [data-grp="del"]');
+    if ((await page.locator(".nv-dev").count()) !== n) problems.push(`Builder edit @${width}: Delete all didn't remove the copies`);
+    await page.click('.nv-dev[data-node="PC1"]');
+    await page.fill('#nb-side [data-k="ip"]', "198.51.100.7");
+    if (!/✗ PC2/.test(await page.locator("#nb-side .nb-reach").innerText())) problems.push(`Builder edit @${width}: the reach list didn't follow the new address`);
+    await overflow(page, `builder editing @${width}`);
+    await page.close();
+  }
+});
+
+// Fix it: a broken network from a user's ticket, fixed by hand (counts), then one fixed for you (doesn't count).
+await journey("fix a broken network from a ticket", async () => {
+  for (const width of [1280, 390]) {
+    const page = await open("#build-network-builder", width, "dark");
+    await page.click('[data-mode="fix"]');
+    if (!/NET-2101/.test(await page.locator("#nb-fix").innerText())) problems.push(`Fix it @${width}: the first ticket didn't open`);
+    if (await page.locator(".nb-check-panel").isVisible()) problems.push(`Fix it @${width}: Things to check gives the answer away`);
+    await page.click('#nb-fix [data-fx="hint"]');
+    if (!(await page.locator("#nb-fix .nb-fx-hint").count())) problems.push(`Fix it @${width}: Hint showed nothing`);
+    await page.click('.nv-dev[data-node="PC3"]');
+    await page.fill('#nb-side [data-k="ip"]', "192.168.1.30");
+    await page.waitForSelector("#nb-fix .nb-fx-win", { timeout: 5000 }).catch(() => problems.push(`Fix it @${width}: correcting PC3's address didn't close the ticket`));
+    if (!/✓ NET-2101/.test(await page.locator("#nb-fix .nb-fx-list").innerText())) problems.push(`Fix it @${width}: the fixed ticket wasn't ticked`);
+    await page.click('[data-fx-open="shut-port"]');
+    await page.click('#nb-fix [data-fx="do"]');
+    if (!/Fixed for you/.test(await page.locator("#nb-fix").innerText())) problems.push(`Fix it @${width}: Fix it for me didn't fix NET-2102`);
+    if (/✓ NET-2102/.test(await page.locator("#nb-fix .nb-fx-list").innerText())) problems.push(`Fix it @${width}: a ticket fixed for you counted as solved`);
+    await overflow(page, `fix it @${width}`);
+    await page.close();
+  }
 });
 
 // The Wi-Fi planner (wireless lesson's Explore view): drag an access point, then fix the plan by hand to every goal.
@@ -270,7 +363,7 @@ const SIGNATURE = {
   "#lab-recon-basics": ["#t-now", ".scope-note", "#t-tasks li"],
   "#lab-sqli-log": [".ln-anat [data-anat-part]", "#lab-pre .lr-row", ".ln-anat .lr-guide", ".simplification", ".safe-note[data-safe=\"attacklog\"]"],
   "#lab-permissions": ["#pm-anat .pm-big", "#pm-now [data-nowhint]", "#pm-matrix table", ".pm-bits", "#pm-tasks li"],
-  "#lab-network-builder": ["main svg"],
+  "#lab-network-builder": ["main svg", ".nb-toolbar [aria-keyshortcuts]", "#nb-redo", ".nb-zoom #nb-fit", ".nb-status #nb-help", "#nb-st-prob", "#nb-trace", '[data-mode="fix"]', "#nb-st-ports", "#nb-pp"],
   "#lab-finding-the-server": [".jr-foundations", ".jr-foundation-note", '.jr-foundation-links a[href="#path-network-engineer"]', '.jr-foundation-links a[href="#lesson-networking"]', '.jr-foundation-links a[href="#build-network-builder"]'],
   "#lab-one-request": [".jr-foundations", ".jr-foundation-note", '.jr-foundation-links a[href="#lab-finding-the-server"]'],
   "#lab-firewall-packet": ["#fwg-chip", ".fwg-rule"],

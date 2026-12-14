@@ -12,8 +12,23 @@ const GLYPH = { switch: "switch", pc: "pc", router: "router" };
 const SIZE = { switch: [88, 50], pc: [84, 66], router: [84, 58] };  // the space each device takes on the floor
 const ART = { switch: 1.3, pc: 1.05, router: 1.15 };  // how large its drawing is (the hardware is the subject)
 
+// The link light at each end of a cable, as the port's LED shows it: "down" at both ends when either port is shut
+// down or err-disabled (no link), "blocked" at an end STP holds as an alternate port on any VLAN, otherwise "up".
+const portDown = (topo, [id, port]) => { const d = topo.devices[id]; return d.kind !== "pc" && (!!d.ports[port]?.shutdown || !!M.bpduGuardState(topo, id, port)); };
+export function linkLights(topo, l) {
+  if (portDown(topo, l.a) || portDown(topo, l.b)) return { a: "down", b: "down" };
+  const switchLink = topo.devices[l.a[0]].kind === "switch" && topo.devices[l.b[0]].kind === "switch";
+  const vlans = switchLink ? Object.keys(topo.devices[l.a[0]].vlans).map(Number).filter(v => v in topo.devices[l.b[0]].vlans) : [];
+  const trees = vlans.map(v => M.spanningTree(topo, v).ports);
+  const end = e => trees.some(t => t[e[0] + ":" + e[1]] === "alternate") ? "blocked" : "up";
+  return { a: end(l.a), b: end(l.b) };
+}
+const LIGHT_WORD = { up: "link up", blocked: "blocked by STP", down: "no link" };
+// How far from a device's centre its outline is, in the direction (dx, dy): the floor space as an ellipse.
+const edge = (kind, dx, dy) => { const [w, h] = SIZE[kind]; return 1 / Math.hypot(dx / (w / 2), dy / (h / 2)); };
+
 // One line per carried segment, offset side by side so a trunk reads as a bundle of coloured wires.
-function linkSvg(topo, l, pos, seg, focus) {
+function linkSvg(topo, l, pos, seg, focus, pro) {
   const [x1, y1] = pos[l.a[0]], [x2, y2] = pos[l.b[0]];
   const carried = M.carried(topo, l, seg);
   const switchLink = topo.devices[l.a[0]].kind === "switch" && topo.devices[l.b[0]].kind === "switch";
@@ -32,7 +47,7 @@ function linkSvg(topo, l, pos, seg, focus) {
   // Port names sit just off the wire, a fixed distance from their device, on the side away from the bundle.
   // A switch port cabled to a PC is labelled halfway along its cable, where cables have fanned out.
   const ends = [[l.a, x1, y1, 1, l.b], [l.b, x2, y2, -1, l.a]];
-  const ports = ends.map(([[id, p], ax, ay, dir, [otherId]]) => {
+  const ports = pro ? proEnds(topo, l, ends, pos, len, nx, ny) : ends.map(([[id, p], ax, ay, dir, [otherId]]) => {
     if (topo.devices[id].kind === "pc") return "";
     if (topo.devices[otherId].kind === "pc") return `<text class="nv-port" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 3}" text-anchor="middle">${esc(p)}</text>`;
     const along = (Math.max(...SIZE[topo.devices[id].kind]) / 2 + 20) * dir, side = 9 + gap * carried.length / 2;
@@ -44,6 +59,36 @@ function linkSvg(topo, l, pos, seg, focus) {
   return `<g class="nv-link${dim}${blocked.length ? " stp-blocked" : ""}"${blocked.length ? ` aria-label="STP alternate, blocking port on VLAN ${blocked.map(r => r.vlan).join(", ")}"` : ""}>${bed}${lines}${tag}${ports}</g>`;
 }
 
+// The builder's ends: a link light just outside each device and the port's name beside it, PCs' "NIC" included.
+// The name goes on the side of the cable away from the device's other cables, so names at a busy switch don't collide.
+function proEnds(topo, l, ends, pos, len, nx, ny) {
+  const [x1, y1] = pos[l.a[0]], [x2, y2] = pos[l.b[0]];
+  const lights = linkLights(topo, l), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  return ends.map(([[id, p], ax, ay, dir], i) => {
+    const r = edge(topo.devices[id].kind, ux, uy), state = i ? lights.b : lights.a;
+    const lean = topo.links.filter(o => o !== l && (o.a[0] === id || o.b[0] === id)).reduce((sum, o) => {
+      const other = pos[o.a[0] === id ? o.b[0] : o.a[0]]; if (!other) return sum;
+      const ox = other[0] - ax, oy = other[1] - ay, ol = Math.hypot(ox, oy) || 1; return sum + (ox * nx + oy * ny) / ol;
+    }, 0);
+    const side = lean > 0.05 ? -1 : 1;
+    const lx = ax + ux * (r + 6) * dir, ly = ay + uy * (r + 6) * dir;
+    const k = topo.devices[id].kind, out = uy * dir, clear = (k === "pc" ? out > 0.3 : out < -0.3) ? 12 : 0;  // past the device's name
+    const ox = nx * side, anchor = ox < -0.35 ? "end" : ox > 0.35 ? "start" : "middle";
+    let tx = ax + ux * (r + 20 + clear) * dir + ox * 7, ty = ay + uy * (r + 20 + clear) * dir + ny * side * 9;
+    // Keep the port name off the device's own name (a busy switch's uplink can land beside it).
+    const [cx, cy] = pos[id], [, h] = SIZE[k], nameY = k === "pc" ? cy + h / 2 + 16 : cy - h / 2 - 12;
+    const nw = id.length * 7.4 / 2 + 4, pw = p.length * 5.6;
+    const [l0, l1] = anchor === "start" ? [tx, tx + pw] : anchor === "end" ? [tx - pw, tx] : [tx - pw / 2, tx + pw / 2];
+    if (l1 > cx - nw && l0 < cx + nw && ty + 3 > nameY - 12 && ty - 6 < nameY + 3) {
+      if (anchor === "start") tx = Math.max(tx, cx + nw + 10);
+      else if (anchor === "end") tx = Math.min(tx, cx - nw - 10);
+      else ty = k === "pc" ? nameY + 26 : nameY - 16;
+    }
+    return `<circle class="nv-led ${state}" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.6"><title>${esc(`${id} ${p}: ${LIGHT_WORD[state]}`)}</title></circle>` +
+      `<text class="nv-port" x="${tx.toFixed(1)}" y="${(ty + 3).toFixed(1)}" text-anchor="${anchor}">${esc(p)}</text>`;
+  }).join("");
+}
+
 function deviceSvg(topo, id, [x, y], seg, opts) {
   const d = topo.devices[id], [w, h] = SIZE[d.kind];
   const mine = memberships(topo, id, seg);
@@ -53,7 +98,7 @@ function deviceSvg(topo, id, [x, y], seg, opts) {
   // Names: under a PC (with its address); above a switch or router, whose cables leave downwards.
   // A PC stands in a pool of light in its segment's colour, so PCs on the same VLAN visibly match at a glance.
   // Switches and routers carry a small light per segment they're in instead.
-  const pool = d.kind === "pc" && mine.length ? `<ellipse class="nv-pool ${segClass(mine[0])}" cy="${h / 2 - 8}" rx="${w * 0.62}" ry="13"/>` : "";
+  const pool = opts.pro ? (d.kind === "pc" && mine.length ? `<rect class="nv-stripe ${segClass(mine[0])}" x="${-w / 2 + 12}" y="${h / 2 - 3}" width="${w - 24}" height="3" rx="1.5"/>` : "") : d.kind === "pc" && mine.length ? `<ellipse class="nv-pool ${segClass(mine[0])}" cy="${h / 2 - 8}" rx="${w * 0.62}" ry="13"/>` : "";
   const dots = d.kind !== "pc" ? mine.map((s, i) => `<circle class="nv-dot ${segClass(s)}" cx="${-w / 2 + 9 + i * 9}" cy="${h / 2 + 4}" r="4"/>`).join("") : "";  // a row of lights at its foot
   const sub = d.kind === "pc" ? (d.ip || "no IP") : "";  // router and switch details are in the legend
   const r = opts.reach?.[id];
@@ -62,7 +107,7 @@ function deviceSvg(topo, id, [x, y], seg, opts) {
   return `<g class="nv-dev nv-${d.kind}${dim}${sel}" data-node="${esc(id)}" transform="translate(${x},${y})"${a11y}>
     <rect class="nv-plate${ring}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="9"/>
     <ellipse class="nv-shadow" cy="${h / 2 - 8}" rx="${w * 0.5}" ry="7"/>${pool}
-    <ellipse class="nv-ring" cy="${h / 2 - 8}" rx="${w * 0.66}" ry="15"/>
+    ${opts.pro ? "" : `<ellipse class="nv-ring" cy="${h / 2 - 8}" rx="${w * 0.66}" ry="15"/>`}
     <g class="hw" transform="translate(0,-6) scale(${ART[d.kind]})">${HW[GLYPH[d.kind]]}</g>${dots}
     <text class="nv-name" y="${d.kind === "pc" ? h / 2 + 16 : -h / 2 - 12}" text-anchor="middle">${esc(id)}</text>
     ${sub ? `<text class="nv-sub" y="${h / 2 + 30}" text-anchor="middle">${esc(sub)}</text>` : ""}${badge}</g>`;
@@ -82,14 +127,16 @@ export function describe(topo, id, seg, reach) {
 }
 
 // The whole picture. opts: { layout: { id: [x, y] }, width, height (or viewBox), focus: segment index, selected: device id,
-// reach: { id: pingResult } (badges), interactive: devices are focusable buttons }.
+// reach: { id: pingResult } (badges), interactive: devices are focusable buttons, pro: the builder's canvas (a dot grid
+// with the edge of the floor, plain devices with an outline when selected, a light and port name at each cable end) }.
 export function svg(topo, opts) {
   const seg = opts.seg || M.segments(topo), pos = opts.layout;
   const ids = Object.keys(topo.devices).filter(id => pos[id]);
-  const links = topo.links.filter(l => pos[l.a[0]] && pos[l.b[0]]).map(l => linkSvg(topo, l, pos, seg, opts.focus)).join("");
+  const links = topo.links.filter(l => pos[l.a[0]] && pos[l.b[0]]).map(l => linkSvg(topo, l, pos, seg, opts.focus, opts.pro)).join("");
+  const grid = opts.pro ? `<defs><pattern id="nv-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="nv-gdot" cx="10" cy="10" r="1"/></pattern></defs><rect class="nv-grid" x="${-opts.width}" y="${-opts.height}" width="${opts.width * 3}" height="${opts.height * 3}" fill="url(#nv-grid)"/><rect class="nv-floor" x="0" y="0" width="${opts.width}" height="${opts.height}" rx="6"/>` : "";
   const devs = ids.map(id => deviceSvg(topo, id, pos[id], seg, opts)).join("");
   const summary = seg.segments.length ? seg.segments.map(s => `${s.name}: ${[...s.hosts, ...s.routers.map(r => r.id)].join(", ") || "no devices"}`).join(". ") : "No working networks yet";
-  return `<svg class="netview" viewBox="${opts.viewBox || `0 0 ${opts.width} ${opts.height}`}" ${opts.interactive ? 'role="group"' : 'role="img"'} aria-label="${esc(`Network diagram. ${summary}.`)}">${links}${devs}</svg>`;
+  return `<svg class="netview${opts.pro ? " pro" : ""}" viewBox="${opts.viewBox || `0 0 ${opts.width} ${opts.height}`}" ${opts.interactive ? 'role="group"' : 'role="img"'} aria-label="${esc(`Network diagram. ${summary}.`)}"${opts.pro ? ' data-pro="1"' : ""}>${grid}${links}${devs}</svg>`;
 }
 
 // The key to the colours: one row per broadcast domain with devices in it (who, and which subnets). Domains

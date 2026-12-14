@@ -100,16 +100,16 @@ test("the Network Builder simplification note describes the implemented teaching
 });
 
 
-test("first Network Builder step points to the actual toolbar and highlights + PC", () => {
+test("first Network Builder step points to the actual toolbar and highlights Add PC", () => {
   const first = STEPS[0];
   assert.equal(first.id, "add-pc");
-  assert.match(first.text, /\+ PC in the toolbar directly below this guide/);
+  assert.match(first.text, /Add PC in the toolbar directly below this guide/);
   assert.match(first.hints[0], /toolbar directly below this guide/);
   const builder = readFileSync(new URL("../static/js/labs/netbuilder.js", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/site.css", import.meta.url), "utf8");
   assert.match(builder, /nb-first-pc.*course\.i === 0.*Object\.keys\(topo\.devices\)\.length/);
   assert.match(builder, /Your network starts here/);
-  assert.match(builder, /Select <strong>\+ PC<\/strong> in the toolbar above/);
+  assert.match(builder, /Select <strong>Add PC<\/strong> in the toolbar above/);
   assert.match(css, /\.nb-first-pc \.nb-toolbar \[data-add="pc"\]/);
   assert.match(css, /prefers-reduced-motion: reduce[^}]*nb-first-pc/s);
 });

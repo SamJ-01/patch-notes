@@ -5797,7 +5797,1253 @@
     "url": "https://www.netacad.com/cisco-packet-tracer"
    }
   ],
-  "card": "Build a network; watch each LAN light up"
+  "card": "Build a network; watch each LAN light up",
+  "faults": [
+   {
+    "id": "typo-ip",
+    "ref": "NET-2101",
+    "level": "Easy",
+    "title": "Can't print after a desk move",
+    "from": {
+     "name": "Tom Riordan",
+     "role": "Housing officer, PC3"
+    },
+    "ticket": "IT moved my PC (PC3) to a new desk this morning and set it up again. Now I can't print to the printer shared from PC1. Jo next to me on PC2 is fine.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch"
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "192.168.1.10",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "192.168.1.20",
+       "mask": "255.255.255.0"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "192.168.11.30",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/3"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       450,
+       250
+      ],
+      "PC1": [
+       250,
+       450
+      ],
+      "PC2": [
+       450,
+       450
+      ],
+      "PC3": [
+       650,
+       450
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC3",
+       "192.168.1.10"
+      ],
+      "want": "ok",
+      "text": "PC3 gets a reply from PC1 (192.168.1.10)"
+     },
+     {
+      "ping": [
+       "PC2",
+       "192.168.1.10"
+      ],
+      "want": "ok",
+      "text": "PC2 still reaches PC1"
+     }
+    ],
+    "hints": [
+     "Compare PC3 with PC2, which works. Select each one and read its settings, or run ipconfig on its command line.",
+     "Read the addresses one number at a time. With the mask 255.255.255.0, the first three numbers must match for two PCs to share a network.",
+     "PC3 is 192.168.11.30, a slip for 192.168.1.30. Change its IP address in Settings, then ping 192.168.1.10 from PC3."
+    ],
+    "cause": "A one-digit typo: 192.168.11.30 put PC3 on the network 192.168.11.0/24. To PC3, PC1 was now on another network, and with no default gateway it couldn't send there at all, so Windows said General failure.",
+    "fix": [
+     {
+      "at": [
+       "PC3",
+       "ip"
+      ],
+      "value": "192.168.1.30"
+     }
+    ]
+   },
+   {
+    "id": "shut-port",
+    "ref": "NET-2102",
+    "level": "Easy",
+    "title": "\"Network cable unplugged\", but it isn't",
+    "from": {
+     "name": "Femi Adeyemi",
+     "role": "Lettings, PC2"
+    },
+    "ticket": "My PC says the network cable is unplugged. I've checked and it's pushed in firmly at both ends. Nobody else has a problem.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch",
+       "ports": {
+        "Fa0/2": {
+         "shutdown": true
+        }
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "192.168.1.10",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "192.168.1.20",
+       "mask": "255.255.255.0"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "192.168.1.30",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/3"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       450,
+       250
+      ],
+      "PC1": [
+       250,
+       450
+      ],
+      "PC2": [
+       450,
+       450
+      ],
+      "PC3": [
+       650,
+       450
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC2",
+       "192.168.1.10"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from PC1 (192.168.1.10)"
+     },
+     {
+      "ping": [
+       "PC2",
+       "192.168.1.30"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from PC3 (192.168.1.30)"
+     }
+    ],
+    "hints": [
+     "Look at the small lights at each end of PC2's cable on the diagram. What colour are they, and what colour are everyone else's?",
+     "Red at both ends of a cable that's plugged in means a port has been turned off. Select S1 and find the port PC2 uses.",
+     "S1 Fa0/2 is shut down. Untick Shut down for Fa0/2 in S1's settings, or on S1's command line: interface fa0/2, then no shutdown."
+    ],
+    "cause": "Someone shut down S1 Fa0/2, perhaps while tidying unused ports. A shut-down port carries nothing, so Windows reports the cable as unplugged even when it's in. The link lights showed it: red at both ends.",
+    "fix": [
+     {
+      "at": [
+       "S1",
+       "ports",
+       "Fa0/2",
+       "shutdown"
+      ],
+      "value": false
+     }
+    ]
+   },
+   {
+    "id": "wrong-gateway",
+    "ref": "NET-2103",
+    "level": "Easy",
+    "title": "The file server's gone, but only for me",
+    "from": {
+     "name": "Carla Mendes",
+     "role": "Finance, PC2"
+    },
+    "ticket": "I can't open the finance share on the file server (PC3, 10.0.20.50). I can still reach PC1 next to me, so my network is working. PC1 opens the share fine.",
+    "network": {
+     "devices": {
+      "R1": {
+       "kind": "router",
+       "ports": {
+        "G0/0": {
+         "subs": [
+          {
+           "tag": null,
+           "ip": "10.0.10.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        },
+        "G0/1": {
+         "subs": [
+          {
+           "tag": null,
+           "ip": "10.0.20.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        }
+       }
+      },
+      "S1": {
+       "kind": "switch"
+      },
+      "S2": {
+       "kind": "switch"
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "10.0.10.11",
+       "mask": "255.255.255.0",
+       "gw": "10.0.10.1"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "10.0.10.12",
+       "mask": "255.255.255.0",
+       "gw": "10.0.10.254"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "10.0.20.50",
+       "mask": "255.255.255.0",
+       "gw": "10.0.20.1"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "R1",
+        "G0/0"
+       ],
+       "b": [
+        "S1",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "R1",
+        "G0/1"
+       ],
+       "b": [
+        "S2",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S2",
+        "Fa0/1"
+       ]
+      }
+     ],
+     "layout": {
+      "R1": [
+       450,
+       100
+      ],
+      "S1": [
+       250,
+       290
+      ],
+      "S2": [
+       650,
+       290
+      ],
+      "PC1": [
+       150,
+       470
+      ],
+      "PC2": [
+       350,
+       470
+      ],
+      "PC3": [
+       650,
+       470
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC2",
+       "10.0.20.50"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from the file server (10.0.20.50)"
+     },
+     {
+      "ping": [
+       "PC1",
+       "10.0.20.50"
+      ],
+      "want": "ok",
+      "text": "PC1 still reaches the file server"
+     }
+    ],
+    "hints": [
+     "PC2 reaches its own network but not another one. Which setting does a PC use only for other networks?",
+     "Compare PC2's default gateway with PC1's, and with the address R1 has on that network (select R1 and open its Tables tab).",
+     "PC2's gateway is 10.0.10.254, which no device has. Set it to 10.0.10.1, R1's address on PC2's network."
+    ],
+    "cause": "PC2's default gateway was 10.0.10.254, an address no device has. A PC never uses its gateway for its own network, which is why PC1 still worked. Everything else went to a gateway that wasn't there.",
+    "fix": [
+     {
+      "at": [
+       "PC2",
+       "gw"
+      ],
+      "value": "10.0.10.1"
+     }
+    ]
+   },
+   {
+    "id": "wrong-mask",
+    "ref": "NET-2104",
+    "level": "Medium",
+    "title": "Rebuilt PC can't see anyone",
+    "from": {
+     "name": "Aisha Karim",
+     "role": "Repairs, PC2"
+    },
+    "ticket": "Since my PC was rebuilt I can't reach PC1 or PC3. Its address, 192.168.1.40, is right: I checked it against the list on the wall.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch"
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "192.168.1.10",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "192.168.1.40",
+       "mask": "255.255.255.240"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "192.168.1.30",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/3"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       450,
+       250
+      ],
+      "PC1": [
+       250,
+       450
+      ],
+      "PC2": [
+       450,
+       450
+      ],
+      "PC3": [
+       650,
+       450
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC2",
+       "192.168.1.10"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from PC1 (192.168.1.10)"
+     },
+     {
+      "ping": [
+       "PC2",
+       "192.168.1.30"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from PC3 (192.168.1.30)"
+     }
+    ],
+    "hints": [
+     "The address is right, as Aisha says. What else in a PC's settings decides which addresses count as its own network?",
+     "Compare PC2's subnet mask with the others'. 255.255.255.240 is /28: networks in blocks of 16 addresses.",
+     "With 255.255.255.240, PC2's network is only 192.168.1.32 to 192.168.1.47, so .10 and .30 look like other networks. Set its mask to 255.255.255.0, like the rest."
+    ],
+    "cause": "The mask was 255.255.255.240 (/28), so PC2 took its network to be just 192.168.1.32 to 192.168.1.47. PC1 and PC3 looked like another network, and with no gateway PC2 couldn't reach them. When they pinged PC2 it heard them, but sent its replies the wrong way.",
+    "fix": [
+     {
+      "at": [
+       "PC2",
+       "mask"
+      ],
+      "value": "255.255.255.0"
+     }
+    ]
+   },
+   {
+    "id": "wrong-vlan",
+    "ref": "NET-2105",
+    "level": "Medium",
+    "title": "Training room rewired",
+    "from": {
+     "name": "Gwen Tait",
+     "role": "Training room, PC2"
+    },
+    "ticket": "The training room PC (PC2) can't reach the staff PC (PC1) since the room was rewired. It used to. The guest laptop in the same room (PC3) is on its own network, as it should be.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch",
+       "vlans": {
+        "10": "Staff",
+        "20": "Guest"
+       },
+       "ports": {
+        "Fa0/1": {
+         "mode": "access",
+         "access": 10
+        },
+        "Fa0/2": {
+         "mode": "access",
+         "access": 20
+        },
+        "Fa0/3": {
+         "mode": "access",
+         "access": 20
+        }
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "10.0.10.11",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "10.0.10.12",
+       "mask": "255.255.255.0"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "10.0.20.13",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/3"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       450,
+       250
+      ],
+      "PC1": [
+       250,
+       450
+      ],
+      "PC2": [
+       450,
+       450
+      ],
+      "PC3": [
+       650,
+       450
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC2",
+       "10.0.10.11"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from PC1 (10.0.10.11)"
+     },
+     {
+      "apart": [
+       "PC2",
+       "PC3"
+      ],
+      "text": "PC2 and the guest laptop (PC3) stay on separate networks"
+     },
+     {
+      "apart": [
+       "PC1",
+       "PC3"
+      ],
+      "text": "PC1 stays away from the guest network too"
+     }
+    ],
+    "hints": [
+     "PC2's address and mask suit PC1's network. Look at the colours on the diagram: which network is PC2 actually in?",
+     "A PC's colour comes from the VLAN of the switch port it's plugged into. Select S1 and compare the ports PC1, PC2 and PC3 use.",
+     "S1 Fa0/2 is in VLAN 20 (Guest). Put it in VLAN 10: set its VLAN in S1's settings, or on S1's command line: interface fa0/2, then switchport access vlan 10."
+    ],
+    "cause": "When the room was rewired, PC2's port (S1 Fa0/2) was left in VLAN 20, the guest VLAN. PC2's address was right, but it sat in the guests' broadcast domain, so its ARP request for PC1 never reached the staff VLAN.",
+    "fix": [
+     {
+      "at": [
+       "S1",
+       "ports",
+       "Fa0/2",
+       "access"
+      ],
+      "value": 10
+     }
+    ]
+   },
+   {
+    "id": "trunk-pruned",
+    "ref": "NET-2106",
+    "level": "Hard",
+    "title": "Repairs split across two floors",
+    "from": {
+     "name": "Lewis Grant",
+     "role": "Repairs, PC3 upstairs"
+    },
+    "ticket": "Since last night's maintenance, Repairs upstairs (PC3) can't reach Repairs downstairs (PC4). Staff on both floors (PC1 and PC2) can still talk to each other.",
+    "network": {
+     "devices": {
+      "S1": {
+       "kind": "switch",
+       "vlans": {
+        "10": "Staff",
+        "20": "Repairs"
+       },
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk",
+         "allowed": [
+          10
+         ]
+        },
+        "Fa0/1": {
+         "mode": "access",
+         "access": 10
+        },
+        "Fa0/2": {
+         "mode": "access",
+         "access": 20
+        }
+       }
+      },
+      "S2": {
+       "kind": "switch",
+       "vlans": {
+        "10": "Staff",
+        "20": "Repairs"
+       },
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Fa0/1": {
+         "mode": "access",
+         "access": 10
+        },
+        "Fa0/2": {
+         "mode": "access",
+         "access": 20
+        }
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "10.0.10.11",
+       "mask": "255.255.255.0"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "10.0.10.12",
+       "mask": "255.255.255.0"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "10.0.20.13",
+       "mask": "255.255.255.0"
+      },
+      "PC4": {
+       "kind": "pc",
+       "ip": "10.0.20.14",
+       "mask": "255.255.255.0"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "S1",
+        "Gi0/1"
+       ],
+       "b": [
+        "S2",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S2",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC4",
+        "NIC"
+       ],
+       "b": [
+        "S2",
+        "Fa0/2"
+       ]
+      }
+     ],
+     "layout": {
+      "S1": [
+       280,
+       250
+      ],
+      "S2": [
+       620,
+       250
+      ],
+      "PC1": [
+       170,
+       450
+      ],
+      "PC3": [
+       370,
+       450
+      ],
+      "PC2": [
+       530,
+       450
+      ],
+      "PC4": [
+       730,
+       450
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC3",
+       "10.0.20.14"
+      ],
+      "want": "ok",
+      "text": "PC3 gets a reply from PC4 (10.0.20.14)"
+     },
+     {
+      "ping": [
+       "PC1",
+       "10.0.10.12"
+      ],
+      "want": "ok",
+      "text": "Staff (PC1 and PC2) still reach each other"
+     },
+     {
+      "apart": [
+       "PC1",
+       "PC3"
+      ],
+      "text": "Staff and Repairs stay on separate VLANs"
+     }
+    ],
+    "hints": [
+     "Staff crosses between the switches but Repairs doesn't, over the same cable. What decides which VLANs a link between two switches carries?",
+     "Both ends of the S1 to S2 cable are trunks. Compare which VLANs each end allows: Gi0/1 in S1's and S2's settings, or show running-config on each.",
+     "S1 Gi0/1 allows only VLAN 10. Add VLAN 20: on S1's command line, interface gi0/1, then switchport trunk allowed vlan add 20 (or set Allowed VLANs to all)."
+    ],
+    "cause": "During maintenance someone pruned S1's trunk to VLAN 10 only (switchport trunk allowed vlan 10). The trunk still came up, so staff frames crossed, but frames tagged VLAN 20 were dropped at S1's end.",
+    "fix": [
+     {
+      "at": [
+       "S1",
+       "ports",
+       "Gi0/1",
+       "allowed"
+      ],
+      "value": null
+     }
+    ]
+   },
+   {
+    "id": "subif-tag",
+    "ref": "NET-2107",
+    "level": "Hard",
+    "title": "New router, Lettings cut off",
+    "from": {
+     "name": "Ruth Okafor",
+     "role": "Office manager, Lettings PC2"
+    },
+    "ticket": "Since the router was replaced on Friday, Lettings (PC2) can't reach the staff PC (PC1). Staff are fine. The engineer says the router is set up exactly as before.",
+    "network": {
+     "devices": {
+      "R1": {
+       "kind": "router",
+       "ports": {
+        "G0/0": {
+         "subs": [
+          {
+           "tag": 10,
+           "ip": "10.0.10.1",
+           "mask": "255.255.255.0"
+          },
+          {
+           "tag": 30,
+           "ip": "10.0.20.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        }
+       }
+      },
+      "S1": {
+       "kind": "switch",
+       "vlans": {
+        "10": "Staff",
+        "20": "Lettings"
+       },
+       "ports": {
+        "Gi0/1": {
+         "mode": "trunk"
+        },
+        "Fa0/1": {
+         "mode": "access",
+         "access": 10
+        },
+        "Fa0/2": {
+         "mode": "access",
+         "access": 20
+        }
+       }
+      },
+      "PC1": {
+       "kind": "pc",
+       "ip": "10.0.10.11",
+       "mask": "255.255.255.0",
+       "gw": "10.0.10.1"
+      },
+      "PC2": {
+       "kind": "pc",
+       "ip": "10.0.20.12",
+       "mask": "255.255.255.0",
+       "gw": "10.0.20.1"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "R1",
+        "G0/0"
+       ],
+       "b": [
+        "S1",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      }
+     ],
+     "layout": {
+      "R1": [
+       450,
+       100
+      ],
+      "S1": [
+       450,
+       280
+      ],
+      "PC1": [
+       290,
+       460
+      ],
+      "PC2": [
+       610,
+       460
+      ]
+     }
+    },
+    "done": [
+     {
+      "ping": [
+       "PC2",
+       "10.0.10.11"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from PC1 (10.0.10.11)"
+     },
+     {
+      "ping": [
+       "PC1",
+       "10.0.20.12"
+      ],
+      "want": "ok",
+      "text": "PC1 gets a reply from PC2 (10.0.20.12)"
+     },
+     {
+      "apart": [
+       "PC1",
+       "PC2"
+      ],
+      "text": "Staff and Lettings stay on separate VLANs"
+     }
+    ],
+    "hints": [
+     "Can PC2 even reach its own gateway? Ping 10.0.20.1 from PC2, or use Step through on it.",
+     "One cable carries both VLANs to R1, so R1 needs a subinterface per VLAN, each tagged with that VLAN's number. Compare R1's VLAN tags with S1's VLANs.",
+     "R1's 10.0.20.1 subinterface is tagged VLAN 30, but Lettings is VLAN 20. Change that VLAN tag to 20 in R1's settings."
+    ],
+    "cause": "On the new router, the 10.0.20.1 subinterface was tagged VLAN 30 instead of 20. S1 sends Lettings frames tagged 20, which no subinterface accepted, so PC2's gateway never answered. The address was right; the tag was wrong.",
+    "fix": [
+     {
+      "at": [
+       "R1",
+       "ports",
+       "G0/0",
+       "subs",
+       1,
+       "tag"
+      ],
+      "value": 20
+     }
+    ]
+   },
+   {
+    "id": "dhcp-gateway",
+    "ref": "NET-2108",
+    "level": "Hard",
+    "title": "The whole office, after the new router",
+    "from": {
+     "name": "Jo Haddon",
+     "role": "Reception, PC1"
+    },
+    "ticket": "Nobody in the office can reach the file server (10.0.20.50) since the new router went in. We can reach each other. Restarting our PCs didn't help.",
+    "network": {
+     "devices": {
+      "R1": {
+       "kind": "router",
+       "ports": {
+        "G0/0": {
+         "subs": [
+          {
+           "tag": null,
+           "ip": "10.0.10.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        },
+        "G0/1": {
+         "subs": [
+          {
+           "tag": null,
+           "ip": "10.0.20.1",
+           "mask": "255.255.255.0"
+          }
+         ]
+        }
+       },
+       "dhcp": {
+        "pools": {
+         "OFFICE": {
+          "network": "10.0.10.0",
+          "mask": "255.255.255.0",
+          "gw": "10.0.10.254"
+         }
+        },
+        "excluded": [
+         [
+          "10.0.10.1",
+          "10.0.10.10"
+         ]
+        ],
+        "bindings": {
+         "10.0.10.11": "PC1",
+         "10.0.10.12": "PC2"
+        }
+       }
+      },
+      "S1": {
+       "kind": "switch"
+      },
+      "S2": {
+       "kind": "switch"
+      },
+      "PC1": {
+       "kind": "pc",
+       "dhcp": true,
+       "ip": "10.0.10.11",
+       "mask": "255.255.255.0",
+       "gw": "10.0.10.254",
+       "server": "10.0.10.1"
+      },
+      "PC2": {
+       "kind": "pc",
+       "dhcp": true,
+       "ip": "10.0.10.12",
+       "mask": "255.255.255.0",
+       "gw": "10.0.10.254",
+       "server": "10.0.10.1"
+      },
+      "PC3": {
+       "kind": "pc",
+       "ip": "10.0.20.50",
+       "mask": "255.255.255.0",
+       "gw": "10.0.20.1"
+      }
+     },
+     "links": [
+      {
+       "a": [
+        "R1",
+        "G0/0"
+       ],
+       "b": [
+        "S1",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "R1",
+        "G0/1"
+       ],
+       "b": [
+        "S2",
+        "Gi0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC1",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/1"
+       ]
+      },
+      {
+       "a": [
+        "PC2",
+        "NIC"
+       ],
+       "b": [
+        "S1",
+        "Fa0/2"
+       ]
+      },
+      {
+       "a": [
+        "PC3",
+        "NIC"
+       ],
+       "b": [
+        "S2",
+        "Fa0/1"
+       ]
+      }
+     ],
+     "layout": {
+      "R1": [
+       450,
+       100
+      ],
+      "S1": [
+       250,
+       290
+      ],
+      "S2": [
+       650,
+       290
+      ],
+      "PC1": [
+       150,
+       470
+      ],
+      "PC2": [
+       350,
+       470
+      ],
+      "PC3": [
+       650,
+       470
+      ]
+     }
+    },
+    "done": [
+     {
+      "field": [
+       "R1",
+       [
+        "dhcp",
+        "pools",
+        "OFFICE",
+        "gw"
+       ],
+       "10.0.10.1"
+      ],
+      "text": "R1's DHCP pool hands out the right gateway"
+     },
+     {
+      "ping": [
+       "PC1",
+       "10.0.20.50"
+      ],
+      "want": "ok",
+      "text": "PC1 gets a reply from the file server (10.0.20.50)"
+     },
+     {
+      "ping": [
+       "PC2",
+       "10.0.20.50"
+      ],
+      "want": "ok",
+      "text": "PC2 gets a reply from the file server too"
+     }
+    ],
+    "hints": [
+     "Every PC fails the same way, and they all got their settings from the same place. Run ipconfig /all on PC1: where did its settings come from?",
+     "PC1's default gateway came from DHCP. Look at R1's DHCP pool (show running-config on R1) and compare its default-router with R1's own address on that network.",
+     "The pool hands out 10.0.10.254. On R1's command line: ip dhcp pool OFFICE, then default-router 10.0.10.1. Then run ipconfig /renew on PC1 and PC2."
+    ],
+    "cause": "R1's DHCP pool gave out 10.0.10.254 as the default gateway, an address nothing has. Every PC that leased an address got the wrong gateway, so the office could talk to itself but not past R1. Restarting only leased the same wrong setting again.",
+    "fix": [
+     {
+      "at": [
+       "R1",
+       "dhcp",
+       "pools",
+       "OFFICE",
+       "gw"
+      ],
+      "value": "10.0.10.1"
+     }
+    ],
+    "renew": [
+     "PC1",
+     "PC2"
+    ]
+   }
+  ]
  },
  {
   "id": "linux-terminal",

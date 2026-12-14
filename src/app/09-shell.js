@@ -416,16 +416,30 @@ const PATCH_KEY = "pn-patch";
 const patchHidden = () => { try { return localStorage.getItem(PATCH_KEY) === "off"; } catch (e) { return false; } };
 const setPatchHidden = off => { try { off ? localStorage.setItem(PATCH_KEY, "off") : localStorage.removeItem(PATCH_KEY); } catch (e) {} };
 // Patch earns each pop instead of running on a timer. Does he have a reason to speak right now? Pure, so it's
-// tested: the review nudge when cards are due, else a gentle home nudge if you've not practised today, else
-// nothing (he stays quiet rather than fill the silence). `path` is parseRoute().path.
-function patchReasonFor({ due, path, todayDone }) {
+// tested. In order: review cards due; an exam date you set within three weeks (`exam` { name, days, href }); away from
+// the home page (whose hero already says it), the unfinished activity or next path stop you'd carry on with (`resume`,
+// from carryOnNow); a gentle home nudge if you've not practised today; else nothing (he stays quiet rather than fill the
+// silence). `path` is parseRoute().path. 14 Dec review (the owner: "he hasn't had any input in a while").
+function patchReasonFor({ due, path, todayDone, exam = null, resume = null }) {
+  const home = path === "today" || path === "";
   if (due > 0) return { text: `${due} card${due === 1 ? "" : "s"} ready to review. Keep it fresh?`, href: "#review", cta: "Review" };
-  if ((path === "today" || path === "") && !todayDone) return { text: "A few minutes today is enough to make a start.", href: "#learn", cta: "Pick up" };
+  if (exam && exam.days === 0) return { text: `Your ${exam.name} exam is today. Good luck: read each question twice.` };
+  if (exam && exam.days > 0 && exam.days <= 21) return { text: `${exam.days} day${exam.days === 1 ? "" : "s"} to your ${exam.name} exam. A timed mock shows where you stand.`, href: exam.href, cta: "Exam page" };
+  if (resume && !home) return { text: `${resume.why}: ${resume.label}.`, href: resume.href, cta: "Carry on", trail: resume.trail || null };
+  if (home && !todayDone) return { text: "A few minutes today is enough to make a start.", href: "#learn", cta: "Pick up" };
   return null;
+}
+// The nearest exam date set on a cert page, if it's today or later.
+function patchExam() {
+  const today = todayStr(), day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const soon = Object.entries(P.examDates || {}).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]))[0];
+  const c = soon && DATA.certs.find(x => x.id === soon[0]);
+  return c ? { name: c.name.replace(/^CompTIA /, ""), days: Math.round((day(soon[1]) - day(today)) / 864e5), href: "#cert-" + c.id } : null;
 }
 function patchReason() {
   const due = typeof reviewDueCount === "function" ? reviewDueCount() : 0, s = streakInfo(P.days);
-  return patchReasonFor({ due, path: parseRoute().path, todayDone: s.todayDone });
+  let resume = null; try { resume = carryOnNow(); } catch (e) {}
+  return patchReasonFor({ due, path: parseRoute().path, todayDone: s.todayDone, exam: patchExam(), resume });
 }
 // Pops happen only in the "hallways" (the hub and overview pages), never inside a lesson, lab, mission, exam,
 // shift, tool or the review itself, where focus matters.
@@ -446,7 +460,7 @@ function patchSay(tip, hold = 8000) {
   if (!patchEl || patchEl.classList.contains("open")) return false;
   const fig = patchEl.querySelector(".pn-co-figure"), bubble = patchEl.querySelector(".pn-co-bubble");
   const was = bubble.hidden ? null : bubble.innerHTML;
-  bubble.innerHTML = `${gloss(tip.text, 1)}${tip.href ? ` <a href="${esc(tip.href)}">${esc(tip.cta)} →</a>` : ""}`;
+  bubble.innerHTML = `${gloss(tip.text, 1)}${tip.href ? ` <a href="${esc(tip.href)}"${tip.trail ? ` data-trail="${esc(tip.trail)}"` : ""}>${esc(tip.cta)} →</a>` : ""}${tip.act ? `<div class="pn-co-acts"><button type="button" class="chip" data-help="${esc(tip.act[0])}">${esc(tip.act[1])}</button></div>` : ""}`;
   bubble.hidden = false;
   if (patchCovers(patchHome(bubble), (x, y) => document.elementsFromPoint(x, y), x => patchEl.contains(x))) {
     if (was === null) bubble.hidden = true; else bubble.innerHTML = was;
@@ -525,7 +539,7 @@ function helpNext() {
   const r = parseRoute().path, m = /^(learn|missions)\/(.+)$/.exec(r);
   let n = null;
   if (m) n = nextStep(m[1] === "learn" ? "lesson" : LAB[m[2]] ? "lab" : "mission", m[2]);
-  if (!n) { let raw = null; try { raw = localStorage.getItem(LAST_KEY); } catch (e) {} const a = lastActivity(raw); if (a && a.href !== location.hash) n = { label: a.label, href: a.href, why: `Pick up your ${a.kind.toLowerCase()}` }; }
+  if (!n) { let c = null; try { c = carryOnNow(); } catch (e) {} if (c && c.href !== location.hash) n = { label: c.label, href: c.href, why: c.why, trail: c.trail }; }
   if (!n) { const l = DATA.lessons.find(x => !P.done[x.id]); if (l) n = { label: l.title, href: "#lesson-" + l.id, why: "A lesson you haven't done yet" }; }
   return n;
 }
@@ -556,15 +570,40 @@ function helpAct(id) {
     return;
   }
   if (id === "review") { helpClose(); location.hash = "#review"; return; }
+  if (id === "stuck") {  // his offer after a few wrong picks: press that question's own help button for them
+    const b = patchStuckBtn; patchStuckBtn = null; helpClose();
+    if (b?.isConnected) { b.scrollIntoView({ block: "center", behavior: prefersReduced() ? "auto" : "smooth" }); b.click(); if (document.activeElement === document.body) b.focus?.({ preventScroll: true }); }
+    return;
+  }
   if (id === "next") {
     const n = helpNext();
-    return helpOpen(c, n ? `${esc(n.why)}: <a href="${esc(n.href)}">${esc(n.label)} →</a>` : "You've done every lesson. Try a timed mock on the exams tab.");
+    return helpOpen(c, n ? `${esc(n.why)}: <a href="${esc(n.href)}"${n.trail ? ` data-trail="${esc(n.trail)}"` : ""}>${esc(n.label)} →</a>` : "You've done every lesson. Try a timed mock on the exams tab.");
   }
 }
 // Bridge so on-demand lab modules (static/js/labs/*.js) can let Patch react in character to a moment in a lab.
 // No-ops when Patch is hidden or not mounted, so a lab never depends on it. Kept brief; the lab's own result
 // panel carries the real teaching, Patch just adds colour.
 globalThis.PN_patch = (text, hold = 7000) => { try { patchSay({ text: String(text) }, hold); } catch (e) {} };
+// Noticing a struggle (14 Dec): lab and lesson questions call PN_miss(box) on a wrong pick. Three misses within five
+// minutes on one page and Patch offers that question's own help (its Stuck? ladder, or the lesson part to re-read),
+// once a page, and only where his bubble covers nothing. Exams and mocks never call it: there, the struggle is the point.
+// Pure: struggling(times, now) is tested in page.test.
+function struggling(times, now, windowMs = 300000, need = 3) { return times.filter(t => now - t >= 0 && now - t <= windowMs).length >= need; }
+let patchMisses = [], patchMissPath = null, patchOffered = null, patchStuckBtn = null;
+globalThis.PN_miss = box => {
+  try {
+    const path = parseRoute().path, now = Date.now();
+    if (path !== patchMissPath) { patchMissPath = path; patchMisses = []; }
+    patchMisses.push(now); patchMisses = patchMisses.slice(-10);
+    if (patchOffered === path || !struggling(patchMisses, now)) return;
+    const btn = [...(box?.querySelectorAll?.(`${HELP_BUTTONS}, [data-see]`) || [])].find(b => b.getClientRects().length && !b.disabled);
+    if (!btn) return;  // nothing of the question's own to offer (the home quiz): stay quiet
+    const see = btn.matches("[data-see]");
+    const tip = { text: see ? "That one's a tricky one. The part of the lesson that answers it is close by." : "That one's a tricky one. Its hint is right there.", act: ["stuck", see ? "Show me that part" : "Give me a hint"] };
+    patchStuckBtn = btn;
+    if (patchSay(tip, 10000)) patchOffered = path;
+  } catch (e) {}
+};
 // Every five seconds, pop only if you've been idle a while, there's a reason, and we're under the cap; then stay
 // quiet for a good while. A tap on Patch always answers (and never counts towards the cap or the hallway rule).
 function patchTick() {

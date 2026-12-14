@@ -248,6 +248,7 @@ function quizBlock(q, { onAnswer, answered } = {}) {
   wrap.addEventListener("click", e => {
     const b = e.target.closest(".opt"); if (!b || b.disabled) return;
     const i = Number(b.dataset.i); draw(i); onAnswer && onAnswer(i, i === q.answer, wrap);
+    if (i !== q.answer) globalThis.PN_miss?.(wrap.parentElement || wrap);
   });
   return wrap;
 }

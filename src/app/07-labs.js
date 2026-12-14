@@ -969,7 +969,7 @@ function labView(id) {
     const b = e.target.closest(".opt"); if (!b || b.disabled) return;
     const box = b.closest(".lab-step"), i = Number(box.dataset.i), st = l.steps[i];
     // A wrong pick says why that answer is tempting and why it's wrong (the step's `notes`), where one has been written.
-    Number(b.dataset.j) === st.answer ? solve(i, box) : (b.classList.add("wrong"), miss(i, box, st.notes?.[Number(b.dataset.j)] || "Look at the evidence again."));
+    Number(b.dataset.j) === st.answer ? solve(i, box) : (b.classList.add("wrong"), miss(i, box, st.notes?.[Number(b.dataset.j)] || "Look at the evidence again."), globalThis.PN_miss?.(box));
   });
   $("lab-steps").addEventListener("submit", e => {
     e.preventDefault();

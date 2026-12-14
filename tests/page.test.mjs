@@ -250,6 +250,29 @@ test("Patch: pops for review cards, nudges on the home page, stays silent otherw
   assert.equal(patchReasonFor({ due: 0, path: "today", todayDone: true }), null);  // already practised
   assert.equal(patchReasonFor({ due: 0, path: "learn/passwords", todayDone: false }), null);  // not a hallway reason
 });
+test("Patch (14 Dec): an exam within three weeks, then carrying on away from home, in that order after due cards", () => {
+  const exam = { name: "Security+", days: 9, href: "#cert-security-plus" }, resume = { why: "Next in IT Support (2 of 8 done)", label: "Networking", href: "#lesson-networking", trail: "it-support" };
+  assert.equal(patchReasonFor({ due: 2, path: "learn", todayDone: true, exam, resume }).href, "#review", "due cards still come first");
+  const e = patchReasonFor({ due: 0, path: "learn", todayDone: true, exam, resume });
+  assert.match(e.text, /9 days to your Security\+ exam/); assert.equal(e.href, "#cert-security-plus");
+  assert.match(patchReasonFor({ due: 0, path: "exams", todayDone: true, exam: { ...exam, days: 1 } }).text, /1 day to/);
+  const today = patchReasonFor({ due: 0, path: "learn", todayDone: true, exam: { ...exam, days: 0 } });
+  assert.match(today.text, /today/); assert.equal(today.href, undefined, "no homework on the day");
+  assert.equal(patchReasonFor({ due: 0, path: "learn", todayDone: true, exam: { ...exam, days: 40 } }), null, "too far off to mention");
+  const r = patchReasonFor({ due: 0, path: "learn", todayDone: true, resume });
+  assert.equal(r.href, "#lesson-networking"); assert.equal(r.trail, "it-support"); assert.match(r.text, /^Next in IT Support/);
+  assert.match(patchReasonFor({ due: 0, path: "today", todayDone: false, resume }).text, /make a start/, "home's hero already offers Carry on");
+});
+const scx = {};
+vm.createContext(scx);
+vm.runInContext(fn("function struggling(times, now") + "\nthis.f = struggling;", scx);
+test("Patch notices a struggle: three misses within five minutes, not three spread over an hour", () => {
+  const s = scx.f, now = 1e9;
+  assert.equal(s([now - 1000, now - 500], now), false);
+  assert.equal(s([now - 60000, now - 1000, now], now), true);
+  assert.equal(s([now - 3600000, now - 1800000, now], now), false);
+  assert.equal(s([now - 400000, now - 1000, now - 10, now], now), true);
+});
 
 test("week strip: last 7 days oldest first, today flagged, practised days marked", () => {
   const today = "2026-10-30";

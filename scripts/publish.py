@@ -79,7 +79,10 @@ def main():
         sys.exit(f"Production clone {prod} has uncommitted changes: refusing to mix them into a release.")
     if run(["git", "rev-parse", "--abbrev-ref", "HEAD"], prod) != "main":
         sys.exit("Production clone is not on main.")
-    patch = run(["git", "diff", "--binary", since, to, "--", ".", *[f":!{x}" for x in KEEP_APART]], DEV) + "\n"
+    # The patch exactly as git writes it: run() strips the end, which cut the blank line a binary patch for the last file
+    # needs (14 Dec: wireless.webp silently didn't apply).
+    patch = subprocess.run(["git", "diff", "--binary", since, to, "--", ".", *[f":!{x}" for x in KEEP_APART]],
+                           cwd=DEV, text=True, capture_output=True, check=True).stdout
     # A fix already carried to production by hand (e.g. a CI fix during a release) is fine: --3way treats an identical change on
     # both sides as applied.
     r = subprocess.run(["git", "apply", "--check", "-"], cwd=prod, input=patch, text=True, capture_output=True)
@@ -90,6 +93,18 @@ def main():
             sys.exit(f"The changes don't apply cleanly to production:\n{r.stderr}")
         mode = ["--3way"]
     subprocess.run(["git", "apply", *mode, "-"], cwd=prod, input=patch, text=True, check=True)
+    # Never trust the apply alone: every published file must now match dev's copy at `to` byte for byte.
+    wrong = []
+    for f in files.splitlines():
+        want = subprocess.run(["git", "show", f"{to}:{f}"], cwd=DEV, capture_output=True)
+        have = prod / f
+        if want.returncode:  # deleted in dev
+            if have.exists(): wrong.append(f)
+        elif not have.exists() or have.read_bytes() != want.stdout:
+            wrong.append(f)
+    if wrong:
+        sys.exit("These files didn't apply as they are in dev (nothing committed; reset the production clone):\n  "
+                 + "\n  ".join(wrong))
 
     data = prod / "data"
     if not (data / "cves.json").exists():  # a fresh clone has no data snapshot; the offline build needs stubs

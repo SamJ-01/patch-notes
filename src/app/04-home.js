@@ -107,9 +107,13 @@ function carryOnPick(last, paths, trail) {
   const st = pick.core.find(s => !s.done);
   return { href: st.href, label: st.label, why: `Next in ${pick.p.title} (${pick.done} of ${pick.core.length} done)`, trail: pick.p.id };
 }
-function carryOnHtml() {
+// Shared with Patch (09-shell), so the hero's Carry on and his "What should I do next?" never disagree.
+function carryOnNow() {
   let raw = null; try { raw = localStorage.getItem(LAST_KEY); } catch (e) {}
-  const c = carryOnPick(lastActivity(raw), DATA.paths.map(p => ({ id: p.id, title: p.title, steps: pathSteps(p), finished: !!P.paths[p.id] })), trailId());
+  return carryOnPick(lastActivity(raw), DATA.paths.map(p => ({ id: p.id, title: p.title, steps: pathSteps(p), finished: !!P.paths[p.id] })), trailId());
+}
+function carryOnHtml() {
+  const c = carryOnNow();
   if (!c) return null;
   return { cta: `<a class="btn brand lg" href="${esc(c.href)}"${c.trail ? ` data-trail="${esc(c.trail)}"` : ""}>Carry on&nbsp;→</a>`,
     line: `<p class="hh-resume"><span>${esc(c.why)}:</span> <b>${esc(c.label)}</b></p>` };
