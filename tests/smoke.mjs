@@ -341,6 +341,37 @@ await journey("pick and see in the lesson Explore views", async () => {
   }
 });
 
+// The outage clock and the IPv6 reader (14 Dec): Explore views that teach RPO/RTO and IPv6 by trying them.
+await journey("plan for the worst day and read an IPv6 address", async () => {
+  for (const width of [1280, 390]) {
+    const theme = width > 600 ? "dark" : "light";
+    let page = await open("#lesson-network-ops", width, theme);
+    await page.waitForSelector('.ox [data-ox="site"][data-k="hot"]');
+    if (!/Too many orders lost and Down for too long/.test(await page.locator(".xc-verdict").innerText())) problems.push(`outage @${width}: nightly and cold didn't miss both targets`);
+    await page.click('[data-ox="site"][data-k="hot"]');
+    if (!/only with the data it was given/.test(await page.locator(".xc-verdict").innerText())) problems.push(`outage @${width}: a hot site on old data wasn't explained`);
+    await page.click('[data-ox="backup"][data-k="repl"]');
+    if (!/overpaying/.test(await page.locator(".xc-verdict").innerText())) problems.push(`outage @${width}: replication and a hot site wasn't flagged as dearer than needed`);
+    await page.click('[data-ox="site"][data-k="warm"]');
+    if (!/lowest cost/.test(await page.locator(".xc-verdict").innerText())) problems.push(`outage @${width}: replication and a warm site wasn't the good plan`);
+    if ((await page.locator(".ox-fill.good").count()) !== 2) problems.push(`outage @${width}: both bars should be within target`);
+    await overflow(page, `outage @${width}`); await page.close();
+    page = await open("#lesson-network-modern", width, theme);
+    await page.waitForSelector(".v6 #v6-addr");
+    await page.fill("#v6-addr", "2001:0db8:0000:0000:0000:ff00:0042:8329");
+    if (!(await page.locator(".v6-steps").innerText()).includes("2001:db8::ff00:42:8329")) problems.push(`ipv6 @${width}: typing a full address didn't shorten it`);
+    await page.click('.v6 [data-v6x="2"]');
+    if (!/00-1a-2b-3c-4d-5e/.test(await page.locator(".v6-out").innerText())) problems.push(`ipv6 @${width}: the EUI-64 example didn't give its MAC`);
+    await page.click('.v6 [data-v6x="7"]');
+    if (!/only once/.test(await page.locator(".v6-out").innerText())) problems.push(`ipv6 @${width}: the broken address wasn't explained`);
+    await page.click('.v6 [data-v6v="sdn"]'); await page.click('.v6 [data-v6s="sdn"]');
+    if (!/Places to change a rule: 1/.test(await page.locator(".v6-sdnpic").innerText())) problems.push(`ipv6 @${width}: the SDN view didn't show one place to change`);
+    await page.click('.see-switch [data-view="explainer"]');
+    if (!(await page.locator("#l-xpl").isVisible()) || (await page.locator("#l-explore").isVisible())) problems.push(`ipv6 @${width}: the Walk-through switch didn't swap to the zero trust explainer`);
+    await overflow(page, `ipv6 @${width}`); await page.close();
+  }
+});
+
 // Signature features: the thing that makes each of these pages worth visiting must still be there. A rewrite once
 // dropped the VLAN lab's live colour-coded diagram and addressing table (10 Nov) and nothing noticed until the owner
 // did (19 Nov); if one of these goes missing, the build fails instead.
@@ -383,6 +414,8 @@ const SIGNATURE = {
   "#lesson-osint": [".xc-osint .xc-foot", ".xc-rows"],
   "#lesson-nation-state": [".xc-apt .xc-tally", ".xc-rows"],
   "#lesson-linux": [".xc-linux .xc-term", ".xc-rows"],
+  "#lesson-network-ops": [".ox .ox-track", ".ox .ox-target", "[data-ox]"],
+  "#lesson-network-modern": [".v6 #v6-addr", ".v6-halves", ".v6-steps", "[data-v6v=\"sdn\"]", "#l-xpl"],
   "#lab-service-desk-1": [".hd-app .hd-titlebar", ".hd-signin [data-start]", ".hd-statusbar [data-askrestart]", ".hd-ladder", ".hd-list .hd-qitem", ".hd-work"],
   "#lesson-ransomware": ["main .xpl"],
   "#lesson-computer-anatomy": [".pc-shot img", ".pc-pin", ".pc-detail", ".pc-part-list"],

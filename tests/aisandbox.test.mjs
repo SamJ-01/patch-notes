@@ -54,6 +54,11 @@ test("every lesson Explore view names a kind the explainer registry can draw", a
   assert.ok(explore.length >= 2);
   for (const l of explore) {
     assert.ok(KINDS.includes(l.explore.kind), `${l.id}: ${l.explore.kind}`);
-    assert.ok(!l.diagram && !l.explainer, `${l.id}: Explore only shows on lessons without their own flow diagram or explainer`);
+    // Never beside a flow diagram. Beside an explainer only since 14 Dec, where the explainer becomes a Walk-through view.
+    assert.ok(!l.diagram, `${l.id}: Explore only shows on lessons without their own flow diagram`);
+    if (l.explainer) assert.ok(!l.explainer.withConcept, `${l.id}: an explainer kept beside a concept would lose it behind the switch`);
   }
+  const src = readFileSync(new URL("../src/app/06-learn.js", import.meta.url), "utf8");
+  assert.match(src, /explainer: "Walk-through"/, "the See it switch names the explainer view");
+  assert.match(src, /\["explainer", "l-xpl"\]/, "the switch shows and hides the explainer");
 });

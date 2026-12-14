@@ -3988,7 +3988,11 @@
     "label": "Monitoring",
     "text": "SNMP, flow data and logs, measured against a baseline."
    }
-  ]
+  ],
+  "explore": {
+   "kind": "outage",
+   "why": "Plan for the worst day: pick how often data is copied and where you recover, and see what a flood costs."
+  }
  },
  {
   "id": "network-modern",
@@ -4152,7 +4156,11 @@
     "label": "Zero trust",
     "text": "No trusted inside: every request is checked and limited."
    }
-  ]
+  ],
+  "explore": {
+   "kind": "ipv6",
+   "why": "Type or pick an IPv6 address and see it expanded, split and shortened. Then see who decides where traffic goes with SDN."
+  }
  },
  {
   "id": "encryption",

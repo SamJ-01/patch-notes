@@ -797,9 +797,10 @@ function lessonView(id) {
   // with a Photo / Diagram switch, so neither teaching picture is lost.
   const showScene = !!l.scene && (showConcept || !picturePre(l));
   // Explore (8 Dec): an interactive model to play with (l.explore { kind, why }), shown first beside the photo and
-  // diagram, which stay one tap away. Only for lessons without a flow diagram or explainer of their own.
-  const showExplore = !!l.explore && !showDiagram && !showExplainer;
-  const views = [showExplore && "explore", showScene && "photo", showConcept && "diagram"].filter(Boolean);
+  // diagram, which stay one tap away. Not beside a flow diagram. Beside an explainer (14 Dec, Modern networks: the
+  // IPv6 reader and the zero trust walk-through), the explainer becomes a "Walk-through" view of its own.
+  const showExplore = !!l.explore && !showDiagram;
+  const views = [showExplore && "explore", showExplore && showExplainer && "explainer", showScene && "photo", showConcept && "diagram"].filter(Boolean);
   const first = views[0];
   const picture = showDiagram || showExplainer || showConcept || showScene || showExplore;
   const leadMail = l.diagram?.steps?.[0]?.stage?.kind === "mail";
@@ -807,9 +808,10 @@ function lessonView(id) {
   const seeBlock = picture ? (leadPicture
     ? `<section class="lesson-mail${l.diagram?.scene === "route" ? " is-wide" : ""}" id="l-see"><div id="l-diagram" tabindex="-1"><div id="lflow"><div class="empty">Loading the diagram…</div></div></div></section>`
     : `<section class="panel wide screen" id="l-see"><div class="panel-title"><h2>See it</h2></div>
-      ${showExplainer ? `<div id="l-xpl" tabindex="-1">${l.explainer.why ? `<p class="muted xpl-why">${gloss(l.explainer.why, 2)}</p>` : ""}<div id="lxpl"><div class="empty">Loading…</div></div></div>` : ""}
+      ${showExplore && views.length > 1 ? SEE_SWITCH(views, first) : ""}
+      ${showExplainer ? `<div id="l-xpl" tabindex="-1"${views.includes("explainer") && first !== "explainer" ? " hidden" : ""}>${l.explainer.why ? `<p class="muted xpl-why">${gloss(l.explainer.why, 2)}</p>` : ""}<div id="lxpl"><div class="empty">Loading…</div></div></div>` : ""}
       ${showDiagram ? `<div id="l-diagram" tabindex="-1">${l.diagram.why ? `<p class="muted xpl-why">${gloss(l.diagram.why, 2)}</p>` : ""}<div id="lflow"><div class="empty">Loading the diagram…</div></div></div>` : ""}
-      ${views.length > 1 ? `<div class="see-switch" role="group" aria-label="What to show">${views.map(v => `<button type="button" class="chip" data-view="${v}" aria-pressed="${v === first}">${{ explore: "Explore", photo: "Photo", diagram: "Diagram" }[v]}</button>`).join("")}</div>` : ""}
+      ${!showExplore && views.length > 1 ? SEE_SWITCH(views, first) : ""}
       ${showExplore ? `<div id="l-explore" tabindex="-1">${l.explore.why ? `<p class="muted xpl-why">${gloss(l.explore.why, 2)}</p>` : ""}<div id="lexplore"><div class="empty">Loading…</div></div></div>` : ""}
       ${showScene ? `<div id="l-scene" tabindex="-1"${first !== "photo" ? " hidden" : ""}>${l.scene.why ? `<p class="muted xpl-why">${gloss(l.scene.why, 2)}</p>` : ""}<div id="lscene"><div class="empty">Loading the photo…</div></div></div>` : ""}
       ${showConcept ? `<div id="l-concept" tabindex="-1"${first !== "diagram" ? " hidden" : ""}>${l.concept.why ? `<p class="muted xpl-why">${gloss(l.concept.why, 2)}</p>` : ""}<div id="lconcept"><div class="empty">Loading the diagram…</div></div></div>` : ""}
@@ -843,7 +845,7 @@ function lessonView(id) {
   main.querySelector(".see-switch")?.addEventListener("click", e => {
     const b = e.target.closest("[data-view]"); if (!b) return;
     main.querySelectorAll(".see-switch [data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    for (const [v, box] of [["explore", "l-explore"], ["photo", "l-scene"], ["diagram", "l-concept"]]) if ($(box)) $(box).hidden = b.dataset.view !== v;
+    for (const [v, box] of [["explore", "l-explore"], ["explainer", "l-xpl"], ["photo", "l-scene"], ["diagram", "l-concept"]]) if ($(box)) $(box).hidden = b.dataset.view !== v;
   });
   if (showExplore) import("./js/explainers.js").then(x => { if (parseRoute().path === "learn/" + id && $("lexplore")) x.mount($("lexplore"), l.explore.kind, { head: false }); })
     .catch(() => { if ($("lexplore")) $("lexplore").innerHTML = `<div class="empty">Couldn't load it.</div>`; });
@@ -889,11 +891,17 @@ function lessonChecks(l, id) {
   ask();
 }
 
+// The See it panel's view switch (Explore / Walk-through / Photo / Diagram).
+const SEE_SWITCH = (views, first) => `<div class="see-switch" role="group" aria-label="What to show">${views.map(v => `<button type="button" class="chip" data-view="${v}" aria-pressed="${v === first}">${{ explore: "Explore", explainer: "Walk-through", photo: "Photo", diagram: "Diagram" }[v]}</button>`).join("")}</div>`;
+
 /* GLOSSARY */
 const GLS = { q: "", kind: "All", focus: null };
+// A bug type that is also a glossary term (SSRF) is listed once: the term, with the CWE id as an alias.
+const GL_TERMS = DATA.glossary.map(g => ({ ...g, key: g.id })), GL_BY_NAME = new Map(GL_TERMS.map(g => [g.term.toLowerCase(), g]));
+for (const [id, c] of Object.entries(DATA.cwe)) { const g = GL_BY_NAME.get(c.name.toLowerCase()); if (g) g.aliases = [...(g.aliases || []), id]; }
 const GL_ALL = [
-  ...DATA.glossary.map(g => ({ ...g, key: g.id })),
-  ...Object.entries(DATA.cwe).map(([id, c]) => ({ key: id, id: null, term: c.name, kind: "Bug type", aliases: [id], short: c.plain, more: "How it's prevented: " + c.defend })),
+  ...GL_TERMS,
+  ...Object.entries(DATA.cwe).filter(([, c]) => !GL_BY_NAME.has(c.name.toLowerCase())).map(([id, c]) => ({ key: id, id: null, term: c.name, kind: "Bug type", aliases: [id], short: c.plain, more: "How it's prevented: " + c.defend })),
 ].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
 VIEWS.glossary = () => {
   const kinds = ["All", ...new Set(GL_ALL.map(g => g.kind))];

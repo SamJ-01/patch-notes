@@ -431,7 +431,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
     const m = scenario.modes[state.mode];
     $("m-task").innerHTML = m.checkpoints
       ? `<div class="eyebrow">${esc(m.label)}</div><p>Press <strong>Step</strong> or <strong>Play</strong>. Before each message you'll predict what happens.</p>`
-      : `<div class="eyebrow">${esc(m.label)}</div><p>${gl(m.intro)}</p><p class="muted" style="font-size:0.88rem">Steps: ${m.sequence.map(id => esc(scenario.messages[id].short || scenario.messages[id].name)).join(" → ")}</p>`;
+      : `<div class="eyebrow">${esc(m.label)}</div><p class="muted" style="font-size:0.88rem">Steps: ${m.sequence.map(id => esc(scenario.messages[id].short || scenario.messages[id].name)).join(" → ")}</p>`;
   }
 
   // ---------- challenge
