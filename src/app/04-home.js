@@ -121,9 +121,9 @@ function carryOnHtml() {
 const ROLES = [
   { id: "awareness", eyebrow: "New here", title: "Start with the basics", text: "No experience needed. Spot scams, protect your accounts and build the base.", cta: "Start the basics", img: "cia-triad" },
   { id: "it-support", eyebrow: "Fixer", text: "The most common way in: networks, Linux, Wi-Fi and fixing what breaks.", img: "networking" },
-  { id: "network-engineer", eyebrow: "Engineer", text: "Design, configure and troubleshoot the networks organisations rely on.", img: "vlans" },
+  { id: "network-engineer", eyebrow: "Engineer", text: "Design, configure and troubleshoot the networks organisations rely on.", img: "topologies" },
   { id: "soc", eyebrow: "Defender", text: "The most common first security job: watch alerts, investigate, respond.", img: "soc" },
-  { id: "pentest", eyebrow: "Breaker", text: "Break web apps with permission, then explain the risk and the fix.", img: "sqli-shop" },
+  { id: "pentest", eyebrow: "Breaker", text: "Break web apps with permission, then explain the risk and the fix.", img: "recon-basics" },
   { id: "cloud", eyebrow: "Builder", text: "Lock down cloud accounts, keys and the software supply chain.", img: "open-bucket" },
   { id: "grc", eyebrow: "Adviser", text: "Risk, rules and frameworks: help a business make security decisions.", img: "risk" },
 ];

@@ -51,3 +51,6 @@ the one place people appear. The reference is `static/img/scenes/cia-pharmacy.we
 - Added (7 Dec, GPT, one image each): the fourteen late-November labs, plus `sqli-log` (a card-catalogue drawer) and
   `network-builder` (a small switch with four patch leads). The new images follow `docs/card-prompts-7-dec.md`; the two
   reshoots now have distinct pictures from their previous shared/blurred scenes.
+- Reshot (14 Dec, Grok, one image each, graded to the set): twelve cards from `docs/audit-images-14-dec.md`, among them
+  `vlans` (the old one had leads looping back into the next port) and `sqli-shop`/`web-sqli` (brass bells). Ask for one image
+  per prompt at the largest size, not grids, so cards stay sharp.
