@@ -3,7 +3,7 @@
 // worm needs patching), picks are cleaned, and the copy is plain and fictional.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanPicks, esc } from "../static/js/explore/chooser.js";
+import { cleanPicks, esc, gridHtml } from "../static/js/explore/chooser.js";
 import * as FW from "../static/js/explore/frameworks.js";
 import * as MW from "../static/js/explore/malware.js";
 import * as SC from "../static/js/explore/supplychain.js";
@@ -54,7 +54,19 @@ test("malware: allowlisting stops most but not the worm; patching stops the worm
   assert.equal(b.kind, "recovered"); assert.match(b.text, /stolen copy/, "backups don't undo theft");
   assert.equal(MW.result("worm", []).hit.length, MW.DEVICES.length, "with no defence the worm reaches every machine");
   assert.equal(MW.result("trojan", ["train", "edr"]).hit.length, 1, "the better of two results counts");
-  assert.match(MW.assess("virus", []).picture, /xc-dev hit/);
+  // The picture is the office drawn with device art (never plain boxes): wide and tall layouts, states per machine.
+  const pic = MW.assess("virus", []).picture;
+  assert.match(pic, /class="mw-net wide"/); assert.match(pic, /class="mw-net tall"/); assert.match(pic, /hw-k-pc/); assert.match(pic, /hw-k-server/);
+  assert.equal((pic.match(/class="mw-dev hit"/g) || []).length, 2 * 4, "PC1, PC3, PC5 and the file server, in both layouts");
+  assert.match(pic, /in: USB stick/);
+  for (const k of Object.keys(MW.KINDS)) {
+    assert.ok(MW.KINDS[k].entry.every(d => MW.DEVICES.includes(d)) && MW.KINDS[k].via, `${k}: a real way in`);
+    assert.ok(MW.KINDS[k].entry.every(d => MW.result(k, []).hit.includes(d)), `${k}: with no defence the way in is hit`);
+    const best = MW.result(k, MW.MODEL.best(k)), st = MW.deviceStates(k, best);
+    if (best.kind === "stopped") assert.ok(MW.KINDS[k].entry.every(d => st[d] === "blocked"), `${k}: a stopped attack shows its way in blocked`);
+  }
+  assert.deepEqual(Object.values(MW.deviceStates("trojan", MW.result("trojan", ["edr"]))).filter(Boolean), ["iso"], "contained: isolated");
+  assert.ok(Object.values(MW.deviceStates("ransomware", MW.result("ransomware", ["backup"]))).includes("rec"));
 });
 
 test("supply chain: a valid signature stops nothing, and the vendor's update can't be prevented here", () => {
@@ -95,7 +107,12 @@ test("OSINT: one plan of three breaks all four attacks, and hiding the email for
   assert.deepEqual(good, [["password", "privacy", "verify"].join()]);
   for (const id of Object.keys(OS.ATTACKS)) assert.ok(OS.attackState(id, ["emailfmt"]).works, id);
   for (const a of Object.values(OS.ATTACKS)) for (const n of a.needs) assert.ok(OS.FOOTPRINT[n], n);
-  assert.match(OS.assess("jess", ["privacy"]).picture, /xc-fp gone/);
+  assert.match(OS.assess("jess", ["privacy"]).picture, /os-pill gone/);
+  const ms = OS.mapState(["privacy", "verify"]);
+  assert.deepEqual([...ms.hidden].sort(), ["gym", "pet"]);
+  assert.equal(ms.attacks.invoice.status, "Broken: checked by phone"); assert.equal(ms.attacks.password.works, true);
+  assert.ok(ms.links.filter(l => l.from === "pet").every(l => l.state === "cut"));
+  assert.ok(ms.links.filter(l => l.to === "password").every(l => l.state === "live"));
 });
 
 test("fictional, documentation-safe addresses and plain copy", () => {
@@ -133,4 +150,64 @@ test("linux: each job's answer shows its real command; extras and half answers a
   assert.match(LX.assess("where", ["grep"]).rows[0].text, /inside files/);
   const ips = Object.values(LX.JOBS).map(j => j.out).join(" ").match(/\b\d+\.\d+\.\d+\.\d+\b/g) || [];
   assert.ok(ips.every(ip => /^(0\.0\.0\.0|203\.0\.113\.|198\.51\.100\.|192\.0\.2\.)/.test(ip)), ips.join());
+});
+
+test("supply chain picture: each attack drawn as its chain, the outcome on the right device", () => {
+  for (const a of Object.keys(SC.ATTACKS)) {
+    const c = SC.CHAINS[a];
+    assert.ok(c, a); assert.equal(c.nodes[0][0], "attacker"); assert.ok(c.nodes.some(d => d[0] === "firewall"), a);
+    const hit = SC.chainStates(a, SC.result(a, []));
+    assert.ok(hit.links.every(l => l === "live"), a); assert.equal(hit.nodes.at(-1).badge, "Compromised");
+    assert.equal(hit.out, c.out ? "live" : "");
+    const pic = SC.assess(a, []).picture;
+    assert.match(pic, /np-pic wide/); assert.match(pic, /np-pic tall/);
+  }
+  // Stopped at the build server, nothing goes back out.
+  const lock = SC.chainStates("poisoned", SC.result("poisoned", ["lock"]));
+  assert.deepEqual(lock.nodes.at(-1), { state: "safe", badge: "Stopped" }); assert.equal(lock.out, "");
+  // Egress lets it in but cuts the way home.
+  const eg = SC.chainStates("vendor", SC.result("vendor", ["egress"]));
+  assert.equal(eg.nodes.at(-1).badge, "Contained"); assert.equal(eg.out, "cut");
+  // The supplier's login is stopped at your remote access, before it reaches your servers.
+  const msp = SC.chainStates("msp", SC.result("msp", ["vendor"]));
+  assert.equal(msp.nodes[msp.fw].badge, "Stopped"); assert.equal(msp.links.at(-1), "");
+  // Found later is still a compromise that got out.
+  const sb = SC.chainStates("typo", SC.result("typo", ["sbom"]));
+  assert.equal(sb.nodes.at(-1).badge, "Found later"); assert.equal(sb.out, "live");
+});
+
+test("nation-state picture: each stage's marker follows the plan", () => {
+  assert.deepEqual(APT.stageStates([]), { edge: "hit", lotl: "hit", dwell: "hit", ot: "hit" });
+  assert.deepEqual(APT.stageStates(["patch", "segment", "hunt"]), { edge: "safe", lotl: "seen", dwell: "seen", ot: "safe" });
+  assert.equal(APT.stageStates(["mfa"]).ot, "part");
+  assert.equal(APT.stageStates(["av"]).lotl, "hit");   // antivirus finds nothing to match
+  const pic = APT.assess("lotl", ["log"]).picture;
+  assert.equal((pic.match(/class="np-mark /g) || []).length, 8);   // four stages, in both layouts
+  assert.match(pic, /Stage 2, moving around: spotted/);
+  assert.match(pic, />Spotted</);
+});
+
+test("coverage grids: frameworks hide unpicked columns, law fills an incident once something is ticked", () => {
+  const ks = Object.keys(FW.FRAMEWORKS);
+  for (const [org, o] of Object.entries(FW.ORGS)) {
+    const blank = FW.grid(org, {});
+    assert.ok(blank.rows.every(r => r.cells.every(c => c.v === "hidden")), `${org}: nothing shown before a pick`);
+    assert.equal(blank.rows.length, o.needs.length + 1);
+    const g = FW.grid(org, { [org]: o.best });
+    for (const [i, n] of o.needs.entries()) assert.ok(g.rows[i].cells.some((c, j) => c.v === "full" && o.best.includes(ks[j])), `${org}: ${n.title} met by the best pair`);
+    assert.ok(g.rows.at(-1).cells.every(c => c.v !== "heavy"), `${org}: the best pair is the right size`);
+    for (const [j, k] of ks.entries()) if (!o.best.includes(k)) assert.equal(g.rows[0].cells[j].v, "hidden");
+  }
+  const heavy = FW.grid("pellow", { pellow: ["sp"] });
+  assert.equal(heavy.rows.at(-1).cells[ks.indexOf("sp")].v, "heavy");
+  const ids = Object.keys(LAW.CASES), acts = Object.keys(LAW.ACTIONS);
+  assert.ok(LAW.grid("payroll", {}).rows.every(r => r.cells.every(c => c.v === "hidden")));
+  const lg = LAW.grid("payroll", { payroll: ["police", "bank"] });
+  const col = id => lg.rows.map(r => r.cells[ids.indexOf(id)]);
+  assert.deepEqual(col("payroll").map(c => c.v), acts.map(k => LAW.CASES.payroll.must[k] ? "full" : LAW.CASES.payroll.should[k] ? "part" : "no"));
+  assert.ok(col("cards").every(c => c.v === "hidden"), "other incidents stay hidden until ticked");
+  assert.ok(col("payroll")[acts.indexOf("bank")].mine && col("payroll")[acts.indexOf("bank")].v === "no", "a wrong tick is shown as one");
+  const html = gridHtml(lg);
+  assert.match(html, /<table/); assert.match(html, /scope="col"/); assert.match(html, /you ticked this/);
+  assert.doesNotMatch(gridHtml({ caption: "<x>", cols: [{ label: "<b>" }], rows: [] }), /<b>|<x>/);
 });

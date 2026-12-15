@@ -57,7 +57,7 @@ const overflow = async (page, where) => {
 };
 
 // 1. Key routes: every tab, a cert page, and one of each kind of activity.
-const ROUTES = ["#today", "#learn", "#missions", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
+const ROUTES = ["#today", "#learn", "#missions", "#work", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
   "#feedback", "#path-soc", "#path-network-engineer", "#path-ot-security", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lesson-phishing", "#lesson-networking", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#lab-vlans", "#lab-network-builder", "#mission-dhcp", "#agency-shift-01", "#subnet-calc", "#lab-port-corridor", "#lab-firewall-packet", "#lab-vishing-call"];
 for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, "light"]]) {
   const page = await open(route, width, theme);
@@ -316,7 +316,7 @@ await journey("pick and see in the lesson Explore views", async () => {
     await page.waitForSelector('.xc-osint [data-xo="privacy"]');
     for (const f of ["privacy", "password", "verify"]) await page.click(`[data-xo="${f}"]`);
     if (!/Nothing left to use/.test(await page.locator(".xc-verdict").innerText())) problems.push(`explore osint @${width}: the three fixes didn't break every attack`);
-    if ((await page.locator(".xc-fp.gone").count()) !== 3) problems.push(`explore osint @${width}: hidden footprint not struck through`);
+    if ((await page.locator(".os-pill.gone").count()) !== 6) problems.push(`explore osint @${width}: hidden footprint not marked private`);
     await overflow(page, `explore osint @${width}`); await page.close();
     for (const [id, k] of [["frameworks", "frameworks"], ["supply-chain", "supply"], ["law", "law"]]) {
       page = await open("#lesson-" + id, width, theme);
@@ -385,8 +385,11 @@ const SIGNATURE = {
   "#lab-man-in-the-middle": ["#mm-sw-att", "#mm-tables table", "[data-act=\"dai\"]"],
   "#lab-bits-on-the-wire": ["#bw-path", ".bw-switches .bw-sw", "#bw-read .bw-nib"],
   "#agency": [".ag-badge > img", ".ag-b-name", ".ag-b-stamps .ag-bstamp"],
-  "#service-desk": [".sd-ladder .sd-rung", ".sd-queue li", ".sd-says li", 'nav.tabs a[href="#service-desk"]'],
-  "#lab-vlans": ["#v-diagram svg", "#v-diagram [data-seg]", ".vl-table table", "#v-now", "#v-tasks li", "#v-panel .sw-panel", "#v-now [data-nowhint]"],
+  "#service-desk": [".sd-ladder .sd-rung", ".sd-queue li", ".sd-says li", 'nav.tabs a[href="#work"][aria-current="page"]'],
+  "#progress": [".mv-qr svg", "#mv-link", "[data-mv=\"copy\"]"],
+  "#work": [".wk-card .wk-media img", '.wk-card a[href^="#lab-service-desk-"]', '.wk-card a[href^="#agency-"]', 'nav.tabs a[href="#work"][aria-current="page"]'],
+  "#cves": ['.seg-switch a[href="#news"]', 'nav.tabs a[href="#news"][aria-current="page"]'],
+  "#lab-vlans": ["#v-diagram svg", "#v-diagram [data-seg]", ".vl-table table", "#v-now", "#v-tasks li", "#v-panel .sw-panel", "#v-now [data-nowhint]", "#tellme .tellme-form"],
   "#lab-intervlan": ["#v-diagram svg", ".vl-table table", "#v-now", "#v-now [data-nowhint]"],
   "#lab-linux-terminal": ["#t-pr .pm-seg", "#t-cmd .ln-p", "#t-now", "#t-now [data-nowhint]", "#t-tasks li", "#t-in"],
   "#lab-tool-head": ["#t-now", "#t-tasks li", "#t-in"],
@@ -407,12 +410,12 @@ const SIGNATURE = {
   "#lesson-attack-models": [".kc-chain", "[data-run]"],
   "#lesson-wireless": [".wf-svg .wf-ap", ".wf-band", ".wf-goals"],
   "#lesson-ai-security": [".ai-mails .ai-mail", ".ai-glist [data-g]", "[data-run]"],
-  "#lesson-frameworks": [".xc-frameworks .xc-o", ".xc-verdict"],
-  "#lesson-malware": [".xc-malware .xc-office", ".xc-tally"],
-  "#lesson-supply-chain": [".xc-supply .xc-o", ".xc-tally"],
-  "#lesson-law": [".xc-law .xc-o", ".xc-rows"],
-  "#lesson-osint": [".xc-osint .xc-foot", ".xc-rows"],
-  "#lesson-nation-state": [".xc-apt .xc-tally", ".xc-rows"],
+  "#lesson-frameworks": [".xc-frameworks .xc-o", ".xc-verdict", ".xc-frameworks .xg-t"],
+  "#lesson-malware": [".xc-malware .mw-net .hw-k-server", ".xc-tally"],
+  "#lesson-supply-chain": [".xc-supply .xc-o", ".xc-tally", ".xc-supply .np-pic .hw-k-firewall"],
+  "#lesson-law": [".xc-law .xc-o", ".xc-rows", ".xc-law .xg-t"],
+  "#lesson-osint": [".xc-osint .os-map .os-atk", ".xc-rows"],
+  "#lesson-nation-state": [".xc-apt .xc-tally", ".xc-rows", ".xc-apt .np-pic .np-mark"],
   "#lesson-linux": [".xc-linux .xc-term", ".xc-rows"],
   "#lesson-network-ops": [".ox .ox-track", ".ox .ox-target", "[data-ox]"],
   "#lesson-network-modern": [".v6 #v6-addr", ".v6-halves", ".v6-steps", "[data-v6v=\"sdn\"]", "#l-xpl"],
@@ -1052,6 +1055,31 @@ await journey("no two card pictures are the same image", async () => {
     if (dist <= 8) problems.push(`card pictures look identical: ${ok[i][0]} and ${ok[j][0]}`);
   }
   await page.close();
+});
+
+// Move to another device (15 Dec): the You page makes a link holding the progress; a second browser opens it, sees
+// what it holds and brings it across. Nothing is sent anywhere: the record rides in the part after #.
+await journey("move progress to another device by link and QR code", async () => {
+  const one = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" }), a = await one.newPage();
+  const sent = []; a.on("request", r => { if (/move\//.test(r.url()) || (r.method() === "POST")) sent.push(r.url()); });
+  const mine = { xp: 345, done: { networking: "2026-12-01" }, labs: { vlans: "2026-12-02" }, log: [{ d: "2026-12-02", why: "Lab done", n: 30 }] };
+  await a.addInitScript(pr => { try { localStorage.setItem("patch-notes-progress", JSON.stringify(pr)); localStorage.setItem("pn-hello", "1"); } catch (e) {} }, mine);
+  await a.goto(base + "#progress"); await a.waitForSelector("#mv-link");
+  const link = await a.inputValue("#mv-link");
+  if (!/#move\/1[A-Za-z0-9_-]+$/.test(link)) problems.push(`move: the link looks wrong: ${link.slice(0, 60)}`);
+  if (!(await a.locator(".mv-qr svg path").count())) problems.push("move: no QR code for a small record");
+  if (sent.length) problems.push("move: making the link sent a request: " + sent[0].slice(0, 80));
+  const two = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }), b = await two.newPage();
+  b.on("pageerror", e => problems.push("move: page error: " + e.message));
+  await b.goto(link.replace(/^https?:\/\/[^/]+\/?/, base)); await b.waitForSelector("#mv-yes");
+  if (!/345/.test(await b.locator(".mv-compare").textContent())) problems.push("move: the confirm table doesn't show the link's XP");
+  await b.click("#mv-yes"); await b.waitForFunction(() => location.hash === "#progress");
+  const got = await b.evaluate(() => JSON.parse(localStorage.getItem("patch-notes-progress") || "{}"));
+  if (got.xp !== 345 || !got.done?.networking || !got.labs?.vlans) problems.push("move: the progress didn't arrive");
+  if (await b.evaluate(() => (sessionStorage.getItem("pn-crumbs") || "").includes("move/"))) problems.push("move: the link was kept in the trail");
+  await b.goto(base + "#move/1broken"); await b.waitForSelector("#mv-in h1");
+  if (!/didn't open/.test(await b.locator("#mv-in h1").textContent())) problems.push("move: a damaged link wasn't refused");
+  await one.close(); await two.close();
 });
 
 // Offline: after one online visit the service worker (static/sw.js) serves the page and a lesson with no connection.

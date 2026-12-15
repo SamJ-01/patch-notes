@@ -5,15 +5,16 @@
 import { mountChooser, cleanPicks } from "./chooser.js";
 
 export const ACTIONS = {
-  record: { label: "Record it in the breach log", sub: "UK GDPR: every personal data breach is recorded" },
-  ico: { label: "Report to the ICO within 72 hours", sub: "When a personal data breach risks people's rights" },
-  tell: { label: "Tell the people affected", sub: "When the risk to them is high" },
-  bank: { label: "Follow the card provider's rules", sub: "PCI DSS: a contract with your bank and the card brands" },
-  nis: { label: "Report to the sector regulator within 72 hours", sub: "NIS: operators of essential services" },
-  police: { label: "Report the crime to the police", sub: "Computer Misuse Act offences" },
+  record: { short: "Breach log", label: "Record it in the breach log", sub: "UK GDPR: every personal data breach is recorded" },
+  ico: { short: "ICO, 72 h", label: "Report to the ICO within 72 hours", sub: "When a personal data breach risks people's rights" },
+  tell: { short: "Tell people", label: "Tell the people affected", sub: "When the risk to them is high" },
+  bank: { short: "Card provider", label: "Follow the card provider's rules", sub: "PCI DSS: a contract with your bank and the card brands" },
+  nis: { short: "Regulator, 72 h", label: "Report to the sector regulator within 72 hours", sub: "NIS: operators of essential services" },
+  police: { short: "Police", label: "Report the crime to the police", sub: "Computer Misuse Act offences" },
 };
 export const CASES = {
   payroll: {
+    short: "Payroll",
     label: "Payroll export",
     about: "Pellow & Finch, a logistics firm. A leaver's account was never disabled. Last night it signed in and exported payroll for 219 staff: names, bank details and National Insurance numbers.",
     must: { record: "Every personal data breach goes in the log, reported or not.",
@@ -23,6 +24,7 @@ export const CASES = {
     not: { bank: "No card data was involved.", nis: "A logistics firm this size isn't an operator of an essential service." },
   },
   cards: {
+    short: "Cards",
     label: "Card numbers on a share",
     about: "A shop's audit finds a spreadsheet of 41 card numbers with their security codes on a staff share. Access logs show only the two phone-order staff ever opened it. It is deleted the same day.",
     must: { bank: "Storing security codes after a payment is never allowed under PCI DSS. Your card provider's rules say what happens next, so ask them." },
@@ -33,6 +35,7 @@ export const CASES = {
       police: "Nobody broke in. It's a mistake in how orders were taken: fix the process." },
   },
   water: {
+    short: "Water",
     label: "Water works ransomware",
     about: "Ashmere Water, which supplies drinking water. Ransomware stops the treatment works' control screens for six hours; staff run it by hand. No personal data is touched.",
     must: { nis: "A water supplier is an operator of an essential service. A serious incident is reported to its regulator within 72 hours." },
@@ -60,11 +63,28 @@ export function assess(id, picks) {
   return { rows, verdict };
 }
 
+// Duties against incidents. An incident's column shows once something is ticked for it (as the rows do), so the
+// three can be compared: why the ICO hears about the payroll export but not the cards.
+export function grid(shown, all) {
+  if (!Object.hasOwn(CASES, shown)) return null;
+  const ids = Object.keys(CASES), picked = Object.fromEntries(ids.map(id => [id, cleanPicks(MODEL, (all && all[id]) || [])]));
+  return {
+    caption: "Duties by incident · ringed: what you ticked",
+    cols: ids.map(id => ({ label: CASES[id].short, title: CASES[id].label, on: id === shown })),
+    rows: Object.keys(ACTIONS).map(k => ({ label: ACTIONS[k].short, cells: ids.map(id => {
+      const c = CASES[id], open = picked[id].length > 0;
+      return { v: !open ? "hidden" : c.must[k] ? "full" : c.should[k] ? "part" : "no", mine: open && picked[id].includes(k) };
+    }) })),
+    words: { full: "a legal duty", part: "worth doing", no: "doesn't apply" },
+    key: [["full", "a duty"], ["part", "worth doing"], ["no", "doesn't apply"], ["hidden", "tick to see"]],
+  };
+}
+
 export const MODEL = {
   kind: "law", title: "Who do we have to tell?",
   brief: "Three incidents. For each, tick what the organisation should do, then see which duties really apply and why.",
   scenarioLabel: "Which incident", scenarios: CASES, optionsLabel: "What they should do", options: ACTIONS, budget: 0,
-  assess, best: k => [...Object.keys(CASES[k].must), ...Object.keys(CASES[k].should)],
+  assess, grid, best: k => [...Object.keys(CASES[k].must), ...Object.keys(CASES[k].should)],
   foot: "Not legal advice. Fictional organisations, simplified UK rules: real decisions involve your data protection officer and legal team.",
   praise: "Facts first, then duties. That's how it's decided.",
 };

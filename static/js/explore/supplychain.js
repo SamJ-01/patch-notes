@@ -3,6 +3,7 @@
 // be malicious, so the signature check stops nothing there, and the best you can do is spot it early.
 // Pure and tested in tests/explore.test.mjs. Package names, companies and domains are made up.
 import { mountChooser, cleanPicks } from "./chooser.js";
+import { node, wire, route, zone, gate, pair } from "./netpic.js";
 
 export const BUDGET = 3;
 export const CONTROLS = {
@@ -82,7 +83,66 @@ export function assess(attack, picks) {
   }[r.kind] || { kind: "bad", title: "It worked" };
   verdict.text = r.by ? (r.kind === "stopped" ? `${CONTROLS[r.by].label} stopped it.` : `${CONTROLS[r.by].label} was the best you had here.`) : a.none.text;
   if (attack === "vendor" && r.kind !== "hit") verdict.text += " Nothing in this list prevents a trusted vendor's signed update: plan to spot it early.";
-  return { rows: rows.length ? rows : [{ state: "none", title: "No controls picked yet", text: "Tick up to three above to see what each one does to this attack." }], verdict };
+  return { rows: rows.length ? rows : [{ state: "none", title: "No controls picked yet", text: "Tick up to three above to see what each one does to this attack." }], verdict, picture: chainSvg(attack, r) };
+}
+
+// The picture (15 Dec design pass): each attack as the chain it travels, drawn with device art, from the attacker
+// through the supplier you trust to your firewall and the machine it reaches. What comes back out (stolen secrets, a
+// back door calling home) is a return path to the attacker that passes your firewall. Pure (tested): chainStates.
+export const CHAINS = {
+  typo: { nodes: [["attacker", "Attacker"], ["cloud", "Public registry", "fastcvs-parse"], ["firewall", "Your firewall"], ["server", "Build server"]], out: "Secrets out" },
+  poisoned: { nodes: [["attacker", "Attacker"], ["laptop", "Maintainer", "account taken over"], ["cloud", "Public registry", "version 4.2.1"], ["firewall", "Your firewall"], ["server", "Build server"]], out: "Passwords out" },
+  vendor: { nodes: [["attacker", "Attacker"], ["server", "Vendor's build"], ["cloud", "Vendor updates", "validly signed"], ["firewall", "Your firewall"], ["pc", "Staff PCs"]], out: "Calls home" },
+  msp: { nodes: [["attacker", "Attacker"], ["laptop", "Supplier's technician"], ["firewall", "Remote access"], ["server", "Your servers"]], out: "" },
+};
+// links[i] is the link from node i to i + 1: live where the attack travelled. nodes[i] is { state, badge }. out is
+// the return path: live, cut (stopped at your firewall) or "" (nothing to send, or nothing ran).
+export function chainStates(attack, r) {
+  const c = CHAINS[attack], n = c.nodes.length, fw = c.nodes.findIndex(d => d[0] === "firewall"), last = n - 1;
+  const nodes = c.nodes.map(() => ({ state: "", badge: "" })), links = Array(n - 1).fill("live");
+  let out = c.out ? "live" : "";
+  if (r.kind === "stopped") {
+    const at = r.by === "vendor" ? fw : last;
+    links.forEach((_, i) => { links[i] = i < at ? "live" : ""; });
+    nodes[at] = { state: "safe", badge: "Stopped" }; out = "";
+  } else if (r.kind === "contained") {
+    nodes[last] = { state: "part", badge: "Contained" }; out = r.by === "egress" && c.out ? "cut" : "";
+  } else if (r.kind === "late") nodes[last] = { state: "part", badge: "Found later" };
+  else nodes[last] = { state: "hit", badge: "Compromised" };
+  return { nodes, links, out, fw };
+}
+function chainSvg(attack, r) {
+  const c = CHAINS[attack], st = chainStates(attack, r), n = c.nodes.length;
+  // Wide: left to right along one line, the return path below. Tall: top to bottom, names beside, the return path up the right.
+  const wx = i => Math.round(60 + i * (520 / (n - 1))), WY = 100, ty = i => Math.round(56 + i * (330 / (n - 1))), TX = 62;
+  const draw = tall => {
+    const at = i => tall ? [TX, ty(i)] : [wx(i), WY];
+    let body = "";
+    const z0 = at(st.fw);
+    body += tall ? zone(14, z0[1] - 42, 332, ty(n - 1) + 74 - (z0[1] - 42), "Your company", "right") : zone(z0[0] - 50, 22, 630 - (z0[0] - 50), 226, "Your company");
+    for (let i = 0; i < n - 1; i++) {
+      const a = at(i), b = at(i + 1);
+      body += tall ? wire([a[0], a[1] + 28], [b[0], b[1] - 26], st.links[i]) : wire([a[0] + 34, a[1]], [b[0] - 34, b[1]], st.links[i]);
+    }
+    if (c.out && st.out) {
+      const t = at(n - 1), s = at(0), f = at(st.fw), state = st.out === "live" ? "live" : st.out === "cut" ? "cut" : "";
+      if (tall) {
+        const by = t[1] + 46, rx = 334;
+        body += route([[t[0], t[1] + 28], [t[0], by], [rx, by], [rx, s[1] - 20], [s[0] + 36, s[1] - 20]], state);
+        body += `<text class="np-out ${state}" x="${rx - 8}" y="${by - 8}" text-anchor="end">${c.out}</text>`;
+        if (st.out === "cut") body += gate([rx, f[1]]);
+      } else {
+        const by = 212;
+        body += route([[t[0], t[1] + 56], [t[0], by], [s[0], by], [s[0], s[1] + 50]], state);
+        body += `<text class="np-out ${state}" x="${t[0] - 10}" y="${by - 8}" text-anchor="end">${c.out}</text>`;
+        if (st.out === "cut") body += gate([f[0], by]);
+      }
+    }
+    c.nodes.forEach(([kind, name, sub], i) => { body += node(kind, at(i), name, { ...st.nodes[i], sub, side: tall }); });
+    return { box: tall ? [360, ty(n - 1) + (c.out ? 62 : 46)] : [640, 256], body };
+  };
+  const last = st.nodes[n - 1].badge || st.nodes.find(x => x.badge)?.badge || "";
+  return pair("np-supply", `${ATTACKS[attack].label}: ${c.nodes.map(d => d[1]).join(" to ")}. ${last}${st.out === "cut" ? ", nothing got back out" : st.out === "live" ? `, ${c.out.toLowerCase()} to the attacker` : ""}.`, draw(false), draw(true));
 }
 
 export const MODEL = {

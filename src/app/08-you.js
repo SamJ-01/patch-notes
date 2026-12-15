@@ -6,7 +6,6 @@ let resetArmed = 0;
 // static and the person needs no account and never leaves the page. Nothing is saved locally. Formspree's own
 // script isn't used: the page's security policy only runs scripts it serves itself.
 VIEWS.feedback = () => {
-  const endpoint = DATA.site.feedbackPost || "";
   const checks = (name, opts, type) => opts.map(o => `<label class="fb-opt"><input type="${type}" name="${esc(name)}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
   main.innerHTML = `<div class="view"><article class="article" style="max-width:720px">
     <a class="link-btn" href="#today">← Home</a>
@@ -44,14 +43,7 @@ VIEWS.feedback = () => {
     // Formspree uses the sender's address as reply-to only when the field is called "email", which it already is.
     btn.disabled = true; note.textContent = "Sending…";
     try {
-      if (!endpoint) throw new Error("no endpoint set");
-      // Give up after 15 s so a stalled relay can't leave the button stuck on "Sending…".
-      const r = await fetch(endpoint, { method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
-      if (!r.ok) {
-        // Formspree explains a refused submission (for example an invalid email address) in errors[].message.
-        const why = await r.json().then(j => (j.errors || []).map(x => x.message).filter(Boolean).join(" ")).catch(() => "");
-        throw Object.assign(new Error(why || "bad status " + r.status), { refused: !!why });
-      }
+      await sendFeedback(body);
       form.innerHTML = `<div class="feedback"><b class="ok">Thank you.</b> Your feedback is on its way, and it really does shape what gets built next.</div>
         <a class="btn ghost" href="#today" style="justify-self:start">Back to the site</a>`;
     } catch (err) {
@@ -62,6 +54,86 @@ VIEWS.feedback = () => {
     }
   });
 };
+
+// Posts one message to the feedback relay (Formspree, JSON). Throws with `refused` set when Formspree explains why.
+async function sendFeedback(body) {
+  const endpoint = DATA.site.feedbackPost || "";
+  if (!endpoint) throw new Error("no endpoint set");
+  // Give up after 15 s so a stalled relay can't leave the button stuck on "Sending…".
+  const r = await fetch(endpoint, { method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) {
+    // Formspree explains a refused submission (for example an invalid email address) in errors[].message.
+    const why = await r.json().then(j => (j.errors || []).map(x => x.message).filter(Boolean).join(" ")).catch(() => "");
+    throw Object.assign(new Error(why || "bad status " + r.status), { refused: !!why });
+  }
+}
+
+// "I'm stuck" (15 Dec, the owner's choice over tracking or interviews): a small fold at the foot of every lesson, lab,
+// mission, PBQ and shift, also opened from Patch's menu. It sends the page, its title, the last thing pressed on it and
+// one line through the feedback relay. Nothing is stored, and no answers typed into a lab are read.
+const STUCK_RE = /^#(lesson|lab|mission|agency|pbq|build)-/;
+let stuckLast = "";
+// Pure (tested in page.test): the message sent, or null with nothing to say.
+function stuckBody({ hash, title, where, text, width } = {}) {
+  const clip = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  const said = clip(text, 500);
+  if (!said) return null;
+  const body = { _subject: "Patch Notes: stuck on " + (clip(title, 80) || clip(hash, 80) || "a page"), Page: clip(hash, 120), Title: clip(title, 120), "What they said": said };
+  if (clip(where, 160)) body["Last pressed"] = clip(where, 160);
+  if (width > 0) body.Screen = width <= 600 ? "Phone" : width <= 1024 ? "Tablet" : "Laptop or desktop";
+  return body;
+}
+// What a press was, in words: the control's own text and the section it sits in. Never a field's value.
+function stuckLabel(el) {
+  const c = el.closest("button, a, summary, [role=button], [role=radio], [role=tab], label");
+  if (!c || c.closest(".tellme") || c.matches("[data-g], [data-gsee]")) return "";  // a glossary word isn't what they were doing
+  const say = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const what = say(c.getAttribute("aria-label") || c.innerText || c.textContent);
+  const box = c.closest("section, fieldset, .panel, article, details");
+  const head = box && say(box.querySelector("h2, h3, legend, summary")?.textContent);
+  return what ? (head && head !== what ? `${what} (in ${head})` : what) : "";
+}
+const stuckHtml = () => `<details class="tellme" id="tellme"><summary>Stuck? Tell me</summary>
+  <form class="tellme-form" novalidate>
+    <label for="tellme-text"><b>What's got you stuck?</b> <span class="muted">One line is plenty.</span></label>
+    <div class="tellme-row"><input id="tellme-text" type="text" maxlength="500" autocomplete="off"><button class="btn brand" type="submit">Send</button></div>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="fb-honey">
+    <p class="muted tellme-what">Sends this page's name, the last thing you pressed and your words to the person who makes Patch Notes. No name or account, and nothing is saved here.</p>
+    <p class="tellme-note" role="status" aria-live="polite"></p>
+  </form></details>`;
+// Kept as the last thing on the page (modules draw later, so the main observer calls this after each change).
+function ensureStuck() {
+  if (!STUCK_RE.test(location.hash)) return;
+  const el = $("tellme");
+  if (!el) { main.insertAdjacentHTML("beforeend", stuckHtml()); return; }
+  if (main.lastElementChild !== el && !el.contains(document.activeElement)) main.appendChild(el);
+}
+main.addEventListener("click", e => { if (STUCK_RE.test(location.hash)) { const w = stuckLabel(e.target); if (w) stuckLast = w; } }, true);
+document.addEventListener("submit", async e => {
+  const form = e.target;
+  if (!form.matches?.(".tellme-form")) return;
+  e.preventDefault();
+  const note = form.querySelector(".tellme-note"), btn = form.querySelector('button[type="submit"]');
+  if (form.querySelector('[name="_gotcha"]').value) return;
+  const body = stuckBody({ hash: location.hash, title: main.querySelector("h1")?.textContent, where: stuckLast, text: $("tellme-text").value, width: innerWidth });
+  if (!body) { note.textContent = "Add a few words first, then send."; $("tellme-text").focus(); return; }
+  btn.disabled = true; note.textContent = "Sending…";
+  try {
+    await sendFeedback(body);
+    form.innerHTML = `<p class="tellme-thanks" role="status"><b class="ok">Thanks, that's on its way.</b> It helps fix the hard parts. Meanwhile, the hint buttons on this page are free to use.</p>`;
+  } catch (err) {
+    btn.disabled = false;
+    note.textContent = err.refused ? `Couldn't send that: ${err.message}` : "Couldn't send just now. Check your connection and try again in a moment.";
+  }
+});
+// Patch's "I'm stuck" item: open the fold, bring it into view and put the cursor in it.
+function openStuck() {
+  ensureStuck();
+  const el = $("tellme"); if (!el) return;
+  el.open = true;
+  el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("tellme-text")?.focus({ preventScroll: true });
+}
 
 VIEWS.progress = () => {
   const r = rank(), prog = r.next ? (P.xp - r.floor) / (r.next - r.floor) : 1;
@@ -82,6 +154,7 @@ VIEWS.progress = () => {
       <li><span></span><span>Daily challenge (correct)</span><b>+20</b></li><li><span></span><span>Finish a lesson</span><b>+25</b></li><li><span></span><span>Complete a lab</span><b>+${LAB_XP}</b></li>
       <li><span></span><span>Capture a hidden flag</span><b>+50</b></li><li><span></span><span>Complete a learning path</span><b>+${PATH_XP}</b></li><li><span></span><span>Unlock a badge</span><b>+${BADGE_XP}</b></li>
       <li><span></span><span>Correct quiz answer / spotted phish</span><b>+10 / +15</b></li><li><span></span><span>Set up your stack</span><b>+10</b></li><li><span></span><span>New glossary term or story explanation</span><b>+2</b></li></ul></details>
+    <section class="panel mv" aria-labelledby="mv-h"><h2 id="mv-h">Move to another device</h2><div id="mv-box"><p class="muted">Making your link…</p></div></section>
     <section class="panel"><h2>Keep your progress</h2>
       ${safeNote("progress")}
       <p class="muted" style="max-width:70ch">Some browsers (Safari especially) clear it after a while, so back it up: copy a code or download a file.</p>
@@ -100,6 +173,8 @@ VIEWS.progress = () => {
       <label class="pn-set"><input type="checkbox" id="patch-toggle"> Show Patch, the guide, in the corner</label>
       ${safeNote("install")}</section>
   </div>`;
+  import("./js/move.js").then(m => $("mv-box") && m.mount($("mv-box"), { P, base: location.origin + location.pathname }))
+    .catch(() => { if ($("mv-box")) $("mv-box").innerHTML = `<p class="muted">Couldn't make a move link here. Use the backup code or file below instead.</p>`; });
   const pt = $("patch-toggle");
   if (pt) { pt.checked = !patchHidden(); pt.addEventListener("change", () => { setPatchHidden(!pt.checked); pt.checked ? mountCompanion() : unmountCompanion(); }); }
   // Restoring replaces what's in this browser, so ask first when there's progress here to lose.
@@ -145,6 +220,33 @@ VIEWS.progress = () => {
     resetArmed = Date.now(); $("reset").textContent = "Click again to confirm"; $("reset-msg").textContent = "This clears XP, badges and progress in this browser.";
   });
 };
+
+// Opening a move link (#move/<code>, made on the You page by static/js/move.js): show what it holds next to what this
+// device has, and replace only when asked. The record is cleaned like any restored backup.
+function moveView(code) {
+  main.innerHTML = `<div class="view"><article class="article mv-in" style="max-width:720px" id="mv-in"><p class="muted">Opening your progress…</p></article></div>`;
+  const fail = why => { if ($("mv-in")) $("mv-in").innerHTML = `<div class="eyebrow">Move to this device</div><h1>That link didn't open</h1>
+    <p>${esc(why)} Make a fresh link on your other device's progress page and try again. Nothing here has changed.</p>
+    <div class="row"><a class="btn brand" href="#progress">Your progress</a><a class="btn ghost" href="#today">Home</a></div>`; };
+  import("./js/move.js").then(async m => {
+    let incoming;
+    try { incoming = restoreProgress(await m.decode(code)); }
+    catch (e) { return fail("It looks cut short or changed on the way, so it can't be read."); }
+    if (!$("mv-in")) return;
+    const a = m.summary(incoming), b = m.summary(P), mine = b.xp > 0 || b.lessons > 0;
+    const row = (k, label) => `<tr><th scope="row">${label}</th><td>${esc(a[k])}</td><td>${esc(b[k])}</td></tr>`;
+    $("mv-in").innerHTML = `<div class="eyebrow">Move to this device</div><h1>Bring your progress here?</h1>
+      <p class="hook">This link holds progress from another device. Nothing was uploaded: it travelled inside the link.</p>
+      <table class="mv-compare"><thead><tr><th scope="col"><span class="sr-only">What</span></th><th scope="col">In the link</th><th scope="col">On this device now</th></tr></thead>
+        <tbody>${row("xp", "XP")}${row("lessons", "Lessons done")}${row("labs", "Labs done")}${row("shifts", "Agency shifts")}${row("paths", "Paths finished")}${row("questions", "Exam questions tried")}</tbody></table>
+      ${mine ? `<p class="notice" role="note">This replaces the progress on this device${a.xp < b.xp ? `, which has more XP than the link` : ""}. It can't be undone.</p>` : ""}
+      <div class="row"><button class="btn brand" type="button" id="mv-yes">${mine ? "Replace it with the link's progress" : "Bring it here"}</button><a class="btn ghost" href="#today">Not now</a></div>`;
+    $("mv-yes").addEventListener("click", () => {
+      P = incoming; saveP(); renderXP();
+      history.replaceState(null, "", "#progress"); lastHash = "#progress"; route(); toast("Progress moved to this device");
+    });
+  }).catch(() => fail("This page couldn't load the part that reads it."));
+}
 
 /* REVIEW: spaced repetition (static/js/review.js). The deck is the glossary terms a learner has met (tapped an
    underlined word) or whose topic they've finished; a short daily recall keeps them for the exam, and the ones

@@ -542,12 +542,13 @@ test("Patch's menu is what only he does: the page, the way to its help, due card
   const ids = c => JSON.parse(JSON.stringify(hcx.m(c).map(x => x[0])));
   assert.deepEqual(ids({ about: "x", helpHere: "Take me to the nearest hint", due: 2 }), ["about", "jump", "review", "next"]);
   assert.deepEqual(ids({ due: 0 }), ["next"]);
+  assert.deepEqual(ids({ due: 0, tell: true }), ["next", "tell"], "on a lesson, lab or shift: I'm stuck comes last");
   assert.ok(hcx.m({ due: 1 })[0][1].includes("1 due card"));
   for (const bad of ["rule", "where", "hint", "quiz", "recap", "lead"]) assert.ok(!ids({ about: "x", helpHere: "y", due: 1 }).includes(bad), `${bad} is on the page itself now`);
 });
 test("Patch can say what every kind of page is for, in a short line with no em dashes", () => {
   const paths = ["today", "learn", "learn/networking", "learn/paths/soc", "learn/glossary", "learn/python", "missions", "missions/vlans", "agency", "agency/shift-01",
-    "exams", "exams/security-plus", "exams/pbq/x", "tools/log-search", "build", "build/system-builder", "news", "cves", "progress", "review", "careers", "play", "feedback"];
+    "exams", "exams/security-plus", "exams/pbq/x", "tools/log-search", "build", "build/system-builder", "work", "service-desk", "news", "cves", "progress", "review", "careers", "play", "feedback"];
   for (const p of paths) { const t = hcx.a(p); assert.ok(t && t.split(" ").length <= 32, p); assert.doesNotMatch(t, /\u2014/, p); }
   assert.equal(hcx.a("nowhere"), "");
 });
@@ -757,6 +758,38 @@ test("CVSS lab: every metric has a clue that asks a question without giving the 
     assert.match(c.k[k], /\?/, `${k}: the clue is a question`);
     for (const [, label] of opts) assert.ok(!c.k[k].includes(label), `${k}: the clue mustn't quote "${label}"`);
   }
+});
+
+test("Work hub: the next service desk line and Agency shift follow saved progress", () => {
+  const labs = JSON.parse(readFileSync(new URL("content/labs.json", root), "utf8")).filter(l => l.kind === "helpdesk");
+  const c = {}; vm.createContext(c);
+  vm.runInContext(fn("function workStatus(") + "; this.w = workStatus;", c);
+  const shifts = [{ id: "shift-01" }, { id: "shift-02" }];
+  const fresh = c.w(labs, shifts, {}, {});
+  assert.equal(fresh.desk.next.id, "service-desk-1"); assert.equal(fresh.desk.line, 1); assert.equal(fresh.agency.next.id, "shift-01");
+  assert.equal(fresh.agency.rank, "Trainee analyst");
+  const on = c.w(labs, shifts, { "service-desk-1": "2026-12-15" }, { "shift-01": { best: 3 } });
+  assert.equal(on.desk.line, 2); assert.equal(on.desk.worked, 1); assert.equal(on.agency.next.id, "shift-02"); assert.equal(on.agency.rank, "Analyst, tier 1");
+  const done = c.w(labs, shifts, Object.fromEntries(labs.map(l => [l.id, 1])), { "shift-01": 1, "shift-02": 1 });
+  assert.equal(done.desk.next.id, "service-desk-1", "all done: start again at 1st line"); assert.equal(done.agency.worked, 2);
+  assert.equal(c.w([], [], {}, {}).desk.next, null);
+});
+
+test("I'm stuck: one line, the page and what was pressed; nothing sent without words", () => {
+  const you = readFileSync(new URL("src/app/08-you.js", root), "utf8");
+  const c = {}; vm.createContext(c);
+  const start = you.indexOf("function stuckBody("), end = you.indexOf("\n}\n", start) + 2;
+  vm.runInContext(you.slice(start, end) + "; this.b = stuckBody;", c);
+  assert.equal(c.b({ hash: "#lab-vlans", title: "VLANs", text: "   " }), null);
+  assert.equal(c.b(), null);
+  const b = c.b({ hash: "#lab-vlans", title: "Split the office\n with VLANs", where: "Hint (in Objective 2)", text: "  which port?  ", width: 390 });
+  assert.equal(b._subject, "Patch Notes: stuck on Split the office with VLANs");
+  assert.equal(b["What they said"], "which port?"); assert.equal(b.Page, "#lab-vlans"); assert.equal(b.Screen, "Phone");
+  assert.equal(b["Last pressed"], "Hint (in Objective 2)");
+  assert.deepEqual(Object.keys(c.b({ hash: "#x", text: "a" })).sort(), ["Page", "Title", "What they said", "_subject"].sort(), "no empty extras");
+  assert.equal(c.b({ hash: "#x", text: "y".repeat(900), width: 1400 })["What they said"].length, 500);
+  assert.equal(c.b({ hash: "#x", text: "a", width: 1400 }).Screen, "Laptop or desktop");
+  assert.match(you, /const STUCK_RE = \/\^#\(lesson\|lab\|mission\|agency\|pbq\|build\)-\//, "lessons, labs, missions, shifts, PBQs and builders");
 });
 
 test("service desk hub: the ladder follows saved progress, and ticket text is escaped", () => {

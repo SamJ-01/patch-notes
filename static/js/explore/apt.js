@@ -4,6 +4,7 @@
 // The lesson's points hold: antivirus finds nothing (no malware to match), threat hunting finds the inside work but
 // not the appliance or the OT side, and only patching and separation stop the two ends. Pure; tests/explore.test.mjs.
 import { mountChooser, cleanPicks } from "./chooser.js";
+import { node, wire, route, zone, marker, pair } from "./netpic.js";
 
 export const BUDGET = 3;
 export const DEFENCES = {
@@ -81,7 +82,52 @@ export function assess(stage, picks) {
     spotted: { kind: "good", title: "Spotted", text: `${DEFENCES[r.by]?.label} found them at this stage.` },
     slowed: { kind: "part", title: "Slowed, but not seen", text: "They took longer, but nobody knows they're there." },
   }[r.kind] || { kind: "bad", title: "Unnoticed", text: s.none };
-  return { rows: rows.length ? rows : [{ state: "none", title: "No defences picked yet", text: `Tick up to ${BUDGET} above to see what each does at this stage.` }], verdict };
+  return { rows: rows.length ? rows : [{ state: "none", title: "No defences picked yet", text: `Tick up to ${BUDGET} above to see what each does at this stage.` }], verdict, picture: mapSvg(stage, p) };
+}
+
+// The picture (15 Dec design pass): Ashcombe Water's network drawn with device art, the attacker and their rented
+// server outside, the four stages as numbered markers on the links they travel, each coloured by what the plan does
+// there (red unnoticed, amber slowed, cyan spotted, green stopped). The stage you're reading is ringed and its
+// target carries a badge. Pure (tested): stageStates.
+export const LOOK = { none: "hit", slowed: "part", spotted: "seen", stopped: "safe" };
+export const WORD = { none: "Unnoticed", slowed: "Slowed", spotted: "Spotted", stopped: "Stopped" };
+export function stageStates(picks) {
+  const out = {};
+  for (const k of Object.keys(STAGES)) out[k] = LOOK[result(k, picks).kind];
+  return out;
+}
+const WIRE = { hit: "live", part: "slow", seen: "seen", safe: "safe" };
+const TARGET = { edge: "gw", lotl: "dc", dwell: "fs", ot: "plc" };
+const MAP = {
+  wide: { box: [660, 258], at: { atk: [55, 80], c2: [55, 205], gw: [175, 80], sw: [265, 140], dc: [372, 70], fs: [372, 205], jump: [500, 140], plc: [598, 140] },
+    zones: [[125, 22, 300, 228, "IT network", "bottom"], [448, 22, 204, 228, "OT network", "bottom"]],
+    marks: { edge: [115, 80], lotl: [238, 122], dwell: [205, 205], ot: [448, 140] },
+    out: [[346, 205], [84, 205]], toDc: [350, 62] },
+  tall: { box: [360, 540], at: { atk: [70, 55], c2: [300, 55], gw: [70, 175], sw: [180, 255], dc: [70, 340], fs: [280, 340], jump: [110, 478], plc: [260, 478] },
+    zones: [[10, 100, 320, 300, "IT network", "right"], [10, 418, 320, 114, "OT network", ""]],
+    marks: { edge: [70, 108], lotl: [136, 223], dwell: [342, 200], ot: [129, 418] },
+    out: [[302, 340], [342, 340], [342, 55], [328, 55]], first: [[70, 100], [70, 148]] },
+};
+const NAMES = { atk: ["attacker", "Attacker"], c2: ["cloud", "Server abroad"], gw: ["firewall", "VPN gateway"], sw: ["switch", "Switch"],
+  dc: ["server", "Domain controller"], fs: ["server", "File server"], jump: ["pc", "Jump host"], plc: ["server", "Plant controls"] };
+function mapSvg(stage, picks) {
+  const st = stageStates(picks), keys = Object.keys(STAGES);
+  const draw = tall => {
+    const L = MAP[tall ? "tall" : "wide"], a = L.at, w = k => WIRE[st[k]];
+    let body = L.zones.map(z => zone(...z)).join("");
+    body += L.first ? wire(...L.first, w("edge")) : wire(a.atk, a.gw, w("edge"));
+    body += wire(a.gw, a.sw, w("lotl")) + wire(a.sw, L.toDc || a.dc, w("lotl")) + wire(a.sw, a.fs);
+    body += wire(a.sw, a.jump, w("ot")) + wire(a.jump, a.plc, st.ot === "safe" ? "" : w("ot"));
+    body += route(L.out, w("dwell"));
+    for (const [id, [kind, name]] of Object.entries(NAMES)) {
+      const sk = keys.find(k => TARGET[k] === id), look = sk ? st[sk] : "";
+      body += node(kind, a[id], name, { state: look, badge: sk === stage ? WORD[result(sk, picks).kind] : "", s: id === "sw" ? 1.05 : 0.95 });
+    }
+    keys.forEach((k, i) => { body += marker(L.marks[k], i + 1, st[k], k === stage); });
+    return { box: L.box, body };
+  };
+  const label = "Ashcombe Water's network. " + keys.map((k, i) => `Stage ${i + 1}, ${STAGES[k].label.replace(/^\d · /, "").toLowerCase()}: ${WORD[result(k, picks).kind].toLowerCase()}`).join(". ") + ".";
+  return pair("np-apt", label, draw(false), draw(true));
 }
 
 export const MODEL = {

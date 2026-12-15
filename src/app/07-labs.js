@@ -303,7 +303,8 @@ VIEWS.missions = () => {
     .map(p => (p.done ? items.find(i => i.cat === p.cat && !i.done && !PRACTISE_PICKS.includes(i.key)) || p : p))
     .filter(p => !feat || p.key !== feat.key);  // the featured one isn't shown twice
   main.innerHTML = `<div class="view">
-    <div class="view-head"><h1>Practise by doing</h1><p>Missions, labs, Agency shifts and games. Follow a route when you want a connected sequence; browse individual activities when you know what you need.</p></div>
+    <div class="view-head"><h1>Practise by doing</h1><p>Missions, labs, builders and games. Follow a route when you want a connected sequence; browse individual activities when you know what you need.</p></div>
+    <nav class="pr-also" aria-label="More practice"><a class="pr-also-a" href="#build"><b>Build</b><span>PC, network, system and security builders</span></a><a class="pr-also-a" href="#work"><b>Work</b><span>Service desk tickets and Agency shifts</span></a></nav>
     <section class="stack pr-journeys" aria-labelledby="pr-journeys-h"><div class="panel-title"><h2 class="eyebrow" id="pr-journeys-h">Follow a learning journey</h2><span class="muted">Connected lessons and practical work</span></div><div class="start-grid">
       ${PRACTISE_JOURNEYS.map(id => { const p = DATA.paths.find(x => x.id === id); if (!p) return ""; const { done, total } = pathTally(pathSteps(p)); return `<a class="lcard path-card" href="#path-${esc(p.id)}"><span class="eyebrow">${p.optional ? "Optional · simulations" : "Career pathway"}</span><h3>${esc(p.title)}</h3><p>${esc(p.card || p.blurb)}</p><div class="progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></span><span>${done}/${total}</span></div></a>`; }).join("")}
     </div></section>
@@ -522,6 +523,43 @@ function deskStatus(labs, steps = {}, done = {}) {
   const next = lines.find(l => !l.worked) || lines[0] || null;
   return { lines, top, next, rank: top ? DESK_LINES[top]?.job || "Analyst" : "Trainee", worked: lines.filter(l => l.worked).length };
 }
+// Work (15 Dec, the owner's five tabs): the two jobs you can do here, side by side. The service desk (1st to 3rd line
+// support) and the Agency (a security operations centre). Reads only the light copies, so it opens at once.
+function workStatus(labs, agency, done = {}, rec = {}) {
+  const desk = [...labs].sort((a, b) => a.id.localeCompare(b.id)), worked = desk.filter(l => done[l.id]).length;
+  const nextDesk = desk.find(l => !done[l.id]) || desk[0] || null;
+  const shifts = agency || [], shiftsDone = shifts.filter(sh => rec[sh.id]).length;
+  const nextShift = shifts.find(sh => !rec[sh.id]) || shifts[0] || null;
+  return { desk: { total: desk.length, worked, next: nextDesk, line: nextDesk ? desk.indexOf(nextDesk) + 1 : 0 },
+    agency: { total: shifts.length, worked: shiftsDone, next: nextShift, rank: shiftsDone ? "Analyst, tier 1" : "Trainee analyst" } };
+}
+VIEWS.work = () => {
+  const st = workStatus(DATA.labs.filter(l => l.kind === "helpdesk"), DATA.agency, P.labs || {}, P.agency || {});
+  const lineName = n => ["", "1st line", "2nd line", "3rd line"][n] || "";
+  const sh = st.agency.next, img = sh?.clientImage;
+  const card = (o) => `<article class="wk-card">
+      <div class="wk-media"><img src="${esc(o.img)}" alt="" loading="lazy" width="${o.w}" height="${o.h}"><span class="wk-tag">${esc(o.tag)}</span></div>
+      <div class="wk-body"><p class="eyebrow">${esc(o.eyebrow)}</p><h2>${esc(o.title)}</h2><p>${esc(o.text)}</p>
+        <dl class="wk-stats">${o.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <div class="wk-go"><a class="btn brand" href="${esc(o.go)}">${esc(o.cta)}<span class="sr-only">: ${esc(o.title)}</span> →</a><a class="link-btn" href="${esc(o.hub)}">${esc(o.hubText)}</a></div></div>
+    </article>`;
+  main.innerHTML = `<div class="view wk-hub">
+    <div class="view-head"><h1>Do the job</h1><p>Two desks, two careers. Take calls on the service desk, or watch clients' systems in a security operations centre. Fictional companies, real tools and logs.</p></div>
+    <div class="wk-grid">
+      ${st.desk.total ? card({ img: "img/cards/service-desk-" + st.desk.line + ".webp", w: 1200, h: 600, tag: "IT support",
+        eyebrow: "The service desk", title: "Take the calls",
+        text: "Staff ring and email when IT gets in their way. Set priorities, ask the right questions, fix what your line can and pass the rest on.",
+        stats: [["Lines worked", `${st.desk.worked} of ${st.desk.total}`], ["Next", lineName(st.desk.line)]],
+        go: "#lab-" + st.desk.next.id, cta: st.desk.worked ? "Take the next line" : "Start on 1st line", hub: "#service-desk", hubText: "The support lines" }) : ""}
+      ${sh ? card({ img: img?.small || img?.src || "", w: 800, h: img ? Math.round(800 * img.height / img.width) : 280, tag: "Security operations",
+        eyebrow: "PATCH//AGENCY", title: "Work a shift",
+        text: "Read the alerts, work out what's real, get other teams to act, and hand over to the next shift.",
+        stats: [["Shifts worked", `${st.agency.worked} of ${st.agency.total}`], ["Your rank", st.agency.rank], ["Next shift", sh.client || sh.title]],
+        go: "#agency-" + sh.id, cta: st.agency.worked ? "Clock in" : "Clock in for your first shift", hub: "#agency", hubText: "Your badge and the rota" }) : ""}
+    </div>
+    <p class="muted wk-note">Many security analysts start on the service desk: the Agency is the next desk along.</p>
+  </div>`;
+};
 VIEWS["service-desk"] = () => {
   const labs = DATA.labs.filter(l => l.kind === "helpdesk");
   if (!labs.length) { main.innerHTML = `<div class="view"><div class="empty">No service desk shifts yet.</div></div>`; return; }

@@ -125,3 +125,34 @@ test("hashing: real SHA-256, same input same hash, one change totally different"
 test("KINDS lists every explainer mount can draw", () => {
   for (const k of ["vpn", "idor", "cloud", "inbox-rule", "spray", "mfa-fatigue", "ddos", "cert", "chain", "zero-trust", "sqli", "xss", "hashing", "ransomware", "computer-anatomy"]) assert.ok(KINDS.includes(k), `KINDS missing ${k}`);
 });
+
+test("explainer pictures: device drawings that change with the toggle", async () => {
+  const P = await import("../static/js/xplpics.js");
+  for (const f of ["sqliPic", "xssPic", "idorPic", "cloudPic", "ztPic"]) {
+    const off = P[f](false), on = P[f](true);
+    for (const pic of [off, on]) { assert.match(pic, /np-pic wide/); assert.match(pic, /np-pic tall/); assert.match(pic, /class="hw hw-k-/); }
+    assert.notEqual(off, on, f);
+  }
+  assert.match(P.sqliPic(false), /Every row/); assert.match(P.sqliPic(true), /No match/);
+  assert.match(P.xssPic(false), /session cookie/); assert.doesNotMatch(P.xssPic(true), /session cookie/);
+  assert.match(P.idorPic(true), /403: not yours/); assert.match(P.cloudPic(true), /AccessDenied/); assert.match(P.ztPic(true), />Denied</);
+  // DDoS: the server's badge counts what arrives against its capacity, and the flood takes it over.
+  assert.match(P.ddosPic(false, { legit: DDOS.legit, attack: 0, cap: DDOS.cap }), />35 of 100 a second</);
+  assert.match(P.ddosPic(true, { legit: DDOS.legit, attack: DDOS.on.attack, cap: DDOS.cap }), />275 of 100 a second</);
+  // Certificates: exactly the faulty field is crossed, and only the valid one gets the padlock.
+  for (const k of Object.keys(CERT)) {
+    const rows = P.CERT_ROWS[k], bad = Object.values(rows).filter(r => !r[1]).length;
+    assert.equal(bad, CERT[k].ok ? 0 : 1, k);
+    assert.equal(/>Padlock</.test(P.certPic(k)), CERT[k].ok, k);
+  }
+});
+
+test("attack chain picture: each stage adds its part, and stage 5 is where it was caught", async () => {
+  const P = await import("../static/js/xplpics.js");
+  assert.equal(P.chainStory(0).rdp, ""); assert.equal(P.chainStory(2).rdp, "live"); assert.equal(P.chainStory(2).exfil, "");
+  assert.equal(P.chainStory(3).cloud.badge, "23 GB");
+  const last = P.chainStory(CHAIN.steps.length - 1);
+  assert.equal(last.fs.badge, "Caught before encryption"); assert.equal(last.marks.at(-1), "safe");
+  assert.deepEqual(P.chainStory(1).marks, ["hit", "hit", "", "", ""]);
+  for (let i = 0; i < CHAIN.steps.length; i++) assert.match(P.attackChainPic(i), new RegExp(`np-mark [a-z]* ?now|np-mark ${i === 4 ? "safe" : "hit"} now`));
+});

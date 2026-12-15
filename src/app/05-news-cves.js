@@ -1,4 +1,7 @@
 /* NEWS */
+// News and CVE Radar share the News tab (15 Dec): a switch at the top of each moves between them.
+const newsSwitch = cur => `<nav class="seg-switch" aria-label="News sections">${[["news", "News"], ["cves", "CVE Radar"]].map(([k, t]) =>
+  `<a href="#${k}"${k === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 const NS = { q: "", topic: "all", source: "all", shown: 25, stack: false };
 VIEWS.news = () => {
   const counts = {};
@@ -6,6 +9,7 @@ VIEWS.news = () => {
   const topics = Object.entries(counts).filter(([t]) => LESSON[t]).sort((a, b) => b[1] - a[1]);
   const sources = [...new Set(DATA.news.map(n => n.source))].sort();
   main.innerHTML = `<div class="view">
+    ${newsSwitch("news")}
     <div class="view-head"><h1>Security news, explained</h1>
 </div>
     <div class="controls">
@@ -132,6 +136,7 @@ function cveCard(c) {
 }
 VIEWS.cves = () => {
   main.innerHTML = `<div class="view">
+    ${newsSwitch("cves")}
     <div class="view-head"><h1>Which vulnerabilities actually matter</h1>
       <p>This week's vulnerabilities, ranked by real-world risk.</p></div>
     ${safeNote("cve")}

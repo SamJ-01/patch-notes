@@ -26,11 +26,11 @@ test("BUILD marks only workspaces that aren't ready yet, and the Python workshop
 
 test("BUILD has keyboard shortcut 7 and preserves progress and feedback shortcuts", () => {
   const shell = readFileSync(new URL("../src/app/09-shell.js", import.meta.url), "utf8");
-  assert.match(shell, /1 Learn \.\.\. 7 Build/);
+  assert.match(shell, /1 Learn \.\.\. 5 News\), then 6 CVE Radar and 7 Build/);
   assert.match(shell, /h === "build-network-builder"/);
   assert.match(shell, /tab: "build", path: "missions\/network-builder"/);
   assert.match(shell, /k === "build-network-builder".*network-builder/);
-  assert.match(shell, /\["today", "learn", "missions", "agency", "exams", "news", "cves", "build", "progress", "feedback"\]/);
+  assert.match(shell, /\["today", "learn", "missions", "work", "exams", "news", "cves", "build", "progress", "feedback"\]/);
   assert.match(shell, /\^\[0-9\]\$/);
 });
 

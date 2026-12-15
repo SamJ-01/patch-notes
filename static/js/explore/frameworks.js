@@ -4,11 +4,11 @@ import { mountChooser, cleanPicks } from "./chooser.js";
 
 export const BUDGET = 2;
 export const FRAMEWORKS = {
-  csf: { label: "NIST CSF 2.0", sub: "Organises a programme: Govern, Identify, Protect, Detect, Respond, Recover" },
-  iso: { label: "ISO/IEC 27001:2022", sub: "A management system you can be certified against" },
-  cis: { label: "CIS Controls v8.1", sub: "18 prioritised controls; start with Implementation Group 1" },
-  ce: { label: "Cyber Essentials", sub: "The UK baseline: five controls, Plus is audited" },
-  sp: { label: "NIST SP 800-53", sub: "The US government's full control catalogue" },
+  csf: { tiny: "CSF", short: "CSF 2.0", label: "NIST CSF 2.0", sub: "Organises a programme: Govern, Identify, Protect, Detect, Respond, Recover" },
+  iso: { tiny: "ISO", short: "ISO 27001", label: "ISO/IEC 27001:2022", sub: "A management system you can be certified against" },
+  cis: { tiny: "CIS", short: "CIS v8.1", label: "CIS Controls v8.1", sub: "18 prioritised controls; start with Implementation Group 1" },
+  ce: { tiny: "CE", short: "Cyber Essentials", label: "Cyber Essentials", sub: "The UK baseline: five controls, Plus is audited" },
+  sp: { tiny: "800-53", short: "SP 800-53", label: "NIST SP 800-53", sub: "The US government's full control catalogue" },
 };
 // Each need: who meets it fully (`by`), and notes for frameworks that only partly meet it (`part`).
 // `heavy`: a framework that is far too much for this organisation, or not recognised by whoever is asking.
@@ -74,11 +74,28 @@ export function assess(org, picks) {
   return { rows, verdict };
 }
 
+// Needs against frameworks for one organisation. A framework's column stays hidden until it is picked, so the grid
+// confirms a choice rather than giving the answer away.
+export function grid(org, all) {
+  if (!Object.hasOwn(ORGS, org)) return null; const o = ORGS[org];
+  const p = cleanPicks(MODEL, (all && all[org]) || []), ks = Object.keys(FRAMEWORKS);
+  return {
+    caption: `${o.label}: what each framework you pick covers`,
+    cols: ks.map(k => ({ label: FRAMEWORKS[k].short, tiny: FRAMEWORKS[k].tiny, title: FRAMEWORKS[k].label, on: p.includes(k) })),
+    rows: [
+      ...o.needs.map(n => ({ label: n.title, cells: ks.map(k => ({ v: !p.includes(k) ? "hidden" : n.by.includes(k) ? "full" : n.part && n.part[k] ? "part" : "no" })) })),
+      { label: "Right size for them", cells: ks.map(k => ({ v: !p.includes(k) ? "hidden" : o.heavy[k] ? "heavy" : "fit" })) },
+    ],
+    words: { no: "doesn't meet it" },
+    key: [["full", "meets it"], ["part", "partly"], ["no", "doesn't"], ["heavy", "wrong fit"], ["hidden", "pick to see"]],
+  };
+}
+
 export const MODEL = {
   kind: "frameworks", title: "Which framework fits?",
   brief: `Three organisations, each with different reasons to use a framework. Pick up to ${BUDGET} for each and see which needs are met.`,
   scenarioLabel: "Which organisation", scenarios: ORGS, optionsLabel: "Frameworks", options: FRAMEWORKS, budget: BUDGET,
-  assess, best: k => ORGS[k].best,
+  assess, grid, best: k => ORGS[k].best,
   foot: "Fictional organisations, simplified. Real choices also weigh cost, sector rules and what customers ask for.",
   praise: "Each framework doing its own job. That's how it's done.",
 };

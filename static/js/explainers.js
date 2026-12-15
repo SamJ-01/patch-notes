@@ -3,6 +3,8 @@
 // helpers (vpnView, KINDS) are tested in tests/explainers.test.mjs; mount(el, kind) draws one.
 // Reduced motion aware, keyboard and screen-reader friendly, fictional data only, no network.
 
+import { sqliPic, xssPic, idorPic, cloudPic, ztPic, ddosPic, certPic, attackChainPic } from "./xplpics.js";
+
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -56,16 +58,16 @@ const xplHead = (title, show) => show === false ? "" : `<div class="xpl-head"><d
 
 // A shared chrome for the pick-one explainers: a title, a row of option chips, and the outcome area. The whole
 // stage is one aria-live region, so both the body (the response card/facts) and the caption are announced on change.
-function selector(el, { cls, title, options, render, foot = "", start, head = true }) {
+function selector(el, { cls, title, options, render, foot = "", start, head = true, pic = null }) {
   let cur = start || options[0].key;
   el.innerHTML = `<figure class="xpl ${cls}">
     ${xplHead(title, head)}
     <div class="row xpl-pick" role="group" aria-label="${esc(title)}">
       ${options.map(o => `<button type="button" class="chip xpl-opt" data-k="${esc(o.key)}" aria-pressed="${o.key === cur}">${esc(o.label)}</button>`).join("")}</div>
-    <div class="xpl-stage" aria-live="polite"><div id="xpl-body"></div><p class="xpl-caption" id="xpl-cap"></p></div>
+    <div class="xpl-stage" aria-live="polite">${pic ? `<div class="xpl-pic"></div>` : ""}<div id="xpl-body"></div><p class="xpl-caption" id="xpl-cap"></p></div>
     <p class="muted xpl-foot">${esc(foot) || "Simplified and fictional: documentation data only, and a real system records more than this."}</p>
   </figure>`;
-  const paint = () => { el.querySelectorAll(".xpl-opt").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === cur))); render(cur, el); };
+  const paint = () => { el.querySelectorAll(".xpl-opt").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === cur))); if (pic) el.querySelector(".xpl-pic").innerHTML = pic(cur); render(cur, el); };
   paint();
   el.querySelectorAll(".xpl-opt").forEach(b => b.addEventListener("click", () => { cur = b.dataset.k; paint(); }));
   return { get value() { return cur; }, set: v => { cur = v; paint(); } };
@@ -73,13 +75,13 @@ function selector(el, { cls, title, options, render, foot = "", start, head = tr
 
 // A shared chrome for the toggle explainers: a title, one toggle button, and the outcome area (an aria-live stage).
 // render(on, root) fills the stage and caption; the SVG/markup is specific to each kind.
-function toggle(el, { cls, title, stage, label, render, start = false, head = true }) {
+function toggle(el, { cls, title, stage, label, render, start = false, head = true, pic = null }) {
   let on = !!start;
   el.innerHTML = `<figure class="xpl ${cls}">
     ${xplHead(title, head)}
     <div class="row xpl-toggle"><button type="button" class="btn" id="xpl-btn" aria-pressed="${on}"></button>
       <span class="muted xpl-state" id="xpl-state"></span></div>
-    <div class="xpl-stage" aria-live="polite">${stage}<p class="xpl-caption" id="xpl-cap"></p></div>
+    <div class="xpl-stage" aria-live="polite">${pic ? `<div class="xpl-pic"></div>` : ""}${stage}<p class="xpl-caption" id="xpl-cap"></p></div>
     <p class="muted xpl-foot">Simplified and fictional: documentation data only, and a real system records more than this.</p>
   </figure>`;
   const btn = el.querySelector("#xpl-btn"), fig = el.querySelector("." + cls);
@@ -89,6 +91,7 @@ function toggle(el, { cls, title, stage, label, render, start = false, head = tr
     const l = label(on);
     btn.textContent = l.btn; btn.setAttribute("aria-pressed", String(on));
     el.querySelector("#xpl-state").textContent = l.state;
+    if (pic) el.querySelector(".xpl-pic").innerHTML = pic(on);
     render(on, el);
     const stage = el.querySelector(".xpl-stage");
     if (primed && stage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -189,7 +192,7 @@ export const IDOR = {
 export function idorView(check) { return check ? IDOR.on : IDOR.off; }
 function mountIdor(el, { start = false, head = true } = {}) {
   return toggle(el, {
-    cls: "xpl-idor", title: "How changing an order number leaks another customer's data", start, head,
+    cls: "xpl-idor", title: "How changing an order number leaks another customer's data", start, head, pic: idorPic,
     stage: `<div class="mech">
         <div class="mech-bar"><span class="mech-k">Signed in as customer A</span>
           <div class="mech-addr" id="xpl-idor-addr"></div></div>
@@ -221,17 +224,13 @@ export const CLOUD = {
 export function cloudView(leastPriv) { return leastPriv ? CLOUD.on : CLOUD.off; }
 function mountCloud(el, { start = false, head = true } = {}) {
   return toggle(el, {
-    cls: "xpl-cloud", title: "Why a leaked key does less harm when it's least privilege", start, head,
-    stage: `<div class="xpl-req"><span class="muted">Leaked app key · permissions</span>
-        <div class="xpl-url mono" id="xpl-cloud-scope"></div>
-        <span class="muted">used against bucket <b class="mono">${esc(CLOUD.bucket)}</b></span></div>
-      <div id="xpl-cloud-resp"></div>`,
+    cls: "xpl-cloud", title: "Why a leaked key does less harm when it's least privilege", start, head, pic: cloudPic,
+    stage: `<div id="xpl-cloud-resp"></div>`,
     label: on => ({ btn: on ? "Make the key broad again" : "Scope the key to least privilege",
       state: on ? "Key permissions: least privilege" : "Key permissions: broad" }),
     render: (on, root) => {
       const v = cloudView(on);
-      root.querySelector("#xpl-cloud-scope").textContent = v.scope;
-      root.querySelector("#xpl-cloud-resp").innerHTML = respCard(on, v.status, v.shows);
+      root.querySelector("#xpl-cloud-resp").innerHTML = respCard(on, v.status, `Key allows ${v.scope}. ${v.shows}`);
       root.querySelector("#xpl-cap").innerHTML = `${esc(v.note)}`;
     },
   });
@@ -338,22 +337,11 @@ export function ddosView(on) { return on ? DDOS.on : DDOS.off; }
 function mountDdos(el, opts = {}) {
   return toggle(el, {
     cls: "xpl-ddos", title: "How a flood of requests knocks a server offline", start: opts.start, head: opts.head,
-    stage: `<div class="xpl-capwrap"><div class="xpl-cap" id="xpl-ddos-bar" aria-hidden="true">
-        <span class="xpl-seg legit" id="xpl-ddos-legit"></span><span class="xpl-seg attack" id="xpl-ddos-attack"></span>
-        <span class="xpl-capline"></span></div>
-      <div class="xpl-caplabel mono"><span>Server capacity</span><span id="xpl-ddos-load"></span></div></div>
-      <div id="xpl-ddos-resp"></div>`,
+    pic: on => ddosPic(on, { legit: DDOS.legit, attack: ddosView(on).attack, cap: DDOS.cap }),
+    stage: "",
     label: on => ({ btn: on ? "Stop the attack" : "Start the attack",
       state: on ? "Traffic: flood" : "Traffic: normal" }),
-    render: (on, root) => {
-      const v = ddosView(on), total = DDOS.legit + v.attack, pct = x => Math.min(100, (x / DDOS.cap) * 100);
-      root.querySelector("#xpl-ddos-legit").style.width = pct(DDOS.legit) + "%";
-      root.querySelector("#xpl-ddos-attack").style.width = Math.max(0, Math.min(100 - pct(DDOS.legit), pct(v.attack))) + "%";
-      root.querySelector("#xpl-ddos-load").textContent = `${total} / ${DDOS.cap} requests`;
-      root.querySelector("#xpl-ddos-bar").classList.toggle("over", total > DDOS.cap);
-      root.querySelector("#xpl-ddos-resp").innerHTML = respCard(v.served, v.served ? "Real visitors served" : "Real visitors time out", on ? "Legitimate requests can't get through the flood." : "There is headroom for everyone.");
-      root.querySelector("#xpl-cap").innerHTML = `${esc(v.note)}`;
-    },
+    render: (on, root) => { root.querySelector("#xpl-cap").innerHTML = esc(ddosView(on).note); },
   });
 }
 
@@ -368,7 +356,7 @@ export const CERT = {
 export function certView(k) { return CERT[k]; }
 function mountCert(el, opts = {}) {
   return selector(el, {
-    cls: "xpl-cert", title: "What makes a browser trust a site's certificate", start: opts.start, head: opts.head,
+    cls: "xpl-cert", title: "What makes a browser trust a site's certificate", start: opts.start, head: opts.head, pic: certPic,
     options: [{ key: "valid", label: "Valid" }, { key: "expired", label: "Expired" }, { key: "host", label: "Wrong host" }, { key: "selfsigned", label: "Self-signed" }],
     foot: "Error codes are Chrome's. The cert-check lab reads the same faults in real OpenSSL output.",
     render: (k, root) => {
@@ -404,13 +392,14 @@ function mountChain(el, { start = 0 } = {}) {
   el.innerHTML = `<figure class="xpl xpl-chain">
     <div class="xpl-head"><div class="eyebrow">See it at work</div><b>How this attack moved from a PC to the file server</b></div>
     <ol class="xpl-timeline" id="xpl-chain-steps">${CHAIN.steps.map((s, k) => `<li><button type="button" class="xpl-step${s.win ? " win" : ""}" data-i="${k}" aria-pressed="${k === i}"><span class="xpl-step-n">${s.n}</span><span class="xpl-step-t">${esc(s.title)}</span></button></li>`).join("")}</ol>
-    <div class="xpl-stage"><div class="xpl-chain-detail" id="xpl-chain-detail" aria-live="polite"></div>
+    <div class="xpl-stage"><div class="xpl-pic"></div><div class="xpl-chain-detail" id="xpl-chain-detail" aria-live="polite"></div>
       <div class="row"><button type="button" class="btn ghost" id="xpl-chain-back">‹ Back</button><button type="button" class="btn" id="xpl-chain-next">Next stage ›</button></div></div>
     <p class="muted xpl-foot">Defender's view only. Fictional client, documentation addresses; the simulated EDR export is labelled as such in the shift.</p>
   </figure>`;
   const paint = () => {
     const s = CHAIN.steps[i];
     el.querySelectorAll(".xpl-step").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
+    el.querySelector(".xpl-pic").innerHTML = attackChainPic(i);
     el.querySelector("#xpl-chain-detail").innerHTML = `<div class="xpl-chain-card${s.win ? " win" : ""}"><span class="eyebrow">Stage ${s.n} of ${CHAIN.steps.length} · ${esc(s.at)}</span>
       <b>${esc(s.title)}</b><p>${esc(s.text)}</p>${s.lab ? `<p class="muted">Read the evidence in ${esc(s.lab)}.</p>` : ""}</div>`;
     el.querySelector("#xpl-chain-back").disabled = i === 0;
@@ -434,15 +423,13 @@ export const ZT = {
 export function ztView(on) { return on ? ZT.on : ZT.off; }
 function mountZt(el, opts = {}) {
   return toggle(el, {
-    cls: "xpl-zt", title: "Perimeter trust vs zero trust", start: opts.start, head: opts.head,
-    stage: `<div class="xpl-req"><span class="muted">A request from a compromised laptop to the file server</span>
-        <div class="xpl-url mono" id="xpl-zt-model"></div></div><div id="xpl-zt-resp"></div>`,
+    cls: "xpl-zt", title: "Perimeter trust vs zero trust", start: opts.start, head: opts.head, pic: ztPic,
+    stage: `<div id="xpl-zt-resp"></div>`,
     label: on => ({ btn: on ? "Switch to the old perimeter model" : "Switch to zero trust",
       state: on ? "Model: zero trust" : "Model: perimeter" }),
     render: (on, root) => {
       const v = ztView(on);
-      root.querySelector("#xpl-zt-model").textContent = v.model;
-      root.querySelector("#xpl-zt-resp").innerHTML = respCard(on, v.status, on ? "The file server checks the request and denies it if the device or identity fails." : "Inside the network counts as trusted, so the stolen session reaches the file server.");
+      root.querySelector("#xpl-zt-resp").innerHTML = respCard(on, `${v.model}: ${v.status.toLowerCase()}`, on ? "The file server checks the request and denies it if the device or identity fails." : "Inside the network counts as trusted, so the stolen session reaches the file server.");
       root.querySelector("#xpl-cap").innerHTML = `${esc(v.note)}`;
     },
   });
@@ -462,7 +449,7 @@ export const SQLI = {
 export function sqliView(paramised) { return paramised ? SQLI.on : SQLI.off; }
 function mountSqli(el, opts = {}) {
   return toggle(el, {
-    cls: "xpl-sqli", title: "SQL injection: input as code vs input as data", start: opts.start, head: opts.head,
+    cls: "xpl-sqli", title: "SQL injection: input as code vs input as data", start: opts.start, head: opts.head, pic: sqliPic,
     stage: `<div class="mech">
         <div class="mech-form"><span class="mech-k">Password</span><span class="mech-input">' OR '1'='1</span></div>
         <div class="mech-query" id="xpl-sqli-q"></div>
@@ -494,10 +481,9 @@ export const XSS = {
 export function xssView(escaped) { return escaped ? XSS.on : XSS.off; }
 function mountXss(el, opts = {}) {
   return toggle(el, {
-    cls: "xpl-xss", title: "Stored XSS: escaped output vs raw output", start: opts.start, head: opts.head,
+    cls: "xpl-xss", title: "Stored XSS: escaped output vs raw output", start: opts.start, head: opts.head, pic: xssPic,
     stage: `<div class="mech">
         <div class="mech-page" id="xpl-xss-view"></div>
-        <div id="xpl-xss-cookie"></div>
       </div>`,
     label: on => ({ btn: on ? "Turn output escaping off" : "Turn output escaping on",
       state: on ? "Defence: output escaped" : "Defence: none (raw HTML)" }),
@@ -505,9 +491,6 @@ function mountXss(el, opts = {}) {
       root.querySelector("#xpl-xss-view").innerHTML = on
         ? `<span class="mech-k">Review</span><p class="as-text">${esc(XSS.comment)}</p>`
         : `<span class="mech-k">Review</span><p class="ran">The comment is not shown. The browser ran it.</p>`;
-      root.querySelector("#xpl-xss-cookie").innerHTML = on
-        ? `<div class="cookie-stay">Session cookie stays in the browser</div>`
-        : `<div class="cookie-leave"><span>session cookie</span><span>sent to the attacker</span></div>`;
       root.querySelector("#xpl-cap").innerHTML = esc(v.note); },
   });
 }

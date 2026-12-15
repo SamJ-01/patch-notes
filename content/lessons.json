@@ -351,8 +351,7 @@
    }
   ],
   "explore": {
-   "kind": "frameworks",
-   "why": "Every organisation picks frameworks for its own reasons. Match each need to the framework whose job it is."
+   "kind": "frameworks"
   },
   "concept": {
    "why": "Each framework does a different job. Here is what each one is for.",
@@ -1089,8 +1088,7 @@
    ]
   },
   "explore": {
-   "kind": "malware",
-   "why": "Each kind of malware gets in and spreads its own way, so each needs a different defence."
+   "kind": "malware"
   },
   "concept": {
    "why": "Malware is grouped by what it does. Here are the main families and how each behaves.",
@@ -1609,8 +1607,7 @@
    ]
   },
   "explore": {
-   "kind": "supply",
-   "why": "You can't check every supplier's code, but you can limit what a bad update or login can do."
+   "kind": "supply"
   },
   "concept": {
    "why": "You rely on a lot of code you did not write. Here is where that trust gets abused.",
@@ -2032,8 +2029,7 @@
    }
   ],
   "explore": {
-   "kind": "apt",
-   "why": "Follow a patient, state-backed attacker through four stages and see which defences stop it, spot it or miss it."
+   "kind": "apt"
   }
  },
  {
@@ -4733,8 +4729,7 @@
    }
   ],
   "explore": {
-   "kind": "linux",
-   "why": "Match everyday jobs to the commands that do them, and see the real command line and output."
+   "kind": "linux"
   }
  },
  {
@@ -5258,8 +5253,7 @@
    ]
   },
   "explore": {
-   "kind": "osint",
-   "why": "See what an attacker could plan from public information, and what actually stops it."
+   "kind": "osint"
   },
   "concept": {
    "why": "Open-source intelligence has many sources. Here is where it comes from.",
@@ -5645,8 +5639,7 @@
    }
   ],
   "explore": {
-   "kind": "law",
-   "why": "The facts of an incident decide which rules apply and who must be told."
+   "kind": "law"
   },
   "concept": {
    "why": "Which rules apply depends on what you do and what you handle.",

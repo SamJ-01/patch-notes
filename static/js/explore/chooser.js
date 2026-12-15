@@ -1,6 +1,7 @@
 // A shared "pick and see" Explore view (11 Dec) for lessons whose See it was only cards. Each model is pure and tested
 // (static/js/explore/*.js): scenarios to choose between, options to tick (optionally up to a budget), and
-// assess(scenario, picks) returning { rows: [{ state, title, text }], verdict: { kind, title, text }, picture? }.
+// assess(scenario, picks) returning { rows: [{ state, title, text }], verdict: { kind, title, text }, picture? }, or a
+// `grid(scenario, picksByScenario)` spec drawn by gridHtml above the results.
 // state is good | part | bad | none (no effect); kind is good | part | bad. Results update as you tick; "Show me a good plan" ticks model.best(scenario).
 // A `shared` model keeps one set of picks for every scenario and shows a tally of them all; otherwise each scenario
 // keeps its own picks. This file only draws.
@@ -12,6 +13,19 @@ export function cleanPicks(model, picks) {
   const out = [];
   for (const k of picks || []) if (Object.hasOwn(model.options, k) && !out.includes(k)) out.push(k);
   return model.budget ? out.slice(0, model.budget) : out;
+}
+
+// A coverage grid (15 Dec) for views whose answer is a pattern across options or scenarios (frameworks against needs,
+// duties against incidents). spec { caption, cols: [{ label, title?, on? }], rows: [{ label, cells: [{ v, mine? }] }],
+// key: [[v, words]] }; a column's `tiny` label replaces its label on phones (screen readers keep the full one); v is full | part | no | hidden | heavy | fit. A real table, so it reads row by row.
+const CELL = { full: "meets it", part: "partly", no: "doesn't apply", hidden: "not shown yet", heavy: "a poor fit", fit: "fine" };
+export function gridHtml(g) {
+  const say = (v, mine) => `${(g.words && g.words[v]) || CELL[v] || ""}${mine ? ", you ticked this" : ""}`;
+  const cell = c => `<td class="xg-td${c.mine ? " mine" : ""}"><span class="xg-c ${esc(c.v)}" aria-hidden="true"></span><span class="sr-only">${esc(say(c.v, c.mine))}</span></td>`;
+  return `<div class="xg"><table class="xg-t"><caption>${esc(g.caption)}</caption>
+    <thead><tr><td></td>${g.cols.map(c => `<th scope="col" class="${c.on ? "on" : ""}"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.tiny ? `<span class="xg-wide">${esc(c.label)}</span><span class="xg-tiny" aria-hidden="true">${esc(c.tiny)}</span>` : esc(c.label)}</th>`).join("")}</tr></thead>
+    <tbody>${g.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map(cell).join("")}</tr>`).join("")}</tbody></table>
+    ${g.key ? `<p class="xg-key" aria-hidden="true">${g.key.map(([v, w]) => `<span><span class="xg-c ${esc(v)}"></span>${esc(w)}</span>`).join("")}</p>` : ""}</div>`;
 }
 
 export function mountChooser(el, model, { head = true } = {}) {
@@ -42,13 +56,14 @@ export function mountChooser(el, model, { head = true } = {}) {
     el.querySelectorAll("[data-xo]").forEach(b => { const on = set.has(b.dataset.xo); b.setAttribute("aria-pressed", String(on)); b.disabled = !on && !!model.budget && set.size >= model.budget; });
     q(".xc-count").textContent = model.budget ? `${set.size} of ${model.budget}` : set.size ? `${set.size} picked` : "";
     const tally = model.shared && keys.length > 1 ? `<div class="xc-tally" role="group" aria-label="Every case with this plan">${keys.map(k => { const v = model.assess(k, list).verdict; return `<button type="button" class="xc-res ${v.kind}" data-xs="${esc(k)}" aria-pressed="${k === shown}"><span class="eyebrow">${esc(model.scenarios[k].label)}</span><b>${esc(v.title)}</b></button>`; }).join("")}</div>` : "";
-    q(".xc-pic").innerHTML = r.picture || "";
+    const all = model.grid ? Object.fromEntries(keys.map(k => [k, [...(picks[model.shared ? "_" : k] || [])]])) : null;
+    q(".xc-pic").innerHTML = r.picture || (model.grid ? gridHtml(model.grid(shown, all)) : "");
     q(".xc-out").innerHTML = `<p class="xc-verdict ${r.verdict.kind}"><b>${esc(r.verdict.title)}.</b> ${gl(r.verdict.text)}</p>
       <ul class="xc-rows">${r.rows.map(x => `<li class="xc-row ${x.state}"><span class="xc-mark" aria-hidden="true">${{ good: "✓", part: "~", bad: "✗", none: "–" }[x.state] || ""}</span><span><b>${esc(x.title)}</b><span class="sr-only"> (${{ good: "fine", part: "partly", bad: "problem", none: "no effect" }[x.state]})</span> ${gl(x.text)}</span></li>`).join("")}</ul>
       ${tally}`;
     const ok = v => (model.passKinds || ["good"]).includes(v.kind);
-    const all = model.shared ? keys.every(k => ok(model.assess(k, list).verdict)) : ok(r.verdict);
-    if (all && model.praise && !praised && typeof globalThis.PN_patch === "function") { praised = true; globalThis.PN_patch(model.praise); }
+    const won = model.shared ? keys.every(k => ok(model.assess(k, list).verdict)) : ok(r.verdict);
+    if (won && model.praise && !praised && typeof globalThis.PN_patch === "function") { praised = true; globalThis.PN_patch(model.praise); }
   };
   el.addEventListener("click", e => {
     const t = e.target.closest("[data-xs],[data-xo],[data-xbest],[data-xclear]"); if (!t || t.disabled) return;

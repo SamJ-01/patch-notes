@@ -54,7 +54,7 @@ try {
 /* ---------- command palette ---------- */
 const cmdk = $("cmdk"), cmdIn = $("cmdk-input"), cmdOut = $("cmdk-out");
 let cmdLog = [], cmdSel = 0, cmdItems = [], sudoTried = false;
-const SECTIONS = [["today", "Daily briefing"], ["news", "Security news, explained"], ["cves", "CVE Radar"], ["build", "Build: interactive workspaces"], ["learn", "Lessons & paths"], ["exams", "Exam prep: Network+, Security+ and PenTest+"], ["glossary", "Glossary A–Z"], ["missions", "Practise: missions & labs"], ["service-desk", "The service desk: 1st, 2nd and 3rd line tickets"], ["agency", "PATCH//AGENCY: SOC shifts"], ["play", "Games & flag hunt"], ["careers", "Career paths & resources"], ["progress", "Your XP, badges & level"], ["review", "Review: spaced repetition"], ["stack", "Am I affected? (your tech)"]];
+const SECTIONS = [["today", "Daily briefing"], ["news", "Security news, explained"], ["cves", "CVE Radar"], ["build", "Build: interactive workspaces"], ["learn", "Lessons & paths"], ["exams", "Exam prep: Network+, Security+ and PenTest+"], ["glossary", "Glossary A–Z"], ["missions", "Practise: missions & labs"], ["work", "Work: the service desk and the Agency"], ["service-desk", "The service desk: 1st, 2nd and 3rd line tickets"], ["agency", "PATCH//AGENCY: SOC shifts"], ["play", "Games & flag hunt"], ["careers", "Career paths & resources"], ["progress", "Your XP, badges & level"], ["review", "Review: spaced repetition"], ["stack", "Am I affected? (your tech)"]];
 const HELP = [
   ["help", "show this list"], ["ls", "list sections"], ["cd <section>", "go to a section, e.g. cd news"],
   ["open <lesson>", "open a lesson, e.g. open ransomware"], ["define <term>", "explain a term, e.g. define rce"],
@@ -206,9 +206,9 @@ document.addEventListener("keydown", e => {
   if (typing || !cmdk.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); openCmd(); }
   else if (e.key === "?") { e.preventDefault(); openCmd("help", true); }
-  // Number keys follow the tabs left to right (1 Learn ... 7 Build), then 8 your progress, 9 feedback, 0 home. The Service
-  // desk tab (9 Dec) has no number: all ten were taken, so it is reached by Tab, the link or Search ("service desk").
-  else if (/^[0-9]$/.test(e.key)) location.hash = ["today", "learn", "missions", "agency", "exams", "news", "cves", "build", "progress", "feedback"][Number(e.key)];
+  // Number keys follow the five tabs left to right (1 Learn ... 5 News), then 6 CVE Radar and 7 Build (pages under News
+  // and Practise), 8 your progress, 9 feedback, 0 home. The service desk and the Agency sit under Work (15 Dec).
+  else if (/^[0-9]$/.test(e.key)) location.hash = ["today", "learn", "missions", "work", "exams", "news", "cves", "build", "progress", "feedback"][Number(e.key)];
 });
 
 /* ---------- router ---------- */
@@ -216,10 +216,14 @@ document.addEventListener("keydown", e => {
 const CVE_VIEWS = ["cves", "today/stack"];
 // Sections without their own nav tab, and the tab that's highlighted for them.
 const NAV_PARENT = { play: "missions", careers: "progress", review: "progress" };
+// Five tabs (15 Dec, the owner's choice): pages keep their own route and tab name (back links read it), and light the
+// header tab they now live under. Nothing moved address, so every old link still works.
+const NAV_TAB = { build: "missions", "service-desk": "work", agency: "work", cves: "news" };
 // The tab's own name works as an address too (5 Dec audit: #practise, the natural guess, showed the home page).
-const ROUTE_ALIAS = { practise: "missions", practice: "missions", home: "today", exam: "exams", "cve-radar": "cves", radar: "cves", desk: "service-desk", helpdesk: "service-desk", "help-desk": "service-desk" };
+const ROUTE_ALIAS = { practise: "missions", practice: "missions", home: "today", exam: "exams", "cve-radar": "cves", radar: "cves", desk: "service-desk", helpdesk: "service-desk", "help-desk": "service-desk", jobs: "work", "on-the-job": "work" };
 function parseRoute() {
   const asked = (location.hash || "#today").slice(1), h = ROUTE_ALIAS[asked] || asked;
+  if (h.startsWith("move/")) return { tab: "progress", path: "progress/move", draw: () => moveView(h.slice(5)) };
   if (h === "python") return { tab: "learn", path: "learn/python", draw: VIEWS.python };
   if (h.startsWith("lesson-")) return { tab: "learn", path: "learn/" + h.slice(7), draw: () => lessonView(h.slice(7)) };
   if (h.startsWith("path-")) return { tab: "learn", path: "learn/paths/" + h.slice(5), draw: () => pathView(h.slice(5)) };
@@ -260,10 +264,10 @@ function pageName(h) {
   if (k.startsWith("mission-")) return MISSION(id)?.title;
   if (k.startsWith("path-")) return DATA.paths.find(x => x.id === id)?.title;
   if (k.startsWith("agency-")) return SHIFT(id)?.title;
-  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", "service-desk": "The service desk", exams: "Exam prep", feedback: "Feedback" }[k];
+  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", "service-desk": "The service desk", work: "Work", exams: "Exam prep", feedback: "Feedback" }[k];
 }
 // A "← Section" link becomes "← The page you came from" (modules render theirs later, so this watches the page).
-const SECTION_BACK = new Set(["#today", "#learn", "#build", "#missions", "#service-desk", "#agency", "#exams"]);
+const SECTION_BACK = new Set(["#today", "#learn", "#build", "#missions", "#service-desk", "#agency", "#work", "#exams"]);
 function relabelBack() {
   const prev = crumbs.at(-2), name = prev && pageName(prev);
   if (!name) return;
@@ -273,7 +277,7 @@ function relabelBack() {
     a.dataset.back = "1"; a.setAttribute("href", prev); a.textContent = "← " + name;
   });
 }
-new MutationObserver(() => { relabelBack(); armListening(); }).observe(main, { childList: true, subtree: true });
+new MutationObserver(() => { relabelBack(); armListening(); ensureStuck(); }).observe(main, { childList: true, subtree: true });
 // A quiet "listening…" under a lab prompt once the learner has stopped typing. It clears as soon as they type.
 function armListening() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -296,11 +300,12 @@ function route() {
     if (!confirm(LEAVE_SHIFT)) { history.replaceState(null, "", lastHash || "#today"); return; }
   }
   agencyShift = null; lastHash = location.hash;
-  helpCtx = null; helpClose();
-  noteCrumb(location.hash || "#today");
+  helpCtx = null; helpClose(); stuckLast = "";
+  if (!location.hash.startsWith("#move/")) noteCrumb(location.hash || "#today");  // a move link holds progress: keep it out of the trail
   noteLastActivity(location.hash);
   const r = parseRoute();
-  document.querySelectorAll("nav.tabs a, #xp").forEach(a => a.dataset.tab === r.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const navTab = NAV_TAB[r.tab] || r.tab;
+  document.querySelectorAll("nav.tabs a, #xp").forEach(a => a.dataset.tab === navTab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   // On narrow screens the tab row scrolls sideways: keep the current tab in view and show which edge has more (26 Nov).
   { const row = document.querySelector(".mast-inner .tabs-inner"), cur = row?.querySelector("a[aria-current]");
     if (row && cur && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2);
@@ -503,6 +508,7 @@ function pageAbout(path = "") {
     if (rest) return "A hands-on lab. Work through the objectives in order. Every question and objective has its own Stuck? or Hint button.";
     return "Every lab, mission and tool. Filter by time or what you haven't done, or pick up where you left off.";
   }
+  if (top === "work") return "Two jobs to try: the IT service desk, and shifts in a security operations centre. Pick one and start.";
   if (top === "service-desk") return "The IT service desk. Climb from 1st to 3rd line: each line is a shift of tickets to prioritise, investigate and fix or pass on.";
   if (top === "agency") return rest ? "A shift on the security desk. Work the queue, search the logs, ask for what you need, then close each alert with evidence. Guided mode adds the lead's hints." : "The security desk. Pick a shift, clock in, and work real-looking alerts for a fictional client.";
   if (top === "exams") return rest.startsWith("pbq/") ? "A performance-based question. Do every part, then Check. Show the answer is there if you're stuck, but it isn't counted." : rest ? "One exam. See what it covers, drill weak objectives, and take a timed mock to check if you're ready." : "Exam prep. Pick an exam to drill its objectives, practise PBQs and sit mocks.";
@@ -512,7 +518,7 @@ function pageAbout(path = "") {
     today: "Home. Pick up where you left off, or choose a job and follow its path.",
     news: "Security news from the last few days, each story with a plain-English summary.",
     cves: "Vulnerabilities being reported now. The chart shows what to patch first: high scores that are likely to be exploited.",
-    progress: "Your progress, kept in this browser. Export it to move it to another device.",
+    progress: "Your progress, kept in this browser. Scan the code or send yourself the link to move it to another device.",
     review: "Flash cards from what you've learned. Rate each one honestly and the hard ones come back sooner.",
     careers: "The jobs this site trains for, what each one does, and the path to start it.",
     play: "Games and the flag hunt. Learning by poking at things.",
@@ -526,13 +532,14 @@ function helpMenu(c = {}) {
   if (c.helpHere) m.push(["jump", c.helpHere]);
   if (c.due > 0) m.push(["review", `Review ${c.due} due card${c.due === 1 ? "" : "s"}`]);
   m.push(["next", "What should I do next?"]);
+  if (c.tell) m.push(["tell", "I'm stuck: tell the maker"]);
   return m;
 }
 function helpNow() {
   const due = typeof reviewDueCount === "function" ? reviewDueCount() : 0, about = pageAbout(parseRoute().path);
   const btn = helpCtx?.help?.() || nearestHelp();
   const label = btn?.id === "ag-hint" ? "Take me to the lead's hint" : "Take me to the nearest hint";
-  return { due, about, btn, helpHere: btn ? label : "", title: "Need a hand?" };
+  return { due, about, btn, helpHere: btn ? label : "", tell: STUCK_RE.test(location.hash), title: "Need a hand?" };
 }
 // The next thing to do: from this page's own next step, else an unfinished lab or shift, else a lesson not yet done.
 function helpNext() {
@@ -570,6 +577,7 @@ function helpAct(id) {
     return;
   }
   if (id === "review") { helpClose(); location.hash = "#review"; return; }
+  if (id === "tell") { helpClose(); openStuck(); return; }
   if (id === "stuck") {  // his offer after a few wrong picks: press that question's own help button for them
     const b = patchStuckBtn; patchStuckBtn = null; helpClose();
     if (b?.isConnected) { b.scrollIntoView({ block: "center", behavior: prefersReduced() ? "auto" : "smooth" }); b.click(); if (document.activeElement === document.body) b.focus?.({ preventScroll: true }); }

@@ -1028,9 +1028,6 @@ body.life { background-image: none; }
 .mech-page .as-text, .mech-page .ran { margin: 6px 0 0; }
 .mech-page .as-text { font-family: var(--font-mono); overflow-wrap: anywhere; }
 .mech-page .ran { color: var(--bad); font-weight: 650; }
-.cookie-leave, .cookie-stay { padding: 8px 10px; border-radius: var(--radius-sm); font: 600 0.85rem var(--font-mono); }
-.cookie-leave { display: flex; justify-content: space-between; gap: 8px; border: 1px solid rgba(var(--bad-rgb), 0.5); color: var(--bad); }
-.cookie-stay { border: 1px solid rgba(var(--good-rgb), 0.45); color: var(--good); }
 .mech-addr { margin-top: 6px; font: 600 1.05rem var(--font-mono); }
 .mech-addr .was, .mech-addr .now { display: inline-block; }
 .mech-addr .was { color: var(--muted); text-decoration: line-through; margin-right: 8px; }
@@ -1061,15 +1058,6 @@ body.life { background-image: none; }
 @media (max-width: 460px) { .xpl-facts div { grid-template-columns: 1fr; gap: 1px; } }
 
 /* DDoS explainer: a capacity bar that fills with legitimate (green) then flood (red) traffic past a capacity line. */
-.xpl-capwrap { display: grid; gap: 6px; }
-.xpl-cap { position: relative; display: flex; height: 22px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-.xpl-seg { height: 100%; transition: width 0.35s ease; }
-.xpl-seg.legit { background: var(--good); }
-.xpl-seg.attack { background: var(--bad); }
-.xpl-cap.over { box-shadow: inset 0 0 0 1px var(--bad); }
-.xpl-capline { position: absolute; inset: 0 0 0 auto; width: 2px; background: var(--ink); opacity: 0.55; }
-.xpl-caplabel { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .xpl-seg { transition: none; } }
 
 /* Attack-chain explainer: a row of numbered stages (click or Back/Next) and a detail card for the current one. */
 .xpl-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -7256,17 +7244,6 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 .xc-res[aria-pressed="true"] { border-color: var(--muted); box-shadow: inset 0 0 0 1px var(--muted); }
 .xc-res:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .xc-res b { font-size: 0.85rem; }
-.xc-office { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.xc-dev { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: 1px solid var(--line); border-radius: 6px; font: 600 0.75rem var(--font-mono); color: var(--muted); }
-.xc-dev-ic { font-size: 1.3rem; line-height: 1; color: var(--muted); }
-.xc-dev.hit { border-color: var(--bad); color: var(--bad); background: rgba(var(--bad-rgb), 0.1); }
-.xc-dev.hit .xc-dev-ic { color: var(--bad); }
-.xc-dev.rec { border-color: var(--sun); color: var(--ink); background: rgba(var(--sun-rgb), 0.1); }
-.xc-foot { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 6px; }
-.xc-fp { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 0.82rem; min-width: 0; overflow-wrap: anywhere; }
-.xc-fp b { font: 600 0.72rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
-.xc-fp.gone { border-style: dashed; color: var(--muted); }
-.xc-fp.gone span:not(.sr-only) { text-decoration: line-through; }
 .xc-pic:empty { display: none; }
 .xc-term { margin: 0; padding: 12px 14px; background: #05080C; color: #DCE6F2; border: 1px solid #1E2A3A; border-radius: 6px; font: 0.82rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: break-word; min-height: 3.6em; }
 .xc-linux .xc-o b, .xc-linux .xc-row b { font-family: var(--font-mono); }
@@ -7274,7 +7251,6 @@ button.mm-row.wrong { background: var(--bad-tint); box-shadow: inset 3px 0 0 var
 .xc-term .xc-cur { animation: blink 1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .xc-term .xc-cur { animation: none; } }
 @media (max-width: 820px) { .xc-grid { grid-template-columns: minmax(0, 1fr); } .xc-opts { order: -1; } }
-@media (max-width: 480px) { .xc-office { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Calmer lesson pages (8 Dec, the owner's brief: fewer borders and containers). A lesson keeps two boxes: the
    See it panel you work in, and the next step. Everything else is a section with a hairline above it, so the page
@@ -7637,7 +7613,7 @@ button.lr-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 26
 .ox-fill { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: var(--bad); min-width: 4px; transition: width 0.35s ease; }
 .ox-fill.good { background: var(--good); }
 .ox-target { position: absolute; top: -18px; bottom: -4px; border-left: 2px dashed var(--ink); }
-.ox-target span { position: absolute; top: -2px; left: 4px; white-space: nowrap; font: 700 0.72rem var(--font-mono); color: var(--ink); }
+.ox-target span { position: absolute; top: -2px; left: -1px; padding-left: 6px; white-space: nowrap; font: 700 0.72rem var(--font-mono); color: var(--ink); }
 .ox-ticks { position: relative; height: 16px; font: 0.72rem var(--font-mono); color: var(--muted); }
 .ox-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .ox-ticks span.first { transform: none; } .ox-ticks span.last { transform: translateX(-100%); }
@@ -7702,3 +7678,182 @@ button.lr-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 26
   @keyframes v6-flow { to { stroke-dashoffset: -14; } }
   @keyframes v6-signin { 0%, 30% { stroke: var(--seg1); stroke-width: 2.6; } 34%, 100% { stroke: var(--muted); stroke-width: 1.6; } }
 }
+
+/* Five tabs (15 Dec): the News / CVE Radar switch, Practise's links to Build and Work, and the Work hub. */
+.seg-switch { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.seg-switch a { padding: 6px 16px; border-radius: 999px; text-decoration: none; color: var(--muted); font: 500 0.88rem var(--font-mono); }
+.seg-switch a:hover { color: var(--ink); }
+.seg-switch a[aria-current="page"] { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 1px rgba(var(--brand-rgb), 0.35); }
+.pr-also { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 0 0 22px; }
+.pr-also-a { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); background: var(--surface); }
+.pr-also-a:hover { border-color: rgba(var(--brand-rgb), 0.45); }
+.pr-also-a b::after { content: " →"; color: var(--brand); }
+.pr-also-a span { color: var(--muted); font-size: 0.9rem; }
+.wk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 22px; }
+.wk-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); min-width: 0; }
+.wk-media { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--bg); }
+.wk-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wk-tag { position: absolute; left: 12px; top: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(8, 12, 18, 0.78); color: #e8eef5; font: 500 0.75rem var(--font-mono); }
+.wk-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
+.wk-body h2 { margin: 0; font-size: 1.35rem; }
+.wk-body > p:not(.eyebrow) { margin: 0; color: var(--muted); }
+.wk-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 0; }
+.wk-stats dt { font: 500 0.72rem var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.wk-stats dd { margin: 0; font-weight: 600; }
+.wk-go { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: auto; padding-top: 8px; }
+.wk-note { margin-top: 18px; }
+/* Five tabs fit a phone without scrolling the row. */
+@media (max-width: 520px) { .mast-inner nav.tabs a { padding-inline: 7px; } .mast-inner .tabs-inner { justify-content: space-between; } }
+@media (max-width: 340px) { .mast-inner nav.tabs a { padding-inline: 4px; } }
+
+/* "I'm stuck" (15 Dec): a quiet fold at the foot of lessons, labs, missions, PBQs and shifts. */
+.tellme { max-width: 1120px; margin: -28px auto 40px; }
+.tellme > summary { cursor: pointer; width: fit-content; color: var(--muted); font: 500 0.88rem var(--font-mono); padding: 6px 12px; border: 1px dashed var(--line); border-radius: 999px; list-style: none; }
+.tellme > summary::-webkit-details-marker { display: none; }
+.tellme > summary::before { content: "? "; color: var(--brand); }
+.tellme > summary:hover, .tellme[open] > summary { color: var(--ink); border-color: rgba(var(--brand-rgb), 0.45); }
+.tellme-form { display: grid; gap: 8px; margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.tellme-row { display: flex; gap: 8px; }
+.tellme-row input { flex: 1; min-width: 0; }
+.tellme-what { margin: 0; font-size: 0.85rem; }
+.tellme-note { margin: 0; min-height: 1em; font-size: 0.9rem; }
+.tellme-thanks { margin: 0; }
+.tellme-row input { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 12px; font: inherit; }
+.tellme-row input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.tellme-form { max-width: 720px; }
+
+/* Move to another device (15 Dec): the QR code always dark on white, whatever the theme. */
+.mv-body { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start; }
+.mv-qr { flex: 0 0 auto; max-width: 100%; box-sizing: border-box; padding: 10px; background: #fff; border-radius: var(--radius-sm); line-height: 0; }
+.mv-qrsvg { display: block; }
+.mv-side { flex: 1 1 280px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+.mv-side p { margin: 0; }
+.mv-link { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; font: 0.8rem var(--font-mono); text-overflow: ellipsis; }
+.mv-small { font-size: 0.85rem; }
+.mv-compare { width: 100%; border-collapse: collapse; margin: 8px 0 4px; }
+.mv-compare th, .mv-compare td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.mv-compare td { font-variant-numeric: tabular-nums; font-weight: 600; }
+.mv-compare thead th { font: 500 0.75rem var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Malware "Stop the spread" office (15 Dec design pass): device drawings on a star network, wide or tall. */
+.xc-malware .xc-pic { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(120% 140% at 50% 0%, rgba(var(--brand-rgb), 0.06), transparent 60%), var(--surface-2); padding: 6px; }
+.mw-net { width: 100%; height: auto; display: block; }
+.mw-net.tall { display: none; max-width: 420px; margin: 0 auto; }
+@media (max-width: 560px) { .mw-net.wide { display: none; } .mw-net.tall { display: block; } }
+.mw-cable { stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; }
+.mw-cable.live { stroke: var(--bad); stroke-dasharray: 7 6; }
+.mw-cable.cut { stroke-dasharray: 3 7; opacity: 0.55; }
+.mw-name { fill: var(--muted); font: 600 12px var(--font-mono); }
+.mw-via { fill: var(--sun); font: 600 11px var(--font-mono); }
+.mw-dev.hit .hw-body, .mw-dev.iso .hw-body { stroke: var(--bad); }
+.mw-dev.hit .hw-led, .mw-dev.iso .hw-led { fill: var(--bad); }
+.mw-dev.hit .hw-screen { fill: rgba(var(--bad-rgb), 0.35); }
+.mw-dev.rec .hw-body { stroke: var(--sun); }
+.mw-dev.blocked .hw-body { stroke: var(--good); }
+.mw-dev.hit .mw-name, .mw-dev.iso .mw-name { fill: var(--bad); }
+.mw-badge rect { fill: var(--surface); stroke-width: 1.5; }
+.mw-badge text { font: 700 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.mw-badge.hit rect, .mw-badge.iso rect { stroke: var(--bad); } .mw-badge.hit text, .mw-badge.iso text { fill: var(--bad); }
+.mw-badge.rec rect { stroke: var(--sun); } .mw-badge.rec text { fill: var(--sun); }
+.mw-badge.blocked rect { stroke: var(--good); } .mw-badge.blocked text { fill: var(--good); }
+@media (prefers-reduced-motion: no-preference) { .mw-cable.live { animation: mw-flow 1.3s linear infinite; } }
+@keyframes mw-flow { to { stroke-dashoffset: -26; } }
+
+/* Explore network pictures (15 Dec design pass, explore/netpic.js): supply chain and nation-state, same look as the malware office. */
+.xc-supply .xc-pic, .xc-apt .xc-pic { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(120% 140% at 50% 0%, rgba(var(--brand-rgb), 0.06), transparent 60%), var(--surface-2); padding: 6px; }
+.np-pic { width: 100%; height: auto; display: block; }
+.np-pic.tall { display: none; max-width: 420px; margin: 0 auto; }
+@media (max-width: 560px) { .np-pic.wide { display: none; } .np-pic.tall { display: block; } }
+.np-wire { stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.np-wire.live { stroke: var(--bad); stroke-dasharray: 7 6; }
+.np-wire.slow { stroke: var(--sun); stroke-dasharray: 7 6; }
+.np-wire.seen { stroke: var(--brand); }
+.np-wire.safe { stroke: var(--good); }
+.np-wire.cut { stroke: var(--muted); stroke-dasharray: 3 7; opacity: 0.75; }
+.np-head { fill: var(--line); }
+.np-route.live .np-head { fill: var(--bad); } .np-route.cut .np-head { fill: var(--muted); opacity: 0.75; }
+.np-name { fill: var(--muted); font: 600 12px var(--font-mono); }
+.np-sub { fill: var(--sun); font: 600 11px var(--font-mono); }
+.np-out { fill: var(--muted); font: 600 11px var(--font-mono); } .np-out.live { fill: var(--bad); }
+.np-zone rect { fill: rgba(var(--brand-rgb), 0.03); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.np-zone text { fill: var(--muted); font: 700 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.np-dev.hit .hw-body { stroke: var(--bad); } .np-dev.hit .hw-led { fill: var(--bad); } .np-dev.hit .hw-screen { fill: rgba(var(--bad-rgb), 0.35); }
+.np-dev.hit .np-name { fill: var(--bad); }
+.np-dev.part .hw-body { stroke: var(--sun); }
+.np-dev.seen .hw-body { stroke: var(--brand); }
+.np-dev.safe .hw-body { stroke: var(--good); }
+.np-badge rect { fill: var(--surface); stroke-width: 1.5; }
+.np-badge text { font: 700 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.np-badge.hit rect { stroke: var(--bad); } .np-badge.hit text { fill: var(--bad); }
+.np-badge.part rect { stroke: var(--sun); } .np-badge.part text { fill: var(--sun); }
+.np-badge.seen rect { stroke: var(--brand); } .np-badge.seen text { fill: var(--brand); }
+.np-badge.safe rect { stroke: var(--good); } .np-badge.safe text { fill: var(--good); }
+.np-gate circle { fill: var(--surface); stroke: var(--good); stroke-width: 2; } .np-gate path { stroke: var(--good); stroke-width: 2.2; stroke-linecap: round; }
+.np-mark circle { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.np-mark text { fill: var(--ink); font: 700 11px var(--font-mono); }
+.np-mark.hit circle { stroke: var(--bad); } .np-mark.part circle { stroke: var(--sun); } .np-mark.seen circle { stroke: var(--brand); } .np-mark.safe circle { stroke: var(--good); }
+.np-mark .np-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) { .np-wire.live, .np-wire.slow { animation: mw-flow 1.3s linear infinite; } }
+.np-wl { fill: var(--muted); font: 600 11px var(--font-mono); } .np-wl.live { fill: var(--bad); } .np-wl.safe { fill: var(--good); } .np-wl.seen { fill: var(--brand); }
+.np-wire.go { stroke: var(--good); stroke-dasharray: 7 6; }
+@media (prefers-reduced-motion: no-preference) { .np-wire.go { animation: mw-flow 1.3s linear infinite; } }
+/* The explainers' pictures swap by the width of their own panel (the Agency desk is narrower than a lesson). */
+.xpl-pic { container-type: inline-size; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(120% 140% at 50% 0%, rgba(var(--brand-rgb), 0.06), transparent 60%), var(--surface-2); padding: 6px; }
+.xpl-pic .np-pic.wide { display: block; } .xpl-pic .np-pic.tall { display: none; }
+@container (max-width: 520px) { .xpl-pic .np-pic.wide { display: none; } .xpl-pic .np-pic.tall { display: block; } }
+.np-dev.idle { opacity: 0.45; }
+.np-name.bad { fill: var(--bad); }
+.xp-doc { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.xp-cert-doc.bad .xp-doc { stroke: var(--bad); }
+.xp-doc-band { fill: rgba(var(--brand-rgb), 0.12); }
+.xp-doc-title { fill: var(--ink); font: 700 12px var(--font-mono); letter-spacing: 0.04em; }
+.xp-seal { fill: var(--sun); opacity: 0.85; }
+.xp-lab { fill: var(--muted); font: 700 9.5px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.xp-val { fill: var(--ink); font: 600 12px var(--font-mono); }
+.xp-row.no .xp-val { fill: var(--bad); }
+.xp-tick { fill: none; stroke-width: 1.8; } .xp-tick-mark { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.xp-row.ok .xp-tick, .xp-row.ok .xp-tick-mark { stroke: var(--good); } .xp-row.no .xp-tick, .xp-row.no .xp-tick-mark { stroke: var(--bad); }
+/* OSINT map (15 Dec design pass): footprint on the left, attacks on the right, a line for each piece an attack needs. */
+.xc-osint .xc-pic { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(120% 140% at 50% 0%, rgba(var(--brand-rgb), 0.06), transparent 60%), var(--surface-2); padding: 8px; }
+.os-link { fill: none; stroke-width: 2; stroke-linecap: round; }
+.os-link.live { stroke: var(--bad); opacity: 0.75; } .os-link.quiet { stroke: var(--line); } .os-link.cut { stroke: var(--line); stroke-dasharray: 2 6; opacity: 0.6; }
+.os-pill rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.os-pl { fill: var(--muted); font: 700 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; }
+.os-ps { fill: var(--ink); font: 500 12px var(--font-body); }
+.os-pill.gone rect { stroke-dasharray: 5 4; fill: transparent; }
+.os-pill.gone .os-ps, .os-pill.gone .os-pl { opacity: 0.55; }
+.os-priv rect { fill: rgba(var(--good-rgb), 0.12); stroke: var(--good); stroke-width: 1.2; }
+.os-priv text { fill: var(--good); font: 700 9.5px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.os-atk rect { fill: var(--surface); stroke-width: 1.8; }
+.os-atk.works rect { stroke: var(--bad); } .os-atk.stopped rect { stroke: var(--good); }
+.os-al { fill: var(--ink); font: 700 12.5px var(--font-body); }
+.os-as { font: 600 11px var(--font-mono); } .os-atk.works .os-as { fill: var(--bad); } .os-atk.stopped .os-as { fill: var(--good); }
+.os-atk.works .os-dot { fill: var(--bad); } .os-atk.stopped .os-dot { fill: var(--good); }
+.os-priv circle { fill: rgba(var(--good-rgb), 0.12); stroke: var(--good); stroke-width: 1.2; }
+.os-tick { fill: none; stroke: var(--good); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.os-pill.gone .os-priv rect { stroke-dasharray: none; fill: rgba(var(--good-rgb), 0.12); }
+
+/* Coverage grid (15 Dec): frameworks against needs, duties against incidents (chooser.js gridHtml). */
+.xc-frameworks .xc-pic, .xc-law .xc-pic { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(120% 140% at 50% 0%, rgba(var(--brand-rgb), 0.06), transparent 60%), var(--surface-2); padding: 10px 12px; }
+.xg { display: grid; gap: 8px; overflow-x: auto; }
+.xg-t { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 0.85rem; }
+.xg-t thead td:first-child { width: 34%; }
+.xg-t caption { caption-side: top; text-align: left; font: 600 0.72rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-bottom: 8px; }
+.xg-t th, .xg-t td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.xg-t tbody tr:last-child > * { border-bottom: 0; }
+.xg-t tbody th { text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.xg-t thead th { font: 600 0.72rem/1.25 var(--font-mono); color: var(--muted); vertical-align: bottom; border-radius: 6px 6px 0 0; }
+.xg-t thead th.on { color: var(--ink); background: rgba(var(--brand-rgb), 0.12); box-shadow: inset 0 2px 0 var(--brand); }
+.xg-c { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; box-sizing: border-box; position: relative; }
+.xg-c.full { background: var(--good); }
+.xg-c.part { border: 2px solid var(--sun); background: linear-gradient(90deg, var(--sun) 50%, transparent 50%); }
+.xg-c.no { width: 12px; height: 2px; border-radius: 1px; background: var(--muted); }
+.xg-c.hidden { border: 1.5px dashed var(--faint); }
+.xg-c.fit { border: 2px solid var(--muted); }
+.xg-c.heavy { background: var(--bad); border-radius: 3px; transform: rotate(45deg); width: 11px; height: 11px; }
+.xg-td.mine .xg-c { box-shadow: 0 0 0 3px var(--surface-2), 0 0 0 5px var(--brand); }
+.xg-td.mine .xg-c.no { box-shadow: none; outline: 2px solid var(--bad); outline-offset: 5px; border-radius: 1px; }
+.xg-key { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.78rem; color: var(--muted); }
+.xg-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.xg-tiny { display: none; }
+@media (max-width: 560px) { .xg-t { font-size: 0.8rem; } .xg-t th, .xg-t td { padding: 6px 3px; } .xg-t thead th { font-size: 0.66rem; overflow-wrap: anywhere; } .xg-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .xg-tiny { display: inline; } }
