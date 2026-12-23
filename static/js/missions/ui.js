@@ -177,10 +177,16 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
         ${hasIp(id) ? `<text class="m-ip" x="${b.cx}" y="${ipY}" text-anchor="middle" dominant-baseline="central"><tspan class="m-k">IP</tspan><tspan class="m-v" dx="7"></tspan></text>` : ""}
         ${hasStatus(id) ? `<text class="m-status" x="${b.cx}" y="${statusY}" text-anchor="middle"></text>` : ""}`;
       svg.appendChild(g);
-      fit(g.querySelector(".m-name"), dev(id).label, b.w - CARD.pad * 2, room ? 9 : 12);
+      fit(g.querySelector(".m-name"), dev(id).label, L.compact ? b.w + 8 : b.w - CARD.pad * 2, room ? 9 : 12);  // no card is drawn on a phone, so a name may use its margins
+      if (L.compact) {  // ... and a long one at the edge steps back inside the picture
+        const nm = g.querySelector(".m-name"), half = nm.getComputedTextLength() / 2 + 2;
+        nm.setAttribute("x", Math.max(VB.x + half, Math.min(VB.x + VB.w - half, b.cx)));
+      }
     }
     updateDevices();
   }
+  // On the PC's own screen the address takes two lines ("192.168." over "1.50"): on one it was 7 px tall.
+  const screenIp = ip => { const p = ip.split("."); return [p.slice(0, 2).join(".") + ".", p.slice(2).join(".")].map((t, i) => `<tspan x="-11" y="${i ? 1.2 : -4.6}">${esc(t)}</tspan>`).join(""); };
   function updateDevices() {
     const looks = engine.appearance(scenario, state.devices);
     for (const [id, d] of Object.entries(state.devices)) {
@@ -188,7 +194,7 @@ export function mount(root, scenario, { mode = "guided", doneModes = [], next = 
       const b = box(id), room = b.w - CARD.pad * 2;
       // The PC shows the address it has been given on its own screen: the moment the mission is about.
       const screen = g.querySelector(".m-screen");
-      if (screen) { const got = /^\d/.test(d.ip || ""); screen.textContent = got ? d.ip : ""; g.classList.toggle("lit", got); }
+      if (screen) { const got = /^\d/.test(d.ip || ""); screen.innerHTML = got ? screenIp(d.ip) : ""; g.classList.toggle("lit", got); }
       const ip = g.querySelector(".m-v");
       if (ip) fit(ip, d.ip || "—", room - 24, 11);
       const st = g.querySelector(".m-status");

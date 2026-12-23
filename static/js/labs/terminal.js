@@ -3,6 +3,7 @@
 
 import { guide, dock } from "./guide.js";
 import * as SAVE from "./labsave.js";
+import * as PIC from "./toolpics.js";
 import { createCmd, readCmdPrompt } from "./cmd.js";
 import { createPowerShell, readPowerShellPrompt } from "./powershell.js";
 
@@ -939,9 +940,9 @@ export function readCommand(line) {
 
 function toolDiagram(lab) {
   const diagrams = {
-    "tool-perms": { title: "Who can read this file?", caption: "The nine permission bits show what you, your group and everyone else can do.", kind: "perms" },
+    "tool-perms": { title: "Who can read this file?", caption: "Three letters each: r reads, w writes, x runs. An r means the file opens for them.", kind: "perms" },
     "tool-pipe": { title: "Follow the output", caption: "grep keeps the failed lines, then wc -l counts them.", kind: "pipe" },
-    "win-ip": { title: "Where is this PC on the network?", caption: "ipconfig shows this PC's address and the gateway it uses.", kind: "ip" },
+    "win-ip": { title: "Where is this PC on the network?", caption: "ipconfig fills in the PC's address and its gateway, the way out to other networks.", kind: "ip" },
   };
   return diagrams[lab.id] || null;
 }
@@ -996,54 +997,13 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   const out = $("t-out"), input = $("t-in");
   const diagram = toolDiagram(lab);
 
+  // The picture answers the command: it is redrawn from the shell's state after each one (toolpics.js).
   function drawToolDiagram() {
-    if (!diagram) return;
-    const host = $("t-diagram-art");
-    if (!host) return;
-    if (diagram.kind === "perms") {
-      const file = sh.state.fs["/home/analyst/secret.txt"];
-      const mode = String(file && file.mode || "rw-r--r--").replace(/[^rwx-]/g, "-").padEnd(9, "-").slice(0, 9);
-      const labels = ["YOU", "GROUP", "EVERYONE"];
-      const centres = [260, 420, 580];
-      const cells = [...mode].map((bit, i) => {
-        const x = 220 + (i % 3) * 40 + Math.floor(i / 3) * 160;
-        const problem = i === 8 && bit === "r";
-        const colour = problem ? "var(--bad)" : bit === "-" ? "var(--line)" : "var(--brand)";
-        const ink = bit === "-" ? "var(--muted)" : "var(--ink)";
-        return '<rect x="' + (x - 16) + '" y="57" width="32" height="42" rx="7" fill="' + colour + '" opacity="' + (bit === "-" ? ".38" : "1") + '"/>' +
-          '<text x="' + x + '" y="85" text-anchor="middle" font-size="20" font-weight="700" fill="' + ink + '">' + esc(bit) + '</text>';
-      }).join("");
-      const status = mode[8] === "r" ? ["Everyone else can still read it", "var(--bad)"] : ["Everyone else's read permission is removed", "var(--good)"];
-      host.innerHTML = '<svg viewBox="0 0 680 142" role="img" aria-label="File permissions: ' + esc(mode.slice(0,3)) + ' for you, ' + esc(mode.slice(3,6)) + ' for the group, and ' + esc(mode.slice(6,9)) + ' for everyone else" width="100%">' +
-        '<g font-family="inherit" font-size="12" font-weight="700" fill="var(--muted)" text-anchor="middle">' +
-        labels.map((label, i) => '<text x="' + centres[i] + '" y="35">' + label + '</text>').join("") + '</g>' + cells +
-        '<text x="340" y="127" text-anchor="middle" font-size="13" font-weight="600" fill="' + status[1] + '">' + status[0] + '</text></svg>';
-    } else if (diagram.kind === "pipe") {
-      const counted = sh.state.events.some(e => e.cmd === "pipe" && e.cmds && e.cmds[0] === "grep" && e.cmds[1] === "wc");
-      host.innerHTML = '<svg viewBox="0 0 640 156" role="img" aria-label="A pipe sends grep failed lines into wc minus l, which counts them" width="100%">' +
-        '<rect x="24" y="22" width="220" height="108" rx="12" fill="none" stroke="var(--brand)" stroke-width="2"/>' +
-        '<text x="134" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">grep</text>' +
-        '<text x="134" y="88" text-anchor="middle" font-size="13" fill="var(--muted)">the Failed lines</text>' +
-        '<path d="M258 76 H372 M356 62 L372 76 L356 90" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<rect x="396" y="22" width="220" height="108" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>' +
-        '<text x="506" y="56" text-anchor="middle" font-size="21" font-weight="700" fill="var(--ink)">wc -l</text>' +
-        '<text x="506" y="80" text-anchor="middle" font-size="12" fill="var(--muted)">a number</text>' +
-        '<text x="506" y="111" text-anchor="middle" font-size="22" font-weight="700" fill="' + (counted ? "var(--good)" : "var(--muted)") + '">' + (counted ? "4" : "") + '</text></svg>';
-    } else if (diagram.kind === "ip") {
-      const shown = sh.state.events.some(e => e.cmd === "ipconfig");
-      const nodes = [
-        { x: 12, title: "THIS PC", name: "PC-04", address: shown ? "192.168.1.50" : "?", colour: "var(--brand)" },
-        { x: 230, title: "GATEWAY", name: "Default route", address: shown ? "192.168.1.1" : "?", colour: "var(--brand)" },
-        { x: 448, title: "PRINTER", name: "Network device", address: "No address", colour: "var(--muted)" },
-      ];
-      host.innerHTML = '<svg viewBox="0 0 648 142" role="img" aria-label="PC-04 ' + (shown ? "192.168.1.50" : "address unknown") + ', gateway ' + (shown ? "192.168.1.1" : "address unknown") + ', printer has no address shown" width="100%">' +
-        '<path d="M198 66 H224 M214 57 L224 66 L214 75 M416 66 H442 M432 57 L442 66 L432 75" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        nodes.map(n => '<rect x="' + n.x + '" y="12" width="188" height="108" rx="11" fill="none" stroke="' + n.colour + '" stroke-width="2"/>' +
-          '<text x="' + (n.x + 94) + '" y="37" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">' + n.title + '</text>' +
-          '<text x="' + (n.x + 94) + '" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">' + n.name + '</text>' +
-          '<text x="' + (n.x + 94) + '" y="91" text-anchor="middle" font-size="' + (n.address.length > 12 ? "12" : "19") + '" font-weight="700" fill="' + (n.address === "?" ? "var(--sun)" : n.colour) + '">' + n.address + '</text>').join("") +
-        '</svg>';
-    }
+    const host = diagram && $("t-diagram-art"); if (!host) return;
+    const ran = f => sh.state.events.some(f);
+    host.innerHTML = diagram.kind === "perms" ? PIC.perms(sh.state.fs["/home/analyst/secret.txt"]?.mode)
+      : diagram.kind === "pipe" ? PIC.pipe(ran(e => e.cmd === "pipe" && e.cmds?.[0] === "grep" && e.cmds[1] === "wc"))
+      : PIC.address(ran(e => e.cmd === "ipconfig"));
   }
 
   function print(html) { out.insertAdjacentHTML("beforeend", html); out.scrollTop = out.scrollHeight; }

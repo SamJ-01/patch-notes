@@ -28,7 +28,8 @@ const LIGHT_WORD = { up: "link up", blocked: "blocked by STP", down: "no link" }
 const edge = (kind, dx, dy) => { const [w, h] = SIZE[kind]; return 1 / Math.hypot(dx / (w / 2), dy / (h / 2)); };
 
 // One line per carried segment, offset side by side so a trunk reads as a bundle of coloured wires.
-function linkSvg(topo, l, pos, seg, focus, pro) {
+// portAt[pc]: how far along its cable (0 to 1, from the switch) that PC's port name sits; halfway unless a layout says.
+function linkSvg(topo, l, pos, seg, focus, pro, portAt = {}) {
   const [x1, y1] = pos[l.a[0]], [x2, y2] = pos[l.b[0]];
   const carried = M.carried(topo, l, seg);
   const switchLink = topo.devices[l.a[0]].kind === "switch" && topo.devices[l.b[0]].kind === "switch";
@@ -49,7 +50,7 @@ function linkSvg(topo, l, pos, seg, focus, pro) {
   const ends = [[l.a, x1, y1, 1, l.b], [l.b, x2, y2, -1, l.a]];
   const ports = pro ? proEnds(topo, l, ends, pos, len, nx, ny) : ends.map(([[id, p], ax, ay, dir, [otherId]]) => {
     if (topo.devices[id].kind === "pc") return "";
-    if (topo.devices[otherId].kind === "pc") return `<text class="nv-port" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 3}" text-anchor="middle">${esc(p)}</text>`;
+    if (topo.devices[otherId].kind === "pc") { const [ox, oy] = pos[otherId], t = portAt[otherId] ?? 0.5; return `<text class="nv-port" x="${+(ax + (ox - ax) * t).toFixed(1)}" y="${+(ay + (oy - ay) * t + 3).toFixed(1)}" text-anchor="middle">${esc(p)}</text>`; }
     const along = (Math.max(...SIZE[topo.devices[id].kind]) / 2 + 20) * dir, side = 9 + gap * carried.length / 2;
     const px = ax + ((x2 - x1) / len) * along + nx * side, py = ay + ((y2 - y1) / len) * along + ny * side;
     return `<text class="nv-port" x="${px}" y="${py + 3}" text-anchor="middle">${esc(p)}</text>`;
@@ -103,13 +104,14 @@ function deviceSvg(topo, id, [x, y], seg, opts) {
   const sub = d.kind === "pc" ? (d.ip || "no IP") : "";  // router and switch details are in the legend
   const r = opts.reach?.[id];
   const badge = r ? `<g class="nv-badge ${r.result === "ok" ? "ok" : "no"}" transform="translate(${w / 2 - 4},${-h / 2 + 4})"><circle r="9"/><text y="4" text-anchor="middle">${r.result === "ok" ? "✓" : "✗"}</text></g>` : "";
+  const side = opts.nameSide?.[id];  // "start" or "end": a name moved to a corner, clear of a cable from above
   const a11y = opts.interactive ? ` tabindex="0" role="button" aria-label="${esc(describe(topo, id, seg, r))}" aria-pressed="${opts.selected === id}"` : "";
   return `<g class="nv-dev nv-${d.kind}${dim}${sel}" data-node="${esc(id)}" transform="translate(${x},${y})"${a11y}>
     <rect class="nv-plate${ring}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="9"/>
     <ellipse class="nv-shadow" cy="${h / 2 - 8}" rx="${w * 0.5}" ry="7"/>${pool}
     ${opts.pro ? "" : `<ellipse class="nv-ring" cy="${h / 2 - 8}" rx="${w * 0.66}" ry="15"/>`}
     <g class="hw" transform="translate(0,-6) scale(${ART[d.kind]})">${HW[GLYPH[d.kind]]}</g>${dots}
-    <text class="nv-name" y="${d.kind === "pc" ? h / 2 + 16 : -h / 2 - 12}" text-anchor="middle">${esc(id)}</text>
+    <text class="nv-name" x="${side === "start" ? -w / 2 : side === "end" ? w / 2 : 0}" y="${d.kind === "pc" ? h / 2 + 16 : -h / 2 - 12}" text-anchor="${side || "middle"}">${esc(id)}</text>
     ${sub ? `<text class="nv-sub" y="${h / 2 + 30}" text-anchor="middle">${esc(sub)}</text>` : ""}${badge}</g>`;
 }
 // The segments a device takes part in.
@@ -132,7 +134,7 @@ export function describe(topo, id, seg, reach) {
 export function svg(topo, opts) {
   const seg = opts.seg || M.segments(topo), pos = opts.layout;
   const ids = Object.keys(topo.devices).filter(id => pos[id]);
-  const links = topo.links.filter(l => pos[l.a[0]] && pos[l.b[0]]).map(l => linkSvg(topo, l, pos, seg, opts.focus, opts.pro)).join("");
+  const links = topo.links.filter(l => pos[l.a[0]] && pos[l.b[0]]).map(l => linkSvg(topo, l, pos, seg, opts.focus, opts.pro, opts.portAt)).join("");
   const grid = opts.pro ? `<defs><pattern id="nv-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="nv-gdot" cx="10" cy="10" r="1"/></pattern></defs><rect class="nv-grid" x="${-opts.width}" y="${-opts.height}" width="${opts.width * 3}" height="${opts.height * 3}" fill="url(#nv-grid)"/><rect class="nv-floor" x="0" y="0" width="${opts.width}" height="${opts.height}" rx="6"/>` : "";
   const devs = ids.map(id => deviceSvg(topo, id, pos[id], seg, opts)).join("");
   const summary = seg.segments.length ? seg.segments.map(s => `${s.name}: ${[...s.hosts, ...s.routers.map(r => r.id)].join(", ") || "no devices"}`).join(". ") : "No working networks yet";

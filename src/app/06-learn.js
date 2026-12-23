@@ -159,7 +159,7 @@ function pathView(id) {
     ${leadsToHtml(p, career)}
     <p class="muted">${P.paths[p.id] ? `Completed on ${esc(P.paths[p.id])}. Nice work.` : `Finish every step to earn <strong>+${PATH_XP} XP</strong> and the Pathfinder badge.`}${career ? ` See the <a href="#careers">${esc(career.name || career.role)}</a> career guide.` : ""}</p>
     ${(() => { const d = p.drill && DATA.labs.find(l => l.id === p.drill); if (!d || !P.paths[p.id]) return ""; const done = !!(P.labs || {})[d.id]; return `<p><a class="btn ${done ? "ghost" : "brand"}" href="#lab-${esc(d.id)}">${done ? "Drill done" : "One more"}: ${esc(d.title)} →</a></p>`; })()}
-    ${P.paths[p.id] ? pathRecordHtml(p, steps) : ""}
+    ${P.paths[p.id] ? pathRecordHtml(p, steps) + supportLine("You finished the whole path, and it cost you nothing.") : ""}
   </article></div>`;
   if (P.paths[p.id]) wirePathRecord();
 }

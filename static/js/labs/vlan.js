@@ -1049,7 +1049,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
   let dev = Object.keys(lab.switches)[0], histI = null, finished = lab.tasks.every(t => done.has(t.id));
 
   root.innerHTML = `<div class="term-lab vlan-lab">
-    <div class="view-head"><a class="link-btn" href="#missions">← Missions</a>
+    <div class="view-head"><a class="link-btn" href="#missions">← Practise</a>
       <div class="eyebrow">Lab · ${esc(lab.track)} · ${lab.minutes} min</div><h1>${esc(lab.title)}</h1><p>${esc(lab.intro)}</p></div>
     ${lab.glance ? `<p class="vn-glance">${esc(lab.glance)}</p>` : ""}
     <p class="eyebrow vn-intro">${lab.routers ? "Recap: what a VLAN does. Then join them up in the console below." : "Try it first: what a VLAN does. Then build it in the console below."}</p>
@@ -1142,13 +1142,19 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
     root.querySelectorAll("[data-pview]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pview === panelView)));
     root.querySelectorAll("[data-panel]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.panel === panelSw)));
   }
+  // Three cables fan out of each switch in 90 px, so their port names are staggered and the names of S2 and S3 step aside.
+  const PHONE_LABELS = { nameSide: { S2: "start", S3: "end" }, portAt: { PC1: 0.62, PC2: 0.62, PC4: 0.62, PC5: 0.62, PC3: 0.2, PC6: 0.2 } };
+  const narrow = typeof matchMedia === "function" ? matchMedia("(max-width: 560px)") : { matches: false };
+  narrow.addEventListener?.("change", () => { if (root.isConnected) drawDiagram(); });
   function drawDiagram() {
     drawPanel();
     const box = $("v-diagram"); if (!box) return;
     const seg = M.segments(net.topo);
     if (focus != null && !seg.segments[focus]) focus = null;
     // 16 px of headroom: S1 and R1 sit near the top and their names are drawn above them (svg_check, 19 Nov).
-    box.innerHTML = V.svg(net.topo, { layout: lab.layout, viewBox: "0 -16 600 336", seg, focus })
+    // A phone gets its own tall layout (23 Dec): the wide one shrank its port names to 5 px at 390.
+    const shape = narrow.matches && lab.layoutPhone ? { layout: lab.layoutPhone, viewBox: "0 -20 360 512", ...PHONE_LABELS } : { layout: lab.layout, viewBox: "0 -16 600 336" };
+    box.innerHTML = V.svg(net.topo, { ...shape, seg, focus })
       + `<h3 class="eyebrow">Who can talk to whom</h3>${V.legend(net.topo, seg, focus)}`;
     box.querySelectorAll("[data-seg]").forEach(b => b.addEventListener("click", () => { focus = focus === Number(b.dataset.seg) ? null : Number(b.dataset.seg); drawDiagram(); box.querySelector(`[data-seg="${b.dataset.seg}"]`)?.focus(); }));
   }

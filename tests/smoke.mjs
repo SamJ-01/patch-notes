@@ -37,7 +37,10 @@ const PROGRESSED = (() => {
 })();
 const GATED = r => /^#(lab-(tool|win)-|agency-)/.test(r);
 // A journey that throws (a selector that never appears, say) is recorded as a problem and the rest still run.
-const journey = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); } };
+// PART=1/3 runs a third of the routes and journeys, so three processes finish by hand in a third of the time. CI runs it whole.
+const [PART, PARTS] = (process.env.PART || "1/1").split("/").map(Number); let turn = 0;
+const mine = () => turn++ % PARTS === PART - 1;
+const journey = async (name, fn) => { if (!mine()) return; try { await fn(); } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); } };
 
 async function open(route, width, theme, progress = GATED(route) ? PROGRESSED : null) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
@@ -57,9 +60,10 @@ const overflow = async (page, where) => {
 };
 
 // 1. Key routes: every tab, a cert page, and one of each kind of activity.
-const ROUTES = ["#today", "#learn", "#missions", "#work", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
+const ROUTES = ["#today", "#support", "#learn", "#missions", "#work", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
   "#feedback", "#path-soc", "#path-network-engineer", "#path-ot-security", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lesson-phishing", "#lesson-networking", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#lab-vlans", "#lab-network-builder", "#mission-dhcp", "#agency-shift-01", "#subnet-calc", "#lab-port-corridor", "#lab-firewall-packet", "#lab-vishing-call"];
 for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, "light"]]) {
+  if (!mine()) continue;
   const page = await open(route, width, theme);
   if (!(await page.evaluate(() => (document.querySelector("main")?.innerText || "").trim().length > 40))) problems.push(`${route} @${width}: the page is empty`);
   await overflow(page, `${route} @${width}`);
@@ -854,11 +858,11 @@ await journey("progress persistence", async () => {
     localStorage.setItem("patch-notes-progress", JSON.stringify({ xp: 125, done: {}, labs: {}, missions: {}, agency: {} }));
   });
   await page.goto(base + "#progress");
-  await page.waitForFunction(() => /uid=intern/i.test(document.querySelector("main h1")?.innerText || ""));
-  const before = await page.locator("main h1").innerText();
+  await page.waitForFunction(() => /uid=intern/i.test(document.querySelector("main .view-head .eyebrow")?.innerText || ""));
+  const before = await page.locator("main .view-head .eyebrow").innerText();
   await page.reload();
-  await page.waitForFunction(() => /uid=intern/i.test(document.querySelector("main h1")?.innerText || ""));
-  const after = await page.locator("main h1").innerText();
+  await page.waitForFunction(() => /uid=intern/i.test(document.querySelector("main .view-head .eyebrow")?.innerText || ""));
+  const after = await page.locator("main .view-head .eyebrow").innerText();
   if (!/uid=intern/i.test(before)) problems.push(`progress persistence: expected intern rank after restore, saw "${before}"`);
   if (after !== before) problems.push(`progress persistence: rank changed after reload ("${before}" -> "${after}")`);
   await page.close();
@@ -1089,6 +1093,24 @@ await journey("move progress to another device by link and QR code", async () =>
   await b.goto(base + "#move/1broken"); await b.waitForSelector("#mv-in h1");
   if (!/didn't open/.test(await b.locator("#mv-in h1").textContent())) problems.push("move: a damaged link wasn't refused");
   await one.close(); await two.close();
+});
+
+// The page shell (23 Dec audit): each page names itself in the tab, nothing jumps as it loads, and a picture's words are big
+// enough to read on a phone (the VLAN diagram's port names were 5 px).
+await journey("titles, a steady load and readable pictures", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, reducedMotion: "reduce" });
+  await ctx.addInitScript(() => { localStorage.setItem("pn-hello", "1"); window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+  const seen = new Map();
+  for (const r of ["today", "learn", "lesson-malware", "lesson-certificates", "lab-vlans", "lab-win-ip", "lab-tool-pipe", "cert-network-plus"]) {
+    const page = await ctx.newPage(); await page.goto(base + "#" + r); await page.waitForTimeout(1200);
+    const g = await page.evaluate(() => { let small = null, px = 99; for (const t of document.querySelectorAll("main svg text")) { if (t.closest("[data-tiny]") || !t.getBoundingClientRect().width || !t.textContent.trim()) continue; const m = t.getScreenCTM(), f = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b); if (f && f < px) { px = f; small = t.textContent.trim(); } } return { title: document.title, cls: window.__cls, small, px }; });
+    if (seen.has(g.title) || !g.title.includes("Patch Notes")) problems.push(`title: #${r} is "${g.title}", as #${seen.get(g.title)}`);
+    seen.set(g.title, r);
+    if (g.cls > 0.1) problems.push(`layout shift: #${r} moves ${g.cls.toFixed(2)} as it loads`);
+    if (g.px < 8.9) problems.push(`picture words: #${r} "${g.small}" is ${g.px.toFixed(1)}px at 390`);
+    await page.close();
+  }
+  await ctx.close();
 });
 
 // Offline: after one online visit the service worker (static/sw.js) serves the page and a lesson with no connection.

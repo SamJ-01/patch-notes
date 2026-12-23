@@ -35,7 +35,7 @@ function rj45(x, y, st, up, i) {
       <rect x="${x + 4}" y="${up ? y + 4 : y + 6}" width="14" height="14" rx="1.5" class="sp-boot"/></g>` : "";
   return `<g class="sp-port" data-port="${esc(st.name)}" tabindex="0" role="img" aria-label="${esc(label(st))}"><title>${esc(label(st))}</title>
     <rect x="${x}" y="${y}" width="22" height="24" rx="2.5" class="sp-socket"/><path d="${latch}" class="sp-latch"/>
-    <path d="M${x + 4} ${up ? y + 9 : y + 6}h14v9h-14z" class="sp-pins"/>${plug}${led}<text x="${x + 11}" y="${up ? y - 14 : y + 44}" class="sp-num">${i}</text></g>`;
+    <path d="M${x + 4} ${up ? y + 9 : y + 6}h14v9h-14z" class="sp-pins"/>${plug}${led}<text x="${x + 11}" y="${up ? y - 14 : y + 44}" class="sp-num" data-tiny="">${i}</text></g>`;
 }
 function ledHtml(cx, cy, st, live) {
   if (!live) return `<circle class="sp-led off" cx="${cx}" cy="${cy}" r="2.6"/>`;
@@ -55,7 +55,7 @@ function sfp(x, y, st, n) {
     <rect x="${x}" y="${y}" width="30" height="16" rx="1.5" class="sp-sfp"/><rect x="${x + 3}" y="${y + 3}" width="24" height="10" rx="1" class="sp-sfp-in"/>
     ${live ? `<rect x="${x + 4}" y="${y + 4}" width="22" height="8" rx="1" style="fill:${st.segs.length === 1 ? col(st.segs[0]) : "#6b7785"}" class="sp-sfp-mod"/>` : ""}
     ${ledHtml(x + 15, y + 24, st, live)}
-    <text x="${x + 15}" y="${y - 6}" class="sp-num">G${n}</text></g>`;
+    <text x="${x + 15}" y="${y - 6}" class="sp-num" data-tiny="">G${n}</text></g>`;
 }
 
 export function svg(topo, sw, seg = M.segments(topo)) {
@@ -74,10 +74,10 @@ export function svg(topo, sw, seg = M.segments(topo)) {
     <rect x="0" y="6" width="${W}" height="${H - 12}" rx="4" class="sp-ear"/>
     <rect x="22" y="8" width="${W - 44}" height="${H - 16}" rx="3" fill="url(#sp-metal-${esc(sw)})" class="sp-body"/>
     ${[8, W - 14].map(x => `<rect x="${x}" y="22" width="6" height="12" rx="3" class="sp-hole"/><rect x="${x}" y="${H - 34}" width="6" height="12" rx="3" class="sp-hole"/>`).join("")}
-    <text x="40" y="34" class="sp-name">${esc(sw)}</text><text x="40" y="48" class="sp-model">24-port 10/100 + 2 SFP</text>
-    <g class="sp-sys"><circle cx="44" cy="66" r="3" class="sp-led on sys"/><text x="52" y="69" class="sp-tiny">SYST</text>
-      <circle cx="44" cy="80" r="3" class="sp-led on sys"/><text x="52" y="83" class="sp-tiny">STAT</text></g>
-    <g><rect x="96" y="56" width="22" height="20" rx="2" class="sp-console"/><text x="107" y="90" class="sp-tiny mid">CONSOLE</text></g>
+    <text x="40" y="34" class="sp-name" data-tiny="">${esc(sw)}</text><text x="40" y="48" class="sp-model" data-tiny="">24-port 10/100 + 2 SFP</text>
+    <g class="sp-sys"><circle cx="44" cy="66" r="3" class="sp-led on sys"/><text x="52" y="69" class="sp-tiny" data-tiny="">SYST</text>
+      <circle cx="44" cy="80" r="3" class="sp-led on sys"/><text x="52" y="83" class="sp-tiny" data-tiny="">STAT</text></g>
+    <g><rect x="96" y="56" width="22" height="20" rx="2" class="sp-console"/><text x="107" y="90" class="sp-tiny mid" data-tiny="">CONSOLE</text></g>
     ${ports}${vents}
   </svg>`;
 }
@@ -119,10 +119,10 @@ export function photoSvg(topo, sw, seg = M.segments(topo), photo = PHOTO) {
     const num = row === 2 ? `G${st.name.slice(-1)}` : st.name.slice(4);
     const ny = row === 0 ? y0 - 10 : row === 1 ? y1 + 22 : y0 - 12;
     return `<g class="sp-port" data-port="${esc(st.name)}" tabindex="0" role="img" aria-label="${esc(label(st))}"><title>${esc(label(st))}</title>
-      <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="4" class="pp-hit"/>${plug}${led}<text x="${(x0 + x1) / 2}" y="${ny}" class="pp-num">${num}</text></g>`;
+      <rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="4" class="pp-hit"/>${plug}${led}<text x="${(x0 + x1) / 2}" y="${ny}" class="pp-num" data-tiny="">${num}</text></g>`;
   }).join("");
   const sys = photo.sys.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.5" class="pp-led on sys${i === 2 ? " idle" : ""}"/>`).join("");
   return `<svg class="sw-panel sw-photo" viewBox="${bx} ${by} ${bw} ${bh}" role="group" aria-label="${esc(sw)} front panel: ${sts.filter(s => s.peer).map(label).join("; ")}">
     <image href="${esc(photo.src)}" x="${bx}" y="${by}" width="${bw}" height="${bh}" preserveAspectRatio="none"/>
-    <text x="420" y="345" class="pp-name">${esc(sw)}</text>${sys}${ports}</svg>`;
+    <text x="420" y="345" class="pp-name" data-tiny="">${esc(sw)}</text>${sys}${ports}</svg>`;
 }

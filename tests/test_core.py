@@ -1812,6 +1812,60 @@ class LessonCheckNotes(unittest.TestCase):
                     self.assertFalse(len(right) >= 8 and right in note.lower(), f"{l['id']} Q{k} option {j}: names the answer")
 
 
+class WithoutNotes(unittest.TestCase):
+    """The built page leaves the code's comments out (23 Dec audit), and only the comments."""
+
+    def test_only_comments_go(self):
+        app, css = build.without_notes('// note\nconst u = "https://x.example"; // kept\n  // note\nf();', 'a { content: "/* kept */"; } /* it\'s a note */\nb { c: url("i//m.png"); }')
+        self.assertEqual(app, 'const u = "https://x.example"; // kept\nf();')
+        self.assertEqual(css, 'a { content: "/* kept */"; } \nb { c: url("i//m.png"); }')
+
+    def test_no_comment_line_sits_inside_a_template_string(self):
+        """A // line inside backticks would be text on the page: none may carry markup, and the script must still parse."""
+        import subprocess
+        js = "const fs=require('fs'),vm=require('vm');new vm.Script(fs.readFileSync(0,'utf8'))"
+        app, css = "".join(p.read_text() for p in sorted((build.SRC / "app").glob("*.js"))), (build.SRC / "site.css").read_text()
+        lean, small = build.without_notes(app, css)
+        subprocess.run(["node", "-e", js], input=lean, text=True, check=True)
+        self.assertEqual(small.count("{"), small.count("}"))
+        for line in app.split("\n"):
+            if line.lstrip().startswith("//"):
+                self.assertNotIn("${", line)
+                self.assertNotRegex(line, r"</[a-z0-9]+>")
+
+
+class SupportPage(unittest.TestCase):
+    """Giving is optional and nothing is locked (23 Dec). Until the owner sets a payment page, the site must not ask."""
+
+    def test_the_site_asks_only_when_there_is_somewhere_to_give(self):
+        s, page = content("site.json")["support"], build.assemble_template()
+        if s["url"]:  # the service can be named before its address is known; without the address nothing links here
+            self.assertTrue(s["name"], "a payment page needs its service's name")
+            self.assertRegex(s["url"], r"^https://(ko-fi\.com|github\.com/sponsors|buymeacoffee\.com|www\.patreon\.com|opencollective\.com)/[\w.-]+/?$")
+        self.assertIn("Nothing is locked for people who can't pay", page)
+        self.assertNotIn('href="#support"', (ROOT / "site_template.html").read_text(), "the footer link is added only with a payment page")
+        self.assertTrue(1 <= len(s["monthly"]) <= 4 and all(len(x) <= 80 for x in s["monthly"]))
+
+
+class RecapPictures(unittest.TestCase):
+    """Some evidence labs' charts state what the evidence shows, so they answer the questions. Those are a recap: hidden until
+    every question is solved (23 Dec audit; they sat in the "How to read this" fold)."""
+
+    def test_a_picture_that_names_a_right_answer_waits_for_the_answers(self):
+        for l in json.loads((ROOT / "content" / "labs.json").read_text()):
+            v = l.get("visual")
+            if not isinstance(v, dict) or v.get("recap"):
+                continue
+            words = json.dumps(v, ensure_ascii=False).lower()
+            for s in l.get("steps", []):
+                if s.get("options"):
+                    right = s["options"][s["answer"]].lower()
+                    self.assertFalse(len(right) >= 20 and right in words, f"{l['id']}: its picture gives away '{right}'")
+        by = {l["id"]: l for l in json.loads((ROOT / "content" / "labs.json").read_text())}
+        for i in ("rogue-or-misconfig", "encrypted-but-readable", "who-touched-the-file", "slow-network", "ddos-or-busy", "patch-first", "ddos-who-stops-it"):
+            self.assertTrue(by[i]["visual"].get("recap"), i)
+
+
 class FlagHunt(unittest.TestCase):
     """Flag 1's how-to says search the source for flag{ and find it at the top (20 Nov: the comment sat at line 5,424, after
     41 matches for "flag" in the inlined styles, and the owner landed on CSS)."""

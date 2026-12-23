@@ -1,6 +1,45 @@
 /* PROGRESS */
 let resetArmed = 0;
 
+// Support Patch Notes (23 Dec, the owner: "a reason for people to get a membership or even donate"). The reason is what the
+// person has already used, then what the money builds. Nothing is ever locked, and it is asked for only here, in the footer,
+// on the progress page and at the end of a finished path: never in a lesson, lab or exam. DATA.site.support.url is the page
+// on the payment service (their page takes the money, so no payment code or form is here). While it is empty nothing links
+// to this page and it says donations aren't open. Pure supportHref/supportUsed are tested in page.test.
+const supportHref = (s = DATA.site.support) => /^https:\/\/(ko-fi\.com|github\.com\/sponsors|buymeacoffee\.com|www\.patreon\.com|opencollective\.com)\/[\w.-]+\/?$/.test(s?.url || "") ? s.url : "";
+function supportUsed(p) {
+  const n = o => Object.keys(o || {}).length, many = (k, one, more) => k ? `${k} ${k === 1 ? one : more}` : "";
+  const got = [many(n(p.done), "lesson", "lessons"), many(n(p.labs), "lab", "labs"), many(n(p.missions), "mission", "missions"), many(n(p.agency), "shift", "shifts"), many(n(p.pbq), "exam task", "exam tasks")].filter(Boolean);
+  return got.length > 1 ? got.slice(0, -1).join(", ") + " and " + got.at(-1) : got[0] || "";
+}
+const supportLine = text => supportHref() ? `<p class="muted no-print">${esc(text)} <a href="#support">Help keep it free</a></p>` : "";
+VIEWS.support = () => {
+  const s = DATA.site.support || {}, url = supportHref(), used = supportUsed(P);
+  const li = (icon, b, t) => `<li>${keyIcon(icon)}<b>${b}</b><span>${t}</span></li>`;
+  main.innerHTML = `<div class="view"><article class="article sup" style="max-width:820px">
+    <a class="link-btn" href="#today">← Home</a>
+    <div class="stack" style="gap:8px"><div class="eyebrow">Support Patch Notes</div><h1>Keep it free for the next person</h1>
+      <p class="hook">${used ? `You've finished ${esc(used)} here without paying, signing up or seeing an advert. Support keeps it that way for whoever comes next.` : "Every lesson, lab and practice exam here is free, with no adverts and no account. Support keeps it that way."}</p></div>
+    <section class="stack" aria-labelledby="sup-h"><h2 id="sup-h">What your support builds</h2><ul class="keys">
+      ${li("laptop", "New labs and shifts", "More real-looking cases to practise on, each one tested before it goes up.")}
+      ${li("shield", "Exam prep that stays current", "Exams change. New versions need new questions, tasks and routes.")}
+      ${li("mail", "Fixes from your feedback", "Time to act on what learners say is confusing or broken.")}</ul></section>
+    <div class="sup-ways">
+      <section class="panel stack" aria-labelledby="sup-1"><h2 id="sup-1">Give once</h2><p>Any amount, whenever something here helped you: a lab that clicked, an exam passed, a job offer.</p></section>
+      <section class="panel stack" aria-labelledby="sup-2"><h2 id="sup-2">Become a member</h2><p>A small amount each month. Members get:</p><ul>${(s.monthly || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
+    </div>
+    ${url ? `<div class="row"><a class="btn brand" href="${esc(url)}" target="_blank" rel="noopener">Support on ${esc(s.name || "the donation page")} ↗</a></div><p class="hint">Payment happens on ${s.name ? esc(s.name) + "'s" : "their"} own site. Patch Notes never sees your card, and your progress here isn't linked to it.</p>`
+      : `<p class="callout" id="sup-soon"><b>Donations aren't open yet.</b> The free ways below help today.</p>`}
+    <p class="hint">Nothing is locked for people who can't pay. Members help choose what comes next; they don't get lessons that others don't. Patch Notes isn't a charity, so gifts can't have Gift Aid added.</p>
+    <section class="stack" aria-labelledby="sup-3"><h2 id="sup-3">Help without paying</h2><div class="row"><a class="btn ghost" href="#feedback">Say what confused you</a><button class="btn ghost" type="button" id="sup-share">Share Patch Notes</button><span class="muted" id="sup-said" role="status"></span></div></section>
+  </article></div>`;
+  $("sup-share").addEventListener("click", async () => {
+    const u = DATA.site.url || location.origin;
+    try { if (navigator.share) return await navigator.share({ title: "Patch Notes", text: "Free hands-on cyber security and IT practice", url: u }); await navigator.clipboard.writeText(u); $("sup-said").textContent = "Link copied."; }
+    catch (e) { if (e.name !== "AbortError") $("sup-said").textContent = u; }
+  });
+};
+
 // The on-site feedback form. Submits straight to Formspree (DATA.site.feedbackPost, an endpoint like
 // https://formspree.io/f/<id>, so no email address is in the page) from the browser as JSON, so the site stays
 // static and the person needs no account and never leaves the page. Nothing is saved locally. Formspree's own
@@ -139,10 +178,10 @@ VIEWS.progress = () => {
   const r = rank(), prog = r.next ? (P.xp - r.floor) / (r.next - r.floor) : 1;
   const stats = [["XP", P.xp], ["Lessons", `${count(P.done)}/${DATA.lessons.length}`], ["Labs", `${count(P.labs)}/${DATA.labs.length}`], ["Flags", `${count(P.flags)}/3`], ["Paths", `${count(P.paths)}/${DATA.paths.length}`], ["Days practised", count(P.days)], ["Terms", count(P.terms)], ["Badges", `${count(P.badges)}/${BADGES.length}`]];
   main.innerHTML = `<div class="view">
-    <div class="view-head"><h1>uid=${esc(r.name)}</h1>
+    <div class="view-head"><div class="eyebrow">uid=${esc(r.name)}</div><h1>Your progress</h1>
       <p>${r.next ? `${(r.next - P.xp).toLocaleString()} XP to <strong>${esc(r.nextName)}</strong>.` : "Top access level reached. You are root."}</p>
       <p>Where this leads: <a href="#careers">entry-level career paths</a>, what each job involves, and a learning path for each.</p>
-      <p class="hint">Levels and badges show practice here. They aren't a qualification.</p></div>
+      <p class="hint">Levels and badges show practice here. They aren't a qualification.</p>${supportLine("Free, with no adverts and no account.")}</div>
     <div class="progress rank-progress"><span class="trk" aria-hidden="true"><i style="width:${Math.round(prog * 100)}%;background:var(--sun)"></i></span><span class="mono">${RANKS.map(x => x[1]).join(" → ")}</span></div>
     <div class="stat-row kpi">${stats.map(([k, v]) => `<div class="stat${k === "XP" ? " hl" : ""}"><span class="eyebrow">${k}</span><b>${v}</b></div>`).join("")}</div>
     ${reviewCardHtml()}

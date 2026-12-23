@@ -44,3 +44,8 @@ test("chartSVG routes by type and mount writes a figure with the data list", () 
   assert.ok(html.includes("<figure") && html.includes("chart-title") && html.includes("sr-only") && html.includes("chart-key"));
   assert.ok(html.includes("a: 2"), "the readout list carries the values");
 });
+
+test("the axis shows its even steps as they are: 7.5 is not 8", () => {
+  const svg = chart.barsSVG({ type: "bars", title: "Scores", series: [{ label: "A", value: 9.8 }, { label: "B", value: 10 }] });
+  assert.match(svg, />7\.5</); assert.match(svg, />2\.5</); assert.doesNotMatch(svg, />8</);
+});

@@ -3,6 +3,15 @@
  "author": "",
  "url": "https://patchnoteslab.com/",
  "description": "Free hands-on cyber security and IT practice for beginners: labs on realistic logs, scans and emails, SOC shifts you can shadow then work, Network+, Security+ and PenTest+ exam prep, and the day's security news explained.",
+ "support": {
+  "url": "",
+  "name": "Ko-fi",
+  "monthly": [
+   "A say in what gets built next, from a shortlist each month",
+   "A first look at new labs before they go on the site",
+   "Your name on the supporters' list, if you'd like it there"
+  ]
+ },
  "feedback": "#feedback",
  "feedbackPost": "https://formspree.io/f/xwlovgrv"
 }

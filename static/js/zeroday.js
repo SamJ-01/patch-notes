@@ -61,7 +61,7 @@ export function mount(el, { head = true } = {}) {
     svg.innerHTML = `
       <rect class="zd-band zero" x="${z0}" y="${top - 18}" width="${fix - z0}" height="${base - top + 18}"/>
       <rect class="zd-band nday" x="${fix}" y="${top - 18}" width="${Math.max(0, you - fix)}" height="${base - top + 18}"/>
-      <text class="zd-band-lbl zero" x="${fix - 8}" y="${top - 4}" text-anchor="end">Zero-day: no fix exists</text>
+      <text class="zd-band-lbl zero" x="${fix - 8}" y="${top - 4}" text-anchor="end">No fix exists</text>
       ${n >= 8 ? `<text class="zd-band-lbl nday" x="${fix + 8}" y="${top - 4}">${n >= 30 ? "Fix out, not applied" : "Not applied"}</text>` : ""}
       ${fill(x(SPAN.from), you, "zd-hit")}${fill(you, x(SPAN.to), "zd-miss")}
       <polyline class="zd-curve" points="${curve.join(" ")}"/>

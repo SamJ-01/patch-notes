@@ -131,7 +131,10 @@ nav.tabs a[aria-current="page"] kbd { color: var(--brand); border-color: rgba(va
 .xp .bar i { display: block; height: 100%; background: var(--sun); }
 .xp .pts { font-variant-numeric: tabular-nums; color: var(--muted); }
 
-main { padding-inline: 16px; }
+/* A screen tall from the start: the footer used to be drawn at the top and thrown down the page once the app had run
+   (layout shift 0.48 on a phone, 23 Dec audit). */
+main { padding-inline: 16px; min-height: 100vh; min-height: 100svh; }
+#main:focus { outline: none; }
 .view { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px; display: grid; gap: 28px; }
 .view-head { display: grid; gap: 8px; }
 .view-head h1 { font-size: clamp(1.7rem, 4.6vw, 2.6rem); font-weight: 800; line-height: 1.08; }
@@ -359,7 +362,7 @@ footer { padding-inline: 16px; border-top: 1px solid var(--line); }
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--sun); color: var(--sun-ink); font-weight: 700; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); z-index: 20; }
 
 /* Glossary terms & popover */
-.term { background: none; border: 0; padding: 0 1px; margin: 0; font: inherit; color: inherit; cursor: help; text-align: inherit;
+.term { background: none; border: 0; padding: 1px; margin: 0; font: inherit; color: inherit; cursor: help; text-align: inherit;
   text-decoration: underline dotted var(--brand); text-decoration-thickness: 1.5px; text-underline-offset: 3px; border-radius: 3px; }
 .term:hover, .term[aria-expanded="true"] { background: var(--brand-soft); text-decoration-style: solid; }
 .pop { position: fixed; z-index: 30; width: min(360px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line);
@@ -607,7 +610,7 @@ body.has-status .toast { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); 
 .stage.room .m-dev.bad .hw-led { fill: var(--exploited); opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 84, 112, 0.95)); }
 .stage.room .m-dev.warn .hw-led { fill: var(--likely); opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 140, 66, 0.9)); }
 .stage.room .m-dev.lit .hw-screen { fill: #0f3a41; stroke: var(--brand); }
-.m-screen { font: 600 3.6px var(--font-mono) !important; fill: #B6F6F9 !important; }
+.m-screen { font: 600 5.4px var(--font-mono) !important; fill: #B6F6F9 !important; }
 /* Desktop: the room is drawn smaller than its own units, so 11.5 came out at about 10 px; these read at 11 to 12 px. */
 .stage.room svg:not(.compact) .m-name { font-size: 13.5px; }
 .stage.room svg:not(.compact) .m-ip { font-size: 14.5px; }
@@ -791,6 +794,8 @@ body.has-status .toast { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); 
 .gchart { margin: 0; min-width: 0; }
 .gchart-title { font-weight: 700; margin: 0 0 8px; }
 .ch-svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.ch-svg.narrow { display: none; } .ch-svg.narrow text { font-size: 11.5px; }
+@media (max-width: 560px) { .ch-svg { display: none; } .ch-svg.narrow { display: block; } }
 .ch-grid { stroke: var(--line); stroke-width: 1; opacity: 0.5; }
 .ch-ytick, .ch-xtick { fill: var(--muted); font: 10px var(--font-mono, ui-monospace, monospace); }
 .ch-bar { transition: opacity 0.15s; }
@@ -4977,7 +4982,7 @@ h2.how-title { margin: 0 0 14px; font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.15 var
    "home" off the left edge, which accessibility checkers read as a hidden skip link. The page title says where you are.) */
 @media (max-width: 600px) {
   .tabs-inner { flex-wrap: nowrap; overflow-x: auto; gap: 2px; scrollbar-width: none; overscroll-behavior-x: contain;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); padding-right: 24px; }
+    }
   .tabs-inner::-webkit-scrollbar { display: none; }
   .tab-group { flex-wrap: nowrap; }
   .tab-label { display: none; }
@@ -5420,7 +5425,7 @@ h2.how-title { margin: 0 0 14px; font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.15 var
 .pt-node { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); min-width: 0; }
 .pt-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .pt-exe { font-family: var(--font-mono); }
-.pt-t { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); }
+.pt-t { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); } .pt-read[aria-pressed="true"] .pt-t { color: var(--ink); }
 .pt-cmd { display: block; margin-top: 4px; font-size: .8rem; overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; color: var(--muted); }
 .pt-evs { margin-top: 6px !important; display: grid; gap: 4px; }
 .pt-ev { display: flex; gap: 6px; align-items: baseline; font-size: .85rem; min-width: 0; }
@@ -5859,7 +5864,7 @@ details.vl-front .vl-panel-wrap { max-width: 100%; overflow-x: auto; }
 .cvc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 0.85rem; }
 .cvc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 .cvc-k { background: var(--exploited); } .cvc-o { background: var(--other); opacity: 0.6; }
-@media (max-width: 600px) { .cvc-tick, .cvc-th-l { font-size: 15px; } .cvc-axis { font-size: 16px; } .cvc-zone { font-size: 17px; } }
+@media (max-width: 600px) { .cvc-dot { r: 1.8px; } .cvc-kev { r: 4.5px; } }
 /* Labels sit on a halo of the surface colour, so the dashed threshold lines pass behind them, not through them. */
 .cvc-th-l, .cvc-zone, .cvc-tick { paint-order: stroke; stroke: var(--cvc-halo); stroke-width: 7px; stroke-linejoin: round; }
 @media (max-width: 600px) { .cvc-axis[transform] { display: none; } }
@@ -5896,8 +5901,10 @@ a.xp .lvl, .xp .lvl { background: var(--brand); color: var(--brand-ink); }
 .pc-lines line { stroke: rgba(255, 255, 255, .8); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pc-lines line.on { stroke: var(--brand); stroke-width: 2.5; }
 .pc-shot:has(.on) .pc-lines line:not(.on) { opacity: .28; }
-.pc-dot { position: absolute; z-index: 1; transform: translate(-50%, -50%); width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--brand); cursor: pointer; }
-.pc-dot.on { box-shadow: 0 0 0 5px rgba(var(--brand-rgb), .35); }
+/* The button is 24 px so a finger can hit it; the dot it draws stays small enough not to hide the part. */
+.pc-dot { position: absolute; z-index: 1; transform: translate(-50%, -50%); width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0; background: none; cursor: pointer; }
+.pc-dot::before { content: ""; position: absolute; inset: 7.5px; border-radius: 50%; border: 2px solid #fff; background: var(--brand); }
+.pc-dot.on::before { box-shadow: 0 0 0 5px rgba(var(--brand-rgb), .35); }
 .pc-shot:has(.on) .pc-dot:not(.on) { opacity: .4; }
 .pc-pin { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--brand); background: #0c141c; color: #fff; cursor: pointer; }
 .pc-pin span { font: 700 .72rem var(--font-mono); }
@@ -6533,7 +6540,7 @@ a:hover .start-cta, a:focus-visible .start-cta, a:hover .how-go, a:focus-visible
 .mm-chip.dropped text { fill: #fff; }
 .mm-chip { filter: drop-shadow(0 0 5px rgba(var(--brand-rgb), 0.55)); }
 .mm-shield circle { fill: var(--surface-2); stroke: var(--faint); stroke-width: 1.5; }
-.mm-shield text { font: 700 7px var(--font-mono); fill: var(--muted); text-anchor: middle; }
+.mm-shield text { font: 700 9px var(--font-mono); fill: var(--muted); text-anchor: middle; }
 .mm-shield.on circle { fill: var(--good-tint); stroke: var(--good); }
 .mm-shield.on text { fill: var(--good); }
 .mm-attacker { transition: filter 0.3s; }
@@ -8116,3 +8123,53 @@ button.lr-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 26
   .bk-place, .bk-name { font-size: 14px; letter-spacing: 0.04em; } .bk-sub, .bk-tag.small { font-size: 14px; } .bk-tag { font-size: 16px; }
   .bk-ui, .bk-ink, .bk-say { font-size: 14.5px; } .bk-ink.strong { font-size: 15.5px; } .bk-lcd { font-size: 13.5px; } .bk-lcd.small { font-size: 12px; }
 }
+
+/* Words in pictures, readable on a phone (23 Dec audit: 44 pages had picture labels under 9 px at 390 px wide). First the
+   picture gets the width that nested frames were taking, then wide drawings carry larger labels. tests/svg_check.mjs
+   now fails any label drawn smaller than 9 px. */
+@media (max-width: 560px) {
+  #main .panel:not(.nb-canvas) { padding-inline: 12px; }
+  .xpl-stage { padding: 0; border: 0; background: none; box-shadow: none; }
+  .xpl-pic, .xc-malware .xc-pic, .xc-supply .xc-pic, .xc-apt .xc-pic, .xc-osint .xc-pic { padding: 2px; }
+  .room-box .tap-lbl, .room-box .hs-lbl { font-size: 13px; }
+  .bw-wire .tap-lbl { font-size: 18px; } .tp-room .tp-node .lbl { font-size: 18px; letter-spacing: 0; }
+  .mm-net .mm-shield circle { r: 21px; } .mm-net .mm-shield text { font-size: 18px; } .mm-net .mm-shield { transform: translate(20px, -34px); }
+  .ap-net .tap-lbl, .api-net .tap-lbl, .sf-net .tap-lbl { font-size: 18px; }
+  /* Labels under a device near the picture's edge step in, so the larger words stay inside it. */
+  .ap-net #ap-n-cloud .tap-lbl, .sf-net g:nth-of-type(4) > .tap-lbl { transform: translateX(-26px); }
+  .api-net g:nth-of-type(2) > .tap-lbl { transform: translateX(-42px); }
+  .sf-net g:nth-of-type(3) > .tap-lbl { transform: translateX(26px); }
+  .jr-svg .jr-dev .jr-label, .jr-svg .jr-dev .jr-tag { font-size: 20px; }
+  .pe-map text { font-size: 18px; } .pe-node .pe-sm { font-size: 0; }
+  .tl-svg .tl-row { font-size: 13.4px; } .tl-svg .bk-lcd { font-size: 13.5px; }
+  .pl-ring text { font-size: 12px; } .bk-lcd { font-size: 14.5px; }
+  .zd-band-lbl { font-size: 21px; letter-spacing: 0; } .zd-ev { font-size: 21.5px; }
+  .stage.room svg.compact .m-name { font-size: 23px; letter-spacing: 0; }
+  .stage.room svg.compact .m-ip .m-k, .stage.room svg.compact .m-status { font-size: 23px; }
+  .stage.room svg.compact .m-screen { display: none; }  /* the address is written under the PC */
+  .np-pic.tall .np-badge text, .mw-net.tall .mw-badge text { font-size: 10.6px; letter-spacing: 0.03em; }
+  .np-pic.tall .xp-lab { font-size: 10.6px; }
+}
+.vpn-map.phone { display: none; }
+@media (max-width: 560px) { .vpn-map { display: none; } .vpn-map.phone { display: block; } }
+/* A cable that has to pass a name goes behind it (23 Dec: dashed links ran through "Switch" and "Internet link"). */
+.np-name, .np-sub, .np-wl, .np-out, .mw-name, .mw-via { paint-order: stroke; stroke: var(--surface-2); stroke-width: 5px; stroke-linejoin: round; }
+
+/* Three command-line labs' opening pictures (static/js/labs/toolpics.js). */
+.tl-svg { max-width: 600px; margin: 0 auto; } .tl-svg .bk-name { text-transform: none; }  /* commands and file names are case-sensitive */
+.tl-line { fill: #5E7799; } .tl-later { opacity: 0.55; }
+.tl-lock path { fill: none; stroke: #9AA9BF; stroke-width: 3; stroke-linecap: round; } .tl-lock rect { fill: #33445A; stroke: #9AA9BF; stroke-width: 2; }
+.tl-bit rect { fill: #0E1A2A; stroke: #33445A; stroke-width: 1.5; } .tl-bit text { font: 700 18px var(--font-mono); fill: #9AA9BF; }
+.tl-bit.on rect { fill: #11404a; stroke: #3FE0E8; } .tl-bit.on text { fill: #B6F6F9; }
+.tl-bit.open rect { fill: #3A1722; stroke: #FF5470; } .tl-bit.open text { fill: #FFB3C0; }
+.tl-row { font-size: 12.5px; } .tl-row.no { fill: #7A8696; } .tl-row.yes { fill: #A3203A; font-weight: 700; } .tl-rest { fill: #B9C2CC; }
+.tl-pipe { fill: none; stroke: #33445A; stroke-width: 34; } .tl-slip { fill: #F1EEE6; }
+.tl-count { font: 700 30px var(--font-mono); fill: #5E7799; } .tl-count.on { fill: #3DDC97; }
+.tl-win { fill: #050A10; stroke: #33445A; } .tl-prompt { font: 600 15px var(--font-mono); fill: #C5D4E4; }
+.bk-sub.tl-ask { fill: #FFB84D; } .bk-sub.tl-known { fill: #3FE0E8; }
+
+/* Support page: the two ways to give, side by side where there's room. */
+.sup-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.sup h2 { font-size: 1.15rem; } .sup-ways ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.ca-svg.ca-net { max-width: 460px; }
+.ca-net text { stroke: var(--bg) !important; }  /* this one sits on the page, not on a panel */

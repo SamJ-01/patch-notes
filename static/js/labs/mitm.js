@@ -117,7 +117,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
         <svg class="mm-net" viewBox="0 0 600 270" aria-hidden="true">
           ${Object.entries(WIRE).map(([id, d]) => `<path class="mm-wire" id="mm-${id}" d="${d}"/><path class="mm-rev" id="mm-${id}-r" d="${reverse(d)}"/>`).join("")}
           <g>${hw("pc", ...AT.pc, 1.1)}<text class="tap-lbl" x="${AT.pc[0] + 22}" y="186">Office PC .20</text></g>
-          <g>${hw("switch", ...AT.sw, 1.1)}<text class="tap-lbl" x="${AT.sw[0] - 44}" y="114">Switch</text><g class="mm-shield" id="mm-shield"><circle cx="336" cy="120" r="11"/><text x="336" y="124">DAI</text></g></g>
+          <g>${hw("switch", ...AT.sw, 1.1)}<text class="tap-lbl" x="${AT.sw[0] - 44}" y="114">Switch</text><g class="mm-shield" id="mm-shield"><circle cx="336" cy="120" r="13"/><text x="336" y="124">DAI</text></g></g>
           <g>${hw("router", ...AT.gw, 1.05)}<text class="tap-lbl" x="${AT.gw[0]}" y="186">Gateway .1</text></g>
           <g>${hw("cloud", ...AT.net, 0.9)}<text class="tap-lbl" x="${AT.net[0] - 84}" y="46">Internet</text></g>
           <g class="mm-attacker" id="mm-att">${hw("attacker", ...AT.att, 0.95)}<text class="tap-lbl" x="${AT.att[0] + 100}" y="246">Laptop .66</text></g>

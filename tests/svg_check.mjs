@@ -2,6 +2,8 @@
 // SVG <text> (and, since 15 Dec, every drawn shape) on it must sit inside its own SVG's box. The box check skips SVG text, so a diagram label drawn past its
 // viewBox (the 19 Nov cycle diagram: "Remediate" below a fixed 220 x 200 box) was only found by eye. Prints
 // "width #route svg-class: "label" past the left/right/top/bottom by Npx". Labels hidden or inside a closed fold are skipped.
+// Since 23 Dec it also fails any picture label drawn smaller than 9 px (44 pages had some at 390, the VLAN diagram at 5):
+// a wide drawing needs larger words or its own tall layout on a phone. data-tiny marks words that aren't there to be read.
 // Use: WIDTHS=390,1280 node tests/svg_check.mjs   (ONLY=route,route to narrow)
 import { createServer } from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname, normalize } from "node:path"; import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -11,7 +13,7 @@ const base = `http://localhost:${s.address().port}/`;
 const exe = ["/opt/pw-browsers/chromium/chrome-linux/chrome", "/opt/pw-browsers/chromium-1194/chrome-linux/chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"].find(existsSync);
 const b = await chromium.launch(exe ? { executablePath: exe } : {});
 const p0 = await b.newPage(); await p0.goto(base);
-const routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "work", "service-desk", "build", "agency", "exams", "progress", "play", "careers", "feedback", "news", "cve-radar", "review", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
+const routes = process.env.ONLY ? process.env.ONLY.split(",") : await p0.evaluate(() => { const r = ["today", "learn", "missions", "work", "service-desk", "build", "agency", "exams", "progress", "play", "careers", "feedback", "support", "news", "cve-radar", "review", "headers-check", "log-search", "cvss-decode", "subnet-calc"];
   DATA.lessons.forEach(x => r.push("lesson-" + x.id)); DATA.labs.forEach(x => r.push("lab-" + x.id)); DATA.missions.forEach(x => r.push("mission-" + x.id)); DATA.certs.forEach(x => r.push("cert-" + x.id));
   DATA.certs.forEach(x => (x.pbqs || []).forEach(q => r.push("pbq-" + q.id))); DATA.agency.forEach(x => r.push("agency-" + x.id)); (DATA.paths || []).forEach(x => r.push("path-" + x.id)); return r; });
 await p0.close();
@@ -30,6 +32,13 @@ const probe = () => {
     const past = { left: o.left - a.left, right: a.right - o.right, top: o.top - a.top, bottom: a.bottom - o.bottom };
     const [side, px] = Object.entries(past).sort((x, y) => y[1] - x[1])[0];
     if (px > 2) res.push(`${cls(svg)}: "${t.textContent.trim().slice(0, 30)}" past the ${side} by ${Math.round(px)}px`);
+    if (t.closest("[data-tiny]")) continue;
+    const m = t.getScreenCTM(), scale = m ? Math.hypot(m.a, m.b) : 1;
+    for (const n of [t, ...t.querySelectorAll("tspan")]) {
+      if (![...n.childNodes].some(c => c.nodeType === 3 && c.data.trim())) continue;
+      const size = parseFloat(getComputedStyle(n).fontSize) * scale;
+      if (size > 0 && size < 8.95) { res.push(`${cls(svg)}: "${n.textContent.trim().slice(0, 30)}" is ${size.toFixed(1)}px, too small to read`); break; }
+    }
   }
   // Shapes too (15 Dec: the owner found a badge pill cut off by the SQL injection picture's left edge, which the text-only
   // check missed). Anything drawn that crosses its SVG's edge is clipped. Backgrounds and full-bleed bands (a shape at
@@ -51,7 +60,7 @@ const probe = () => {
   return [...new Set(res)];
 };
 for (const w of widths) {
-  const pg = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
+  const pg = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: "reduce", isMobile: w < 600 });  // a phone's scroll bar takes no width
   for (const r of routes) {
     try { await pg.goto(base + "#" + r); await pg.waitForTimeout(900); } catch (e) { out.push(`${w} #${r} failed to load: ${e.message}`); continue; }
     for (const line of await pg.evaluate(probe)) out.push(`${w} #${r} ${line}`);

@@ -2167,6 +2167,7 @@
    }
   ],
   "visual": {
+   "recap": true,
    "why": "Start with the laptop's ping to the gateway: a steady climb points at congestion, wild spikes at a flaky link, before you read the interfaces.",
    "kind": "chart",
    "chart": {
@@ -3488,6 +3489,7 @@
     "vlan": 30
    }
   },
+  "layoutPhone": {"S1": [180, 42], "S2": [90, 192], "S3": [270, 192], "PC1": [45, 312], "PC2": [135, 312], "PC3": [90, 414], "PC4": [225, 312], "PC5": [315, 312], "PC6": [270, 414]},
   "layout": {
    "S1": [
     300,
@@ -4432,6 +4434,7 @@
     "gw": "10.10.30.1"
    }
   },
+  "layoutPhone": {"S1": [90, 42], "R1": [300, 48], "S2": [90, 192], "S3": [270, 192], "PC1": [45, 312], "PC2": [135, 312], "PC3": [90, 414], "PC4": [225, 312], "PC5": [315, 312], "PC6": [270, 414]},
   "layout": {
    "S1": [
     300,
@@ -10931,6 +10934,7 @@
    }
   ],
   "visual": {
+   "recap": true,
    "why": "Is this an attack or just a busy morning? Compare the request rate minute by minute before you decide.",
    "kind": "chart",
    "chart": {
@@ -13879,6 +13883,7 @@
   ],
   "stage": "diagnose",
   "visual": {
+   "recap": true,
    "why": "The scanner ranks by score. See why exposure, not the number, should decide what you patch first.",
    "kind": "chart",
    "chart": {
@@ -14240,6 +14245,7 @@
   ],
   "stage": "diagnose",
   "visual": {
+   "recap": true,
    "why": "See how the flood compares with the link's capacity, so you can work out who is able to stop it.",
    "kind": "chart",
    "chart": {
@@ -14607,6 +14613,7 @@
   ],
   "stage": "diagnose",
   "visual": {
+   "recap": true,
    "kind": "art",
    "art": "aps",
    "caption": "The evil twin copies the staff name on open Wi-Fi; the neighbour is harmless."
@@ -14914,6 +14921,7 @@
   ],
   "stage": "diagnose",
   "visual": {
+   "recap": true,
    "kind": "art",
    "art": "locks",
    "caption": "Only the third field is really protected.",
@@ -15121,13 +15129,14 @@
   ],
   "stage": "diagnose",
   "visual": {
+   "recap": true,
    "kind": "art",
    "art": "perms",
    "mode": "rwxrwxrwx",
    "danger": [
     "other:w"
    ],
-   "caption": "The last column (other) can write: anyone can edit a script that runs as root."
+   "caption": "The bottom row (other) can write: anyone can edit a script that runs as root."
   },
   "simplification": "Ubuntu-style ls -l output and logs, cut down to the lines that matter. A real server would need auditd or file integrity monitoring to show who changed a file."
  },
@@ -15257,7 +15266,7 @@
   "lesson": "networking",
   "group": "Ports and rules",
   "card": "Ports as doors: open only what the job needs",
-  "skill": "Walk a corridor of port \"doors\" and open only the ones a host needs — ports as doors, so the list sticks.",
+  "skill": "Walk a corridor of port \"doors\" and open only the ones a host needs. Ports as doors, so the list sticks.",
   "intro": "Every open port is an unlocked door into a machine. Read each door’s service, open only the ones the host’s job needs, and lock the rest. The doors you leave open are your attack surface.",
   "simplification": "A real host has 65,535 possible ports and a firewall rules on each; here the common ones are doors and your choices are judged against good practice, not a live scan.",
   "doors": [
@@ -15267,7 +15276,7 @@
     "icon": "terminal",
     "transport": "TCP",
     "secure": true,
-    "note": "Encrypted admin login — the safe way in for administrators."
+    "note": "Encrypted admin login: the safe way in for administrators."
    },
    {
     "port": 23,
@@ -15299,7 +15308,7 @@
     "icon": "www",
     "transport": "TCP",
     "secure": false,
-    "note": "Web traffic in the clear — usually redirects to HTTPS."
+    "note": "Web traffic in the clear. It usually redirects to HTTPS."
    },
    {
     "port": 110,
@@ -15315,7 +15324,7 @@
     "icon": "lock",
     "transport": "TCP",
     "secure": true,
-    "note": "Encrypted web traffic — what a public website should answer on."
+    "note": "Encrypted web traffic: what a public website should answer on."
    },
    {
     "port": 445,
@@ -15323,7 +15332,7 @@
     "icon": "folder",
     "transport": "TCP",
     "secure": false,
-    "note": "Windows file sharing. Fine inside a LAN, never exposed to the internet — this is how WannaCry spread."
+    "note": "Windows file sharing. Fine inside a LAN, never exposed to the internet: this is how WannaCry spread."
    },
    {
     "port": 3389,

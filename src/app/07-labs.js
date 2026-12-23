@@ -407,7 +407,7 @@ function headersToolView() {
 // The subnet calculator on its own page. The address lives in the URL (#subnet-calc/10.0.0.0/22) so it can be shared.
 function calcView(h) {
   const [, ipS = "", preS = ""] = h.match(/^subnet-calc\/?([^/]*)\/?(\d*)/) || [];
-  main.innerHTML = `<div class="view"><div class="view-head"><a class="link-btn" href="#missions">← Missions</a><div class="eyebrow">Tool · Networking</div><h1>Subnet calculator</h1>
+  main.innerHTML = `<div class="view"><div class="view-head"><a class="link-btn" href="#missions">← Practise</a><div class="eyebrow">Tool · Networking</div><h1>Subnet calculator</h1>
     <p>Type an address, drag the prefix, enter a mask or say how many hosts you need. Everything updates as you go.</p></div>
     <section class="panel"><div class="panel-title"><h2>Calculator</h2><a class="link-btn" href="#lab-subnetting">Practise in the lab →</a></div><div id="calc-root"><div class="empty">Loading…</div></div></section></div>`;
   import("./js/labs/subnet.js").then(mod => {
@@ -867,8 +867,11 @@ function labView(id) {
       <div class="fb">${solved.has(i) ? `<div class="feedback"><b class="ok">Correct.</b> ${gloss(st.explain, 3)}</div>` : ""}</div>
       ${solved.has(i) ? "" : `<div class="stuck" aria-live="polite"><div class="stuck-said"></div><button type="button" class="link-btn" data-stuck="${i}">${STUCK_LABEL[stuckSteps(st)[0]]}</button></div>`}
     </div>`).join("")}</section>
-    ${(l.visual || l.primer) ? `<details class="more-what"><summary>How to read this</summary>
-      ${l.visual ? `<div id="lab-visual"><div class="empty">Loading…</div></div>` : ""}
+    ${/* A picture that states the conclusion (visual.recap) waits until every question is answered (23 Dec audit: it sat under
+         "How to read this" and gave the answers away). */ ""}
+    ${l.visual?.recap ? `<details class="more-what" id="lab-recap" open${solved.size === l.steps.length ? "" : " hidden"}><summary>What you found, as a picture</summary><div id="lab-visual"><div class="empty">Loading…</div></div></details>` : ""}
+    ${((l.visual && !l.visual.recap) || l.primer) ? `<details class="more-what"><summary>How to read this</summary>
+      ${l.visual && !l.visual.recap ? `<div id="lab-visual"><div class="empty">Loading…</div></div>` : ""}
       ${l.primer ? `<h2>${esc(l.primer.title)}</h2><ul class="keys">${l.primer.keys.map(k => `<li>${keyIcon(k.icon)}<b>${gloss(k.label, 1)}</b><span>${esc(k.text)}</span></li>`).join("")}</ul>
         ${l.primer.results ? `<ul class="results">${l.primer.results.map(([w, m, tone]) => `<li class="${esc(tone)}"><b class="mono">${esc(w)}</b>${esc(m)}</li>`).join("")}</ul>` : ""}` : ""}
     </details>` : ""}
@@ -967,6 +970,7 @@ function labView(id) {
     box.querySelector(".fb").innerHTML = `<div class="feedback"><b class="ok">Correct.</b> ${gloss(l.steps[i].explain, 3)}</div>`;
     box.querySelectorAll("button, input").forEach(el => el.disabled = true);
     box.querySelector(".stuck")?.remove();
+    if (solved.size === l.steps.length && $("lab-recap")) $("lab-recap").hidden = false;
     if (solved.size === l.steps.length) completeLab(l); else { saveP(); }
   };
   const miss = (i, box, msg) => { box.querySelector(".fb").innerHTML = `<div class="feedback"><b class="no">Not quite.</b> ${gloss(msg, 3)}</div>`; };
@@ -1143,7 +1147,7 @@ function cvssLab(l) {
   const draw = () => {
     const sc = l.scenarios[cur], score = cvss31(pick), vec = CVSS_METRICS.map(([k]) => `${k}:${pick[k]}`).join("/");
     main.innerHTML = `<div class="view"><article class="article" style="max-width:900px">
-      <a class="link-btn" href="#missions">← Missions</a>
+      <a class="link-btn" href="#missions">← Practise</a>
       <div class="stack" style="gap:8px"><div class="eyebrow">Lab · ${esc(l.track)} · ${done.size}/${l.scenarios.length} scenarios · +${LAB_XP} XP</div><h1>${esc(l.title)}</h1><p class="hook">${esc(l.intro)}</p></div>
       ${loopStrip(pageTopic(l), labStage(l))}
       <div class="row">${l.scenarios.map((x, i) => `<button class="chip" data-sc="${i}" aria-pressed="${i === cur}">${done.has(i) ? "✓ " : ""}${esc(x.title)}</button>`).join("")}</div>

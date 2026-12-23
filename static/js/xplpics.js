@@ -126,11 +126,10 @@ export function certPic(k) {
   const draw = tall => {
     let b = "";
     if (tall) {
-      b += wire([180, 404], [180, 316], "seen") + wire([180, 122], [180, 96], ok ? "go" : "cut");
+      b += wire([180, 404], [180, 316], "seen") + wire([180, 122], [180, 84], ok ? "go" : "cut");
       b += doc(72, 128);
       b += node("server", [180, 440], "shop.example", { side: false });
-      b += node("laptop", [180, 50], "Your browser", { state: ok ? "safe" : "hit" });
-      b += `<g class="np-badge ${ok ? "safe" : "hit"}"><rect x="${250 - 62}" y="${40}" width="124" height="17" rx="8.5"/><text x="${250}" y="${52}" text-anchor="middle">${ok ? "Padlock" : "Warning page"}</text></g>`;
+      b += node("laptop", [180, 50], "Your browser", { state: ok ? "safe" : "hit", side: true, badge: ok ? "Padlock" : "Warning page" });
       return { box: [360, 492], body: b };
     }
     b += wire([516, 118], [432, 118], "seen") + wire([212, 118], [118, 118], ok ? "go" : "cut");

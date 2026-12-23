@@ -247,14 +247,25 @@ def social_meta(site, title, description, path=""):
         '<meta name="theme-color" content="#070A10">',
     ])
 
-def assemble_template():
+def without_notes(app, css):
+    """The app and stylesheet without their comments: 45 KB gzipped off a first visit (23 Dec audit), and nothing a
+    browser reads. Only whole-line // comments go from the script (a // later in a line may be part of a URL), and a
+    quoted string in the stylesheet is kept whatever is in it."""
+    app = "\n".join(line for line in app.split("\n") if not line.lstrip().startswith("//"))
+    css = re.sub(r'("(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|/\*.*?\*/', lambda m: m.group(1) or "", css, flags=re.S)
+    return app, re.sub(r"\n[ \t]*(?=\n)", "", css)
+
+
+def assemble_template(notes=True):
     """The page template with its stylesheet and script pasted in. The script files share one scope and run in
-    name order (01-core.js first), exactly as if they were one file."""
+    name order (01-core.js first), exactly as if they were one file. notes=False leaves the comments out (the build)."""
     template = TEMPLATE.read_text()
-    app = "".join(p.read_text() for p in sorted((SRC / "app").glob("*.js")))
+    app, css = "".join(p.read_text() for p in sorted((SRC / "app").glob("*.js"))), (SRC / "site.css").read_text()
+    if not notes:
+        app, css = without_notes(app, css)
     for mark in ("/*__CSS__*/", "/*__APP__*/"):
         assert template.count(mark) == 1, f"{mark} must appear once in site_template.html"
-    return template.replace("/*__APP__*/", app).replace("/*__CSS__*/", (SRC / "site.css").read_text())
+    return template.replace("/*__APP__*/", app).replace("/*__CSS__*/", css)
 
 
 def page_css(template):
@@ -579,7 +590,7 @@ def main():
         "explainers": explainers,
     }
 
-    template = assemble_template()
+    template = assemble_template(notes=False)
     # Start from an empty site/ so files from an earlier build (a removed lab's page, a renamed image) never linger
     # locally (5 Dec audit). CI always builds fresh; this makes a local build match it.
     if SITE_DIR.exists():

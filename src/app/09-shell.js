@@ -264,7 +264,16 @@ function pageName(h) {
   if (k.startsWith("mission-")) return MISSION(id)?.title;
   if (k.startsWith("path-")) return DATA.paths.find(x => x.id === id)?.title;
   if (k.startsWith("agency-")) return SHIFT(id)?.title;
-  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", "service-desk": "The service desk", work: "Work", exams: "Exam prep", feedback: "Feedback" }[k];
+  if (k.startsWith("cert-")) return DATA.certs.find(x => x.id === id)?.title;
+  if (k.startsWith("pbq-")) return DATA.certs.flatMap(c => c.pbqs || []).find(x => x.id === id)?.title;
+  return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", "service-desk": "The service desk", work: "Work", exams: "Exam prep", feedback: "Feedback", support: "Support Patch Notes" }[k];
+}
+// The browser tab, the history list and a screen reader all name the page by its title (23 Dec audit: every route said
+// just "Patch Notes"). Pure; tested in page.test. `heading` is the page's own h1, for pages with no name in the data.
+const HOME_TITLE = "Patch Notes: hands-on cyber security and IT practice";
+function titleFor(name, heading) {
+  const t = String(name || heading || "").replace(/\s+/g, " ").trim();
+  return !t || t === "Home" ? HOME_TITLE : `${t} · Patch Notes`;
 }
 // A "← Section" link becomes "← The page you came from" (modules render theirs later, so this watches the page).
 const SECTION_BACK = new Set(["#today", "#learn", "#build", "#missions", "#service-desk", "#agency", "#work", "#exams"]);
@@ -295,6 +304,7 @@ function armListening() {
     bump();
   });
 }
+let routed = false;  // the first page keeps the browser's own focus
 function route() {
   if (agencyShift?.inProgress && $("agency-root") && location.hash !== lastHash) {
     if (!confirm(LEAVE_SHIFT)) { history.replaceState(null, "", lastHash || "#today"); return; }
@@ -317,7 +327,11 @@ function route() {
   renderStatus();
   window.scrollTo(0, 0);
   if (CVE_VIEWS.includes(r.path)) loadCves();
+  // Following a link moves the reader's place to the new page, so a screen reader starts there, not on a link that has gone.
+  if (routed) main.focus({ preventScroll: true });
+  routed = true;
   r.draw();
+  document.title = titleFor(pageName(location.hash || "#today"), main.querySelector("h1")?.textContent);
   drawTrail();
   main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
   revealLater();
@@ -402,6 +416,7 @@ document.addEventListener("touchend", () => { drag = null; }, { passive: true })
 if ($("ver")) $("ver").textContent = "v" + DATA.meta.version;
 $("foot-meta").textContent = `Updated ${DATA.meta.generated}.` + (DATA.site.author ? ` Built by ${DATA.site.author}.` : "");
 if (DATA.site.url) $("lessons-link").href = DATA.site.url + "lessons/";
+if (supportHref()) $("feedback-link").insertAdjacentHTML("afterend", ' · <a href="#support">Support Patch Notes</a>');
 if (DATA.site.feedback) { const fbl = $("feedback-link"); fbl.href = DATA.site.feedback; if (DATA.site.feedback.startsWith("#")) { fbl.removeAttribute("target"); fbl.removeAttribute("rel"); } }
 // The full CVE list (~600 KB) is only fetched by the views that use it.
 let cvesLoading = null;
@@ -522,6 +537,7 @@ function pageAbout(path = "") {
     review: "Flash cards from what you've learned. Rate each one honestly and the hard ones come back sooner.",
     careers: "The jobs this site trains for, what each one does, and the path to start it.",
     play: "Games and the flag hunt. Learning by poking at things.",
+    support: "Why support keeps this free, what it builds, and ways to help that cost nothing.",
     feedback: "Tell the owner what's confusing, broken or missing. It goes straight to them.",
   })[top] || "";
 }

@@ -2,6 +2,7 @@
 // a crypto "is it really locked?" row, and a Wi-Fi rogue-AP map. Pure string output; the SVG is decorative
 // (aria-hidden) and the figcaption plus an sr-only list carry the meaning, like infra.js. Themed with tokens.
 
+import { node, wire } from "./explore/netpic.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fig = (svg, caption, sr = []) => `<figure class="caseart">${svg}` +
   (caption ? `<figcaption class="muted">${esc(caption)}</figcaption>` : "") +
@@ -44,21 +45,10 @@ function locks(v) {
 
 // ---- Wi-Fi: the device in the middle, the real AP, an evil twin and a harmless neighbour around it. ------
 function aps(v) {
-  const laptop = `<g transform="translate(75,58)"><rect class="ca-dev" x="-13" y="-9" width="26" height="17" rx="2"/><path class="ca-dev-l" d="M-17 11h34"/></g>`;
-  const nodes = [
-    { x: 20, y: 20, label: "Real AP", sub: "802.1X", tone: "good", link: "trust" },
-    { x: 130, y: 20, label: "Evil twin", sub: "same name, open", tone: "bad", link: "danger" },
-    { x: 130, y: 96, label: "Neighbour", sub: "other owner", tone: "muted", link: "ignore" },
-  ];
-  const links = nodes.map(n => `<line class="ca-link ${n.link}" x1="75" y1="58" x2="${n.x}" y2="${n.y}"/>`).join("");
-  // Top-row labels sit well above the node (the circle spans y-12 to y+12); bottom-row labels sit below it,
-  // so the text never lands on an AP icon.
-  const aps = nodes.map(n => { const top = n.y < 58, lblY = top ? n.y - 27 : n.y + 25, subY = top ? n.y - 16 : n.y + 36;
-    return `<g transform="translate(${n.x},${n.y})" class="ca-ap ${n.tone}"><circle r="12"/>` +
-    `<path class="ca-ap-ic" d="M-6-2a9 9 0 0 1 12 0M-3 1a4.5 4.5 0 0 1 6 0"/><circle cx="0" cy="4" r="1.3"/></g>` +
-    `<text class="ca-aplbl" x="${n.x}" y="${lblY}" text-anchor="middle">${esc(n.label)}</text>` +
-    `<text class="ca-apsub" x="${n.x}" y="${subY}" text-anchor="middle">${esc(n.sub)}</text>`; }).join("");
-  return fig(`<svg viewBox="-34 -20 218 162" class="ca-svg" aria-hidden="true" focusable="false">${links}${laptop}${aps}</svg>`, v.caption,
+  const body = wire([172, 124], [94, 62], "safe") + wire([228, 124], [306, 62], "live") + wire([200, 158], [200, 210]) +
+    node("ap", [70, 60], "Real AP", { state: "safe", sub: "802.1X" }) + node("ap", [330, 60], "Evil twin", { state: "hit", sub: "same name, open" }) +
+    node("laptop", [200, 136], "", {}) + node("ap", [200, 222], "Neighbour", { sub: "other owner" });
+  return fig(`<svg viewBox="0 14 400 268" class="ca-svg ca-net" aria-hidden="true" focusable="false">${body}</svg>`, v.caption,
     ["Real AP uses 802.1X", "Evil twin copies the name and is open: the threat", "Neighbour is a different owner: harmless"]);
 }
 

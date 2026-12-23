@@ -578,6 +578,28 @@ test("topic steps: a route hides the strip's Next, because the route bar has its
   assert.doesNotMatch(c.f({ key: "experiment", items: long }, "#lab-x1"), /loop-next/);
 });
 
+// The browser tab names the page (23 Dec audit: all 270 routes said just "Patch Notes").
+const tcx = {}; vm.createContext(tcx);
+vm.runInContext(template.match(/const HOME_TITLE = .*/)[0] + "\nthis.HOME = HOME_TITLE;\n" + fn("function titleFor(name, heading)") + "\nthis.f = titleFor;", tcx);
+test("every page has its own title, from its name in the data or its heading", () => {
+  assert.equal(tcx.f("SQL injection", "x"), "SQL injection · Patch Notes");
+  assert.equal(tcx.f(null, "  Exam\n  prep "), "Exam prep · Patch Notes");
+  for (const t of [tcx.f("Home", "x"), tcx.f("", "")]) assert.equal(t, tcx.HOME);
+  assert.match(tcx.HOME, /^Patch Notes: /);
+});
+
+// Support page (23 Dec): the reason to give is what they've already used, and only a real page on a known service is ever linked.
+const spcx = { DATA: { site: {} } }; vm.createContext(spcx);
+vm.runInContext(template.match(/const supportHref = .*/)[0] + "\n" + fn("function supportUsed(p)") + "\nthis.h = supportHref; this.u = supportUsed;", spcx);
+test("support: names what they have finished, and links only to a known payment service", () => {
+  assert.equal(spcx.u({}), "");
+  assert.equal(spcx.u({ done: { a: 1 } }), "1 lesson");
+  assert.equal(spcx.u({ done: { a: 1, b: 1 }, labs: { c: 1 }, agency: { d: 1, e: 1 } }), "2 lessons, 1 lab and 2 shifts");
+  assert.equal(spcx.h({ url: "https://ko-fi.com/patchnotes" }), "https://ko-fi.com/patchnotes");
+  for (const url of ["", undefined, "http://ko-fi.com/x", "https://ko-fi.com.evil.example/x", "javascript:alert(1)", 'https://ko-fi.com/x"onclick=']) assert.equal(spcx.h({ url }), "", String(url));
+  assert.equal(spcx.h(undefined), "");
+});
+
 // Patch as a guide (30 Nov): he no longer copies on-page hints; he says what a page is for and points at its help.
 const hcx = {}; vm.createContext(hcx);
 vm.runInContext(fn("function pageAbout(path") + "\n" + fn("function helpMenu(c = {})") + "\nthis.a = pageAbout; this.m = helpMenu;", hcx);

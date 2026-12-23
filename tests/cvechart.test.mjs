@@ -24,3 +24,11 @@ test("plotPoints places scored CVEs, counts the unscored, and draws exploited on
   assert.equal(P.dots[1].title, "Exploited thing");
   assert.ok(P.dots[1].x > P.dots[0].x && P.dots[1].y < P.dots[0].y, "the worse, likelier one is up and to the right");
 });
+
+test("the phone chart keeps its words at reading size and its dots inside", async () => {
+  const { PHONE_BOX: B, plotPoints } = await import("../static/js/cvechart.js");
+  assert.ok(B.W <= 360, "drawn at about a phone's own width, so 11 px words stay 11 px");
+  for (const d of plotPoints([{ id: "a", cvss: 0, epss: 0 }, { id: "b", cvss: 10, epss: 1, kev: { name: "x" } }], B).dots) {
+    assert.ok(d.x >= B.l && d.x <= B.W - B.r && d.y >= B.t && d.y <= B.H - B.b, d.id);
+  }
+});
