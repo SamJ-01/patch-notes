@@ -25235,5 +25235,202 @@
     "debrief": "The trace showed the name pasted straight into the SQL text, so an apostrophe ends it early: anyone could type SQL instead. That's SQL injection in a system holding 3,900 tenants' data. Tell Security, report it privately to the supplier with the evidence, and never prove it on live data."
    }
   ]
+ },
+ {
+  "id": "decoy-file",
+  "kind": "decoy",
+  "lesson": "soc",
+  "also": [
+   "incident-response"
+  ],
+  "category": "SOC & incident response",
+  "track": "SOC",
+  "minutes": 9,
+  "level": "Beginner",
+  "title": "The file nobody should open",
+  "card": "Plant a decoy and catch a thief",
+  "skill": "Place a honeytoken and tune its alert without tuning out the attacker",
+  "intro": "A decoy file has no honest use, so whoever opens it is worth a look. Plant one on Pellow & Finch's server, replay a week, and catch the person who shouldn't be there.",
+  "simplification": "Simplified: one attacker, one file server and one week. On a real Windows server you'd turn on auditing for the decoy and watch for event 4663 (a file was opened) or 5145 (a shared file was requested, which includes the computer's address). Some backup software copies the disk in a way that never opens the file, so it wouldn't raise an alert. Attackers don't always search for passwords, so a decoy is one alarm among many. People also call these honeytokens or canary files.",
+  "tasks": [
+   {
+    "id": "bait",
+    "text": "Get the attacker to open the decoy.",
+    "why": "It had the name they were searching for, in a place they could reach. IT know it's a trap, so nobody honest goes near it.",
+    "hints": [
+     "Think like a thief who has just got onto the server. What would you search for, and where?",
+     "It needs a tempting name, on the server, in a folder staff don't use.",
+     "Choose Passwords 2026.xlsx, The IT team's folder and an empty sheet, then Replay the week."
+    ]
+   },
+   {
+    "id": "cost",
+    "text": "The backup sets it off every night. Ignore svc-backup everywhere and see what that costs.",
+    "why": "It went quiet, and it went blind. The attacker had stolen the backup's account, so your exception covered them too.",
+    "hints": [
+     "Change only who the alert ignores, and watch Thursday night.",
+     "Keep the decoy as it is and pick the exception that covers the account on any computer.",
+     "Set the alert to ignore svc-backup, everywhere, then Replay the week."
+    ]
+   },
+   {
+    "id": "tune",
+    "text": "Now get a quiet week that still catches the attacker when they open the file.",
+    "why": "The backup only ever runs from BK01. The same account from PC-07 is wrong, and now you hear about it. Keep exceptions as narrow as you can.",
+    "hints": [
+     "The account was the same both times. What was different?",
+     "The backup always comes from the same computer. Make the exception about both.",
+     "Set the alert to ignore svc-backup, only from BK01, then Replay the week."
+    ]
+   },
+   {
+    "id": "second",
+    "text": "Put something inside that catches them a second time.",
+    "why": "A login that belongs to nobody can only be tried by someone who read the file. It works even if the first alert is missed.",
+    "hints": [
+     "What would a thief do with whatever they find in the file?",
+     "Give them something to try that opens nothing and tells you when it's used.",
+     "Put the made-up login, pf-admin2, inside, then Replay the week."
+    ]
+   },
+   {
+    "id": "respond",
+    "text": "The alert is yours. Make the right first move.",
+    "why": "The computer and the account are both in the attacker's hands, so you cut off both. The decoy stays where it is as evidence.",
+    "hints": [
+     "Under the week, the alert is waiting. Which move stops the attacker without helping them?",
+     "Deal with the two things they're using: a computer and an account.",
+     "Choose Isolate PC-07 and disable svc-backup."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "choose-a-supplier",
+  "kind": "supplier",
+  "lesson": "supply-chain",
+  "also": [
+   "risk"
+  ],
+  "category": "Governance",
+  "track": "Governance",
+  "minutes": 10,
+  "level": "Intermediate",
+  "title": "Who gets the payroll?",
+  "card": "Pick a supplier you can trust",
+  "skill": "Check a supplier's proof, spot a conflict of interest and write a contract that holds",
+  "intro": "Pellow & Finch wants another company to run its payroll. Three firms want the job, and they'd hold every employee's bank details. Ask for proof, rule two out, then write the contract.",
+  "simplification": "Simplified: three made-up firms, eight questions and a one-year test. Real checks go deeper (finances, insurance, references, a security questionnaire) and take weeks, and a lawyer writes the contract. A conflict of interest doesn't always end a bid: often the person declares it and steps out of the decision. Under UK GDPR Article 28, a contract with a firm that handles personal data for you must cover several of these points. This isn't legal advice.",
+  "tasks": [
+   {
+    "id": "request",
+    "text": "Send out the right kind of request.",
+    "why": "An RFP asks how as well as how much. An RFI comes earlier, when you're still finding out what exists. An RFQ comes when you only need a price.",
+    "hints": [
+     "You know what you need. Do you only want a price, or do you want to know how they'd do it?",
+     "You want each firm to propose how it would do the work.",
+     "Choose RFP: request for proposal."
+    ]
+   },
+   {
+    "id": "ask",
+    "text": "Ask the seven questions that need proof.",
+    "why": "A promise costs nothing. A certificate with its scope, an auditor's report or a test summary has someone else behind it.",
+    "hints": [
+     "Skip any question a firm could answer with just a yes.",
+     "Ask for documents and facts: certificate, report, test, where, who, how soon, how to leave.",
+     "Ask everything except Is your service secure?"
+    ]
+   },
+   {
+    "id": "rule",
+    "text": "Rule two firms out, using the answer that should end each bid.",
+    "why": "Tallis had a real certificate for the wrong part of the company. Corbel looked good on paper, but the person scoring it had a family stake.",
+    "hints": [
+     "Read the scope on each certificate, and read who owns each firm.",
+     "One firm's proof isn't about the service you'd buy. Another is too close to someone choosing.",
+     "Press Tallis Pay's certificate answer, then Corbel People's owner answer."
+    ]
+   },
+   {
+    "id": "year",
+    "text": "Write a contract that gets you through the year.",
+    "why": "Service levels, breach notice, a right to audit, a say over subcontractors and a clean exit. Each one matters on a bad day, and it's too late to ask for it then.",
+    "hints": [
+     "Two of the promises sound good and do nothing. Which ones say who does what, and by when?",
+     "Look at what the bids were weak on, then run the year and see which month hurts.",
+     "Pick all five that name an action or a time, leave out the two big promises, then Sign it and run the year."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "save-the-evidence",
+  "kind": "evidence",
+  "lesson": "incident-response",
+  "also": [
+   "soc"
+  ],
+  "category": "SOC & incident response",
+  "track": "SOC",
+  "minutes": 9,
+  "level": "Intermediate",
+  "title": "Save the evidence before it goes",
+  "card": "Some of it lasts for minutes",
+  "skill": "Collect evidence in order of volatility and keep it trustworthy",
+  "intro": "A laptop at Fernhollow Vets is showing a ransom note, and someone may still be connected. Some of the evidence will be gone in minutes. Choose what to do, in what order.",
+  "simplification": "Simplified: one laptop, set times and an attacker who acts on cue. Real memory and drive copies vary with size, and an encrypted drive may need its recovery key before you cut the power. Many teams seal the laptop first and copy the drive in a lab, adding a line to the form each time. The hashes are real SHA-256, of a short text that stands in for the drive. RFC 3227 is the classic guide to this order. If police may be involved, ask them before you touch anything.",
+  "tasks": [
+   {
+    "id": "live",
+    "text": "Save the live connections and the memory before they're lost.",
+    "why": "This is the order of volatility: take what disappears first. Connections last for minutes and memory lasts until the power goes, so they come before the drive.",
+    "hints": [
+     "Two of the four things on the list can't survive the laptop being turned off.",
+     "Save what is connected right now, then what is in memory. Leave the power alone.",
+     "Start again if you need to. Save the live connections and running programs, then Copy the memory (RAM)."
+    ]
+   },
+   {
+    "id": "cut",
+    "text": "Cut the attacker off within 15 minutes, without turning the laptop off.",
+    "why": "Isolating it stops the attacker and keeps memory alive. Turning it off would stop them too, and take the memory with it.",
+    "hints": [
+     "You want them gone, but you want the laptop running.",
+     "There's an action that takes it off the network and leaves it on. Do it early.",
+     "Start again, Save the live connections, then Isolate it from the network, still running."
+    ]
+   },
+   {
+    "id": "disk",
+    "text": "Copy the drive as the attacker left it, and prove the copy is exact.",
+    "why": "The write blocker keeps the drive unchanged and the matching hashes prove the copy. A scan or a restart first would have spoiled both.",
+    "hints": [
+     "Nothing should write to the drive before you copy it. How would you show the copy is the same?",
+     "Finish with the live evidence, cut the power, copy through a write blocker, then compare hashes.",
+     "Start again: live connections, isolate, memory, Pull the power, Copy the whole drive, Hash the drive and the copy."
+    ]
+   },
+   {
+    "id": "keep",
+    "text": "Make sure the logs and the mailbox can't be deleted.",
+    "why": "Logs sit on other machines, so they can wait a little, but they clear themselves in the end. A legal hold stops that.",
+    "hints": [
+     "Some evidence isn't on the laptop at all. What happens to it next week?",
+     "Export what's there now, and stop the automatic clean-up.",
+     "Export the firewall and email logs, then Ask for a legal hold on the mailbox and logs."
+    ]
+   },
+   {
+    "id": "whole",
+    "text": "Do the whole job in one run, with nothing lost or changed, and seal it.",
+    "why": "Connections, memory, drive, then logs, with a hash to prove it and a custody form to show who held it. That would stand up to a judge or an insurer.",
+    "hints": [
+     "Start again and go from what fades first to what lasts longest. Seal the laptop last.",
+     "Live evidence and isolating come first, then power, copy and hash. Logs and the hold, then the bag.",
+     "Start again: live connections, isolate, memory, pull the power, copy the drive, hash, logs, legal hold, seal and sign."
+    ]
+   }
+  ]
  }
 ]

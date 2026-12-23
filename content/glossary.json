@@ -5811,7 +5811,12 @@
    "honeypots",
    "honeytoken",
    "honeytokens",
-   "honeynet"
+   "honeynet",
+   "honey token",
+   "canary file",
+   "canary files",
+   "decoy file",
+   "decoy files"
   ],
   "short": "A decoy system, file or account with no real use, so anyone touching it is almost certainly an attacker. Cheap, high-confidence alerts.",
   "lesson": "soc"
@@ -7183,5 +7188,149 @@
   "see": [
    "cisa"
   ]
+ },
+ {
+  "id": "data-poisoning",
+  "term": "Data poisoning",
+  "kind": "Attack",
+  "aliases": [
+   "data poisoning"
+  ],
+  "short": "Planting bad examples in the data an AI learns from, so it learns something false or harmful.",
+  "lesson": "ai-security"
+ },
+ {
+  "id": "ai-evasion",
+  "term": "Evasion (AI)",
+  "kind": "Attack",
+  "aliases": [
+   "evasion attack",
+   "evasion attacks"
+  ],
+  "short": "Disguising something bad, such as a scam email, so an AI that looks for it doesn't recognise it.",
+  "lesson": "ai-security"
+ },
+ {
+  "id": "ai-bias",
+  "term": "AI bias",
+  "kind": "Concept",
+  "aliases": [
+   "AI bias",
+   "algorithmic bias"
+  ],
+  "short": "When an AI treats some groups of people unfairly, usually because the data it learned from was lopsided.",
+  "lesson": "ai-security"
+ },
+ {
+  "id": "explainability",
+  "term": "Explainability",
+  "kind": "Concept",
+  "aliases": [
+   "explainability"
+  ],
+  "short": "Being able to say why an AI gave the answer it did, so a person can check it or overturn it.",
+  "lesson": "ai-security"
+ },
+ {
+  "id": "model-manipulation",
+  "term": "Model manipulation",
+  "kind": "Attack",
+  "aliases": [
+   "model manipulation"
+  ],
+  "short": "Changing or swapping an AI's model file so it behaves differently, often in a way nobody notices.",
+  "lesson": "ai-security"
+ },
+ {
+  "id": "order-of-volatility",
+  "term": "Order of volatility",
+  "kind": "Concept",
+  "aliases": [
+   "order of volatility"
+  ],
+  "short": "Collect the evidence that disappears first: live connections and memory, then the drive, then logs and backups.",
+  "lesson": "incident-response"
+ },
+ {
+  "id": "write-blocker",
+  "term": "Write blocker",
+  "kind": "Tool",
+  "aliases": [
+   "write blocker",
+   "write blockers",
+   "write-blocker"
+  ],
+  "short": "A device that lets you read a drive but never write to it, so copying the evidence can't change it.",
+  "lesson": "incident-response"
+ },
+ {
+  "id": "legal-hold",
+  "term": "Legal hold",
+  "kind": "Governance",
+  "aliases": [
+   "legal hold",
+   "legal holds",
+   "litigation hold"
+  ],
+  "short": "An order to keep certain emails, files and logs, even if they would normally be deleted, because they may be evidence.",
+  "lesson": "incident-response"
+ },
+ {
+  "id": "request-types",
+  "term": "RFI, RFP and RFQ",
+  "kind": "Governance",
+  "aliases": [
+   "RFI",
+   "RFP",
+   "RFPs",
+   "RFQ",
+   "request for information",
+   "request for proposal",
+   "request for quotation"
+  ],
+  "short": "RFI: what's out there? RFP: how would you do this, and what would it cost? RFQ: a price for this exact list.",
+  "lesson": "supply-chain"
+ },
+ {
+  "id": "right-to-audit",
+  "term": "Right to audit",
+  "kind": "Governance",
+  "aliases": [
+   "right to audit"
+  ],
+  "short": "A contract term that lets you ask a supplier for proof of its security, or inspect it yourself.",
+  "lesson": "supply-chain"
+ },
+ {
+  "id": "vendor-lock-in",
+  "term": "Vendor lock-in",
+  "kind": "Concept",
+  "aliases": [
+   "vendor lock-in",
+   "lock-in"
+  ],
+  "short": "When leaving a supplier is so hard or costly that you stay, often because your data is in a format only it can read.",
+  "lesson": "supply-chain"
+ },
+ {
+  "id": "conflict-of-interest",
+  "term": "Conflict of interest",
+  "kind": "Governance",
+  "aliases": [
+   "conflict of interest",
+   "conflicts of interest"
+  ],
+  "short": "When someone making a decision could gain from it personally, such as a relative owning the firm they're choosing.",
+  "lesson": "supply-chain"
+ },
+ {
+  "id": "soc-2",
+  "term": "SOC 2 report",
+  "kind": "Governance",
+  "aliases": [
+   "SOC 2"
+  ],
+  "short": "An independent auditor's report on a company's security controls. Type 1 checks one day; Type 2 checks they worked over months.",
+  "lesson": "supply-chain"
  }
 ]

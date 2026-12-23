@@ -236,7 +236,7 @@ VIEWS.progress = () => {
     try {
       const restored = restoreProgress(JSON.parse(decodeURIComponent(escape(atob(code)))));
       if (!replaceOk(restored)) return;
-      P = restored; saveP(); renderXP(); VIEWS.progress(); toast("Progress restored");
+      P = restored; useVersions(); saveP(); renderXP(); VIEWS.progress(); toast("Progress restored");
     } catch (err) { $("reset-msg").textContent = "That code isn't a valid Patch Notes progress code, so nothing was changed."; }
   });
   $("export").addEventListener("click", () => {
@@ -251,11 +251,11 @@ VIEWS.progress = () => {
       const restored = restoreProgress(JSON.parse(await f.text()));
       e.target.value = "";  // so choosing the same file again still fires
       if (!replaceOk(restored)) return;
-      P = restored; saveP(); renderXP(); VIEWS.progress(); toast("Progress restored");
+      P = restored; useVersions(); saveP(); renderXP(); VIEWS.progress(); toast("Progress restored");
     } catch (err) { $("reset-msg").textContent = "That file isn't a Patch Notes progress file, so nothing was changed."; }
   });
   $("reset").addEventListener("click", () => {
-    if (Date.now() - resetArmed < 5000) { P = FRESH(); saveP(); renderXP(); VIEWS.progress(); toast("Progress reset"); return; }
+    if (Date.now() - resetArmed < 5000) { P = FRESH(); useVersions(); saveP(); renderXP(); VIEWS.progress(); toast("Progress reset"); return; }
     resetArmed = Date.now(); $("reset").textContent = "Click again to confirm"; $("reset-msg").textContent = "This clears XP, badges and progress in this browser.";
   });
 };
@@ -281,7 +281,7 @@ function moveView(code) {
       ${mine ? `<p class="notice" role="note">This replaces the progress on this device${a.xp < b.xp ? `, which has more XP than the link` : ""}. It can't be undone.</p>` : ""}
       <div class="row"><button class="btn brand" type="button" id="mv-yes">${mine ? "Replace it with the link's progress" : "Bring it here"}</button><a class="btn ghost" href="#today">Not now</a></div>`;
     $("mv-yes").addEventListener("click", () => {
-      P = incoming; saveP(); renderXP();
+      P = incoming; useVersions(); saveP(); renderXP();
       history.replaceState(null, "", "#progress"); lastHash = "#progress"; route(); toast("Progress moved to this device");
     });
   }).catch(() => fail("This page couldn't load the part that reads it."));
@@ -293,7 +293,7 @@ function moveView(code) {
 const revDay = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 // Every single-answer exam question, by id, so a missed one can become a review card. (Multi-answer questions
 // need a different input and stay in the exam page for now.)
-const Q_BY_ID = (() => { const m = {}; (DATA.certs || []).forEach(c => (c.questions || []).forEach(q => { if (q.single ?? (q.options || []).filter(o => o.correct).length === 1) m[q.id] = { q, cert: c.name }; })); return m; })();
+const Q_BY_ID = (() => { const m = {}; ALL_CERTS.forEach(c => (c.questions || []).forEach(q => { if (q.single ?? (q.options || []).filter(o => o.correct).length === 1) m[q.id] = { q, cert: c.name }; })); return m; })();
 const parseCard = id => id.startsWith("q:") ? { kind: "q", key: id.slice(2) } : { kind: "t", key: id.startsWith("t:") ? id.slice(2) : id };
 function reviewDeckIds() {
   const ids = new Set(Object.keys(P.review || {}));                       // anything already scheduled stays in the deck
@@ -321,7 +321,7 @@ VIEWS.review = () => {
   main.innerHTML = `<div class="view"><div class="view-head"><a class="link-btn" href="#progress">← You</a><div class="eyebrow">Spaced repetition</div><h1>Review</h1>
     <p>A short daily recall of the terms you've met and the exam questions you got wrong, so they actually stick. The ones you find hard come back sooner, the easy ones later.</p></div>
     <div id="rev-root"><div class="empty">Loading your deck…</div></div></div>`;
-  Promise.all([import("./js/review.js"), ...DATA.certs.map(loadQuestions)]).then(([R]) => { if (parseRoute().path === "review" && $("rev-root")) mountReview(R); })
+  Promise.all([import("./js/review.js"), ...ALL_CERTS.map(loadQuestions)]).then(([R]) => { if (parseRoute().path === "review" && $("rev-root")) mountReview(R); })
     .catch(() => { const e = $("rev-root"); if (e) e.innerHTML = `<div class="empty">Couldn't load the review deck.</div>`; });
 };
 function revStats(R) { const ids = reviewDeckIds(), s = R.deckStats(ids, P.review, R.dayNum());

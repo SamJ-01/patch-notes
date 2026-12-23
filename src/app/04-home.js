@@ -175,7 +175,7 @@ const EXAMS = {
 };
 function examCards() {
   const card = c => {
-    const x = EXAMS[c.id]; if (!x) return "";
+    const x = EXAMS[c.version ? c.version.of : c.id]; if (!x) return "";
     const objs = c.domains.reduce((n, d) => n + d.objectives.length, 0);
     return `<a class="xcard xc-${x.tone}" href="#cert-${esc(c.id)}">
       <svg class="xa" viewBox="0 0 400 200" aria-hidden="true">${x.art}<g class="xa-badge" transform="translate(200 100)"><path class="xa-hex" d="M0-62L54-31V31L0 62L-54 31V-31z"/><path class="xa-hex2" d="M0-50L43-25V25L0 50L-43 25V-25z"/><text class="xa-mono" y="10" text-anchor="middle">${x.mono}</text></g></svg>

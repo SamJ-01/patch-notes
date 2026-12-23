@@ -122,19 +122,33 @@ def with_csp(page):
 
 def load_certs():
     """Certification objective maps (content/certs/<id>.json), each with its practice questions if present."""
-    certs = []
+    certs, shared = [], {}
     for f in sorted((CONTENT / "certs").glob("*.json")):
         if f.stem.endswith("-questions"):
             continue
         cert = json.loads(f.read_text())
         qfile = f.with_name(f"{f.stem}-questions.json")
-        cert["questions"] = json.loads(qfile.read_text())["questions"] if qfile.exists() else []
+        bank = json.loads(qfile.read_text()) if qfile.exists() else {"questions": []}
+        cert["questions"] = bank["questions"]
+        shared[cert["id"]] = bank.get("shared", {})
         pfile = CONTENT / "pbq" / f"{f.stem}.json"  # performance-based questions, if the exam has any
         cert["pbqs"] = json.loads(pfile.read_text())["pbqs"] if pfile.exists() else []
         certs.append(cert)
+    # Two versions of one exam (`version.of`) share questions and PBQs: each is written once, in the older version's files,
+    # and the newer version lists which ones it uses and under which of its own objectives. Results are kept per question,
+    # so practice counts for both.
+    by_id = {c["id"]: c for c in certs}
+    for c in certs:
+        base = by_id.get((c.get("version") or {}).get("of"))
+        if not base or base is c:
+            continue
+        theirs = {q["id"]: q for q in base["questions"]}
+        c["questions"] = [{**theirs[q], "objective": o} for o, ids in shared[c["id"]].items() for q in ids] + c["questions"]
+        tasks = {q["id"]: q for q in base["pbqs"]}
+        c["pbqs"] = [{**tasks[q], "objectives": objs} for q, objs in c.pop("sharedPbqs", {}).items()] + c["pbqs"]
     # The usual study order, so the exams tab and each lesson's "Prove it" reach the gentler exam first. A+ Core 1 leads
     # (CompTIA's own order); it maps shared topics through labs, not lessons, so other lessons keep their "Prove it".
-    order = {"a-plus-core-1": 0, "a-plus-core-2": 1, "network-plus": 2, "security-plus": 3, "pentest-plus": 4}
+    order = {"a-plus-core-1": 0, "a-plus-core-2": 1, "network-plus": 2, "security-plus": 3, "security-plus-v8": 3, "pentest-plus": 4}
     return sorted(certs, key=lambda c: (order.get(c["id"], len(order)), c["id"]))
 
 
@@ -161,10 +175,16 @@ def split_bodies(data):
                 slim["modes"] = {k: {"label": m["label"], "xp": m["xp"]} for k, m in item["modes"].items()}
             light[kind].append({**slim, "_lazy": 1})
     light["certs"] = []
+    by_id = {c["id"]: c for c in data["certs"]}
     for c in data["certs"]:
-        files[f"questions/{c['id']}.json"] = c["questions"]
+        # A newer version of an exam writes only its own questions and PBQs; the page takes the rest from the older one.
+        base = by_id.get((c.get("version") or {}).get("of"), c)
+        theirs = set() if base is c else {q["id"] for q in base["questions"]}
+        tasks = set() if base is c else {q["id"] for q in base["pbqs"]}
+        files[f"questions/{c['id']}.json"] = [q for q in c["questions"] if q["id"] not in theirs]
         qs = [{"id": q["id"], "objective": q["objective"], "single": sum(1 for o in q["options"] if o["correct"]) == 1} for q in c["questions"]]
-        light["certs"].append({**c, "questions": qs, "_qlazy": 1})
+        pbqs = [{"id": q["id"], "objectives": q["objectives"], "_shared": 1} if q["id"] in tasks else q for q in c["pbqs"]]
+        light["certs"].append({**c, "questions": qs, "pbqs": pbqs, "_qlazy": 1})
     return light, files
 
 
@@ -335,7 +355,7 @@ def lesson_page(lesson, nxt, fonts, css, site):
 <main><article class="article static">
   <a class="link-btn" href="index.html">← All lessons</a>
   <div class="stack" style="gap:8px"><div class="eyebrow">{e(lesson['track'])} · {e(lesson['level'])} · {lesson['minutes']} min</div><h1>{e(lesson['title'])}</h1><p class="hook">{e(lesson['hook'])}</p></div>
-  <section><h2>What it is</h2><p>{e(lesson['what'])}</p></section>
+  <section><h2>What it is</h2>{''.join(f'<p>{e(p)}</p>' for p in lesson['what'].split(chr(10) * 2))}</section>
   {diagram or ''}
   <section class="case"><div class="eyebrow">Real case · {e(ex['year'])}</div><h3>{e(ex['title'])}</h3><p>{e(ex['text'])}</p>{f'<p class="muted" style="font-size:0.85rem">Source: <a href="{e(src["url"])}" rel="noopener">{e(src["label"])}</a></p>' if src else ''}</section>
   <section><h2>How defenders stop it</h2><ul class="checklist">{''.join(f'<li>{e(d)}</li>' for d in lesson['defend'])}</ul></section>
@@ -351,13 +371,14 @@ def lesson_page(lesson, nxt, fonts, css, site):
 def practice_items(full, certs):
     """Every lab, mission, Agency shift and PBQ as a static page's facts: kind, id, title, eyebrow, lead, a list of
     what you'll do (questions without their answers), and the exam objectives it serves."""
-    names = {(c["id"], o["id"]): (c["name"], o["title"]) for c in certs for d in c["domains"] for o in d["objectives"]}
+    label = lambda c: f"{c['name']} ({c['exam']})" if c.get("version") else c["name"]  # two versions of an exam share a name
+    names = {(c["id"], o["id"]): (label(c), o["title"]) for c in certs for d in c["domains"] for o in d["objectives"]}
     mapped = collections.defaultdict(list)
     for c in certs:
         for d in c["domains"]:
             for o in d["objectives"]:
                 for a in o["activities"]:
-                    mapped[(a["type"], a["id"])].append(f"{c['name']} {o['id']} {o['title']}")
+                    mapped[(a["type"], a["id"])].append(f"{label(c)} {o['id']} {o['title']}")
     out = []
     for l in full["labs"]:
         todo = ([st.get("q") for st in l.get("steps", []) if st.get("q")] or [t.get("text") for t in l.get("tasks", []) if t.get("text")]
@@ -370,11 +391,17 @@ def practice_items(full, certs):
     for sh in full["agency"]:
         out.append({"kind": "Agency shift", "id": sh["id"], "route": "agency-" + sh["id"], "title": sh["title"], "eyebrow": f"PATCH//AGENCY · {sh.get('client', '')} · {sh.get('minutes', '')} min",
                     "lead": sh.get("summary") or sh.get("card", ""), "todo": [a.get("title") for a in sh.get("alerts", []) if a.get("title")], "objectives": mapped[("agency", sh["id"])], "note": sh.get("simplification")})
+    done = {}
     for c in certs:
         for q in c.get("pbqs", []):
+            objs = [f"{names[(c['id'], o)][0]} {o} {names[(c['id'], o)][1]}" for o in q["objectives"] if (c["id"], o) in names]
+            if q["id"] in done:  # shared by two versions of an exam: one page, both sets of objectives
+                done[q["id"]]["objectives"] += objs
+                continue
             out.append({"kind": "PBQ", "id": q["id"], "route": "pbq-" + q["id"], "title": q["title"], "eyebrow": f"{c['name']} performance-based question · about {q['minutes']} min",
                         "lead": q["scenario"], "todo": q.get("requirements") or [t["text"] for t in q.get("tasks", [])],
-                        "objectives": [f"{names[(c['id'], o)][0]} {o} {names[(c['id'], o)][1]}" for o in q["objectives"] if (c["id"], o) in names], "note": q.get("simplification")})
+                        "objectives": objs, "note": q.get("simplification")})
+            done[q["id"]] = out[-1]
     return out
 
 

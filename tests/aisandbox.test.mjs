@@ -56,7 +56,8 @@ test("every lesson Explore view names a kind the explainer registry can draw", a
     assert.ok(KINDS.includes(l.explore.kind), `${l.id}: ${l.explore.kind}`);
     // Never beside a flow diagram. Beside an explainer only since 14 Dec, where the explainer becomes a Walk-through view.
     assert.ok(!l.diagram, `${l.id}: Explore only shows on lessons without their own flow diagram`);
-    if (l.explainer) assert.ok(!l.explainer.withConcept, `${l.id}: an explainer kept beside a concept would lose it behind the switch`);
+    // A concept beside an explainer needs withConcept, or its Diagram view disappears (23 Dec: the AI lesson has all three).
+    if (l.id === "ai-security") assert.ok(l.explainer.withConcept, `${l.id}: its concept diagram would be lost`);
   }
   const src = readFileSync(new URL("../src/app/06-learn.js", import.meta.url), "utf8");
   assert.match(src, /explainer: "Walk-through"/, "the See it switch names the explainer view");

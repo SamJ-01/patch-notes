@@ -122,7 +122,7 @@ const KIND_NAME = { lesson: "lesson", course: "guided course", lab: "lab", game:
 // Where a path leads (20 Nov): the job it's for, in a line, and the next step: the exam route that fits it and, for
 // the beginner and IT Support paths, the job path to take next. Every career path has `leadsTo` (tested).
 // A path can lead to one exam (`exam`) or several in order (`exams`: IT Support leads to A+ Core 1, then Network+).
-const leadExams = lt => (lt && (lt.exams || (lt.exam ? [lt.exam] : []))) || [];
+const leadExams = lt => ((lt && (lt.exams || (lt.exam ? [lt.exam] : []))) || []).map(certNow);  // the version being studied
 function leadsToHtml(p, career) {
   const lt = p.leadsTo || {}, routes = leadExams(lt).map(ex => ({ route: DATA.paths.find(x => x.exam === ex), cert: DATA.certs.find(c => c.id === ex) })).filter(r => r.route);
   const next = (lt.paths || []).map(id => DATA.paths.find(x => x.id === id)).filter(Boolean);
@@ -450,6 +450,7 @@ const shortDay = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { da
 function examDateHtml(c, ex, r) {
   const date = P.examDates[c.id] || "", plan = date ? ex.weekPlan({ examDate: date, today: todayStr(), rows: r.rows }) : null;
   const body = !plan ? `<p class="muted" style="margin:0">Set the date you sit ${esc(c.exam)} and get a week-by-week plan from what still needs work.</p>`
+    : c.version?.retires && date > c.version.retires ? `<p class="ed-late" style="margin:0"><b>${esc(c.exam)} will have retired by then.</b> You'd sit the current version instead: choose it under "When are you taking it?" at the top of this page.</p>`
     : plan.past ? `<p class="muted" style="margin:0">That date has passed. Set your next one, or clear it.</p>`
     : `<p class="ed-left"><b>${plan.days === 0 ? "It's today. Good luck." : `${plan.days} day${plan.days === 1 ? "" : "s"} to go`}</b>${plan.days ? ` <span class="muted">until ${esc(shortDay(date))}</span>` : ""}</p>
       <ol class="week-plan">${plan.weeks.map(w => `<li class="${w.mocks ? "wk-mock" : ""}"><span class="wk-when"><b>Week ${w.n}</b><span class="muted">${esc(shortDay(w.from))}${w.to !== w.from ? ` to ${esc(shortDay(w.to))}` : ""}</span></span>
@@ -466,6 +467,24 @@ function wireExamDate(c, progress) {
   inp.addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) { P.examDates[c.id] = inp.value; saveP(); readinessPanel(c, progress); } });
   $("ed-clear")?.addEventListener("click", () => { delete P.examDates[c.id]; saveP(); readinessPanel(c, progress); });
 }
+// "When are you taking it?": which version of the exam this page, its route and its mocks follow (P.certVersion). Once the
+// older version retires there's nothing to choose, so it goes.
+function versionPicker(c) {
+  const open = c.version ? openVersions(versionsOf(c.version.of), todayStr()) : [];
+  if (open.length < 2) return "";
+  return `<form class="cert-version" aria-labelledby="cv-h"><fieldset><legend id="cv-h">When are you taking it?</legend>
+      <div class="ex-choices">${open.map(v => `<label class="ex-choice"><input type="radio" name="cert-version" value="${esc(v.id)}"${v.id === c.id ? " checked" : ""}><span>${esc(v.version.when)} <b>${esc(v.exam)}</b></span></label>`).join("")}</div></fieldset>
+    <p>${esc(c.version.text)} <a href="${esc(c.version.url)}" target="_blank" rel="noopener">${esc(c.version.label)} ↗</a></p>
+    <p class="muted">Change this at any time. Questions you've practised count for both; mock scores and your exam date stay with their version.</p></form>`;
+}
+function setVersion(id) {
+  const c = ALL_CERTS.find(x => x.id === id); if (!c || !c.version) return;
+  const trail = trailPath(), onRoute = trail && trail.exam && versionsOf(c.version.of).some(v => v.id === trail.exam);
+  P.certVersion[c.version.of] = id; useVersions(); saveP();
+  if (onRoute) { setTrail(pathNow(trail.id)); drawTrail(); }
+  certView(id);
+  main.querySelector(`[name="cert-version"][value="${id}"]`)?.focus();
+}
 function certView(id) {
   const c = DATA.certs.find(x => x.id === id); if (!c) return notFound(VIEWS.exams);
   const objs = certObjectives(c), cov = k => objs.filter(o => o.coverage === k).length;
@@ -478,7 +497,7 @@ function certView(id) {
   main.innerHTML = `<div class="view"><article class="article lesson">
     <a class="link-btn" href="#exams">← Exam prep</a>
     <div class="stack" style="gap:8px"><div class="eyebrow">Exam prep · ${esc(c.exam)}</div><h1>${esc(c.name)}</h1></div>
-    ${c.versionNote ? `<aside class="cert-version" role="note"><b>Which version?</b> ${esc(c.versionNote.text)} <a href="${esc(c.versionNote.url)}" target="_blank" rel="noopener">${esc(c.versionNote.label)} ↗</a></aside>` : ""}
+    ${versionPicker(c)}
     <p class="muted cert-note">${esc(c.note)} Objectives last checked ${esc(reviewed)} against <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.label)} ↗</a>.</p>
     ${(jobs => jobs.length ? `<p class="cert-jobs"><span class="eyebrow">Jobs this exam supports</span> ${jobs.map(p => `<a class="chip" href="#path-${esc(p.id)}">${esc(p.title.replace(/^Path to /, ""))} →</a>`).join(" ")}</p>` : "")(DATA.paths.filter(p => p.career && leadExams(p.leadsTo).includes(c.id)))}
     ${(r => r ? `<a class="btn brand" href="#path-${esc(r.id)}" style="justify-self:start">Follow the ${esc(r.title.replace(/^Path to /, ""))} route: ${r.steps.length} stops →</a>` : "")(DATA.paths.find(p => p.exam === c.id))}
@@ -501,6 +520,7 @@ function certView(id) {
   </article></div>`;
   readinessPanel(c, progress);
   wireMockOptions(c);
+  main.querySelector(".cert-version")?.addEventListener("change", e => setVersion(e.target.value));
   main.querySelector("article").addEventListener("click", e => {
     const b = e.target.closest("[data-practice], [data-practice-obj]"); if (!b || b.disabled) return;
     const oid = b.dataset.practiceObj;
@@ -880,7 +900,7 @@ function lessonView(id) {
     ${startHere(l, lseen)}
     ${seeBlock}
     <section id="l-what" tabindex="-1"><p>${gloss(lede.lede, 2, lseen)}</p>
-      ${lede.more ? `<details class="more-what" id="l-what-more"><summary>Read the full explanation</summary><p>${gloss(l.what, 6, lseen)}</p></details>` : ""}</section>
+      ${lede.more ? `<details class="more-what" id="l-what-more"><summary>Read the full explanation</summary>${l.what.split("\n\n").map(p => `<p>${gloss(p, 6, lseen)}</p>`).join("")}</details>` : ""}</section>
     ${l.tip ? `<div class="qtip" role="note"><span class="qtip-k">★ Quick tip</span><p>${gloss(l.tip, 3, lseen)}</p></div>` : ""}
     <section class="case" id="l-example" tabindex="-1"><div class="eyebrow">Real case · ${esc(l.example.year)}</div><h2 class="case-h">${esc(l.example.title)}</h2><p>${gloss(l.example.text, 4, lseen)}</p>${l.example.source ? `<p class="muted" style="font-size:0.85rem">Source: <a href="${esc(l.example.source.url)}" target="_blank" rel="noopener">${esc(l.example.source.label)} ↗</a></p>` : ""}</section>
     <section id="l-defend" tabindex="-1"><h2>How defenders stop it</h2><ul class="checklist">${l.defend.map(d => `<li>${esc(d)}</li>`).join("")}</ul></section>

@@ -137,6 +137,12 @@ Object.assign(SCENE, {
   "safe-hands": { d: [["pc", 56, 52, 0.58]], g: [["alert", 120, 40, 1.4, "bad"], ["shield", 170, 42, 1.4, "good"]], l: [[74, 50, 106, 42]], t: [["unplug · ground", 116, 84]] },
   "ticket-manner": { g: [["users", 52, 44, 1.6], ["doc", 104, 44, 1.4], ["clock", 154, 44, 1.3, "bad"]], l: [[72, 44, 90, 44], [118, 44, 140, 44]], t: [["late · angry · payroll", 104, 84]] },
 });
+// The decoy, supplier and evidence labs (23 Dec): drawn until they get photos.
+Object.assign(SCENE, {
+  "decoy-file": { d: [["server", 40, 48, 0.6], ["laptop", 164, 52, 0.52]], g: [["doc", 100, 42, 1.5, "good"]], l: [[58, 48, 84, 44], [116, 44, 148, 50]], t: [["Passwords 2026", 100, 84, "bad"]] },
+  "choose-a-supplier": { g: [["doc", 44, 42, 1.4, "bad"], ["doc", 100, 42, 1.4, "good"], ["doc", 156, 42, 1.4, "bad"]], t: [["proof, then paper", 100, 84]] },
+  "save-the-evidence": { d: [["laptop", 46, 52, 0.58]], g: [["clock", 112, 42, 1.4, "bad"], ["lock", 164, 42, 1.3, "good"]], l: [[66, 50, 98, 44], [126, 44, 150, 44]], t: [["memory first", 112, 84]] },
+});
 SCENE["ssh-brute"] = SCENE["log-detective"];
 SCENE["phish-triage"] = { d: [["attacker", 34, 46, 0.58], ["laptop", 166, 48, 0.55]], g: [["mail", 100, 46, 1.1]], t: [["1 ≠ l", 100, 20, "bad"]], l: [[50, 46, 86, 46], [114, 46, 148, 48]], p: ["M34 46L166 48"], tone: "bad" };
 SCENE["one-request"] = { d: [["phone", 30, 48, 0.62], ["firewall", 100, 48, 0.5], ["server", 168, 46, 0.6]], l: [[42, 48, 84, 48], [116, 48, 154, 46]], t: [["GET 200", 64, 22], ["TLS", 136, 22]], p: ["M30 48L168 46", "M168 46L30 48"] };
@@ -689,7 +695,7 @@ function missionView(id) {
 }
 // A lab's safety notes (content/safety.json): "safety": key or [keys]; terminal labs get "Show me how" steps for their kind.
 const labSafety = (l, compact) => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind, compact })).join("");
-const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "printroom", "bench", "showroom", "hands", "manner", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild", "helpdesk"];  // labs with their own module in static/js/labs/<kind>.js
+const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "printroom", "bench", "showroom", "hands", "manner", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild", "helpdesk", "decoy", "supplier", "evidence"];  // labs with their own module in static/js/labs/<kind>.js
 const simplificationNote = l => l.simplification ? `<details class="tbl simplification"><summary>How this differs from real life</summary><p>${esc(l.simplification)}</p></details>` : "";
 function moduleLab(l, soft = "") {
   // Only a tool path (Linux, Windows, Python) owns its labs; a lab that is also a stop on an exam route stays a tool stop.

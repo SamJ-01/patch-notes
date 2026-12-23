@@ -99,6 +99,21 @@ test("CVSS vector decodes into plain English", () => {
   assert.equal(decodeVector(null), null);
 });
 
+// Two versions of one exam: a saved choice wins, someone already practising stays on the older one, everyone else gets the
+// current one, and once the older one retires it's never chosen.
+test("exam versions: who sees which", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext([template.match(/const openVersions = .*\n/)[0], template.match(/function versionFor[\s\S]*?\n}\n/)[0], "this.api = { versionFor };"].join("\n"), c);
+  const vs = ["security-plus", "security-plus-v8"].map(f => JSON.parse(readFileSync(new URL(`content/certs/${f}.json`, root), "utf8")));
+  const pick = (saved, studied, today) => c.api.versionFor(vs, { saved, studied, today });
+  assert.equal(pick(undefined, false, "2026-12-23"), "security-plus-v8", "someone new gets the current version");
+  assert.equal(pick(undefined, true, "2026-12-23"), "security-plus", "someone part-way through stays where they are");
+  assert.equal(pick("security-plus-v8", true, "2026-12-23"), "security-plus-v8", "their own choice wins");
+  assert.equal(pick("security-plus", false, "2027-06-11"), "security-plus", "SY0-701 can be taken on its last day");
+  assert.equal(pick("security-plus", true, "2027-06-12"), "security-plus-v8", "after that everyone moves on");
+  assert.equal(pick("<b>", false, "2026-12-23"), "security-plus-v8", "an unknown version is ignored");
+});
+
 // Progress is untrusted (browser storage, restored files): cleanProgress must drop junk and neutralise HTML.
 test("progress: restored or stored data is cleaned before use", () => {
   const pctx = {};
@@ -136,6 +151,8 @@ test("progress: restored or stored data is cleaned before use", () => {
   const ed = cleanProgress({ xp: 1, examDates: { "security-plus": "2027-01-12", "network-plus": evil, [evil]: "2027-01-01", "pentest-plus": 20270101 } });
   assert.deepEqual(JSON.parse(JSON.stringify(ed.examDates)), { "security-plus": "2027-01-12" }, "exam dates keep only cert ids with real dates");
   assert.deepEqual(JSON.parse(JSON.stringify(cleanProgress({ xp: 1 }).examDates)), {}, "older saves without exam dates still load");
+  const cv = cleanProgress({ xp: 1, certVersion: { "security-plus": "security-plus-v8", a: evil, [evil]: "x", b: 3 } });
+  assert.deepEqual(JSON.parse(JSON.stringify(cv.certVersion)), { "security-plus": "security-plus-v8" }, "a chosen exam version is a plain id");
   const pb = cleanProgress({ xp: 1, pbq: { "np-pbq-ports": 75, "sp-pbq-firewall": 140, "pt-pbq-scope": -5, "np-pbq-subnet": "88.6", [evil]: 50, "x-bad": "<b>", "y-bad": null, "z-bad": true } });
   assert.deepEqual(JSON.parse(JSON.stringify(pb.pbq)), { "np-pbq-ports": 75, "sp-pbq-firewall": 100, "pt-pbq-scope": 0, "np-pbq-subnet": 89 }, "PBQ best scores are whole percentages for plain ids");
   assert.deepEqual(JSON.parse(JSON.stringify(cleanProgress({ xp: 1 }).pbq)), {}, "older saves without PBQs still load");

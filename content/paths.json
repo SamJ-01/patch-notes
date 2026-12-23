@@ -112,6 +112,10 @@
     "id": "log-detective"
    },
    {
+    "type": "lab",
+    "id": "decoy-file"
+   },
+   {
     "type": "lesson",
     "id": "nation-state"
    },
@@ -168,6 +172,10 @@
    {
     "type": "lesson",
     "id": "incident-response"
+   },
+   {
+    "type": "lab",
+    "id": "save-the-evidence"
    },
    {
     "type": "agency",
@@ -828,6 +836,116 @@
   ]
  },
  {
+  "id": "security-plus-v8",
+  "title": "Path to Security+",
+  "exam": "security-plus-v8",
+  "blurb": "CompTIA Security+ (SY0-801): each core idea, including AI's risks, then a hands-on check of it, ending on a real Agency shift.",
+  "steps": [
+   {
+    "type": "lesson",
+    "id": "cia-triad"
+   },
+   {
+    "type": "lab",
+    "id": "cia-incidents"
+   },
+   {
+    "type": "lesson",
+    "id": "security-controls"
+   },
+   {
+    "type": "lab",
+    "id": "name-the-control"
+   },
+   {
+    "type": "lab",
+    "id": "security-builder"
+   },
+   {
+    "type": "lesson",
+    "id": "encryption"
+   },
+   {
+    "type": "lab",
+    "id": "hashing"
+   },
+   {
+    "type": "lesson",
+    "id": "certificates"
+   },
+   {
+    "type": "lab",
+    "id": "cert-check"
+   },
+   {
+    "type": "lesson",
+    "id": "identity"
+   },
+   {
+    "type": "lab",
+    "id": "signin-spray"
+   },
+   {
+    "type": "lesson",
+    "id": "phishing"
+   },
+   {
+    "type": "lab",
+    "id": "header-inspector"
+   },
+   {
+    "type": "mission",
+    "id": "phish-triage",
+    "mode": "guided"
+   },
+   {
+    "type": "lesson",
+    "id": "ai-security"
+   },
+   {
+    "type": "lab",
+    "id": "prompt-injection"
+   },
+   {
+    "type": "lesson",
+    "id": "vuln-management"
+   },
+   {
+    "type": "lab",
+    "id": "patch-first"
+   },
+   {
+    "type": "lesson",
+    "id": "incident-response"
+   },
+   {
+    "type": "lab",
+    "id": "save-the-evidence"
+   },
+   {
+    "type": "lab",
+    "id": "log-detective"
+   },
+   {
+    "type": "mission",
+    "id": "ssh-brute",
+    "mode": "practice"
+   },
+   {
+    "type": "lesson",
+    "id": "frameworks"
+   },
+   {
+    "type": "lab",
+    "id": "cyber-essentials-check"
+   },
+   {
+    "type": "agency",
+    "id": "shift-05"
+   }
+  ]
+ },
+ {
   "id": "pentest-plus",
   "title": "Path to PenTest+",
   "exam": "pentest-plus",
@@ -984,6 +1102,14 @@
    {
     "type": "lab",
     "id": "risk-gone-wrong"
+   },
+   {
+    "type": "lesson",
+    "id": "supply-chain"
+   },
+   {
+    "type": "lab",
+    "id": "choose-a-supplier"
    },
    {
     "type": "lesson",

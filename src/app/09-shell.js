@@ -226,9 +226,10 @@ function parseRoute() {
   if (h.startsWith("move/")) return { tab: "progress", path: "progress/move", draw: () => moveView(h.slice(5)) };
   if (h === "python") return { tab: "learn", path: "learn/python", draw: VIEWS.python };
   if (h.startsWith("lesson-")) return { tab: "learn", path: "learn/" + h.slice(7), draw: () => lessonView(h.slice(7)) };
-  if (h.startsWith("path-")) return { tab: "learn", path: "learn/paths/" + h.slice(5), draw: () => pathView(h.slice(5)) };
+  // An address for either version of an exam opens the one being studied (03-progress useVersions).
+  if (h.startsWith("path-")) return { tab: "learn", path: "learn/paths/" + pathNow(h.slice(5)), draw: () => pathView(pathNow(h.slice(5))) };
   if (h.startsWith("pbq-")) return { tab: "exams", path: "exams/pbq/" + h.slice(4), draw: () => pbqView(h.slice(4)) };
-  if (h.startsWith("cert-")) return { tab: "exams", path: "exams/" + h.slice(5), draw: () => certView(h.slice(5)) };
+  if (h.startsWith("cert-")) return { tab: "exams", path: "exams/" + certNow(h.slice(5)), draw: () => certView(certNow(h.slice(5))) };
   if (h === "build-network-builder") return { tab: "build", path: "missions/network-builder", draw: () => labView("network-builder") };
   // The builders are labs (5 Dec audit, H6): their Build addresses open the lab, as the Network Builder's does.
   if (h === "build-system-builder") return { tab: "build", path: "missions/system-builder", draw: VIEWS.systemBuilder };
@@ -262,9 +263,9 @@ function pageName(h) {
   if (k.startsWith("lesson-")) return LESSON[id]?.title;
   if (k.startsWith("lab-")) return DATA.labs.find(x => x.id === id)?.title;
   if (k.startsWith("mission-")) return MISSION(id)?.title;
-  if (k.startsWith("path-")) return DATA.paths.find(x => x.id === id)?.title;
+  if (k.startsWith("path-")) return DATA.paths.find(x => x.id === pathNow(id))?.title;
   if (k.startsWith("agency-")) return SHIFT(id)?.title;
-  if (k.startsWith("cert-")) return DATA.certs.find(x => x.id === id)?.title;
+  if (k.startsWith("cert-")) return DATA.certs.find(x => x.id === certNow(id))?.name;
   if (k.startsWith("pbq-")) return DATA.certs.flatMap(c => c.pbqs || []).find(x => x.id === id)?.title;
   return { today: "Home", learn: "Learn", build: "Build", missions: "Practise", agency: "The Agency", "service-desk": "The service desk", work: "Work", exams: "Exam prep", feedback: "Feedback", support: "Support Patch Notes" }[k];
 }
@@ -452,7 +453,7 @@ function patchReasonFor({ due, path, todayDone, exam = null, resume = null }) {
 // The nearest exam date set on a cert page, if it's today or later.
 function patchExam() {
   const today = todayStr(), day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
-  const soon = Object.entries(P.examDates || {}).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]))[0];
+  const soon = Object.entries(P.examDates || {}).filter(([id, d]) => d >= today && DATA.certs.some(x => x.id === id)).sort((a, b) => a[1].localeCompare(b[1]))[0];
   const c = soon && DATA.certs.find(x => x.id === soon[0]);
   return c ? { name: c.name.replace(/^CompTIA /, ""), days: Math.round((day(soon[1]) - day(today)) / 864e5), href: "#cert-" + c.id } : null;
 }

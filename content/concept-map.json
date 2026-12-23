@@ -955,7 +955,9 @@
         "advisory-hunt",
         "ransomware-timeline",
         "malware-tree",
-        "zero-day-advisory"
+        "zero-day-advisory",
+        "decoy-file",
+        "save-the-evidence"
       ],
       "relationships": [
         {
@@ -1306,7 +1308,8 @@
       ],
       "labIds": [
         "typosquat-pr",
-        "which-dependency"
+        "which-dependency",
+        "choose-a-supplier"
       ],
       "relationships": [
         {

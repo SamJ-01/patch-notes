@@ -1,7 +1,7 @@
 /* ---------- progress & XP (stored only in this browser) ---------- */
 const PKEY = "patch-notes-progress";
 const RANKS = [[0, "guest"], [100, "intern"], [300, "analyst"], [700, "hunter"], [1500, "responder"], [3000, "root"]];
-const FRESH = () => ({ xp: 0, done: {}, daily: null, streak: 0, lastDaily: null, best: {}, flags: {}, labs: {}, labSteps: {}, paths: {}, terms: {}, read: {}, badges: {}, stack: null, log: [], days: {}, missions: {}, exam: {}, mocks: {}, mockPrefs: {}, examDates: {}, agency: {}, review: {}, pbq: {}, python: {} });
+const FRESH = () => ({ xp: 0, done: {}, daily: null, streak: 0, lastDaily: null, best: {}, flags: {}, labs: {}, labSteps: {}, paths: {}, terms: {}, read: {}, badges: {}, stack: null, log: [], days: {}, missions: {}, exam: {}, mocks: {}, mockPrefs: {}, examDates: {}, certVersion: {}, agency: {}, review: {}, pbq: {}, python: {} });
 // Progress is untrusted input: it lives in the browser (anyone can edit it) and can be restored from a file.
 // Keep only known fields of the right type, and coerce the XP history so nothing in it can become HTML.
 function cleanProgress(src) {
@@ -24,6 +24,8 @@ function cleanProgress(src) {
   { const m = out.mockPrefs, n = Math.round(Number(m.n)); out.mockPrefs = { ...(n >= 1 && n <= 90 ? { n } : {}), ...(m.timed === false ? { timed: false } : {}), ...(m.feedback === "each" ? { feedback: "each" } : {}) }; }
   // Exam dates the learner has set (cert id -> YYYY-MM-DD), for the week-by-week plan. Anything else is dropped.
   out.examDates = Object.fromEntries(Object.entries(out.examDates).filter(([k, v]) => /^[a-z0-9-]{1,40}$/.test(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)).slice(0, 20));
+  // Which version of an exam is being studied (exam id -> version id). useVersions checks both are real.
+  out.certVersion = Object.fromEntries(Object.entries(out.certVersion).filter(([k, v]) => /^[a-z0-9-]{1,40}$/.test(k) && typeof v === "string" && /^[a-z0-9-]{1,40}$/.test(v)).slice(0, 20));
   // Performance-based questions: the best score (a whole percentage) per PBQ id. Anything else is dropped.
   out.pbq = Object.fromEntries(Object.entries(out.pbq).filter(([k, v]) => /^[a-z0-9-]{1,60}$/.test(k) && Number.isFinite(Number(v)) && v !== "" && v !== null && typeof v !== "boolean").slice(0, 5000)
     .map(([k, v]) => [k, Math.min(100, Math.max(0, Math.round(Number(v))))]));
@@ -54,6 +56,31 @@ function cleanProgress(src) {
 const restoreProgress = file => cleanProgress(file && file.app === "patch-notes" ? file.progress : null);
 let P = FRESH();
 try { const saved = localStorage.getItem(PKEY); if (saved) P = cleanProgress(JSON.parse(saved)); } catch (e) {}
+/* Two versions of one exam (Security+ SY0-701 and SY0-801, 23 Dec): the site shows one at a time. Each version's map has
+   `version` { of, when, retires?, text }. DATA.certs and DATA.paths hold the chosen version only, so the exam list, the home
+   page, routes and "Prove it" need no special cases. Results are kept per question, so they count for both. */
+for (const c of ALL_CERTS) {  // shared PBQs come from the older version's copy (build.split_bodies)
+  const base = c.version && ALL_CERTS.find(x => x.id === c.version.of);
+  c.pbqs = (c.pbqs || []).map(q => q._shared ? { ...base.pbqs.find(x => x.id === q.id), objectives: q.objectives } : q);
+}
+const openVersions = (versions, today) => versions.filter(c => !c.version.retires || today <= c.version.retires);
+// Their saved choice, else the older version for someone already practising it, else the newest. Pure and tested.
+function versionFor(versions, { saved, studied, today }) {
+  const open = openVersions(versions, today);
+  return (open.find(c => c.id === saved) || (studied && open[0]) || open[open.length - 1] || versions[versions.length - 1]).id;
+}
+const versionsOf = group => ALL_CERTS.filter(c => c.version && c.version.of === group);
+const certNow = id => { const c = ALL_CERTS.find(x => x.id === id); return c && c.version ? P.certVersion[c.version.of] || id : id; };
+const pathNow = id => { const p = ALL_PATHS.find(x => x.id === id); return p && p.exam ? (ALL_PATHS.find(x => x.exam === certNow(p.exam)) || p).id : id; };
+function useVersions() {
+  for (const g of new Set(ALL_CERTS.filter(c => c.version).map(c => c.version.of))) {
+    const vs = versionsOf(g), studied = vs.some(c => (P.mocks[c.id] || []).length || P.examDates[c.id] || c.questions.some(q => P.exam[q.id]) || c.pbqs.some(q => P.pbq[q.id] != null));
+    P.certVersion[g] = versionFor(vs, { saved: P.certVersion[g], studied, today: todayStr() });
+  }
+  DATA.certs = ALL_CERTS.filter(c => certNow(c.id) === c.id);
+  DATA.paths = ALL_PATHS.filter(p => !p.exam || certNow(p.exam) === p.exam);
+}
+useVersions();
 const saveP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) {} };
 const count = o => Object.keys(o || {}).length;
 // The run of consecutive days with any practice, counted back from today. A streak stays "alive" through today

@@ -60,7 +60,7 @@ const overflow = async (page, where) => {
 };
 
 // 1. Key routes: every tab, a cert page, and one of each kind of activity.
-const ROUTES = ["#today", "#support", "#learn", "#missions", "#work", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
+const ROUTES = ["#today", "#support", "#learn", "#missions", "#work", "#service-desk", "#agency", "#exams", "#progress", "#news", "#cves", "#cert-network-plus", "#cert-security-plus", "#cert-a-plus-core-1", "#path-a-plus-core-1", "#cert-a-plus-core-2", "#path-a-plus-core-2",
   "#feedback", "#path-soc", "#path-network-engineer", "#path-ot-security", "#path-linux", "#path-windows", "#path-python", "#lab-tool-head", "#lesson-phishing", "#lesson-networking", "#lesson-computer-anatomy", "#python", "#build", "#build-network-builder", "#build-system-builder", "#build-security-builder", "#lab-win-ps-pipeline", "#lab-win-compare", "#lab-slow-network", "#lab-vlans", "#lab-network-builder", "#mission-dhcp", "#agency-shift-01", "#subnet-calc", "#lab-port-corridor", "#lab-firewall-packet", "#lab-vishing-call"];
 for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, "light"]]) {
   if (!mine()) continue;
@@ -302,6 +302,39 @@ await journey("run the AI assistant with guard rails", async () => {
   }
 });
 
+// The decoy, supplier and evidence labs (23 Dec), worked by hand to the finish, and the AI lesson's walk-through.
+await journey("set a decoy, choose a supplier, save the evidence", async () => {
+  for (const width of [1280, 390]) {
+    const theme = width > 600 ? "dark" : "light", press = async (page, attr, ids) => { for (const id of ids) await page.click(`[data-${attr}="${id}"]`); };
+    const tally = async (page, want, what) => { const got = await page.locator(".dl-n").innerText(); if (got !== want) problems.push(`${what} @${width}: ${got}, not ${want}`); };
+    let page = await open("#lab-decoy-file", width, theme);
+    await page.waitForSelector("#dc-go");
+    const week = async (...set) => { await press(page, "dc", set); await page.click("#dc-go"); };
+    await week("name:tempt", "place:it"); await tally(page, "1/5", "decoy: the bait");
+    await week("ignore:account"); if (!/walked past/.test(await page.locator("#dc-out").innerText())) problems.push(`decoy @${width}: ignoring the account everywhere still caught them`);
+    await week("ignore:pair", "inside:fake"); await press(page, "dcmove", ["look"]); await tally(page, "4/5", "decoy: a wrong first move");
+    await press(page, "dcmove", ["contain"]); await tally(page, "5/5", "decoy");
+    await overflow(page, `decoy @${width}`); await page.close();
+    page = await open("#lab-choose-a-supplier", width, theme);
+    await page.waitForSelector("[data-req]");
+    await press(page, "req", ["rfq", "rfp"]); await press(page, "ask", ["promise", "cert", "report", "pentest", "data", "owner", "breach", "exit"]);
+    await press(page, "cell", ["merrow:exit", "tallis:cert", "corbel:owner"]); await tally(page, "3/4", "supplier: ruled out");
+    await press(page, "clause", ["sla", "notice", "audit", "subs", "exit", "never"]); await page.click("#sp-go"); await tally(page, "3/4", "supplier: an empty promise in the contract");
+    await press(page, "clause", ["never"]); await page.click("#sp-go"); await tally(page, "4/4", "supplier");
+    await overflow(page, `supplier @${width}`); await page.close();
+    page = await open("#lab-save-the-evidence", width, theme);
+    await page.waitForSelector("[data-ev]");
+    await press(page, "ev", ["off", "memory"]); await tally(page, "0/5", "evidence: power off first");
+    await page.click("#ev-again"); await press(page, "ev", ["live", "isolate", "memory", "off", "image", "hash", "logs", "hold", "bag"]); await tally(page, "5/5", "evidence");
+    await overflow(page, `evidence @${width}`); await page.close();
+    page = await open("#lesson-ai-security", width, theme);
+    await page.click('[data-view="explainer"]'); await page.click('.xc-aifaults [data-xs="poison"]'); await page.click('.xc-aifaults [data-xo="vet"]');
+    if (!/^Dealt with/.test(await page.locator(".xc-aifaults .xc-verdict").innerText())) problems.push(`ai faults @${width}: checked data didn't stop poisoning`);
+    await page.click('[data-view="diagram"]'); if (!(await page.locator("#l-concept").isVisible())) problems.push(`ai @${width}: the diagram view is gone`);
+    await overflow(page, `ai faults @${width}`); await page.close();
+  }
+});
+
 // The pick-and-see Explore views (11 Dec): ticking by hand changes the verdict; the budget holds; the good plan is good.
 await journey("pick and see in the lesson Explore views", async () => {
   for (const width of [1280, 390]) {
@@ -385,6 +418,9 @@ await journey("plan for the worst day and read an IPv6 address", async () => {
 // dropped the VLAN lab's live colour-coded diagram and addressing table (10 Nov) and nothing noticed until the owner
 // did (19 Nov); if one of these goes missing, the build fails instead.
 const SIGNATURE = {
+  "#lab-decoy-file": [".dc-pic .dc-file", ".dc-pic .hw-k-server", "[data-dc=\"ignore:pair\"]", "#dc-go"],
+  "#lab-choose-a-supplier": ["[data-req]"],
+  "#lab-save-the-evidence": [".ev-svg .ev-win", "[data-ev=\"memory\"]", "#ev-items li"],
   "#lab-attack-path": ["#ap-n-fs", "[data-def=\"tasks\"]", "#ap-stages li"],
   "#lab-write-the-finding": [".fd-gauge", "#fd-steps [data-down]", "#fd-chat [data-reply]"],
   "#lab-peel-the-payload": ["#pl-onion circle", "[data-op=\"utf16\"]", "#pl-val"],
@@ -418,7 +454,7 @@ const SIGNATURE = {
   "#lesson-zero-day": [".zd-svg", "#zd-n"],
   "#lesson-attack-models": [".kc-chain", "[data-run]"],
   "#lesson-wireless": [".wf-svg .wf-ap", ".wf-band", ".wf-goals"],
-  "#lesson-ai-security": [".ai-mails .ai-mail", ".ai-glist [data-g]", "[data-run]"],
+  "#lesson-ai-security": [".ai-mails .ai-mail", ".ai-glist [data-g]", "[data-run]", ".see-switch [data-view=\"explainer\"]", ".see-switch [data-view=\"diagram\"]"],
   "#lesson-frameworks": [".xc-frameworks .xc-o", ".xc-verdict", ".xc-frameworks .xg-t"],
   "#lesson-malware": [".xc-malware .mw-net .hw-k-server", ".xc-tally"],
   "#lesson-supply-chain": [".xc-supply .xc-o", ".xc-tally", ".xc-supply .np-pic .hw-k-firewall"],
@@ -438,6 +474,7 @@ const SIGNATURE = {
   "#missions": [".pr-feature .lcard", ".pr-feature .pr-feature-go", ".pr-journeys a[href=\"#path-it-support\"]", ".pr-journeys a[href=\"#path-attack-defence\"]", ".pr-journeys a[href=\"#path-network-engineer\"]", ".pr-journeys a[href=\"#path-soc\"]", ".pr-journeys a[href=\"#path-ot-security\"]"],
   "#path-attack-defence": [".steps li", "text=Optional learning path", "#leads-h"],
   "#path-ot-security": [".steps li", "text=Optional learning path", "#leads-h"],
+  "#cert-security-plus": [".cert-version [value='security-plus']", ".cert-version [value='security-plus-v8']"],
   "#exams": [".xdials .xdial svg"],
   "#learn": [".lmap .lmap-stop", ".lmap-head .btn", "#lessons-top", "#lgrid .lcard"],
   "#build": [".build-grid .build-card", ".build-card .btn.brand"],
@@ -1012,6 +1049,29 @@ await journey("route", async () => {
   await page.click("#trail .trail-nav .btn.brand");
   await page.waitForTimeout(300);
   if (!/Stop 2 of \d+/.test(await bar())) problems.push(`route: Next stop didn't reach stop 2 (${await bar() || "hidden"})`);
+  await page.close();
+});
+
+// Security+ has two versions (23 Dec): someone new gets SY0-801, choosing "Before 11 June 2027" swaps the whole site to
+// SY0-701 and it stays after a reload, and someone who had already practised SY0-701 is left on it.
+await journey("choose which Security+ version to study", async () => {
+  const page = await open("#cert-security-plus", 390, "dark");
+  const shown = () => page.evaluate(() => ({ eyebrow: document.querySelector(".article .eyebrow").textContent, route: document.querySelector('a.btn[href^="#path-security-plus"]').getAttribute("href"), certs: DATA.certs.filter(c => /Security/.test(c.name)).map(c => c.exam).join() }));
+  const expect = async (exam, route, when) => { const s = await shown(); if (!s.eyebrow.includes(exam) || s.route !== route || s.certs !== exam) problems.push(`Security+ version, ${when}: ${JSON.stringify(s)}`); };
+  await page.waitForSelector(".cert-version");
+  await expect("SY0-801", "#path-security-plus-v8", "for someone new");
+  await page.click(".cert-version label:has([value='security-plus'])");
+  await expect("SY0-701", "#path-security-plus", "after choosing the older one");
+  await page.reload(); await page.waitForSelector(".cert-version");
+  await expect("SY0-701", "#path-security-plus", "after a reload");
+  await page.click(".cert-version label:has([value='security-plus-v8'])");
+  // A shared question and a new one both load with their text, under SY0-801's objectives.
+  const qs = await page.evaluate(async () => { const c = DATA.certs.find(x => x.id === "security-plus-v8"); await loadQuestions(c); return { blank: c.questions.filter(q => !q.stem || !q.options).length, six: c.questions.filter(q => q.objective === "2.6").length, pbq: c.pbqs.every(q => q.title) }; });
+  if (qs.blank || qs.six < 6 || !qs.pbq) problems.push(`Security+ SY0-801 questions didn't load: ${JSON.stringify(qs)}`);
+  await page.click('[data-practice-obj="2.6"]'); await page.waitForSelector(".ex-opts");
+  await page.evaluate(() => localStorage.setItem("patch-notes-progress", JSON.stringify({ xp: 5, exam: { "sp-1.0-7": { r: 1, w: 0, last: 1 } } })));
+  await page.goto(base + "#today"); await page.reload(); await page.goto(base + "#cert-security-plus"); await page.waitForSelector(".cert-version");
+  await expect("SY0-701", "#path-security-plus", "for someone already practising it");
   await page.close();
 });
 

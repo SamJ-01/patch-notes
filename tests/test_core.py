@@ -3,6 +3,7 @@ Core tests: data parsing, prioritisation, page generation and content integrity.
 Run with:  python3 -m unittest discover -s tests -v
 """
 
+import collections
 import datetime as dt
 import html
 import json
@@ -562,7 +563,8 @@ class LazyBodies(unittest.TestCase):
                 self.assertLessEqual(set(slim) - {"_lazy", "modes"}, build.LIGHT[kind], item["id"])
         self.assertNotIn("steps", light["labs"][0]); self.assertNotIn("alerts", light["agency"][0])
         for c, slim in zip(certs, light["certs"]):
-            self.assertEqual(files[f"questions/{c['id']}.json"], c["questions"])
+            shared = {q["id"] for b in certs for q in b["questions"] if b["id"] == (c.get("version") or {}).get("of") != c["id"]}
+            self.assertEqual(files[f"questions/{c['id']}.json"], [q for q in c["questions"] if q["id"] not in shared])
             self.assertEqual([q["id"] for q in slim["questions"]], [q["id"] for q in c["questions"]])
             for q, s in zip(c["questions"], slim["questions"]):
                 self.assertEqual(s, {"id": q["id"], "objective": q["objective"], "single": sum(o["correct"] for o in q["options"]) == 1})
@@ -592,7 +594,7 @@ class PracticePages(unittest.TestCase):
         self.items = build.practice_items(self.full, self.full["certs"])
 
     def test_one_page_per_activity_with_unique_ids_and_real_routes(self):
-        n = len(self.full["labs"]) + len(self.full["missions"]) + len(self.full["agency"]) + sum(len(c.get("pbqs", [])) for c in self.full["certs"])
+        n = len(self.full["labs"]) + len(self.full["missions"]) + len(self.full["agency"]) + len({q["id"] for c in self.full["certs"] for q in c.get("pbqs", [])})
         self.assertEqual(len(self.items), n)
         self.assertEqual(len({i["id"] for i in self.items}), n, "page file names are unique")
         tools = tool_only_labs()
@@ -1113,7 +1115,7 @@ class ContentIntegrity(unittest.TestCase):
 
     def test_certs_load_in_study_order(self):
         """A+ Core 1 and 2, Network+, Security+, then PenTest+: the exams tab and lessons' "Prove it" reach the gentler exam first."""
-        self.assertEqual([c["id"] for c in build.load_certs()][:5], ["a-plus-core-1", "a-plus-core-2", "network-plus", "security-plus", "pentest-plus"])
+        self.assertEqual([c["id"] for c in build.load_certs()][:6], ["a-plus-core-1", "a-plus-core-2", "network-plus", "security-plus", "security-plus-v8", "pentest-plus"])
 
     def test_a_plus_keeps_other_lessons_prove_it(self):
         """A+ comes first, so a lesson an A+ exam maps would take that lesson's "Prove it" from Network+ or Security+. Both
@@ -1130,7 +1132,8 @@ class ContentIntegrity(unittest.TestCase):
         self.assertGreaterEqual(len(banks), 2)
         for f in banks:
             with self.subTest(bank=f.name):
-                self.check_bank(json.loads(f.read_text()), json.loads(f.with_name(f.name.replace("-questions", "")).read_text()))
+                cert = next(c for c in build.load_certs() if c["id"] == f.stem.replace("-questions", ""))  # shared questions included
+                self.check_bank({**json.loads(f.read_text()), "questions": cert["questions"]}, cert)
 
     def check_bank(self, bank, cert):
         objectives = {o["id"] for d in cert["domains"] for o in d["objectives"]}
@@ -1301,7 +1304,7 @@ class CardPhotos(unittest.TestCase):
     # 6 Dec (the owner's screenshot): "Guard your account" showed the network drawing, because a card with no photo and
     # no drawn scene of its own fell back to SCENE.networking. Command-line stops show a terminal instead (TOOL_PROMPT).
     # The 7 Dec photo batch filled all fourteen missing labs; future additions still need their own picture.
-    AWAITING_PHOTO = set()  # empty since 11 Dec, when the service desk cards got their photos
+    AWAITING_PHOTO = {"decoy-file", "choose-a-supplier", "save-the-evidence"}  # 23 Dec: drawn scenes until photos are made
 
     def test_every_card_has_its_own_picture(self):
         js = (ROOT / "src" / "app" / "07-labs.js").read_text()
@@ -1473,6 +1476,8 @@ class LabDepth(unittest.TestCase):
         "kit-the-office": ("showroom.test.mjs", "labs/showroom.js"),
         "safe-hands": ("hands.test.mjs", "labs/hands.js"),
         "ticket-manner": ("manner.test.mjs", "labs/manner.js"),
+        "decoy-file": ("decoy.test.mjs", "labs/decoy.js"), "choose-a-supplier": ("supplier.test.mjs", "labs/supplier.js"),
+        "save-the-evidence": ("evidence.test.mjs", "labs/evidence.js"),
         "finding-the-server": ("journey.test.mjs", "labs/journey.js"), "one-request": ("journey.test.mjs", "labs/journey.js"),
         "network-builder": ("netbuilder-hints.test.mjs", "applyMove"), "hashing": ("hashing.test.mjs", "labs/hashing.js"),
         "cvss-builder": ("page.test.mjs", "CVSS_CLUES"), "sqli-shop": ("sqli.test.mjs", "nextMove"),
@@ -1764,7 +1769,7 @@ class Coherence(unittest.TestCase):
                 self.assertTrue(any(x.get("exam") == ex for x in self.paths), f"{p['id']}: {ex} has an exam route")
             for n in lt.get("paths", []):
                 self.assertIn(n, ids)
-        for c in certs:
+        for c in certs - {"security-plus-v8"}:  # the page swaps in the version being studied (certNow)
             leads = lambda lt: lt.get("exams") or ([lt["exam"]] if lt.get("exam") else [])
             self.assertTrue(any(c in leads(p.get("leadsTo") or {}) and p.get("career") for p in self.paths), f"{c}: no job path leads to it")
 
@@ -1782,12 +1787,42 @@ class ExternalAuditFixes(unittest.TestCase):
         right = next(o for o in q["options"] if o["correct"])
         self.assertIn("scope", right["text"], "written authorisation is evidence and scope; the Act doesn't require writing")
 
-    def test_security_plus_says_which_version(self):
-        c = json.loads((ROOT / "content" / "certs" / "security-plus.json").read_text())
-        v = c.get("versionNote") or {}
-        self.assertIn("SY0-801", v.get("text", ""))
-        self.assertIn("11 June 2027", v.get("text", ""))
-        self.assertTrue(v.get("url", "").startswith("https://www.comptia.org/"))
+    def test_security_plus_offers_both_versions(self):
+        """23 Dec: SY0-701 until it retires on 11 June 2027, SY0-801 after that. The page asks when you're taking it."""
+        old, new = (json.loads((ROOT / "content" / "certs" / f"{i}.json").read_text()) for i in ("security-plus", "security-plus-v8"))
+        self.assertEqual([old["exam"], new["exam"]], ["SY0-701", "SY0-801"])
+        self.assertEqual(old["name"], new["name"], "one exam, two versions")
+        self.assertEqual(old["version"]["retires"], "2027-06-11")
+        self.assertIn("11 June 2027", old["version"]["text"])
+        self.assertNotIn("retires", new["version"])
+        for c in (old, new):
+            self.assertEqual(c["version"]["of"], "security-plus")
+            self.assertTrue(c["version"]["when"] and c["version"]["url"].startswith("https://www.comptia.org/"))
+
+    def test_versions_share_questions_without_copying_them(self):
+        """SY0-801 lists the SY0-701 questions and PBQs it reuses under its own objectives, so a result counts for both and
+        nothing is written twice. Both versions keep at least six questions per objective."""
+        certs = {c["id"]: c for c in build.load_certs()}
+        old, new = certs["security-plus"], certs["security-plus-v8"]
+        self.assertEqual([[d["weight"] for d in c["domains"]] for c in (old, new)], [[12, 22, 18, 28, 20], [16, 24, 19, 27, 14]])
+        theirs = {q["id"]: q for q in old["questions"]}
+        ids = [q["id"] for q in new["questions"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertLessEqual(set(theirs), set(ids), "every SY0-701 question has a home in SY0-801")
+        for q in new["questions"]:
+            if q["id"] in theirs:
+                self.assertEqual({**q, "objective": 0}, {**theirs[q["id"]], "objective": 0})
+        for c in (old, new):
+            objs = {o["id"] for d in c["domains"] for o in d["objectives"]}
+            per = collections.Counter(q["objective"] for q in c["questions"])
+            self.assertEqual(set(per), objs)
+            self.assertEqual({o: n for o, n in per.items() if n < 6}, {}, c["id"])
+            for q in c["pbqs"]:
+                self.assertLessEqual(set(q["objectives"]), objs, q["id"])
+        self.assertEqual([q["id"] for q in new["pbqs"]] and {q["id"] for q in new["pbqs"]}, {q["id"] for q in old["pbqs"]})
+        light, files = build.split_bodies({"labs": [], "missions": [], "agency": [], "certs": [old, new]})
+        self.assertFalse({q["id"] for q in files["questions/security-plus-v8.json"]} & set(theirs), "shared questions are written once")
+        self.assertTrue(all(set(q) == {"id", "objectives", "_shared"} for q in light["certs"][1]["pbqs"]), "shared PBQs are written once")
 
 
 class LessonCheckNotes(unittest.TestCase):

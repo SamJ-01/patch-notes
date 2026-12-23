@@ -1,0 +1,1100 @@
+{
+ "id": "security-plus-v8",
+ "name": "CompTIA Security+",
+ "exam": "SY0-801",
+ "format": {
+  "minutes": 90,
+  "maxQuestions": 90,
+  "source": "CompTIA exam objectives"
+ },
+ "card": "The core security exam, and a common bar for a first security job. SY0-801 is the current version.",
+ "version": {
+  "of": "security-plus",
+  "when": "After that, or not sure yet",
+  "text": "SY0-801 is the current version. It launched on 17 November 2026 and adds an objective on AI.",
+  "url": "https://www.comptia.org/en-us/certifications/security/v8/",
+  "label": "CompTIA: SY0-801"
+ },
+ "source": {
+  "label": "CompTIA's SY0-801 objectives",
+  "url": "https://www.comptia.org/en-us/certifications/security/v8/"
+ },
+ "reviewed": "2026-12-23",
+ "note": "CompTIA's 27 SY0-801 objectives in five weighted domains, each with the lessons and labs that practise it, and honest gaps. Titles are short summaries. It's preparation, not a guarantee of passing, and the practice questions are original, not real exam questions.",
+ "sharedPbqs": {
+  "sp-pbq-controls": [
+   "1.1"
+  ],
+  "sp-pbq-crypto": [
+   "1.3"
+  ],
+  "sp-pbq-attacks": [
+   "2.5",
+   "4.8"
+  ],
+  "sp-pbq-firewall": [
+   "3.2",
+   "4.1"
+  ],
+  "sp-pbq-vulncycle": [
+   "4.3"
+  ],
+  "sp-pbq-ir": [
+   "4.7"
+  ]
+ },
+ "domains": [
+  {
+   "id": "1.0",
+   "name": "General security concepts",
+   "weight": 16,
+   "objectives": [
+    {
+     "id": "1.1",
+     "title": "Security concepts and controls",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "cia-triad"
+      },
+      {
+       "type": "lesson",
+       "id": "identity"
+      },
+      {
+       "type": "lesson",
+       "id": "network-modern"
+      },
+      {
+       "type": "lab",
+       "id": "cia-incidents"
+      },
+      {
+       "type": "lab",
+       "id": "cia-which-pillar"
+      },
+      {
+       "type": "lab",
+       "id": "physical-test"
+      },
+      {
+       "type": "lesson",
+       "id": "security-controls"
+      },
+      {
+       "type": "lab",
+       "id": "name-the-control"
+      },
+      {
+       "type": "lab",
+       "id": "controls-what-was-missing"
+      }
+     ],
+     "gap": "The CIA triad, authentication, zero trust and control types are taught and practised; defence in depth is only in passing."
+    },
+    {
+     "id": "1.2",
+     "title": "Change management",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "network-ops"
+      },
+      {
+       "type": "lab",
+       "id": "slow-network"
+      },
+      {
+       "type": "lab",
+       "id": "change-broke-it"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-3"
+      }
+     ],
+     "gap": "Change management is taught, and a change record is the clue in the slow network lab; approvals and version control are only in questions."
+    },
+    {
+     "id": "1.3",
+     "title": "Cryptographic solutions",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "hashing"
+      },
+      {
+       "type": "lesson",
+       "id": "encryption"
+      },
+      {
+       "type": "lesson",
+       "id": "certificates"
+      },
+      {
+       "type": "lab",
+       "id": "cert-check"
+      },
+      {
+       "type": "lab",
+       "id": "encrypted-but-readable"
+      },
+      {
+       "type": "lab",
+       "id": "why-untrusted"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2.0",
+   "name": "Threats, vulnerabilities & attacks",
+   "weight": 24,
+   "objectives": [
+    {
+     "id": "2.1",
+     "title": "Characteristics of threats and vulnerabilities",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "vuln-management"
+      },
+      {
+       "type": "lab",
+       "id": "cvss-builder"
+      },
+      {
+       "type": "tool",
+       "id": "cvss-decode"
+      },
+      {
+       "type": "lab",
+       "id": "patch-first"
+      },
+      {
+       "type": "lab",
+       "id": "zero-day-advisory"
+      },
+      {
+       "type": "lab",
+       "id": "advisory-hunt"
+      }
+     ]
+    },
+    {
+     "id": "2.2",
+     "title": "Threat actors and motivations",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "nation-state"
+      },
+      {
+       "type": "lesson",
+       "id": "ransomware"
+      },
+      {
+       "type": "lesson",
+       "id": "data-breach"
+      },
+      {
+       "type": "lab",
+       "id": "advisory-hunt"
+      },
+      {
+       "type": "lab",
+       "id": "apt-or-smash-grab"
+      }
+     ],
+     "gap": "State and criminal actors are covered through real cases, and a lab turns a state-actor advisory into a log hunt; hacktivists, insiders and competitors are only in questions."
+    },
+    {
+     "id": "2.3",
+     "title": "Threat vectors and sources",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "mission",
+       "id": "phish-triage"
+      },
+      {
+       "type": "lab",
+       "id": "header-inspector"
+      },
+      {
+       "type": "lesson",
+       "id": "phishing"
+      },
+      {
+       "type": "lesson",
+       "id": "supply-chain"
+      },
+      {
+       "type": "lab",
+       "id": "wifi-survey"
+      },
+      {
+       "type": "lesson",
+       "id": "iot-ot"
+      },
+      {
+       "type": "lab",
+       "id": "typosquat-pr"
+      },
+      {
+       "type": "lab",
+       "id": "factory-scan"
+      },
+      {
+       "type": "lab",
+       "id": "vishing-call"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
+      }
+     ]
+    },
+    {
+     "id": "2.4",
+     "title": "Vulnerabilities and attack surfaces",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "zero-day"
+      },
+      {
+       "type": "lesson",
+       "id": "vuln-management"
+      },
+      {
+       "type": "lesson",
+       "id": "cloud"
+      },
+      {
+       "type": "lab",
+       "id": "open-bucket"
+      },
+      {
+       "type": "lab",
+       "id": "zero-day-advisory"
+      },
+      {
+       "type": "lab",
+       "id": "zero-day-or-known"
+      },
+      {
+       "type": "lab",
+       "id": "trust-the-ai-output"
+      },
+      {
+       "type": "lab",
+       "id": "talk-to-the-api"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
+      }
+     ],
+     "gap": "Zero-days, unpatched systems, risky cloud settings and AI output are hands-on; shadow IT, race conditions and leaked secrets are only in questions."
+    },
+    {
+     "id": "2.5",
+     "title": "Signs of malicious activity",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "mission",
+       "id": "ssh-brute"
+      },
+      {
+       "type": "agency",
+       "id": "shift-01"
+      },
+      {
+       "type": "agency",
+       "id": "shift-02"
+      },
+      {
+       "type": "lab",
+       "id": "log-detective"
+      },
+      {
+       "type": "lab",
+       "id": "tcp-handshake"
+      },
+      {
+       "type": "lesson",
+       "id": "malware"
+      },
+      {
+       "type": "lesson",
+       "id": "ddos"
+      },
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      },
+      {
+       "type": "lab",
+       "id": "sqli-log"
+      },
+      {
+       "type": "lab",
+       "id": "sqli-shop"
+      },
+      {
+       "type": "lab",
+       "id": "malware-tree"
+      },
+      {
+       "type": "lab",
+       "id": "ddos-or-busy"
+      },
+      {
+       "type": "lab",
+       "id": "advisory-hunt"
+      },
+      {
+       "type": "lab",
+       "id": "man-in-the-middle"
+      },
+      {
+       "type": "lab",
+       "id": "syn-flood"
+      },
+      {
+       "type": "lab",
+       "id": "peel-the-payload"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
+      },
+      {
+       "type": "lesson",
+       "id": "web-sqli"
+      },
+      {
+       "type": "lesson",
+       "id": "web-xss"
+      },
+      {
+       "type": "lesson",
+       "id": "web-access"
+      },
+      {
+       "type": "lab",
+       "id": "xss-review"
+      },
+      {
+       "type": "lab",
+       "id": "idor-log"
+      },
+      {
+       "type": "lab",
+       "id": "vishing-call"
+      },
+      {
+       "type": "lesson",
+       "id": "phishing"
+      }
+     ]
+    },
+    {
+     "id": "2.6",
+     "title": "AI threats and weaknesses",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "ai-security"
+      },
+      {
+       "type": "lab",
+       "id": "prompt-injection"
+      },
+      {
+       "type": "lab",
+       "id": "trust-the-ai-output"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3.0",
+   "name": "Security architecture",
+   "weight": 19,
+   "objectives": [
+    {
+     "id": "3.1",
+     "title": "Security of architecture models",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "cloud"
+      },
+      {
+       "type": "lesson",
+       "id": "iot-ot"
+      },
+      {
+       "type": "lesson",
+       "id": "network-modern"
+      },
+      {
+       "type": "lab",
+       "id": "open-bucket"
+      },
+      {
+       "type": "lab",
+       "id": "factory-scan"
+      },
+      {
+       "type": "lab",
+       "id": "ot-patch-window"
+      },
+      {
+       "type": "lab",
+       "id": "zero-trust-decision"
+      }
+     ],
+     "gap": "Cloud responsibility, IoT/OT and software-defined networking are taught; multicloud, microservices and serverless are only in questions."
+    },
+    {
+     "id": "3.2",
+     "title": "Managing a secure architecture",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "network-builder"
+      },
+      {
+       "type": "lab",
+       "id": "vlans"
+      },
+      {
+       "type": "lab",
+       "id": "intervlan"
+      },
+      {
+       "type": "lab",
+       "id": "topologies"
+      },
+      {
+       "type": "lab",
+       "id": "subnetting"
+      },
+      {
+       "type": "lab",
+       "id": "one-request"
+      },
+      {
+       "type": "lesson",
+       "id": "networking"
+      },
+      {
+       "type": "lesson",
+       "id": "wireless"
+      },
+      {
+       "type": "lesson",
+       "id": "network-modern"
+      },
+      {
+       "type": "lab",
+       "id": "zero-trust-decision"
+      },
+      {
+       "type": "lab",
+       "id": "telnet-ssh"
+      }
+     ]
+    },
+    {
+     "id": "3.3",
+     "title": "Protecting data",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "encryption"
+      },
+      {
+       "type": "lesson",
+       "id": "data-breach"
+      },
+      {
+       "type": "lab",
+       "id": "open-bucket"
+      },
+      {
+       "type": "lab",
+       "id": "breach-clock"
+      },
+      {
+       "type": "lab",
+       "id": "which-law-applies"
+      }
+     ],
+     "gap": "Encryption and the cost of breaches are taught; classification, masking, data roles and geofencing are only in questions."
+    },
+    {
+     "id": "3.4",
+     "title": "Resilience and recovery",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "network-ops"
+      }
+     ],
+     "gap": "High availability, site types, backups and RPO/RTO are taught; there's no hands-on recovery."
+    }
+   ]
+  },
+  {
+   "id": "4.0",
+   "name": "Security operations",
+   "weight": 27,
+   "objectives": [
+    {
+     "id": "4.1",
+     "title": "Mitigating controls and hardening",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "vlans"
+      },
+      {
+       "type": "lab",
+       "id": "intervlan"
+      },
+      {
+       "type": "lab",
+       "id": "permissions"
+      },
+      {
+       "type": "lesson",
+       "id": "security-controls"
+      },
+      {
+       "type": "lab",
+       "id": "name-the-control"
+      },
+      {
+       "type": "lab",
+       "id": "system-builder"
+      },
+      {
+       "type": "lab",
+       "id": "security-builder"
+      },
+      {
+       "type": "lab",
+       "id": "header-inspector"
+      },
+      {
+       "type": "tool",
+       "id": "headers-check"
+      },
+      {
+       "type": "mission",
+       "id": "phish-triage"
+      },
+      {
+       "type": "lab",
+       "id": "wifi-survey"
+      },
+      {
+       "type": "mission",
+       "id": "ssh-brute"
+      },
+      {
+       "type": "lab",
+       "id": "linux-terminal"
+      },
+      {
+       "type": "lesson",
+       "id": "linux"
+      },
+      {
+       "type": "lab",
+       "id": "who-touched-the-file"
+      },
+      {
+       "type": "lab",
+       "id": "three-ways-to-root"
+      },
+      {
+       "type": "lab",
+       "id": "firewall-packet"
+      },
+      {
+       "type": "lab",
+       "id": "decoy-file"
+      }
+     ]
+    },
+    {
+     "id": "4.2",
+     "title": "Asset management",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "asset-register"
+      }
+     ],
+     "gap": "The lab covers inventory, ownership, unknown devices, leavers and safe disposal. Buying is covered by questions only."
+    },
+    {
+     "id": "4.3",
+     "title": "Vulnerability management",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "validate-findings"
+      },
+      {
+       "type": "lesson",
+       "id": "vuln-management"
+      },
+      {
+       "type": "lab",
+       "id": "zero-day-advisory"
+      },
+      {
+       "type": "lab",
+       "id": "patch-first"
+      },
+      {
+       "type": "lab",
+       "id": "write-the-finding"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-3"
+      }
+     ]
+    },
+    {
+     "id": "4.4",
+     "title": "Alerting and monitoring",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "agency",
+       "id": "shift-01"
+      },
+      {
+       "type": "agency",
+       "id": "shift-02"
+      },
+      {
+       "type": "lab",
+       "id": "log-detective"
+      },
+      {
+       "type": "tool",
+       "id": "log-search"
+      },
+      {
+       "type": "lesson",
+       "id": "soc"
+      },
+      {
+       "type": "lab",
+       "id": "signin-spray"
+      },
+      {
+       "type": "lab",
+       "id": "attack-path"
+      },
+      {
+       "type": "lab",
+       "id": "decoy-file"
+      }
+     ]
+    },
+    {
+     "id": "4.5",
+     "title": "Identity and access management",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "permissions"
+      },
+      {
+       "type": "lesson",
+       "id": "identity"
+      },
+      {
+       "type": "lab",
+       "id": "signin-spray"
+      },
+      {
+       "type": "agency",
+       "id": "shift-05"
+      },
+      {
+       "type": "lab",
+       "id": "guard-your-account"
+      },
+      {
+       "type": "lab",
+       "id": "service-desk-1"
+      }
+     ]
+    },
+    {
+     "id": "4.6",
+     "title": "Automation and orchestration",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "soar-playbook"
+      }
+     ],
+     "gap": "The lab covers automated playbooks: their benefits, guard rails and risks. CI/CD and AI agents are only in questions."
+    },
+    {
+     "id": "4.7",
+     "title": "Incident response",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "agency",
+       "id": "shift-01"
+      },
+      {
+       "type": "agency",
+       "id": "shift-02"
+      },
+      {
+       "type": "mission",
+       "id": "ssh-brute"
+      },
+      {
+       "type": "lesson",
+       "id": "incident-response"
+      },
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      },
+      {
+       "type": "lab",
+       "id": "malware-tree"
+      },
+      {
+       "type": "lab",
+       "id": "advisory-hunt"
+      },
+      {
+       "type": "agency",
+       "id": "shift-03"
+      },
+      {
+       "type": "agency",
+       "id": "shift-04"
+      },
+      {
+       "type": "agency",
+       "id": "shift-05"
+      },
+      {
+       "type": "lab",
+       "id": "attack-path"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
+      },
+      {
+       "type": "lab",
+       "id": "save-the-evidence"
+      }
+     ]
+    },
+    {
+     "id": "4.8",
+     "title": "Data for investigations",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "log-detective"
+      },
+      {
+       "type": "lab",
+       "id": "header-inspector"
+      },
+      {
+       "type": "mission",
+       "id": "ssh-brute"
+      },
+      {
+       "type": "mission",
+       "id": "phish-triage"
+      },
+      {
+       "type": "agency",
+       "id": "shift-01"
+      },
+      {
+       "type": "agency",
+       "id": "shift-02"
+      },
+      {
+       "type": "tool",
+       "id": "log-search"
+      },
+      {
+       "type": "lab",
+       "id": "net-detective"
+      },
+      {
+       "type": "lab",
+       "id": "ransomware-timeline"
+      },
+      {
+       "type": "lab",
+       "id": "sqli-log"
+      },
+      {
+       "type": "lab",
+       "id": "sqli-shop"
+      },
+      {
+       "type": "lab",
+       "id": "idor-log"
+      },
+      {
+       "type": "lab",
+       "id": "malware-tree"
+      },
+      {
+       "type": "lab",
+       "id": "signin-spray"
+      },
+      {
+       "type": "lab",
+       "id": "open-bucket"
+      },
+      {
+       "type": "lab",
+       "id": "advisory-hunt"
+      },
+      {
+       "type": "lab",
+       "id": "peel-the-payload"
+      },
+      {
+       "type": "agency",
+       "id": "shift-06"
+      },
+      {
+       "type": "lab",
+       "id": "save-the-evidence"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "5.0",
+   "name": "Security program management & oversight",
+   "weight": 14,
+   "objectives": [
+    {
+     "id": "5.1",
+     "title": "Governance documents",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "frameworks"
+      },
+      {
+       "type": "lab",
+       "id": "frameworks-which-fits"
+      },
+      {
+       "type": "lab",
+       "id": "cyber-essentials-check"
+      }
+     ],
+     "gap": "NIST CSF 2.0, ISO 27001, the CIS Controls and Cyber Essentials are taught; policies, standards and runbooks are only in questions."
+    },
+    {
+     "id": "5.2",
+     "title": "Risk management",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "vuln-management"
+      },
+      {
+       "type": "lesson",
+       "id": "network-ops"
+      },
+      {
+       "type": "lesson",
+       "id": "risk"
+      },
+      {
+       "type": "lab",
+       "id": "risk-register"
+      },
+      {
+       "type": "lab",
+       "id": "risk-gone-wrong"
+      },
+      {
+       "type": "agency",
+       "id": "shift-05"
+      }
+     ]
+    },
+    {
+     "id": "5.3",
+     "title": "Third-party risk",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "supply-chain"
+      },
+      {
+       "type": "lab",
+       "id": "typosquat-pr"
+      },
+      {
+       "type": "lab",
+       "id": "which-dependency"
+      },
+      {
+       "type": "lab",
+       "id": "risk-register"
+      },
+      {
+       "type": "lab",
+       "id": "choose-a-supplier"
+      }
+     ]
+    },
+    {
+     "id": "5.4",
+     "title": "Security compliance",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lesson",
+       "id": "data-breach"
+      },
+      {
+       "type": "lab",
+       "id": "breach-clock"
+      },
+      {
+       "type": "lesson",
+       "id": "law"
+      },
+      {
+       "type": "lab",
+       "id": "allowed-or-not"
+      },
+      {
+       "type": "lab",
+       "id": "which-law-applies"
+      },
+      {
+       "type": "agency",
+       "id": "shift-05"
+      }
+     ],
+     "gap": "UK GDPR, the Computer Misuse Act, NIS and PCI DSS are taught, with breach reporting practised in labs; people's data rights and legal holds are only in questions."
+    },
+    {
+     "id": "5.5",
+     "title": "Audits and assessments",
+     "coverage": "partial",
+     "activities": [
+      {
+       "type": "lab",
+       "id": "scope-roe"
+      },
+      {
+       "type": "lab",
+       "id": "validate-findings"
+      },
+      {
+       "type": "lab",
+       "id": "cyber-essentials-check"
+      },
+      {
+       "type": "agency",
+       "id": "shift-05"
+      },
+      {
+       "type": "lesson",
+       "id": "attack-models"
+      },
+      {
+       "type": "lab",
+       "id": "which-model-fits"
+      },
+      {
+       "type": "lab",
+       "id": "map-the-attack"
+      }
+     ],
+     "gap": "Test scoping, validating findings and the attack models are hands-on; audits, gap analysis and sampling are only in questions."
+    },
+    {
+     "id": "5.6",
+     "title": "Security awareness",
+     "coverage": "strong",
+     "activities": [
+      {
+       "type": "mission",
+       "id": "phish-triage"
+      },
+      {
+       "type": "lesson",
+       "id": "phishing"
+      },
+      {
+       "type": "lab",
+       "id": "vishing-call"
+      },
+      {
+       "type": "lab",
+       "id": "guard-your-account"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

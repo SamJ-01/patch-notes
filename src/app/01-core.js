@@ -85,6 +85,7 @@ function ago(iso) {
 // They're merged into the light copies already in DATA, so every map and reference to them stays valid. Offline,
 // anything opened before comes from the service worker's copy.
 const FULL = {};
+const ALL_CERTS = DATA.certs || [], ALL_PATHS = DATA.paths || [];  // every version; DATA.certs and DATA.paths hold the chosen ones (03-progress)
 const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); });
 function loadFull(kind, obj) {
   if (!obj || !obj._lazy) return Promise.resolve(obj);
@@ -92,9 +93,11 @@ function loadFull(kind, obj) {
 }
 function loadQuestions(c) {
   if (!c || !c._qlazy) return Promise.resolve(c);
-  return (FULL["questions/" + c.id] ||= getJson(`data/full/questions/${c.id}.json`).then(full => {
+  // A newer version of an exam uses the older one's questions too, under its own objectives (build.load_certs).
+  const base = c.version && c.version.of !== c.id ? ALL_CERTS.find(x => x.id === c.version.of) : null;
+  return (FULL["questions/" + c.id] ||= Promise.all([getJson(`data/full/questions/${c.id}.json`), loadQuestions(base)]).then(([full]) => {
     const byId = Object.fromEntries(c.questions.map(q => [q.id, q]));
-    for (const q of full) Object.assign(byId[q.id] || {}, q);
+    for (const q of [...(base ? base.questions : []), ...full]) if (byId[q.id]) Object.assign(byId[q.id], q, { objective: byId[q.id].objective });
     delete c._qlazy; return c;
   }));
 }

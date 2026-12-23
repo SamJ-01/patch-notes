@@ -2214,10 +2214,10 @@
   "title": "AI & security",
   "track": "Threats & attacks",
   "level": "Beginner",
-  "minutes": 4,
-  "hook": "Deepfakes, prompt injection and AI-powered defence.",
+  "minutes": 8,
+  "hook": "Tricked, poisoned or just wrong: how AI fails, and what to do about it.",
   "matters": "AI now writes scams, fakes voices and reads company email. In 2024 a deepfake video call tricked an Arup employee into sending about US$25 million.",
-  "what": "AI cuts both ways. Attackers use it to write convincing phishing in any language, clone voices and faces for fraud, and speed up finding bugs. AI systems also bring new weaknesses: prompt injection hides instructions in content an AI reads so it does something its user didn't intend, and AI agents with access to tools can be tricked into leaking data. Defenders use AI to sort alerts, analyse malware and spot anomalies faster.",
+  "what": "Attackers use AI to write convincing phishing in any language, clone voices and faces for fraud, and find bugs faster. Defenders use it to sort alerts, analyse malware and spot anomalies. The AI itself can also go wrong, at any point from the data it learns from to the person who trusts its answer.\n\nWhile it learns: data poisoning plants bad examples in the training data, and lopsided data gives biased results without anyone attacking. Someone who can reach the model file can swap or change it.\n\nWhile it's used: prompt injection hides instructions in content the AI reads. A jailbreak talks it out of its own rules. Evasion disguises something bad so the AI misses it. Staff can paste private data into a public tool, and it's gone.\n\nIn its answers: a hallucination is a confident answer that isn't true. And if nobody can explain why it decided something, nobody can check it or put it right.\n\nNo single fix covers all of that, so you use several: known data, least access, filters outside the model, and a person who checks before anything important happens.",
   "example": {
    "title": "Arup deepfake call",
    "year": "2024",
@@ -2228,10 +2228,10 @@
    }
   },
   "defend": [
-   "Verify payment requests out-of-band, even on video",
-   "Treat anything an AI reads (web pages, emails, files) as untrusted",
-   "Give AI agents the least access they need and require approval for risky actions",
-   "Follow the OWASP Top 10 for LLM applications"
+   "Check payment requests another way, even after a video call",
+   "Treat anything an AI reads as untrusted, and give it the least access it needs",
+   "Use an approved tool, and keep customer data out of public ones",
+   "Have a person check facts and approve risky actions (see the OWASP Top 10 for LLM applications)"
   ],
   "practice": {
    "label": "Try to trick an AI in Gandalf",
@@ -2292,6 +2292,62 @@
      "Agents act through the access they're given.",
      null
     ]
+   },
+   {
+    "q": "A spam filter's AI learns from emails that users mark as safe. A gang signs up thousands of accounts and marks its own scams as safe. What is this?",
+    "options": [
+     "A jailbreak",
+     "Data poisoning",
+     "A hallucination",
+     "A deepfake"
+    ],
+    "answer": 1,
+    "why": "The attack is on what the AI learns from. By the time it's running, it already believes the scams are fine.",
+    "see": "what",
+    "notes": [
+     "Nobody is talking the AI out of its rules. Look at when the attack happens.",
+     null,
+     "The filter isn't making things up. It was taught something false.",
+     "No voice or face is being faked here."
+    ],
+    "kind": "scenario"
+   },
+   {
+    "q": "A colleague pastes a customer list into a free AI chat to get a quick summary. What's the main problem?",
+    "options": [
+     "The summary may be too long",
+     "The chat might run slowly",
+     "Personal data has gone to a company you have no contract with",
+     "The AI could refuse to answer"
+    ],
+    "answer": 2,
+    "why": "You can't take it back, and it may be a reportable breach. An approved tool with a contract does the same job.",
+    "see": "what",
+    "notes": [
+     "Length is easy to fix. Think about where the list is now.",
+     "Speed doesn't matter much here. Think about who holds the data.",
+     null,
+     "A refusal would have been the lucky outcome."
+    ],
+    "kind": "scenario"
+   },
+   {
+    "q": "An AI tool turns down more older applicants than younger ones, and nobody attacked it. What would have found this before launch?",
+    "options": [
+     "Signing the model file",
+     "A stronger password on the tool",
+     "Blocking prompt injection",
+     "Comparing its results across age groups"
+    ],
+    "answer": 3,
+    "why": "Bias comes from the data and shows up in the pattern of results, so you look for the pattern before anyone is affected.",
+    "see": "what",
+    "notes": [
+     "A signature proves the file wasn't changed. This file is the original.",
+     "Nobody broke in. The tool is doing what it learned.",
+     "Nobody hid instructions in anything. The unfairness was learned.",
+     null
+    ]
    }
   ],
   "explore": {
@@ -2332,15 +2388,19 @@
    },
    {
     "icon": "chip",
-    "label": "AI can be tricked",
-    "text": "Hidden instructions make it do what its user didn't want."
+    "label": "It can be tricked, or just wrong",
+    "text": "Hidden instructions, bad training data, made-up answers."
    },
    {
     "icon": "shield",
-    "label": "Defenders use it",
-    "text": "Sorting alerts and spotting anomalies faster."
+    "label": "You can limit the harm",
+    "text": "Least access, checked data, and a person who decides."
    }
-  ]
+  ],
+  "explainer": {
+   "kind": "aifaults",
+   "withConcept": true
+  }
  },
  {
   "id": "cloud",

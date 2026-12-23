@@ -7,12 +7,14 @@
   "maxQuestions": 90,
   "source": "CompTIA exam objectives"
  },
- "card": "The core security exam, and a common bar for a first security job. This practice follows V7 (SY0-701), which you can book until 11 June 2027.",
- "versionNote": {
-  "text": "CompTIA launched Security+ V8 (SY0-801) on 17 November 2026. Everything here follows V7 (SY0-701), which you can still take in English until 11 June 2027 (other languages until 13 August 2027). Booking later? V8's domains and weights have changed, so check each topic against CompTIA's V8 objectives.",
-  "url": "https://www.comptia.org/en-us/certifications/security/v8/",
-  "label": "CompTIA: Security+ V8 (SY0-801)",
-  "checked": "2026-11-20"
+ "card": "The core security exam, and a common bar for a first security job. You're set to SY0-701, which retires on 11 June 2027.",
+ "version": {
+  "of": "security-plus",
+  "when": "Before 11 June 2027",
+  "retires": "2027-06-11",
+  "text": "SY0-701 is the older version. You can take it in English until 11 June 2027.",
+  "url": "https://www.comptia.org/en-us/certifications/security/v7/",
+  "label": "CompTIA: SY0-701"
  },
  "source": {
   "label": "CompTIA: Security+ certification",
@@ -78,9 +80,13 @@
       {
        "type": "lab",
        "id": "physical-test"
+      },
+      {
+       "type": "lab",
+       "id": "decoy-file"
       }
      ],
-     "gap": "The CIA triad, authentication and zero trust are taught, and physical security through a physical test's notes; gap analysis and deception (honeypots) aren't covered yet."
+     "gap": "The CIA triad, authentication, zero trust and decoy files are taught, and physical security through a physical test's notes; gap analysis isn't covered yet."
     },
     {
      "id": "1.3",
@@ -664,6 +670,10 @@
       {
        "type": "lab",
        "id": "attack-path"
+      },
+      {
+       "type": "lab",
+       "id": "decoy-file"
       }
      ]
     },
@@ -805,6 +815,10 @@
       {
        "type": "agency",
        "id": "shift-06"
+      },
+      {
+       "type": "lab",
+       "id": "save-the-evidence"
       }
      ]
     },
@@ -884,6 +898,10 @@
       {
        "type": "agency",
        "id": "shift-06"
+      },
+      {
+       "type": "lab",
+       "id": "save-the-evidence"
       }
      ]
     }
@@ -952,7 +970,7 @@
     {
      "id": "5.3",
      "title": "Third-party risk",
-     "coverage": "partial",
+     "coverage": "strong",
      "activities": [
       {
        "type": "lesson",
@@ -969,9 +987,12 @@
       {
        "type": "lab",
        "id": "risk-register"
+      },
+      {
+       "type": "lab",
+       "id": "choose-a-supplier"
       }
-     ],
-     "gap": "Supply chain attacks and a typosquatted dependency are hands-on, and a supplier contract gap is spotted in the risk register lab; vendor assessment questionnaires are only in practice questions."
+     ]
     },
     {
      "id": "5.4",

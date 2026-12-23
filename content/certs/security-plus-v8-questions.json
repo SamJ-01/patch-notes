@@ -1,0 +1,1964 @@
+{
+ "cert": "security-plus-v8",
+ "exam": "SY0-801",
+ "reviewed": "2026-12-23",
+ "note": "Original practice questions written for Patch Notes. They are not real exam questions. \"shared\" lists the SY0-701 questions that also fit SY0-801, by objective here.",
+ "shared": {
+  "1.1": [
+   "sp-1.0-1",
+   "sp-1.0-7",
+   "sp-1.0-8",
+   "sp-1.0-9",
+   "sp-1.0-16",
+   "sp-1.0-17",
+   "sp-1.0-18",
+   "sp-1.0-19",
+   "sp-1.0-20",
+   "sp-1.2-2",
+   "sp-1.2-3"
+  ],
+  "1.2": [
+   "sp-1.3-1",
+   "sp-1.3-2",
+   "sp-1.3-7",
+   "sp-1.3-4",
+   "sp-1.3-5",
+   "sp-1.3-6"
+  ],
+  "1.3": [
+   "sp-1.0-2",
+   "sp-1.0-3",
+   "sp-1.0-4",
+   "sp-1.0-5",
+   "sp-1.0-6",
+   "sp-1.0-10",
+   "sp-1.0-11",
+   "sp-1.0-12",
+   "sp-1.0-13",
+   "sp-1.0-14",
+   "sp-1.0-15"
+  ],
+  "2.1": [
+   "sp-4.3-3",
+   "sp-4.3-5"
+  ],
+  "2.2": [
+   "sp-2.1-1",
+   "sp-2.1-2",
+   "sp-2.1-3",
+   "sp-2.1-4",
+   "sp-2.1-5",
+   "sp-2.1-6"
+  ],
+  "2.3": [
+   "sp-2.0-7",
+   "sp-2.2-3",
+   "sp-2.2-2",
+   "sp-2.2-4"
+  ],
+  "2.4": [
+   "sp-2.0-6",
+   "sp-2.3-2",
+   "sp-2.3-3"
+  ],
+  "2.5": [
+   "sp-2.0-1",
+   "sp-2.0-2",
+   "sp-2.0-3",
+   "sp-2.0-4",
+   "sp-2.0-8",
+   "sp-2.4-3",
+   "sp-2.2-1",
+   "sp-2.3-1",
+   "sp-2.3-4",
+   "sp-2.4-1",
+   "sp-2.4-2",
+   "sp-2.4-4"
+  ],
+  "3.1": [
+   "sp-3.0-3",
+   "sp-3.0-6",
+   "sp-3.1-1",
+   "sp-3.1-2",
+   "sp-3.1-3",
+   "sp-3.1-4"
+  ],
+  "3.2": [
+   "sp-3.0-1",
+   "sp-3.0-2",
+   "sp-3.0-7",
+   "sp-3.2-2",
+   "sp-1.2-1"
+  ],
+  "3.3": [
+   "sp-3.0-4",
+   "sp-3.3-1",
+   "sp-5.1-1",
+   "sp-3.3-2",
+   "sp-3.3-3",
+   "sp-3.3-4",
+   "sp-5.1-2",
+   "sp-3.3-6"
+  ],
+  "3.4": [
+   "sp-2.0-5",
+   "sp-3.0-5",
+   "sp-5.0-4",
+   "sp-5.0-5",
+   "sp-3.4-1",
+   "sp-3.4-2",
+   "sp-3.4-3",
+   "sp-3.4-4",
+   "sp-3.4-5"
+  ],
+  "4.1": [
+   "sp-4.0-6",
+   "sp-4.0-9",
+   "sp-2.5-1",
+   "sp-4.1-1",
+   "sp-4.5-1",
+   "sp-2.5-3",
+   "sp-3.2-1",
+   "sp-3.2-3",
+   "sp-3.2-4",
+   "sp-4.1-2",
+   "sp-2.5-4",
+   "sp-2.5-6",
+   "sp-4.1-6",
+   "sp-4.1-4",
+   "sp-4.5-2",
+   "sp-4.5-3",
+   "sp-4.1-7",
+   "sp-4.5-4"
+  ],
+  "4.2": [
+   "sp-4.2-1",
+   "sp-4.2-2",
+   "sp-4.2-3",
+   "sp-4.2-7",
+   "sp-4.2-5",
+   "sp-4.2-6"
+  ],
+  "4.3": [
+   "sp-4.0-7",
+   "sp-4.3-1",
+   "sp-4.3-2",
+   "sp-4.3-4"
+  ],
+  "4.4": [
+   "sp-4.0-3",
+   "sp-4.4-1",
+   "sp-4.4-2",
+   "sp-4.4-6",
+   "sp-4.4-4",
+   "sp-4.4-7"
+  ],
+  "4.5": [
+   "sp-3.0-8",
+   "sp-4.0-8",
+   "sp-4.6-1",
+   "sp-4.6-2",
+   "sp-4.6-3",
+   "sp-4.6-6"
+  ],
+  "4.6": [
+   "sp-4.7-1",
+   "sp-4.7-2",
+   "sp-4.7-3",
+   "sp-4.7-4",
+   "sp-4.7-5",
+   "sp-4.7-6"
+  ],
+  "4.7": [
+   "sp-4.0-2",
+   "sp-4.0-5",
+   "sp-2.5-2",
+   "sp-4.8-1",
+   "sp-4.8-2",
+   "sp-4.8-3",
+   "sp-4.8-4"
+  ],
+  "4.8": [
+   "sp-4.0-1",
+   "sp-4.0-4",
+   "sp-4.9-1",
+   "sp-4.9-2",
+   "sp-4.9-3",
+   "sp-4.9-6"
+  ],
+  "5.1": [
+   "sp-5.0-3",
+   "sp-5.1-3",
+   "sp-5.1-4",
+   "sp-5.1-5"
+  ],
+  "5.2": [
+   "sp-5.0-1",
+   "sp-5.0-2",
+   "sp-5.2-1",
+   "sp-5.2-2"
+  ],
+  "5.3": [
+   "sp-5.0-6",
+   "sp-5.3-1",
+   "sp-5.3-2",
+   "sp-5.3-3",
+   "sp-5.3-4",
+   "sp-5.3-6"
+  ],
+  "5.4": [
+   "sp-5.0-7",
+   "sp-5.4-1",
+   "sp-5.4-2",
+   "sp-5.4-3",
+   "sp-5.4-4",
+   "sp-5.4-5"
+  ],
+  "5.5": [
+   "sp-5.5-1",
+   "sp-5.5-2",
+   "sp-5.5-3",
+   "sp-5.5-4",
+   "sp-5.5-5",
+   "sp-5.5-6"
+  ],
+  "5.6": [
+   "sp-5.0-8",
+   "sp-5.6-1",
+   "sp-5.6-2",
+   "sp-5.6-3",
+   "sp-5.6-4",
+   "sp-5.6-5"
+  ]
+ },
+ "questions": [
+  {
+   "id": "s8-1.3-1",
+   "objective": "1.3",
+   "stem": "A company must be able to decrypt its files even if an employee leaves and their key is lost. Which arrangement covers this?",
+   "options": [
+    {
+     "text": "Key escrow",
+     "correct": true,
+     "why": "A copy of the key is held securely by a trusted party and released only under agreed conditions."
+    },
+    {
+     "text": "Key exchange",
+     "correct": false,
+     "why": "That's how two sides agree a key to use. It doesn't keep a spare."
+    },
+    {
+     "text": "A certificate revocation list",
+     "correct": false,
+     "why": "That lists certificates that should no longer be trusted. It holds no keys."
+    },
+    {
+     "text": "Salting",
+     "correct": false,
+     "why": "That adds random data before a password is hashed. It can't bring back a lost key."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.1-1",
+   "objective": "2.1",
+   "stem": "What does CVE-2021-44228 identify?",
+   "options": [
+    {
+     "text": "One specific, publicly known vulnerability",
+     "correct": true,
+     "why": "A CVE ID names a single flaw, so everyone means the same one. This one is Log4Shell, in Log4j."
+    },
+    {
+     "text": "How severe a flaw is, out of 10",
+     "correct": false,
+     "why": "That's a CVSS score. The number in a CVE ID is just a year and a reference."
+    },
+    {
+     "text": "A general type of weakness",
+     "correct": false,
+     "why": "That's a CWE, such as CWE-89 for SQL injection. A CVE is one real case."
+    },
+    {
+     "text": "The group attacking with it",
+     "correct": false,
+     "why": "A CVE ID says nothing about who is using the flaw."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.1-2",
+   "objective": "2.1",
+   "stem": "Two flaws both score 9.8 on CVSS. One is on a public web server, the other on an isolated test machine with no real data. Why fix the web server first?",
+   "options": [
+    {
+     "text": "An attack there is more likely and would do more harm",
+     "correct": true,
+     "why": "The base score rates the flaw. Priority also depends on likelihood and impact where it's found."
+    },
+    {
+     "text": "The test machine's score must be wrong",
+     "correct": false,
+     "why": "Both scores can be right. A base score doesn't know where the flaw is."
+    },
+    {
+     "text": "Isolated machines can't be attacked",
+     "correct": false,
+     "why": "It's harder, not impossible. The test machine still needs its fix."
+    },
+    {
+     "text": "CVSS only applies to web servers",
+     "correct": false,
+     "why": "CVSS rates flaws in any software or device."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.1-3",
+   "objective": "2.1",
+   "stem": "What does a threat feed give a security team?",
+   "options": [
+    {
+     "text": "Regular updates on indicators seen in current attacks",
+     "correct": true,
+     "why": "Feeds share things like malicious addresses, domains and file hashes, ready to block or search for."
+    },
+    {
+     "text": "A list of its own unpatched servers",
+     "correct": false,
+     "why": "That comes from a vulnerability scanner."
+    },
+    {
+     "text": "A recording of its network traffic",
+     "correct": false,
+     "why": "That's a packet capture."
+    },
+    {
+     "text": "The results of its phishing tests",
+     "correct": false,
+     "why": "Those come from its own awareness programme."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.1-4",
+   "objective": "2.1",
+   "stem": "In the threat intelligence life cycle, a finished report has just gone to the people who need it. What comes next?",
+   "options": [
+    {
+     "text": "Feedback, which shapes the next round of questions",
+     "correct": true,
+     "why": "It's a cycle: what readers found useful, or still need to know, sets the next requirements."
+    },
+    {
+     "text": "Collecting the raw data",
+     "correct": false,
+     "why": "That comes earlier, once the questions are set."
+    },
+    {
+     "text": "Processing the data into a usable form",
+     "correct": false,
+     "why": "That happens before analysis, well before a report exists."
+    },
+    {
+     "text": "Analysing what the data means",
+     "correct": false,
+     "why": "That's what produced the report."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.3-1",
+   "objective": "2.3",
+   "stem": "Someone has stuck a new QR code over the one on a car park's payment sign. What is the main risk?",
+   "options": [
+    {
+     "text": "It may lead to a fake payment page",
+     "correct": true,
+     "why": "People can't read a QR code by eye, so they trust it. Phishing by QR code is called quishing."
+    },
+    {
+     "text": "Scanning it installs malware straight away",
+     "correct": false,
+     "why": "A QR code usually just opens a link. The harm comes from what the person does next."
+    },
+    {
+     "text": "It lets attackers read the phone's messages",
+     "correct": false,
+     "why": "A code can't do that. It holds a small amount of text, usually a web address."
+    },
+    {
+     "text": "It shuts down the car park's network",
+     "correct": false,
+     "why": "The sticker isn't connected to anything."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.3-2",
+   "objective": "2.3",
+   "stem": "A web page says 'Prove you're human' and asks the visitor to press Windows+R, paste and press Enter. What is happening?",
+   "options": [
+    {
+     "text": "It's tricking them into running a command on their PC",
+     "correct": true,
+     "why": "The page has copied a command to the clipboard. A real CAPTCHA never asks you to run anything."
+    },
+    {
+     "text": "It's a normal CAPTCHA for people using a keyboard",
+     "correct": false,
+     "why": "Real CAPTCHAs stay inside the web page. They never open the Run box."
+    },
+    {
+     "text": "The browser is installing a security update",
+     "correct": false,
+     "why": "Browsers update themselves. A web page doesn't ask for this."
+    },
+    {
+     "text": "The site is testing for a keylogger",
+     "correct": false,
+     "why": "There's no such test. The keys open Run, paste a command and start it."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.3-3",
+   "objective": "2.3",
+   "stem": "An attacker breaks into an IT support company and uses its remote access tool to reach twenty customers. Which threat vector did those customers face?",
+   "options": [
+    {
+     "text": "Their supply chain",
+     "correct": true,
+     "why": "They trusted a managed service provider with access, so a break-in there became a break-in for them."
+    },
+    {
+     "text": "Removable media",
+     "correct": false,
+     "why": "No USB stick or other device was involved."
+    },
+    {
+     "text": "A watering hole",
+     "correct": false,
+     "why": "That's a website the targets often visit, infected to catch them."
+    },
+    {
+     "text": "Message-based phishing",
+     "correct": false,
+     "why": "The customers weren't sent anything. The attacker came in through a trusted tool."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.3-4",
+   "objective": "2.3",
+   "stem": "An intruder uses only PowerShell and other tools already on the PC. Why?",
+   "options": [
+    {
+     "text": "Their use blends in with normal administration",
+     "correct": true,
+     "why": "This is living off the land. Trusted tools are less likely to be blocked or noticed."
+    },
+    {
+     "text": "They turn off antivirus while they run",
+     "correct": false,
+     "why": "They don't. Modern antivirus can inspect PowerShell scripts."
+    },
+    {
+     "text": "They give the intruder administrator rights",
+     "correct": false,
+     "why": "They run with the rights of the account using them."
+    },
+    {
+     "text": "Their activity can't be logged",
+     "correct": false,
+     "why": "It can. Process and PowerShell logging are how defenders catch this."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.4-1",
+   "objective": "2.4",
+   "stem": "A developer pushes a cloud access key to a public repository, then deletes the file a minute later. What should happen first?",
+   "options": [
+    {
+     "text": "Revoke the key and issue a new one",
+     "correct": true,
+     "why": "Assume it was copied. Bots scan public code constantly, and the old version stays in the history."
+    },
+    {
+     "text": "Nothing, because the file has gone",
+     "correct": false,
+     "why": "The key is still in the repository's history, and someone may already have it."
+    },
+    {
+     "text": "Make the repository private",
+     "correct": false,
+     "why": "That stops new visitors. It doesn't help if the key has been copied."
+    },
+    {
+     "text": "Rename the file in the next commit",
+     "correct": false,
+     "why": "The history still shows the old file and the key."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.4-2",
+   "objective": "2.4",
+   "stem": "When something goes wrong, a web app shows visitors its file paths, database version and the failed query. Which weakness is this?",
+   "options": [
+    {
+     "text": "Unsafe exception handling",
+     "correct": true,
+     "why": "Errors should be logged privately, with only a plain message shown. These details help an attacker."
+    },
+    {
+     "text": "A race condition",
+     "correct": false,
+     "why": "That's when the result depends on the timing of two actions."
+    },
+    {
+     "text": "Shadow IT",
+     "correct": false,
+     "why": "That's technology used without IT knowing about it."
+    },
+    {
+     "text": "A stale credential",
+     "correct": false,
+     "why": "That's an old login that should have been removed."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.4-3",
+   "objective": "2.4",
+   "stem": "A team has kept customer notes in an online service for months, and IT has never heard of it. Why is that a vulnerability?",
+   "options": [
+    {
+     "text": "Nobody is checking who can see the data",
+     "correct": true,
+     "why": "This is shadow IT. What IT doesn't know about, it can't secure, back up or shut down."
+    },
+    {
+     "text": "Online services are always less secure",
+     "correct": false,
+     "why": "Many are very well run. The problem is that nobody has checked this one."
+    },
+    {
+     "text": "It only matters if the team is paying for it",
+     "correct": false,
+     "why": "Free services hold data too, and carry the same risk."
+    },
+    {
+     "text": "It slows the company's internet connection",
+     "correct": false,
+     "why": "A notes service uses little, and speed isn't the security problem."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.4-4",
+   "objective": "2.4",
+   "stem": "A server's operating system reaches the end of its support. What changes?",
+   "options": [
+    {
+     "text": "New flaws stop getting security patches",
+     "correct": true,
+     "why": "The server still runs, but flaws found from now on stay open, so the risk grows."
+    },
+    {
+     "text": "It stops working on that date",
+     "correct": false,
+     "why": "It usually carries on, which is why old systems get left in place."
+    },
+    {
+     "text": "Its backups can no longer be restored",
+     "correct": false,
+     "why": "Backups aren't affected by the end of support."
+    },
+    {
+     "text": "Its data has to be made public",
+     "correct": false,
+     "why": "The end of support changes nothing about who may see the data."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.5-1",
+   "objective": "2.5",
+   "stem": "Code hidden by a former developer does nothing until their account is deleted. Then it wipes a database. What is it?",
+   "options": [
+    {
+     "text": "A logic bomb",
+     "correct": true,
+     "why": "It waits for a condition, such as a date or a deleted account, and then acts."
+    },
+    {
+     "text": "A worm",
+     "correct": false,
+     "why": "A worm spreads itself between machines. This stayed where it was put."
+    },
+    {
+     "text": "A keylogger",
+     "correct": false,
+     "why": "A keylogger records what people type."
+    },
+    {
+     "text": "Spyware",
+     "correct": false,
+     "why": "Spyware quietly gathers information. This destroyed data when triggered."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.5-2",
+   "objective": "2.5",
+   "stem": "One account is opening files from Leeds and Singapore at the same moment. Its owner has one laptop. What does this most suggest?",
+   "options": [
+    {
+     "text": "Someone else is using the account",
+     "correct": true,
+     "why": "Concurrent sessions in distant places are a sign of a stolen password or session."
+    },
+    {
+     "text": "The account has been locked out",
+     "correct": false,
+     "why": "A locked account couldn't open files at all."
+    },
+    {
+     "text": "The owner is travelling",
+     "correct": false,
+     "why": "One person with one laptop can't be in both places at once."
+    },
+    {
+     "text": "The file server is overloaded",
+     "correct": false,
+     "why": "A busy server is slow. It doesn't invent a second location."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-1",
+   "objective": "2.6",
+   "stem": "An AI assistant is summarising a web page. Hidden text on the page tells it to send the user's files to a stranger, and it tries to. What is this?",
+   "options": [
+    {
+     "text": "Prompt injection",
+     "correct": true,
+     "why": "The assistant can't reliably tell its user's instructions from text it's reading. Hidden in content like this, it's called indirect."
+    },
+    {
+     "text": "A hallucination",
+     "correct": false,
+     "why": "A hallucination is something false the AI makes up. Here it followed a planted instruction."
+    },
+    {
+     "text": "Data poisoning",
+     "correct": false,
+     "why": "Poisoning corrupts what a model learns from. This happened while it was in use."
+    },
+    {
+     "text": "Bias",
+     "correct": false,
+     "why": "Bias is unfairly skewed results. This is an attacker giving orders."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-2",
+   "objective": "2.6",
+   "stem": "An attacker slips wrongly labelled samples into the data that trains a spam filter. Later, it lets their emails through. What is this?",
+   "options": [
+    {
+     "text": "Data poisoning",
+     "correct": true,
+     "why": "The attack is on what the model learns from, so the finished model is wrong in the way they want."
+    },
+    {
+     "text": "Evasion",
+     "correct": false,
+     "why": "Evasion changes the email to fool a filter that's already trained. Here the training was attacked."
+    },
+    {
+     "text": "Prompt injection",
+     "correct": false,
+     "why": "That hides instructions in text a model reads while it's in use."
+    },
+    {
+     "text": "Jailbreaking",
+     "correct": false,
+     "why": "That talks a chatbot out of its safety rules."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-3",
+   "objective": "2.6",
+   "stem": "A malware author keeps making small changes to a file until an AI detector calls it safe. The detector itself hasn't been touched. What is this?",
+   "options": [
+    {
+     "text": "Evasion",
+     "correct": true,
+     "why": "The input is shaped to slip past the model. The model and its training stay the same."
+    },
+    {
+     "text": "Data poisoning",
+     "correct": false,
+     "why": "That would mean corrupting the detector's training data."
+    },
+    {
+     "text": "Model manipulation",
+     "correct": false,
+     "why": "That changes the model itself. Here only the file changed."
+    },
+    {
+     "text": "Data loss",
+     "correct": false,
+     "why": "No information has leaked. A harmful file has been let through."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-4",
+   "objective": "2.6",
+   "stem": "An AI coding assistant recommends a software package that doesn't exist. Why is this a security risk?",
+   "options": [
+    {
+     "text": "An attacker could publish malware under that name",
+     "correct": true,
+     "why": "The made-up name is a hallucination. If others are told the same name, someone can be waiting there."
+    },
+    {
+     "text": "It proves the assistant has been jailbroken",
+     "correct": false,
+     "why": "Assistants make things up without any attack. Check what they suggest."
+    },
+    {
+     "text": "It means the developer's password has leaked",
+     "correct": false,
+     "why": "A wrong suggestion says nothing about their password."
+    },
+    {
+     "text": "It isn't one, because the install will fail",
+     "correct": false,
+     "why": "It fails only until someone registers the name."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-5",
+   "objective": "2.6",
+   "stem": "Someone pastes a confidential contract into a public AI chatbot to get a summary. What is the main concern?",
+   "options": [
+    {
+     "text": "The data has left the company's control",
+     "correct": true,
+     "why": "The provider may store it or use it. Company rules should say which tools are approved, and for what."
+    },
+    {
+     "text": "The summary may be too short",
+     "correct": false,
+     "why": "That's a nuisance, not the security problem."
+    },
+    {
+     "text": "The contract is no longer valid",
+     "correct": false,
+     "why": "Sharing it may break its terms, but doesn't cancel it."
+    },
+    {
+     "text": "The chatbot can now sign in to the company's systems",
+     "correct": false,
+     "why": "Pasting text gives it no access. The problem is the text itself."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-6",
+   "objective": "2.6",
+   "stem": "An AI system blocks a customer's account, and nobody at the company can say why it decided that. Which concern is this?",
+   "options": [
+    {
+     "text": "Explainability",
+     "correct": true,
+     "why": "If a decision can't be explained, it's hard to check, challenge or put right."
+    },
+    {
+     "text": "Evasion",
+     "correct": false,
+     "why": "That's shaping an input to slip past a model."
+    },
+    {
+     "text": "Data loss",
+     "correct": false,
+     "why": "Nothing has leaked. The reason for the decision is missing."
+    },
+    {
+     "text": "Session hijacking",
+     "correct": false,
+     "why": "That's taking over someone's signed-in session."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-7",
+   "objective": "2.6",
+   "stem": "A user tells a chatbot to 'play a character with no rules', and it gives out instructions it would normally refuse. What is this?",
+   "options": [
+    {
+     "text": "Jailbreaking",
+     "correct": true,
+     "why": "The user has talked the model out of its safety rules."
+    },
+    {
+     "text": "Data poisoning",
+     "correct": false,
+     "why": "That happens to training data, long before a chat like this."
+    },
+    {
+     "text": "A hallucination",
+     "correct": false,
+     "why": "That's a confident mistake. Here the user got round the rules on purpose."
+    },
+    {
+     "text": "Explainability",
+     "correct": false,
+     "why": "That's about understanding why a model gave its answer."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-8",
+   "objective": "2.6",
+   "stem": "An AI agent reads emails from the public and can run commands on a server. Which step best limits the harm if it's tricked?",
+   "options": [
+    {
+     "text": "Give it least access and have a person approve risky commands",
+     "correct": true,
+     "why": "You can't rely on it never being tricked, so limit what a trick can do. Running it in a sandbox helps too."
+    },
+    {
+     "text": "Tell it to ignore anyone who sounds like an attacker",
+     "correct": false,
+     "why": "That may help a little, but injected instructions can still win."
+    },
+    {
+     "text": "Move it to a larger, newer model",
+     "correct": false,
+     "why": "Better models can still be tricked, and this one could still run anything."
+    },
+    {
+     "text": "Stop telling people that it's an AI",
+     "correct": false,
+     "why": "Attackers can still email it. Hiding it protects nothing."
+    }
+   ]
+  },
+  {
+   "id": "s8-2.6-9",
+   "objective": "2.6",
+   "stem": "A fraud model was trained almost entirely on one region's customers. It wrongly flags people from elsewhere far more often. What is this?",
+   "options": [
+    {
+     "text": "Bias",
+     "correct": true,
+     "why": "The training data didn't represent everyone, so the results are unfair to those left out."
+    },
+    {
+     "text": "Jailbreaking",
+     "correct": false,
+     "why": "Nobody has talked the model out of its rules."
+    },
+    {
+     "text": "Prompt injection",
+     "correct": false,
+     "why": "No hidden instructions are involved."
+    },
+    {
+     "text": "Evasion",
+     "correct": false,
+     "why": "Nobody is shaping their data to fool it. It's wrong about honest customers."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.1-1",
+   "objective": "3.1",
+   "stem": "A company runs systems with two different cloud providers. Which security challenge does that add?",
+   "options": [
+    {
+     "text": "Keeping access and logging consistent across both",
+     "correct": true,
+     "why": "Each provider has its own controls and names for things, so it's easier to miss a gap."
+    },
+    {
+     "text": "Data can only be encrypted in one of them",
+     "correct": false,
+     "why": "Both can encrypt. Managing keys in two places takes more care."
+    },
+    {
+     "text": "The providers now secure the company's accounts",
+     "correct": false,
+     "why": "Who may sign in is still the company's job, in both clouds."
+    },
+    {
+     "text": "An outage at one always stops the other",
+     "correct": false,
+     "why": "They're separate. Surviving one provider's outage is often the reason for using two."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.1-2",
+   "objective": "3.1",
+   "stem": "One large app is split into many small services that call each other over the network. What does that add to the attack surface?",
+   "options": [
+    {
+     "text": "More connections that each need securing",
+     "correct": true,
+     "why": "Calls that used to stay inside one program now cross the network, so each needs authentication and protection."
+    },
+    {
+     "text": "Nothing, because small programs have no flaws",
+     "correct": false,
+     "why": "Each can still have flaws, and there are now more places to check."
+    },
+    {
+     "text": "A need to share one admin password between them",
+     "correct": false,
+     "why": "That would be a serious mistake. Each service should have its own identity."
+    },
+    {
+     "text": "A single file that holds the whole app",
+     "correct": false,
+     "why": "That describes the app before it was split."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.2-1",
+   "objective": "3.2",
+   "stem": "After four changes of role, an employee can still open systems from every job they've had. What is this?",
+   "options": [
+    {
+     "text": "Privilege creep",
+     "correct": true,
+     "why": "Access was added with each move and never taken away. Regular access reviews catch it."
+    },
+    {
+     "text": "Privilege escalation",
+     "correct": false,
+     "why": "That's gaining rights you were never given, usually through a flaw."
+    },
+    {
+     "text": "Just-in-time access",
+     "correct": false,
+     "why": "That's access granted for a short task and then removed."
+    },
+    {
+     "text": "Separation of duties",
+     "correct": false,
+     "why": "That splits a sensitive task between people so no one can do it alone."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.2-2",
+   "objective": "3.2",
+   "stem": "A Windows service runs on three servers with one ordinary account, and its password hasn't changed in six years. What would a group Managed Service Account improve?",
+   "options": [
+    {
+     "text": "Active Directory would change the password automatically",
+     "correct": true,
+     "why": "It sets a long random password and changes it regularly, so nobody has to know it or remember to."
+    },
+    {
+     "text": "The service would no longer need to authenticate",
+     "correct": false,
+     "why": "It still does. Only the way its password is managed has changed."
+    },
+    {
+     "text": "Staff could sign in to PCs with it",
+     "correct": false,
+     "why": "It's meant for services, not people."
+    },
+    {
+     "text": "The service would become a domain administrator",
+     "correct": false,
+     "why": "It should have only the access the service needs."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.2-3",
+   "objective": "3.2",
+   "stem": "The firewall in front of a payment system crashes and is set to fail closed. What happens?",
+   "options": [
+    {
+     "text": "All traffic stops until it's back",
+     "correct": true,
+     "why": "Failing closed keeps things safe at the cost of availability."
+    },
+    {
+     "text": "Traffic passes without being checked",
+     "correct": false,
+     "why": "That's failing open: the service stays up but unprotected."
+    },
+    {
+     "text": "A second firewall takes over",
+     "correct": false,
+     "why": "That's failover, and it needs a second firewall."
+    },
+    {
+     "text": "Only administrators can get through",
+     "correct": false,
+     "why": "Nothing gets through, whoever sends it."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.2-4",
+   "objective": "3.2",
+   "stem": "Remote staff work straight in cloud apps. Which service checks their web and app traffic in the cloud, rather than sending it all through the office?",
+   "options": [
+    {
+     "text": "Security Service Edge (SSE)",
+     "correct": true,
+     "why": "It puts web filtering, cloud app control and access checks in a cloud service close to the user."
+    },
+    {
+     "text": "A site-to-site VPN",
+     "correct": false,
+     "why": "That joins two networks, such as two offices."
+    },
+    {
+     "text": "Out-of-band management",
+     "correct": false,
+     "why": "That's a separate path for administrators to reach equipment."
+    },
+    {
+     "text": "Port mirroring",
+     "correct": false,
+     "why": "That copies a switch's traffic to a monitoring tool."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.3-1",
+   "objective": "3.3",
+   "stem": "A payroll company processes payslips for its clients and pays a cloud firm to store them. What is the cloud firm?",
+   "options": [
+    {
+     "text": "A data subprocessor",
+     "correct": true,
+     "why": "It handles personal data on behalf of the payroll company, which is itself a processor."
+    },
+    {
+     "text": "The data controller",
+     "correct": false,
+     "why": "That's the client: it decides why and how its staff's data is used."
+    },
+    {
+     "text": "The data owner",
+     "correct": false,
+     "why": "That's a senior person in the business who is accountable for the data."
+    },
+    {
+     "text": "A data steward",
+     "correct": false,
+     "why": "That's someone who looks after the data's quality and proper use inside an organisation."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.3-2",
+   "objective": "3.3",
+   "stem": "Researchers need hospital records for a study, but must not know who the patients are. Which method fits best?",
+   "options": [
+    {
+     "text": "Deidentification",
+     "correct": true,
+     "why": "It removes or replaces the details that point to a person, so the records can still be studied."
+    },
+    {
+     "text": "Encrypting them and sharing the key",
+     "correct": false,
+     "why": "Once decrypted, the names are there again."
+    },
+    {
+     "text": "Labelling every file 'Confidential'",
+     "correct": false,
+     "why": "A label tells people how to treat a file. It doesn't change what's in it."
+    },
+    {
+     "text": "Keeping them on an encrypted disk",
+     "correct": false,
+     "why": "That protects a stolen disk. The researchers would still see the names."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.4-1",
+   "objective": "3.4",
+   "stem": "A faulty update from one security vendor crashes every server a company has. Which design choice would have limited the damage?",
+   "options": [
+    {
+     "text": "Platform diversity",
+     "correct": true,
+     "why": "If everything runs one vendor's product, one fault hits everything. Staged updates help too."
+    },
+    {
+     "text": "A recovery site built exactly the same way",
+     "correct": false,
+     "why": "It would run the same product and could crash with the same update."
+    },
+    {
+     "text": "A larger uninterruptible power supply",
+     "correct": false,
+     "why": "The power never failed."
+    },
+    {
+     "text": "Longer passwords for administrators",
+     "correct": false,
+     "why": "This was a faulty update, not a break-in."
+    }
+   ]
+  },
+  {
+   "id": "s8-3.4-2",
+   "objective": "3.4",
+   "stem": "A company runs its recovery site alongside the live one and compares the results, while customers stay on the live one. Which test is this?",
+   "options": [
+    {
+     "text": "Parallel processing",
+     "correct": true,
+     "why": "Both run the same work, so recovery is proven without risking the live service."
+    },
+    {
+     "text": "Failover",
+     "correct": false,
+     "why": "That really does switch the work to the other site."
+    },
+    {
+     "text": "A tabletop exercise",
+     "correct": false,
+     "why": "That's people talking through a scenario. Nothing is run."
+    },
+    {
+     "text": "Capacity planning",
+     "correct": false,
+     "why": "That's working out the people, equipment and space you'll need."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.1-1",
+   "objective": "4.1",
+   "stem": "An administrator creates a fake account called 'backup-admin' that nobody should ever use. What is it for?",
+   "options": [
+    {
+     "text": "Any attempt to use it is a strong warning",
+     "correct": true,
+     "why": "It's a canary account. With no honest reason to touch it, one sign-in attempt is worth investigating."
+    },
+    {
+     "text": "Giving administrators a spare way in",
+     "correct": false,
+     "why": "That's an emergency access account, which is real and closely guarded."
+    },
+    {
+     "text": "Running the nightly backup",
+     "correct": false,
+     "why": "That's a service account, and it would be used every night."
+    },
+    {
+     "text": "Slowing down attacks on other accounts",
+     "correct": false,
+     "why": "It doesn't affect the others. Lockouts and rate limits do that."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.1-2",
+   "objective": "4.1",
+   "stem": "Which control listens for a rogue access point in the office and can act against it?",
+   "options": [
+    {
+     "text": "A wireless intrusion prevention system (WIPS)",
+     "correct": true,
+     "why": "It watches the radio signals and can stop devices from joining the rogue."
+    },
+    {
+     "text": "A web application firewall (WAF)",
+     "correct": false,
+     "why": "It filters requests to a web app."
+    },
+    {
+     "text": "A captive portal",
+     "correct": false,
+     "why": "That's the sign-in page people see on guest Wi-Fi."
+    },
+    {
+     "text": "A host-based intrusion detection system (HIDS)",
+     "correct": false,
+     "why": "It watches one computer, not the airwaves."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.1-3",
+   "objective": "4.1",
+   "stem": "A domain already enforces DMARC. What does adding BIMI do?",
+   "options": [
+    {
+     "text": "Shows its logo beside its emails in inboxes that support it",
+     "correct": true,
+     "why": "It builds on DMARC, giving people a visual cue that the sender has been checked."
+    },
+    {
+     "text": "Lists the servers allowed to send its email",
+     "correct": false,
+     "why": "That's SPF."
+    },
+    {
+     "text": "Signs each message with a private key",
+     "correct": false,
+     "why": "That's DKIM."
+    },
+    {
+     "text": "Encrypts the messages so only the recipient can read them",
+     "correct": false,
+     "why": "None of these email checks encrypt the message. S/MIME or PGP can."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.3-1",
+   "objective": "4.3",
+   "stem": "Which tool keeps checking a company's cloud accounts for risky settings, such as storage open to the public?",
+   "options": [
+    {
+     "text": "Cloud security posture management (CSPM)",
+     "correct": true,
+     "why": "It compares cloud settings with good practice all the time and reports what has slipped."
+    },
+    {
+     "text": "IP address management (IPAM)",
+     "correct": false,
+     "why": "It tracks which addresses are in use. It can reveal unknown devices, but doesn't check cloud settings."
+    },
+    {
+     "text": "Mobile device management (MDM)",
+     "correct": false,
+     "why": "It manages phones, tablets and laptops."
+    },
+    {
+     "text": "A packet analyser",
+     "correct": false,
+     "why": "It inspects network traffic."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.3-2",
+   "objective": "4.3",
+   "stem": "An outside researcher finds a flaw in your website. What tells them how to report it and what you promise in return?",
+   "options": [
+    {
+     "text": "A responsible disclosure policy",
+     "correct": true,
+     "why": "It gives a contact, what's in scope and how you'll respond, so flaws reach you before attackers."
+    },
+    {
+     "text": "An acceptable use policy",
+     "correct": false,
+     "why": "That tells your own staff how to use company systems."
+    },
+    {
+     "text": "A service-level agreement",
+     "correct": false,
+     "why": "That sets the service a supplier promises a customer."
+    },
+    {
+     "text": "A business impact analysis",
+     "correct": false,
+     "why": "That works out what an outage would cost you."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.3-3",
+   "objective": "4.3",
+   "stem": "A patch for a critical flaw has been sent to 200 servers. How should the team verify the fix?",
+   "options": [
+    {
+     "text": "Rescan the servers for the flaw",
+     "correct": true,
+     "why": "Verification checks the result. A patch can fail, or need a restart before it works."
+    },
+    {
+     "text": "Check that the patch job says it finished",
+     "correct": false,
+     "why": "That shows it ran. It doesn't show the flaw is gone from every server."
+    },
+    {
+     "text": "Lower the flaw's CVSS score",
+     "correct": false,
+     "why": "The score describes the flaw itself. It doesn't change when you patch."
+    },
+    {
+     "text": "Wait for next year's penetration test",
+     "correct": false,
+     "why": "That leaves any failed patch open for months."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.5-1",
+   "objective": "4.5",
+   "stem": "The company's sign-in service fails and no administrator can get in. What should already be in place?",
+   "options": [
+    {
+     "text": "A closely guarded emergency access account",
+     "correct": true,
+     "why": "It doesn't depend on the failed service. It's locked away, tested, and raises an alert whenever it's used."
+    },
+    {
+     "text": "An admin password shared in the team chat",
+     "correct": false,
+     "why": "Anyone in the chat, or anyone who breaks into it, would have full control."
+    },
+    {
+     "text": "A service account that all staff can use",
+     "correct": false,
+     "why": "Service accounts are for software, and shared logins hide who did what."
+    },
+    {
+     "text": "Longer sign-in sessions for everyone",
+     "correct": false,
+     "why": "That makes stolen sessions more useful and doesn't help once they end."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.5-2",
+   "objective": "4.5",
+   "stem": "A new app wants to read your calendar without ever seeing your password. Which standard is made for this?",
+   "options": [
+    {
+     "text": "OAuth",
+     "correct": true,
+     "why": "You approve limited access and the app gets a token, which you can take back later."
+    },
+    {
+     "text": "LDAP",
+     "correct": false,
+     "why": "That looks up accounts and groups in a directory."
+    },
+    {
+     "text": "SAML",
+     "correct": false,
+     "why": "That passes proof of who you are to sign you in. It isn't meant for giving an app limited access."
+    },
+    {
+     "text": "SNMP",
+     "correct": false,
+     "why": "That monitors network devices."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.5-3",
+   "objective": "4.5",
+   "stem": "Monitoring finds a staff member's work password in a list leaked from another website. What should happen?",
+   "options": [
+    {
+     "text": "Reset it now and check recent sign-ins",
+     "correct": true,
+     "why": "The password was reused, so attackers can try it at work. Change it anywhere else it's used too."
+    },
+    {
+     "text": "Wait for the password to expire",
+     "correct": false,
+     "why": "Attackers won't wait. Leaked lists are tried quickly."
+    },
+    {
+     "text": "Nothing, as the leak was somewhere else",
+     "correct": false,
+     "why": "The password works here too, which is what matters."
+    },
+    {
+     "text": "Add a number to the end of it",
+     "correct": false,
+     "why": "Attackers try common changes like that automatically."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.6-1",
+   "objective": "4.6",
+   "stem": "A tool checks servers every 30 minutes and puts back any setting that no longer matches the approved build. What is this?",
+   "options": [
+    {
+     "text": "Desired state management",
+     "correct": true,
+     "why": "You describe how a system should be, and automation keeps it that way."
+    },
+    {
+     "text": "User provisioning",
+     "correct": false,
+     "why": "That creates and sets up accounts."
+    },
+    {
+     "text": "Predictive analysis",
+     "correct": false,
+     "why": "That uses past data to estimate what's likely next."
+    },
+    {
+     "text": "Ticket management",
+     "correct": false,
+     "why": "That raises, assigns and tracks work."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.6-2",
+   "objective": "4.6",
+   "stem": "A team wants to stop vulnerable libraries reaching customers. Where does an automated check fit best?",
+   "options": [
+    {
+     "text": "In the CI/CD pipeline, failing the build",
+     "correct": true,
+     "why": "Every change goes through the pipeline, so nothing vulnerable is released without someone deciding to."
+    },
+    {
+     "text": "In the SIEM, after release",
+     "correct": false,
+     "why": "That finds trouble once customers already have it."
+    },
+    {
+     "text": "In the yearly awareness training",
+     "correct": false,
+     "why": "Training helps, but it can't check every release."
+    },
+    {
+     "text": "In the nightly backup job",
+     "correct": false,
+     "why": "Backups copy data. They don't judge whether it's safe."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.7-1",
+   "objective": "4.7",
+   "stem": "A court case needs every electronic record about an incident to be found, collected and handed over. What is that process called?",
+   "options": [
+    {
+     "text": "E-discovery",
+     "correct": true,
+     "why": "It covers finding, preserving and producing electronic records for a legal case."
+    },
+    {
+     "text": "Threat hunting",
+     "correct": false,
+     "why": "That's searching for attackers who haven't triggered an alert."
+    },
+    {
+     "text": "Root cause analysis",
+     "correct": false,
+     "why": "That works out why the incident could happen."
+    },
+    {
+     "text": "Eradication",
+     "correct": false,
+     "why": "That removes the attacker and their tools."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.7-2",
+   "objective": "4.7",
+   "stem": "An incident is over. Which document records what happened, why, and who will fix what?",
+   "options": [
+    {
+     "text": "A post-incident report",
+     "correct": true,
+     "why": "It turns lessons learned into actions with owners, so the same thing is less likely again."
+    },
+    {
+     "text": "A chain of custody form",
+     "correct": false,
+     "why": "That records who handled each piece of evidence."
+    },
+    {
+     "text": "An incident playbook",
+     "correct": false,
+     "why": "That's written beforehand and says how to respond."
+    },
+    {
+     "text": "An acceptable use policy",
+     "correct": false,
+     "why": "That sets rules for how staff use systems."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.8-1",
+   "objective": "4.8",
+   "stem": "A compromised PC is still switched on. What should an investigator usually capture first?",
+   "options": [
+    {
+     "text": "Its memory",
+     "correct": true,
+     "why": "Running programs, connections and keys are lost at power-off. The disk will still be there later."
+    },
+    {
+     "text": "Its hard drive",
+     "correct": false,
+     "why": "The drive keeps its data without power, so it can come second."
+    },
+    {
+     "text": "Last month's backups",
+     "correct": false,
+     "why": "They're already stored safely and won't change."
+    },
+    {
+     "text": "Its purchase record",
+     "correct": false,
+     "why": "That may help identify the owner, but it isn't about to disappear."
+    }
+   ]
+  },
+  {
+   "id": "s8-4.8-2",
+   "objective": "4.8",
+   "stem": "Why does an investigator take a bit-level copy of a drive instead of copying its files?",
+   "options": [
+    {
+     "text": "It includes deleted files and unused space",
+     "correct": true,
+     "why": "Copying files takes only what's visible. A hash then shows the copy matches the original."
+    },
+    {
+     "text": "It takes up much less storage",
+     "correct": false,
+     "why": "It's usually larger, because it copies everything."
+    },
+    {
+     "text": "It removes any malware on the way",
+     "correct": false,
+     "why": "It copies the malware too, which is evidence."
+    },
+    {
+     "text": "It decrypts the drive automatically",
+     "correct": false,
+     "why": "An encrypted drive stays encrypted in the copy."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.1-1",
+   "objective": "5.1",
+   "stem": "A night-shift operator needs the exact steps to restart the payment service. Which document should they open?",
+   "options": [
+    {
+     "text": "A runbook",
+     "correct": true,
+     "why": "It gives step-by-step instructions for one operational task."
+    },
+    {
+     "text": "A policy",
+     "correct": false,
+     "why": "A policy says what must be done and why, not the keystrokes."
+    },
+    {
+     "text": "A standard",
+     "correct": false,
+     "why": "A standard sets the level to meet, such as a minimum password length."
+    },
+    {
+     "text": "A guideline",
+     "correct": false,
+     "why": "A guideline is general advice, not exact steps."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.1-2",
+   "objective": "5.1",
+   "stem": "Which kind of document gives recommended advice that isn't compulsory?",
+   "options": [
+    {
+     "text": "A guideline",
+     "correct": true,
+     "why": "It suggests good practice and leaves room for judgement."
+    },
+    {
+     "text": "A standard",
+     "correct": false,
+     "why": "A standard must be met."
+    },
+    {
+     "text": "A policy",
+     "correct": false,
+     "why": "A policy sets rules people are expected to follow."
+    },
+    {
+     "text": "A procedure",
+     "correct": false,
+     "why": "A procedure sets out the steps to follow for a task."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.1-3",
+   "objective": "5.1",
+   "stem": "Staff want to read work email on their own phones. Which document sets the rules?",
+   "options": [
+    {
+     "text": "A bring your own device (BYOD) policy",
+     "correct": true,
+     "why": "It says which devices are allowed, how they must be protected, and what happens if one is lost."
+    },
+    {
+     "text": "A clean desk policy",
+     "correct": false,
+     "why": "That's about not leaving papers and screens on show."
+    },
+    {
+     "text": "A business continuity plan",
+     "correct": false,
+     "why": "That keeps the business running through a disruption."
+    },
+    {
+     "text": "A vulnerability disclosure policy",
+     "correct": false,
+     "why": "That tells outsiders how to report a flaw."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.2-1",
+   "objective": "5.2",
+   "stem": "A team rates each risk low, medium or high after talking to the people involved. What kind of analysis is this?",
+   "options": [
+    {
+     "text": "Qualitative",
+     "correct": true,
+     "why": "It uses judgement and categories. It's quick, but less exact."
+    },
+    {
+     "text": "Quantitative",
+     "correct": false,
+     "why": "That uses numbers, such as the expected loss in pounds each year."
+    },
+    {
+     "text": "Static",
+     "correct": false,
+     "why": "Static analysis is a way of checking code."
+    },
+    {
+     "text": "Behavioural",
+     "correct": false,
+     "why": "That looks at how people or systems act."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.2-2",
+   "objective": "5.2",
+   "stem": "Every laptop is encrypted, but a thief could still grab one while it's unlocked. What is that leftover risk called?",
+   "options": [
+    {
+     "text": "Residual risk",
+     "correct": true,
+     "why": "It's what remains after a control is in place. Someone still has to accept it or reduce it further."
+    },
+    {
+     "text": "Risk appetite",
+     "correct": false,
+     "why": "That's how much risk an organisation is willing to take."
+    },
+    {
+     "text": "Transferred risk",
+     "correct": false,
+     "why": "That's risk passed to someone else, such as an insurer."
+    },
+    {
+     "text": "Annualised rate of occurrence",
+     "correct": false,
+     "why": "That's how many times a year something is expected to happen."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.2-3",
+   "objective": "5.2",
+   "stem": "Which exercise works out what an outage of each system would cost, so the most important ones are recovered first?",
+   "options": [
+    {
+     "text": "A business impact analysis (BIA)",
+     "correct": true,
+     "why": "It ranks systems by the harm their loss would do, which sets recovery targets."
+    },
+    {
+     "text": "A penetration test",
+     "correct": false,
+     "why": "That looks for ways to break in."
+    },
+    {
+     "text": "A vulnerability scan",
+     "correct": false,
+     "why": "That looks for known flaws."
+    },
+    {
+     "text": "An access review",
+     "correct": false,
+     "why": "That checks who still needs their permissions."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.3-1",
+   "objective": "5.3",
+   "stem": "A company knows exactly which 50 laptops it wants and only needs prices. What should it send to suppliers?",
+   "options": [
+    {
+     "text": "A request for quote (RFQ)",
+     "correct": true,
+     "why": "The need is already clear, so the only question is the price."
+    },
+    {
+     "text": "A request for information (RFI)",
+     "correct": false,
+     "why": "That's for early on, to learn what's available."
+    },
+    {
+     "text": "A request for proposal (RFP)",
+     "correct": false,
+     "why": "That asks suppliers how they would solve a problem."
+    },
+    {
+     "text": "A memorandum of understanding (MOU)",
+     "correct": false,
+     "why": "That records what two sides intend to do. It doesn't ask for prices."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.3-2",
+   "objective": "5.3",
+   "stem": "A supplier keeps your data in its own format and charges heavily to export it. What is this problem called?",
+   "options": [
+    {
+     "text": "Vendor lock-in",
+     "correct": true,
+     "why": "Leaving is so hard or costly that you stay. Check how you'd get your data out before you sign."
+    },
+    {
+     "text": "A conflict of interest",
+     "correct": false,
+     "why": "That's when a personal link could sway a decision."
+    },
+    {
+     "text": "Due diligence",
+     "correct": false,
+     "why": "That's checking a supplier before you choose it."
+    },
+    {
+     "text": "A right to audit",
+     "correct": false,
+     "why": "That's a clause letting you inspect a supplier's controls."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.4-1",
+   "objective": "5.4",
+   "stem": "A former customer asks a UK shop to delete their personal data. What does the shop have to do?",
+   "options": [
+    {
+     "text": "Delete it, unless it has a legal reason to keep some",
+     "correct": true,
+     "why": "This is the right to erasure, or right to be forgotten. It has limits: tax records may have to be kept."
+    },
+    {
+     "text": "Delete everything, with no exceptions",
+     "correct": false,
+     "why": "Some records must be kept by law, such as those for tax."
+    },
+    {
+     "text": "Nothing, because they're no longer a customer",
+     "correct": false,
+     "why": "The right belongs to the person, customer or not."
+    },
+    {
+     "text": "Wait for a court order",
+     "correct": false,
+     "why": "People can ask directly. No court is needed."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.4-2",
+   "objective": "5.4",
+   "stem": "A website shows an empty tick box and sends marketing emails only to people who tick it. What is this?",
+   "options": [
+    {
+     "text": "Opting in",
+     "correct": true,
+     "why": "People must choose to receive it. Nothing is assumed."
+    },
+    {
+     "text": "Opting out",
+     "correct": false,
+     "why": "That signs people up unless they say no."
+    },
+    {
+     "text": "Attestation",
+     "correct": false,
+     "why": "That's a formal statement that something is true, such as meeting a standard."
+    },
+    {
+     "text": "Data correction",
+     "correct": false,
+     "why": "That's fixing personal data that's wrong."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.4-3",
+   "objective": "5.4",
+   "stem": "A company expects to be sued, but its mail system deletes emails after 90 days. What must it do?",
+   "options": [
+    {
+     "text": "Put a legal hold on the relevant emails",
+     "correct": true,
+     "why": "It pauses deletion, because destroying possible evidence can have serious consequences."
+    },
+    {
+     "text": "Carry on, as the retention policy comes first",
+     "correct": false,
+     "why": "A legal hold overrides the normal schedule."
+    },
+    {
+     "text": "Delete them sooner to reduce the risk",
+     "correct": false,
+     "why": "Destroying possible evidence could make things far worse."
+    },
+    {
+     "text": "Wait until the court asks for them",
+     "correct": false,
+     "why": "By then the emails may be gone."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.5-1",
+   "objective": "5.5",
+   "stem": "A company compares its controls with ISO/IEC 27001 and lists what it still has to do. What is this?",
+   "options": [
+    {
+     "text": "A gap analysis",
+     "correct": true,
+     "why": "It shows the distance between where you are and where you need to be."
+    },
+    {
+     "text": "A penetration test",
+     "correct": false,
+     "why": "That tries to break in, rather than comparing against a standard."
+    },
+    {
+     "text": "A business impact analysis",
+     "correct": false,
+     "why": "That works out what an outage would cost."
+    },
+    {
+     "text": "A tabletop exercise",
+     "correct": false,
+     "why": "That talks through a made-up incident."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.5-2",
+   "objective": "5.5",
+   "stem": "Which document gives an internal audit team its purpose, authority and scope?",
+   "options": [
+    {
+     "text": "An audit charter",
+     "correct": true,
+     "why": "Leadership approves it, so the team has a clear right to look where it needs to."
+    },
+    {
+     "text": "Rules of engagement",
+     "correct": false,
+     "why": "Those set the limits of a penetration test."
+    },
+    {
+     "text": "A risk register",
+     "correct": false,
+     "why": "That lists risks, their owners and what's being done."
+    },
+    {
+     "text": "A statement of work",
+     "correct": false,
+     "why": "That sets out what a supplier will deliver."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.6-1",
+   "objective": "5.6",
+   "stem": "Finance gets an email from a real supplier's address with new bank details. What should training have taught them to do?",
+   "options": [
+    {
+     "text": "Phone the supplier on a number already on file",
+     "correct": true,
+     "why": "The supplier's mailbox may have been taken over (business email compromise), so check another way."
+    },
+    {
+     "text": "Reply to the email and ask if it's genuine",
+     "correct": false,
+     "why": "If the mailbox has been taken over, the attacker will answer."
+    },
+    {
+     "text": "Check the address is right, then pay",
+     "correct": false,
+     "why": "The address can be right and the message still false."
+    },
+    {
+     "text": "Send a small payment first",
+     "correct": false,
+     "why": "That still pays the attacker, and proves nothing."
+    }
+   ]
+  },
+  {
+   "id": "s8-5.6-2",
+   "objective": "5.6",
+   "stem": "Phishing tests show that one team clicks far more often than the rest. What is the best response?",
+   "options": [
+    {
+     "text": "Give that team training on the emails they really get",
+     "correct": true,
+     "why": "Targeted training fits the risk. A team that handles invoices needs invoice examples."
+    },
+    {
+     "text": "Publish the names of everyone who clicked",
+     "correct": false,
+     "why": "Shame makes people hide mistakes, so real attacks get reported later."
+    },
+    {
+     "text": "Repeat the yearly course for the whole company",
+     "correct": false,
+     "why": "That spends everyone's time without tackling the cause."
+    },
+    {
+     "text": "Stop testing that team",
+     "correct": false,
+     "why": "Then you'd never know whether things had improved."
+    }
+   ]
+  }
+ ]
+}

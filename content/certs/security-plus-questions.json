@@ -1,7 +1,7 @@
 {
  "cert": "security-plus",
  "exam": "SY0-701",
- "reviewed": "2026-11-19",
+ "reviewed": "2026-12-23",
  "note": "Original practice questions written for Patch Notes. They are not real exam questions.",
  "questions": [
   {
@@ -3488,29 +3488,29 @@
    ]
   },
   {
-   "id": "sp-1.3-3",
+   "id": "sp-1.3-7",
    "objective": "1.3",
-   "stem": "A firewall change is approved for Saturday at 02:00. What must the change request include so a failed change can be undone quickly?",
+   "stem": "A firewall's configuration is kept in version control. After a bad change, what does that give the team?",
    "options": [
     {
-     "text": "A backout plan",
+     "text": "The exact earlier version, and a record of who changed what",
      "correct": true,
-     "why": "A backout (rollback) plan says exactly how to return to the last working state if the change goes wrong."
+     "why": "Version control keeps every version with its author and date, so the team can compare them and go back."
     },
     {
-     "text": "Every user's password",
+     "text": "Proof that the change was tested first",
      "correct": false,
-     "why": "Passwords never belong in a change request, and they don't help undo a change."
+     "why": "It records what changed. Testing is a separate step in the change process."
     },
     {
-     "text": "A press release",
+     "text": "Automatic approval for the next change",
      "correct": false,
-     "why": "Communication may be needed, but it doesn't restore service after a failed change."
+     "why": "Approval still comes from the change process, such as a change advisory board."
     },
     {
-     "text": "An impact analysis written after the change",
+     "text": "Protection if the firewall's hardware fails",
      "correct": false,
-     "why": "Impact analysis comes before approval, and it describes effects rather than how to undo them."
+     "why": "A spare or a high-availability pair covers failed hardware. Version control looks after the settings."
     }
    ]
   },
@@ -3623,56 +3623,56 @@
    ]
   },
   {
-   "id": "sp-2.5-5",
+   "id": "sp-2.5-6",
    "objective": "2.5",
-   "stem": "A laptop build removes unused services, closes ports it doesn't need and changes every default password. What is this called?",
+   "stem": "Which control runs on a server itself and can block a suspicious action there, even if the network traffic was encrypted?",
    "options": [
     {
-     "text": "Hardening",
+     "text": "A host-based intrusion prevention system (HIPS)",
      "correct": true,
-     "why": "Hardening reduces the attack surface by removing what isn't needed and fixing weak defaults."
+     "why": "It sits on the host, so it sees what happens after decryption and can stop it."
     },
     {
-     "text": "Decommissioning",
+     "text": "A network-based intrusion detection system (NIDS)",
      "correct": false,
-     "why": "Decommissioning is retiring a system, not preparing it for use."
+     "why": "It watches the network, so encrypted traffic hides the contents, and detection alone doesn't block."
     },
     {
-     "text": "Isolation",
+     "text": "A wireless intrusion prevention system (WIPS)",
      "correct": false,
-     "why": "Isolation separates a system from others; it doesn't change what runs on it."
+     "why": "It watches radio signals for rogue access points, not actions on a server."
     },
     {
-     "text": "Patching only",
+     "text": "A network load balancer",
      "correct": false,
-     "why": "Patching is part of keeping a system secure, but this build goes further than installing updates."
+     "why": "It shares requests between servers. It doesn't judge what they do."
     }
    ]
   },
   {
-   "id": "sp-4.1-3",
+   "id": "sp-4.1-6",
    "objective": "4.1",
-   "stem": "Staff phones hold work email. Which tool lets IT enforce a screen lock PIN and wipe a lost phone remotely?",
+   "stem": "A mail system opens each attachment in an isolated virtual machine and watches what it does before delivering it. What is this?",
    "options": [
     {
-     "text": "Mobile device management (MDM)",
+     "text": "Sandboxing",
      "correct": true,
-     "why": "MDM enforces policies such as PINs and encryption on enrolled devices and can wipe them if lost."
+     "why": "The file runs where it can't do harm, so bad behaviour shows before anyone receives it."
     },
     {
-     "text": "A captive portal",
+     "text": "Application allow listing",
      "correct": false,
-     "why": "A captive portal controls access to a network, usually guest Wi-Fi; it can't manage a phone."
+     "why": "That lets only approved programs run. It doesn't test unknown files."
     },
     {
-     "text": "WPA3",
+     "text": "Tokenisation",
      "correct": false,
-     "why": "WPA3 protects Wi-Fi traffic; it has no control over the phone itself."
+     "why": "That replaces sensitive values with stand-ins. It doesn't run files."
     },
     {
-     "text": "A load balancer",
+     "text": "Static code analysis",
      "correct": false,
-     "why": "A load balancer spreads traffic across servers; it has nothing to do with phones."
+     "why": "That reads source code without running it. Here the file is run and watched."
     }
    ]
   },
@@ -3704,29 +3704,29 @@
    ]
   },
   {
-   "id": "sp-4.2-4",
+   "id": "sp-4.2-7",
    "objective": "4.2",
-   "stem": "A retired laptop held confidential client files. What proof should the company keep once it has been disposed of?",
+   "stem": "A department pays for its own cloud storage without telling IT. Which step should have caught this before any money was spent?",
    "options": [
     {
-     "text": "A certificate of destruction or sanitisation from whoever wiped or destroyed it",
+     "text": "The procurement process",
      "correct": true,
-     "why": "The certificate is evidence the data was properly removed, which auditors and regulators may ask for."
+     "why": "Buying through an agreed process means security, ownership and cost are checked first."
     },
     {
-     "text": "A photo of the laptop",
+     "text": "The asset inventory scan",
      "correct": false,
-     "why": "A photo shows the device existed, not that its data was destroyed."
+     "why": "A scan might find it later, once it's already in use."
     },
     {
-     "text": "The original purchase receipt",
+     "text": "Decommissioning",
      "correct": false,
-     "why": "The receipt records the purchase, not what happened to the data."
+     "why": "That's the end of an asset's life, not the start."
     },
     {
-     "text": "Nothing: once it has gone, it has gone",
+     "text": "Data sanitisation",
      "correct": false,
-     "why": "If the data turns up later, the company has no evidence it disposed of it properly."
+     "why": "That removes data from something you've finished with."
     }
    ]
   },
@@ -3758,29 +3758,29 @@
    ]
   },
   {
-   "id": "sp-4.4-3",
+   "id": "sp-4.4-6",
    "objective": "4.4",
-   "stem": "A SIEM raises 900 alerts a day and analysts have started ignoring most of them. What's the best first step?",
+   "stem": "A team wants its scanner to check servers against a published secure configuration, in a standard format that different tools understand. What provides that?",
    "options": [
     {
-     "text": "Tune the rules: fix or remove the noisy ones so each alert means something",
+     "text": "SCAP",
      "correct": true,
-     "why": "Alert tuning cuts false positives so real alerts aren't lost in the noise (alert fatigue)."
+     "why": "The Security Content Automation Protocol is a set of standards for checking and reporting security settings automatically."
     },
     {
-     "text": "Switch the SIEM off",
+     "text": "SNMP",
      "correct": false,
-     "why": "That removes detection entirely."
+     "why": "That reads and manages the state of network devices. It doesn't describe secure configurations."
     },
     {
-     "text": "Hire enough analysts to read 900 a day",
+     "text": "syslog",
      "correct": false,
-     "why": "That treats the symptom; most of those alerts would still be noise."
+     "why": "That sends log messages from one system to another."
     },
     {
-     "text": "Raise every alert to critical",
+     "text": "NetFlow",
      "correct": false,
-     "why": "If everything is critical, nothing stands out."
+     "why": "That summarises which hosts talked to each other and how much they sent."
     }
    ]
   },
@@ -4138,29 +4138,29 @@
    ]
   },
   {
-   "id": "sp-3.3-5",
+   "id": "sp-3.3-6",
    "objective": "3.3",
-   "stem": "A laptop full of customer records is stolen from a car. Which control most protects the data?",
+   "stem": "Staff may open patient records only while they're inside the UK. Which control enforces that?",
    "options": [
     {
-     "text": "Full-disk encryption",
+     "text": "Geofencing",
      "correct": true,
-     "why": "Without the key, the disk's contents are unreadable, so a lost device is a hardware cost, not a data breach."
+     "why": "It allows or blocks access by location, which is what geographic restrictions need."
     },
     {
-     "text": "A strong Windows password alone",
+     "text": "Data masking",
      "correct": false,
-     "why": "Removing the disk and reading it in another machine bypasses the login."
+     "why": "Masking hides part of the data. It doesn't look at where the person is."
     },
     {
-     "text": "Antivirus",
+     "text": "Tokenisation",
      "correct": false,
-     "why": "Antivirus stops malware; it does nothing for a thief reading the disk."
+     "why": "It swaps sensitive values for stand-ins, wherever the person is."
     },
     {
-     "text": "A cable lock",
+     "text": "Full-disk encryption",
      "correct": false,
-     "why": "Useful on a desk, but no help once the laptop has gone."
+     "why": "It protects a lost or stolen device that's switched off, not access by location."
     }
    ]
   },
@@ -4192,29 +4192,29 @@
    ]
   },
   {
-   "id": "sp-4.1-5",
+   "id": "sp-4.1-7",
    "objective": "4.1",
-   "stem": "A new server is built from the company's hardened image. What is the main benefit of using a secure baseline?",
+   "stem": "Developers want to find insecure code before the app is ever run. Which check reads the source code itself?",
    "options": [
     {
-     "text": "Every server starts with the same known-good, hardened settings that can be checked for drift",
+     "text": "Static code analysis",
      "correct": true,
-     "why": "A baseline makes builds consistent and lets you spot changes from it."
+     "why": "It examines the code without running it, so problems are found early and cheaply."
     },
     {
-     "text": "It removes the need to patch",
+     "text": "Dynamic testing",
      "correct": false,
-     "why": "A baseline is a starting point; it still needs patching as new flaws appear."
+     "why": "That tests the app while it's running."
     },
     {
-     "text": "It makes the server invisible on the network",
+     "text": "A packet capture",
      "correct": false,
-     "why": "Hardening reduces exposure but doesn't hide the server."
+     "why": "That records network traffic. It never sees the source code."
     },
     {
-     "text": "It replaces the need for monitoring",
+     "text": "A penetration test of the live site",
      "correct": false,
-     "why": "You still need to watch for attacks and for settings drifting from the baseline."
+     "why": "That comes late and tests the running system from the outside."
     }
    ]
   },
@@ -4300,29 +4300,29 @@
    ]
   },
   {
-   "id": "sp-4.4-5",
+   "id": "sp-4.4-7",
    "objective": "4.4",
-   "stem": "A SIEM raises 400 alerts a day and analysts have stopped reading them. What is the best first fix?",
+   "stem": "A monitoring tool signs in to servers over the network and installs nothing on them. What is a drawback of this agentless approach?",
    "options": [
     {
-     "text": "Tune the rules: remove or adjust the noisiest ones and raise the threshold for low-value alerts",
+     "text": "It can miss what happens between its checks",
      "correct": true,
-     "why": "Alert fatigue makes real alerts get missed; tuning keeps the signal visible."
+     "why": "It only sees a server when it connects. An agent on the server can watch all the time."
     },
     {
-     "text": "Hire analysts to read all 400",
+     "text": "It uses more of each server's disk than an agent",
      "correct": false,
-     "why": "That treats the symptom. Most of those alerts are probably noise."
+     "why": "Nothing is installed, so it usually uses less."
     },
     {
-     "text": "Turn the SIEM off",
+     "text": "It only works on Windows servers",
      "correct": false,
-     "why": "You lose detection entirely."
+     "why": "Agentless tools also check Linux and network devices, for example over SSH or SNMP."
     },
     {
-     "text": "Send every alert by email to the whole IT team",
+     "text": "It has to be updated on every server",
      "correct": false,
-     "why": "More people ignoring the same noise doesn't help."
+     "why": "That's a cost of agents. Here there's nothing on the servers to update."
     }
    ]
   },
@@ -4516,29 +4516,29 @@
    ]
   },
   {
-   "id": "sp-5.3-5",
+   "id": "sp-5.3-6",
    "objective": "5.3",
-   "stem": "What is the purpose of a right-to-audit clause in a supplier contract?",
+   "stem": "The manager choosing a new supplier is married to one bidder's sales director. What should they do?",
    "options": [
     {
-     "text": "It lets the customer check the supplier's security controls",
+     "text": "Declare it and step back from the decision",
      "correct": true,
-     "why": "It turns promises into something the customer can verify."
+     "why": "It's a conflict of interest. Someone without a personal link should choose."
     },
     {
-     "text": "It lets the supplier audit the customer's finances",
+     "text": "Carry on if that bidder is the cheapest",
      "correct": false,
-     "why": "It runs the other way: the customer checks the supplier."
+     "why": "Even a fair choice looks unfair here, and the link should still be declared."
     },
     {
-     "text": "It sets the supplier's uptime target",
+     "text": "Ask every bidder to sign an NDA",
      "correct": false,
-     "why": "That's a service level agreement."
+     "why": "An NDA keeps information confidential. It doesn't remove the personal link."
     },
     {
-     "text": "It ends the contract automatically after a breach",
+     "text": "Ask that bidder for a bigger discount",
      "correct": false,
-     "why": "That would be a termination clause."
+     "why": "A better price doesn't fix a decision made by someone with a personal interest."
     }
    ]
   },
