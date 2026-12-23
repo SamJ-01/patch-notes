@@ -48,7 +48,9 @@ async function open(route, width, theme, progress = GATED(route) ? PROGRESSED : 
   const where = `${route} @${width}`;
   page.on("pageerror", e => problems.push(`${where}: page error: ${e.message}`));
   page.on("response", r => { if (r.url().startsWith(base) && r.status() >= 400) problems.push(`${where}: ${r.status()} ${r.url().slice(base.length)}`); });
-  page.on("requestfailed", r => { if (r.url().startsWith(base)) problems.push(`${where}: failed ${r.url().slice(base.length)}`); });
+  // ERR_ABORTED is the browser dropping a download because the page moved on (a reload while pictures still load, on a slow
+  // machine). It says nothing about the file: a missing one is a 404 above, a broken connection has its own error.
+  page.on("requestfailed", r => { if (r.url().startsWith(base) && r.failure()?.errorText !== "net::ERR_ABORTED") problems.push(`${where}: failed ${r.url().slice(base.length)}`); });
   await page.addInitScript(([t, pr]) => { try { localStorage.setItem("pn-theme", t); if (pr) localStorage.setItem("patch-notes-progress", JSON.stringify(pr)); } catch (e) {} }, [theme, progress]);
   await page.goto(base + route);
   await page.waitForTimeout(400);
