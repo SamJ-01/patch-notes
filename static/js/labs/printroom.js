@@ -1,18 +1,19 @@
 // The print room (16 Dec): the picture is the work. You do a move on the printer.
 // A wrong move says why it does not fit. Two misses mark the way on. Pure judge/offers/wayOn.
 import { hintLadder } from "./hints.js";
+import { room, laser, inkjet, sheet, monitor, text, name, cable, ring, hw } from "./scenekit.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export const PARTS = [
-  { id: "drum", name: "Follow the line", dot: [136, 314] },
-  { id: "fuser", name: "Rub the page", dot: [176, 300] },
-  { id: "toner", name: "Open the cartridge", dot: [78, 120] },
-  { id: "driver", name: "Read the PC", dot: [530, 112] },
-  { id: "spooler", name: "Clear the top job", dot: [168, 286] },
-  { id: "heads", name: "Clean the nozzles", dot: [168, 204] },
-  { id: "secure", name: "Hold the jobs", dot: [150, 290] },
-  { id: "kit", name: "Heed the counter", dot: [156, 52] },
+  { id: "drum", name: "Follow the line" },
+  { id: "fuser", name: "Rub the page" },
+  { id: "toner", name: "Open the cartridge" },
+  { id: "driver", name: "Read the PC" },
+  { id: "spooler", name: "Clear the top job" },
+  { id: "heads", name: "Clean the nozzles" },
+  { id: "secure", name: "Hold the jobs" },
+  { id: "kit", name: "Heed the counter" },
 ];
 
 const GENERIC = {
@@ -51,56 +52,47 @@ export function progress(tickets, solved) {
   return { done: done.length, total: ids.length, finished: ids.length > 0 && done.length === ids.length, next: ids.find(id => !(solved || []).includes(id)) || null };
 }
 
-const bars = `<g class="prn-ink" aria-hidden="true"><rect x="16" y="22" width="150" height="7" rx="1"/><rect x="16" y="36" width="168" height="7" rx="1"/><rect x="16" y="50" width="140" height="7" rx="1"/><rect x="16" y="64" width="100" height="7" rx="1"/><rect x="16" y="86" width="168" height="7" rx="1"/><rect x="16" y="100" width="120" height="7" rx="1"/></g>`;
-const paper = inner => `<g class="prn-sheet"><rect width="200" height="132" rx="2"/>${inner}</g>`;
-const sheet = look => {
-  if (look === "line") return paper(`${bars}<rect class="prn-line" x="48" y="10" width="3" height="112"/>`);
-  if (look === "smudge") return paper(`${bars}<g class="prn-smudge"><rect x="18" y="34" width="164" height="14" rx="2"/><rect x="14" y="82" width="150" height="16" rx="2"/></g>`);
-  if (look === "code") return paper(`<g class="prn-code"><text x="12" y="28">%!PS-Adobe-3.0</text><text x="12" y="48">%%Title: membership</text><text x="12" y="68">100 700 moveto</text><text x="12" y="88">(Ashgrove) show</text><text x="12" y="108">showpage</text></g>`);
-  if (look === "pale") return paper(`<g class="prn-pale">${bars}</g>`);
-  if (look === "gaps") return paper(`${bars}<g class="prn-gap"><rect x="10" y="32" width="180" height="6"/><rect x="10" y="60" width="180" height="6"/><rect x="10" y="96" width="180" height="6"/></g>`);
-  if (look === "secure") return `${paper(bars)}<g transform="translate(16,12)">${paper(bars)}</g>`;
-  return paper(bars);
+// Where each move touches the picture. A move whose part is not in this picture gets no ring (it still has its button).
+const LASER = { drum: [279, 262], fuser: [330, 232, 16], toner: [84, 164, 15], driver: [402, 86], spooler: [450, 86], secure: [100, 104, 15], kit: [181, 177] };
+const DOT = {
+  line: { ...LASER, drum: [281, 208, 15] }, smudge: { ...LASER, drum: [264, 262] }, code: { ...LASER, fuser: [340, 262] }, pale: LASER, kit: LASER, secure: { ...LASER, secure: [300, 258, 17] },
+  queue: { toner: [84, 164, 15], fuser: [186, 104], driver: [432, 172], spooler: [434, 101] },
+  gaps: { toner: [190, 169, 17], fuser: [334, 244, 16], secure: [84, 200, 15], heads: [58, 176] },
 };
 
-function stage(ticket, aim, last) {
-  const inkjet = ticket.device === "inkjet";
-  const queued = ticket.look === "queue";
-  const label = inkjet ? "Children's room inkjet" : "Front desk laser";
-  // 22 Dec: the moves are HTML buttons under the picture (readable on a phone, one control each); the picture keeps a ring
-  // on the part each move touches, which can be pressed too.
-  const rings = offers(ticket).map(id => {
-    const act = PARTS.find(p => p.id === id);
-    const cls = [aim === id ? "aim" : "", last && last.ticket === ticket.id && last.id === id ? (last.right ? "ok" : "bad") : ""].filter(Boolean).join(" ");
-    return `<g class="prn-act ${cls}" data-act="${act.id}"><circle class="prn-hit" cx="${act.dot[0]}" cy="${act.dot[1]}" r="18"/></g>`;
-  }).join("");
-  return `<svg class="prn-svg" viewBox="0 0 640 420" role="img" aria-label="${esc(ticket.seen)}">
-    <rect class="prn-mat" width="640" height="420" rx="12"/>
-    <rect class="prn-desk" x="0" y="250" width="640" height="170"/>
-    <g class="prn-machine ${inkjet ? "is-ink" : ""}" transform="translate(48,28)">
-      <rect class="prn-body" x="0" y="36" width="280" height="150" rx="14"/>
-      <rect class="prn-top" x="24" y="8" width="232" height="36" rx="8"/>
-      <rect class="prn-glass" x="40" y="16" width="140" height="16" rx="3"/>
-      <circle class="prn-led ${ticket.look === "queue" ? "is-bad" : "is-on"}" cx="250" cy="24" r="5"/>
-      <rect class="prn-mouth" x="40" y="168" width="200" height="12" rx="2"/>
-    </g>
-    ${queued ? `<g class="prn-queue" transform="translate(90,250)" aria-hidden="true">${[0, 1, 2, 3].map(i => `<rect class="prn-job ${i === 3 ? "is-stuck" : ""}" x="${i * 8}" y="${70 - i * 16}" width="150" height="22" rx="3"/>`).join("")}</g>` : `<g class="prn-out" transform="translate(88,248)">${sheet(ticket.look)}</g>`}
-    <g class="prn-pc" transform="translate(460,70)">
-      <rect class="prn-monitor" x="0" y="0" width="140" height="92" rx="8"/>
-      <rect class="prn-screen ${ticket.look === "code" ? "is-code" : ""}" x="8" y="8" width="124" height="68" rx="3"/>
-      <text class="prn-os" x="16" y="48">${esc(ticket.look === "code" ? "PS driver" : "PCL 6")}</text>
-      <rect class="prn-stand" x="56" y="92" width="28" height="36"/>
-      <rect class="prn-foot" x="28" y="126" width="84" height="8" rx="2"/>
-    </g>
-    <text class="prn-cap" x="48" y="24">${esc(label)}</text>
-    ${rings}
-  </svg>`;
+// What the ticket's page looks like, in the sheet's own units (122 x 158).
+const page = look => {
+  if (look === "line") return sheet(246, 126, { rot: -3, body: `<path class="bk-mark" d="M31 4v150"/>` });
+  if (look === "smudge") return sheet(246, 126, { rot: -3, body: `<g class="bk-smear"><path d="M20 50q40 14 88 2"/><path d="M16 78q46 12 86 0"/><path d="M34 112q34 12 76-2"/></g><g class="bk-dust">${[[26, 92], [44, 60], [70, 88], [92, 66], [104, 118], [58, 130], [84, 146], [34, 142], [110, 90], [66, 34]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1 + (i % 3) * 0.6}"/>`).join("")}</g><path class="bk-thumb" d="M74 96c0-10 18-10 18 0v14c0 9-18 9-18 0z"/>` });
+  if (look === "code") return sheet(246, 126, { rot: -3, ink: false, body: ["%!PS-Adobe-3.0", "%%Title: form", "/F 12 selectfont", "72 700 moveto", "(Ashgrove) show", "showpage"].map((l, i) => text(`bk-code${i ? "" : " first"}`, 8, 26 + i * 19, l)).join("") });
+  if (look === "pale") return sheet(246, 126, { rot: -3, cls: "pale" });
+  if (look === "gaps") return sheet(246, 126, { rot: -3, body: `<path class="bk-gap" d="${[18.5, 39.5, 52.5, 65.5, 78.5, 99.5, 112.5, 125.5, 138.5].map(y => `M8 ${y}h106`).join("")}"/>` });
+  if (look === "secure") return sheet(248, 132, { rot: 5 }) + sheet(230, 142, { rot: -4 });
+  return sheet(246, 126, { rot: -3 });
+};
+
+function scene(ticket) {
+  if (ticket.device === "inkjet") return `${inkjet(28, 112)}${name(125, 238, "Inkjet")}${cable("M236 160C300 60 330 96 372 104")}${page(ticket.look)}${hw("pc", 420, 92, 1.45)}${name(420, 136, "PC")}`;
+  if (ticket.look === "queue") {
+    const rows = ["Error - Printing", "Waiting", "Waiting", "Waiting"];
+    return `${laser(22, 118, { page: false, led: "amber", panel: text("bk-lcd", 34, 21, "WAITING", true) })}${name(120, 270, "Laser")}${cable("M242 190C262 222 300 236 340 232")}
+      ${monitor(256, 62, 206, 142, `<rect class="bk-bar" width="192" height="22"/>${text("bk-ui", 8, 15, "Print queue: 14")}${rows.map((r, i) => `<rect class="bk-row${i ? "" : " bad"}" x="6" y="${29 + i * 23}" width="180" height="19" rx="3"/><text class="bk-ui${i ? " dim" : " warn"}" x="13" y="${43 + i * 23}">${r}</text>`).join("")}`)}${name(360, 262, "Print server")}`;
+  }
+  const kit = ticket.look === "kit", code = ticket.look === "code";
+  const panel = kit ? `<rect class="bk-alarm" width="68" height="32"/>${text("bk-lcd on", 34, 14, "KIT DUE", true)}${text("bk-lcd on small", 34, 26, "198,400", true)}` : `${text("bk-lcd", 34, 21, "READY", true)}`;
+  return `${cable("M236 178C300 60 330 96 372 104")}${laser(22, 118, { panel, led: kit ? "amber" : "" })}${name(120, 270, "Laser")}${page(ticket.look)}
+    <g class="bk-dev ${code ? "warn" : ""}">${hw("pc", 420, 92, 1.45)}</g>${name(420, 136, "PC")}${text(`bk-sub${code ? " warn" : ""}`, 420, 153, code ? "PS driver" : "PCL driver", true)}`;
 }
+
+export function stage(ticket, aim, last) {
+  const rings = offers(ticket).map(id => { const at = (DOT[ticket.look] || {})[id]; return at ? ring(at[0], at[1], "act", id, mark(ticket, id, aim, last), at[2]) : ""; }).join("");
+  return room("prn-svg", ticket.seen, ticket.device === "inkjet" ? "Children's room" : "Front desk", scene(ticket) + rings);
+}
+const mark = (ticket, id, aim, last) => [aim === id ? "aim" : "", last && last.ticket === ticket.id && last.id === id ? (last.right ? "ok" : "bad") : ""].filter(Boolean).join(" ");
 
 const moves = (ticket, aim, last) => `<div class="prn-moves">${offers(ticket).map(id => {
   const act = PARTS.find(p => p.id === id);
-  const cls = [aim === id ? "aim" : "", last && last.ticket === ticket.id && last.id === id ? (last.right ? "ok" : "bad") : ""].filter(Boolean).join(" ");
-  return `<button type="button" class="kt-move ${cls}" data-act="${act.id}">${esc(act.name)}</button>`;
+  return `<button type="button" class="kt-move ${mark(ticket, id, aim, last)}" data-act="${act.id}">${esc(act.name)}</button>`;
 }).join("")}</div>`;
 
 function meters(ticket) {

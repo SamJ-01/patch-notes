@@ -1,6 +1,7 @@
 // Say it better (16 Dec): each visit shows the moment. You choose the professional response.
 // A wrong response says why it does not fit. Pure judge/progress; tests/manner.test.mjs.
 import { hintLadder } from "./hints.js";
+import { room, monitor, handset, hwSlab, text, name, poly, shadow, g, person, bubble, waves } from "./scenekit.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -40,155 +41,31 @@ export function progress(visits, solved) {
   return { done: done.length, total: ids.length, finished: ids.length > 0 && done.length === ids.length, next: ids.find(id => !(solved || []).includes(id)) || null };
 }
 
+const desk = (y = 246) => `${poly("hw-body hw-top", [[14, y + 24], [54, y - 14], [426, y - 14], [466, y + 24]])}<rect class="hw-body" x="14" y="${y + 24}" width="452" height="12" rx="2"/><path class="bk-deskleg" d="M36 ${y + 36}V320M444 ${y + 36}V320"/>`;
+
 function scene(v) {
-  if (v.look === "slang") return `
-    <rect class="tm-panel" x="36" y="56" width="300" height="270" rx="12"/>
-    <text class="tm-k" x="56" y="88">DRAFT REPLY</text>
-    <rect class="tm-bubble" x="56" y="104" width="260" height="140" rx="10"/>
-    <text class="tm-warn" x="72" y="142">ur NIC was</text>
-    <text class="tm-warn" x="72" y="172">borked lol,</text>
-    <text class="tm-u" x="72" y="210">reseated it.</text>
-    <rect class="tm-send" x="56" y="264" width="128" height="36" rx="8"/>
-    <text class="tm-on" x="88" y="288">Send</text>
-    <g class="tm-read" transform="translate(360,72)">
-      <rect width="176" height="150" rx="12"/>
-      <text class="tm-k" x="16" y="32">THE DRAFT</text>
-      <text class="tm-warn" x="16" y="68">slang</text>
-      <text class="tm-u" x="16" y="100">jargon</text>
-      <text class="tm-k" x="16" y="132">about to send</text>
-    </g>`;
-  if (v.look === "late") return `
-    <circle class="tm-face" cx="150" cy="156" r="78"/>
-    <circle class="tm-hub" cx="150" cy="156" r="5"/>
-    <path class="tm-hand" d="M150 156 L100 185"/>
-    <path class="tm-hand tm-hour" d="M150 156 L114 143"/>
-    <text class="tm-n tm-mid" x="150" y="278">09:40</text>
-    <rect class="tm-chip" x="40" y="300" width="230" height="64" rx="8"/>
-    <text class="tm-k" x="56" y="326">DESK VISIT</text>
-    <text class="tm-warn" x="56" y="352">10:00 · 30 min late</text>
-    <g class="tm-read" transform="translate(360,72)">
-      <rect width="176" height="170" rx="12"/>
-      <text class="tm-k" x="16" y="32">NOW</text>
-      <text class="tm-n" x="16" y="72">09:40</text>
-      <text class="tm-k" x="16" y="108">VISIT</text>
-      <text class="tm-warn" x="16" y="140">10:00</text>
-    </g>`;
-  if (v.look === "pay") return `
-    <rect class="tm-bezel" x="28" y="48" width="320" height="210" rx="12"/>
-    <rect class="tm-screen" x="44" y="64" width="288" height="178" rx="4"/>
-    <text class="tm-warn" x="60" y="98">PAYROLL</text>
-    <text class="tm-u" x="60" y="136">A. Cole</text><text class="tm-u" x="210" y="136">£32,400</text>
-    <text class="tm-u" x="60" y="168">B. Shah</text><text class="tm-u" x="210" y="168">£41,200</text>
-    <text class="tm-u" x="60" y="200">C. Adeyemi</text><text class="tm-u" x="200" y="200">£28,900</text>
-    <rect class="tm-stand" x="158" y="258" width="36" height="22"/>
-    <rect class="tm-foot" x="120" y="280" width="112" height="10" rx="3"/>
-    <g class="tm-read" transform="translate(364,64)">
-      <rect width="176" height="150" rx="12"/>
-      <text class="tm-k" x="16" y="32">ON SCREEN</text>
-      <text class="tm-warn" x="16" y="68">payroll</text>
-      <text class="tm-k" x="16" y="108">YOU NEED IT</text>
-      <text class="tm-warn" x="16" y="140">no</text>
-    </g>`;
-  if (v.look === "upset") return `
-    <circle class="tm-head" cx="78" cy="108" r="20"/>
-    <path class="tm-body" d="M78 128 v62 M78 148 l-26 -22 M78 148 l26 -22 M78 190 l-16 40 M78 190 l16 40"/>
-    <path class="tm-ring" d="M52 74 l10 12 M104 74 l-10 12"/>
-    <rect class="tm-bubble" x="140" y="64" width="196" height="44" rx="10"/>
-    <text class="tm-u" x="156" y="92">it's been down</text>
-    <rect class="tm-bubble" x="150" y="120" width="186" height="44" rx="10"/>
-    <text class="tm-warn" x="166" y="148">are you listening</text>
-    <rect class="tm-bubble" x="140" y="176" width="160" height="44" rx="10"/>
-    <text class="tm-u" x="156" y="204">just fix it</text>
-    <rect class="tm-panel" x="36" y="268" width="180" height="78" rx="8"/>
-    <text class="tm-k" x="52" y="300">YOUR WORK</text>
-    <text class="tm-warn" x="52" y="328">paused</text>
-    <g class="tm-read" transform="translate(364,64)">
-      <rect width="176" height="150" rx="12"/>
-      <text class="tm-k" x="16" y="32">THE USER</text>
-      <text class="tm-warn" x="16" y="68">upset</text>
-      <text class="tm-k" x="16" y="108">WHILE YOU WORK</text>
-      <text class="tm-u" x="16" y="136">interrupting</text>
-    </g>`;
-  if (v.look === "part") return `
-    <rect class="tm-panel" x="28" y="56" width="96" height="118" rx="8"/>
-    <text class="tm-k tm-mid" x="76" y="84">TODAY</text>
-    <text class="tm-u tm-mid" x="76" y="124">waiting</text>
-    <rect class="tm-panel" x="136" y="56" width="96" height="118" rx="8"/>
-    <text class="tm-k tm-mid" x="184" y="84">+1 DAY</text>
-    <text class="tm-u tm-mid" x="184" y="124">still out</text>
-    <rect class="tm-chip" x="244" y="56" width="108" height="118" rx="8"/>
-    <text class="tm-k tm-mid" x="298" y="84">+2 DAYS</text>
-    <rect class="tm-parcel" x="266" y="100" width="64" height="40" rx="4"/>
-    <text class="tm-on tm-mid" x="298" y="126">part</text>
-    <rect class="tm-bezel" x="28" y="200" width="324" height="140" rx="10"/>
-    <rect class="tm-bay" x="52" y="228" width="110" height="80" rx="6"/>
-    <text class="tm-warn tm-mid" x="107" y="274">empty</text>
-    <text class="tm-k" x="180" y="258">THE MACHINE</text>
-    <text class="tm-u" x="180" y="286">still waiting</text>
-    <g class="tm-read" transform="translate(372,64)">
-      <rect width="168" height="140" rx="12"/>
-      <text class="tm-k" x="16" y="32">THE PART</text>
-      <text class="tm-warn" x="16" y="68">in 2 days</text>
-      <text class="tm-u" x="16" y="104">not here yet</text>
-    </g>`;
-  if (v.look === "ring") return `
-    <rect class="tm-screen" x="48" y="64" width="180" height="120" rx="8"/>
-    <text class="tm-k tm-mid" x="138" y="120">their screen</text>
-    <text class="tm-u tm-mid" x="138" y="148">you are here</text>
-    <rect class="tm-panel" x="64" y="190" width="148" height="16" rx="3"/>
-    <rect class="tm-phone" x="250" y="120" width="62" height="112" rx="10"/>
-    <text class="tm-warn tm-mid" x="281" y="176">ring</text>
-    <path class="tm-ring" d="M320 148 a16 16 0 0 1 0 28"/>
-    <path class="tm-ring" d="M334 136 a22 22 0 0 1 0 52"/>
-    <text class="tm-k" x="248" y="260">personal</text>
-    <g class="tm-read" transform="translate(392,72)">
-      <rect width="148" height="160" rx="12"/>
-      <text class="tm-k" x="16" y="32">THE CALL</text>
-      <text class="tm-warn" x="16" y="68">personal</text>
-      <text class="tm-k" x="16" y="108">YOU ARE</text>
-      <text class="tm-u" x="16" y="136">with the user</text>
-    </g>`;
-  if (v.look === "leave") return `
-    <rect class="tm-bezel" x="28" y="52" width="300" height="168" rx="12"/>
-    <rect class="tm-screen" x="44" y="68" width="268" height="136" rx="4"/>
-    <path class="tm-tick" d="M108 140 l32 32 l64 -68"/>
-    <text class="tm-k tm-mid" x="178" y="188">looks fixed</text>
-    <rect class="tm-panel" x="28" y="240" width="300" height="120" rx="10"/>
-    <text class="tm-k" x="48" y="270">TICKET NOTES</text>
-    <path class="tm-blank" d="M48 296 h210 M48 322 h160"/>
-    <text class="tm-warn" x="48" y="348">blank</text>
-    <g class="tm-read" transform="translate(352,64)">
-      <rect width="188" height="150" rx="12"/>
-      <text class="tm-k" x="16" y="32">THE FAULT</text>
-      <text class="tm-u" x="16" y="60">looks fixed</text>
-      <text class="tm-k" x="16" y="100">THE TICKET</text>
-      <text class="tm-warn" x="16" y="132">blank</text>
-    </g>`;
-  return `
-    <rect class="tm-panel" x="36" y="52" width="300" height="200" rx="12"/>
-    <text class="tm-k" x="56" y="84">INSTALL</text>
-    <text class="tm-u" x="56" y="124">This copy has</text>
-    <text class="tm-warn" x="56" y="160">no licence</text>
-    <rect class="tm-send" x="56" y="184" width="140" height="40" rx="8"/>
-    <text class="tm-on" x="88" y="210">Install</text>
-    <rect class="tm-bubble" x="36" y="272" width="240" height="56" rx="12"/>
-    <text class="tm-warn" x="56" y="306">just this once</text>
-    <g class="tm-read" transform="translate(360,64)">
-      <rect width="176" height="160" rx="12"/>
-      <text class="tm-k" x="16" y="32">THE COPY</text>
-      <text class="tm-warn" x="16" y="68">no licence</text>
-      <text class="tm-k" x="16" y="108">THE ASK</text>
-      <text class="tm-u" x="16" y="136">just once</text>
-    </g>`;
+  if (v.look === "slang") return monitor(64, 44, 352, 218, `<rect class="bk-bar" width="338" height="26"/>${text("bk-ui", 12, 18, "Reply to the user")}<rect class="bk-field" x="12" y="38" width="314" height="98" rx="5"/>${text("bk-ui big", 26, 68, "ur NIC was borked lol,")}${text("bk-ui big", 26, 94, "reseated it.")}<path class="bk-caret" d="M146 80v18"/>
+    <rect class="bk-popbtn" x="230" y="150" width="96" height="34" rx="6"/>${text("bk-ink strong", 278, 172, "Send", true)}<path class="bk-pointer" d="M312 166l0 24 6-6 5 10 5-2-5-10 9 0z"/>`, { stand: 24 });
+  if (v.look === "late") return `<circle class="bk-clockshade" cx="150" cy="166" r="98"/><circle class="hw-body hw-side" cx="153" cy="160" r="98"/><circle class="hw-body hw-top" cx="146" cy="156" r="98"/><circle class="bk-face" cx="146" cy="156" r="86"/>
+    <path class="bk-slice" d="M146 156L${(146 + 82 * Math.sin(4 * Math.PI / 3)).toFixed(1)} ${(156 - 82 * Math.cos(4 * Math.PI / 3)).toFixed(1)}A82 82 0 0 1 146 74z"/>${Array.from({ length: 12 }, (_, i) => `<path class="bk-tick${i % 3 ? "" : " big"}" d="M146 ${i % 3 ? 77 : 75}v${i % 3 ? 7 : 12}" transform="rotate(${i * 30} 146 156)"/>`).join("")}
+    <path class="bk-hour" d="M146 164V108" transform="rotate(290 146 156)"/><path class="bk-minute" d="M146 168V84" transform="rotate(240 146 156)"/><circle class="bk-hub" cx="146" cy="156" r="6"/>${text("bk-ui huge", 146, 292, "09:40", true)}
+    ${handset(300, 54, 128, 222, `<rect class="bk-desk" width="114" height="198"/>${text("bk-ui", 57, 28, "Calendar", true)}<path class="bk-tile" d="M8 44h98M8 88h98M8 154h98"/><rect class="bk-visit" x="7" y="90" width="100" height="62" rx="5"/>${text("bk-ink strong", 57, 114, "10:00", true)}${text("bk-ink", 57, 136, "Desk visit", true)}`)}`;
+  if (v.look === "pay") return `${desk()}${monitor(76, 50, 328, 166, `<rect class="bk-sheetbar" width="314" height="25"/>${text("bk-ui big", 10, 18, "Payroll")}<rect class="bk-paper" y="25" width="314" height="131"/>${[["Name", "Pay"], ["A. Cole", "£32,400"], ["B. Shah", "£41,200"], ["C. Adeyemi", "£28,900"]].map(([a, b], i) => `${i ? "" : '<rect class="bk-cellhead" y="25" width="314" height="30"/>'}${text(`bk-ink${i ? "" : " strong"}`, 14, 46 + i * 31, a)}${text(`bk-ink${i ? "" : " strong"}`, 176, 46 + i * 31, b)}`).join("")}<path class="bk-cells" d="M0 55h314M0 86h314M0 117h314M162 25v131"/>`, { stand: 18 })}
+    ${poly("hw-body hw-side", [[150, 262], [306, 262], [306, 267], [150, 267]])}${poly("hw-body hw-top", [[150, 262], [306, 262], [296, 244], [164, 244]])}<path class="bk-keyrow" d="M168 249h124M164 254h132M160 259h140"/><ellipse class="hw-body hw-top" cx="338" cy="256" rx="11" ry="7"/>`;
+  if (v.look === "upset") return `${person(112, 300, { s: 1.3, wear: "grey", pose: "arms" })}${bubble(166, 54, 140, ["It's been down", "all morning!"], { cls: "hot" })}${bubble(190, 122, 154, ["Are you", "even listening?"], { cls: "hot" })}${bubble(168, 190, 126, ["Just fix it!"], { cls: "hot" })}
+    ${person(408, 300, { s: 1.3, pose: "stand", flip: true })}`;
+  if (v.look === "part") return `<rect class="bk-sheetshade" x="38" y="58" width="196" height="138" rx="4"/><rect class="bk-paper" x="32" y="50" width="196" height="138" rx="4"/><rect class="bk-calhead" x="32" y="50" width="196" height="30" rx="4"/>${[0, 1, 2, 3, 4].map(i => `<circle class="hw-port" cx="${56 + i * 37}" cy="52" r="4"/>`).join("")}${["Mon", "Tue", "Wed"].map((d, i) => `${i === 2 ? '<rect class="bk-daymark" x="164" y="82" width="62" height="104" rx="3"/>' : ""}${text("bk-ink strong", 65 + i * 65, 104, d, true)}`).join("")}<path class="bk-fold" d="M97 82v104M163 82v104"/>${text("bk-ink", 65, 146, "today", true)}<g transform="translate(180,130)"><path class="bk-pf" d="M0 9l15 8v20L0 29z"/><path class="bk-ps" d="M30 9l-15 8v20l15-8z"/><path class="bk-pt" d="M0 9L15 1l15 8-15 8z"/></g>${text("bk-sub", 130, 212, "The part comes Wednesday", true)}
+    ${shadow(356, 282, 110, 12)}${hwSlab(262, 72, 182, 202, 5, 18)}<rect class="bk-black" x="272" y="82" width="162" height="182" rx="3"/><rect class="bk-board" x="282" y="92" width="92" height="162" rx="3"/><rect class="bk-chip" x="296" y="108" width="40" height="40" rx="2"/><rect class="bk-chip" x="296" y="196" width="66" height="9" rx="2"/><rect class="bk-chip" x="296" y="216" width="66" height="9" rx="2"/>${[0, 1].map(i => `<rect class="bk-slot" x="${346 + i * 11}" y="104" width="6" height="66" rx="1"/>`).join("")}
+    <rect class="bk-ghost warnline" x="380" y="104" width="48" height="66" rx="3"/>${text("bk-tag small warn", 404, 141, "empty", true)}<rect class="hw-body" x="382" y="194" width="44" height="50" rx="3"/><path class="bk-lead thin" d="M404 194v-14"/><rect class="bk-metal" x="396" y="174" width="16" height="9" rx="1.5"/>${name(352, 306, "The machine")}`;
+  if (v.look === "ring") return `${desk()}${monitor(40, 52, 214, 146, `<rect class="bk-bar" width="200" height="20"/>${[0, 1, 2, 3].map(i => `<rect class="bk-line" x="14" y="${34 + i * 20}" width="${[130, 160, 98, 142][i]}" height="8" rx="2"/>`).join("")}`, { stand: 26 })}${name(147, 308, "Their screen")}
+    ${g(0, 0, `${waves(302, 156, -90)}${waves(402, 156, 90)}`, 1, "bk-warnwave")}${handset(292, 62, 112, 190, `<rect class="bk-desk" width="98" height="166"/>${text("bk-ui", 49, 28, "Sis", true)}<circle class="bk-avatar" cx="49" cy="62" r="19"/><circle class="bk-avhead" cx="49" cy="57" r="7"/><path class="bk-avhead" d="M37 74q12-16 24 0z"/>${text("bk-ui dim", 49, 104, "calling", true)}<circle class="bk-decline" cx="26" cy="136" r="15"/><circle class="bk-answer" cx="72" cy="136" r="15"/><path class="bk-receiver" d="M18 139q8-7 16 0M65 131q0 11 12 12"/>`)}${name(352, 308, "Your phone")}`;
+  if (v.look === "leave") return `<path class="bk-doorframe" d="M330 292V52h120v240"/><path class="bk-doorlight" d="M338 292V60h104v232z"/>${poly("bk-doorleaf", [[442, 60], [470, 44], [470, 308], [442, 292]])}<circle class="bk-screw" cx="463" cy="182" r="3.4"/>${poly("bk-spillight", [[338, 292], [442, 292], [410, 320], [272, 320]])}
+    ${monitor(34, 58, 246, 168, `<rect class="bk-bar" width="232" height="24"/>${text("bk-ui", 10, 17, "Ticket")}<rect class="bk-okpill" x="200" y="3" width="24" height="18" rx="9"/><path class="bk-check" d="M206 12l4 4 8-8"/>${text("bk-ui dim", 12, 46, "Looks fixed")}${text("bk-ui dim", 12, 72, "Notes")}<rect class="bk-field" x="12" y="80" width="208" height="58" rx="4"/><path class="bk-caret" d="M22 88v16"/>`, { stand: 26 })}${person(372, 300, { s: 1.24, pose: "walk" })}`;
+  return `${monitor(34, 52, 252, 186, `<rect class="bk-bar" width="238" height="24"/>${text("bk-ui", 10, 17, "Set-up")}<rect class="bk-disc" x="14" y="38" width="46" height="46" rx="6"/><circle class="bk-disc in" cx="37" cy="61" r="16"/><circle class="hw-port" cx="37" cy="61" r="5"/>${text("bk-ui", 74, 56, "DrawPro copy")}${text("bk-ui warn", 74, 78, "No licence key")}<path class="bk-tile" d="M0 100h238"/><rect class="bk-popbtn" x="128" y="114" width="96" height="34" rx="6"/>${text("bk-ink strong", 176, 136, "Install", true)}`, { stand: 26 })}
+    ${bubble(300, 62, 152, ["Just this once?"], { tail: "right" })}${person(394, 304, { s: 1.24, wear: "grey", pose: "reach", flip: true })}`;
 }
 
-function stage(v) {
-  return `<svg class="tm-svg" viewBox="0 0 560 400" role="img" aria-label="${esc(v.seen)}">
-    <rect class="tm-mat" width="560" height="400"/>
-    <text class="tm-cap" x="24" y="26">${esc(v.place)}</text>
-    ${scene(v)}
-  </svg>`;
-}
+export const stage = v => room("tm-svg", v.seen, v.place, scene(v));
 
 function facts(v) {
   return `<div class="tm-status" aria-label="What you can see">

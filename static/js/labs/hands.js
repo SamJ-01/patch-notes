@@ -1,6 +1,7 @@
 // Safe hands (15 Dec): each job shows the hazard. You choose the safe way. A wrong way says why
 // it does not fit. Pure judge/progress; tests/hands.test.mjs.
 import { hintLadder } from "./hints.js";
+import { room, laptop, screen, hwSlab, text, name, poly, cable, shadow, heat, glow, g, person, carton } from "./scenekit.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -40,149 +41,45 @@ export function progress(jobs, solved) {
   return { done: done.length, total: ids.length, finished: ids.length > 0 && done.length === ids.length, next: ids.find(id => !(solved || []).includes(id)) || null };
 }
 
-const dots = (n, x0, y0, cols) => {
-  let s = "";
-  for (let i = 0; i < n; i++) {
-    const c = i % cols, r = Math.floor(i / cols);
-    s += `<circle class="sh-speck" cx="${x0 + c * 18 + (r % 2) * 8}" cy="${y0 + r * 16}" r="${2 + (i % 3)}"/>`;
-  }
-  return s;
-};
+// A PC with its side off, lying on its feet: the metal case, and whatever is drawn inside it.
+const openCase = (x, y, w, h, inside) => `${shadow(x + w / 2 + 8, y + h + 6, w * 0.58)}${hwSlab(x, y, w, h, 5, 18)}<rect class="bk-black" x="${x + 9}" y="${y + 9}" width="${w - 18}" height="${h - 18}" rx="3"/>${inside}`;
+const board = (x, y, w, h) => `<rect class="bk-board" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>${[[5, 5], [w - 5, 5], [5, h - 5], [w - 5, h - 5]].map(([a, b]) => `<circle class="bk-screw" cx="${x + a}" cy="${y + b}" r="2.4"/>`).join("")}`;
+const powder = (list, k = 1) => `<g class="bk-powder">${list.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * k}" ry="${r * k * 0.5}"/>`).join("")}</g>`;
+const SPECKS = Array.from({ length: 90 }, (_, i) => { const a = i * 2.4, d = Math.sqrt(i / 90); return [Math.round((208 + Math.cos(a) * d * 158) * 10) / 10, Math.round((262 + Math.sin(a) * d * 26) * 10) / 10, 1 + (i % 4) * 0.5]; });
 
 function scene(j) {
-  if (j.look === "static") return `
-    <rect class="sh-case" x="36" y="52" width="250" height="196" rx="10"/>
-    <rect class="sh-board" x="56" y="72" width="190" height="140" rx="4"/>
-    <rect class="sh-stick" x="76" y="100" width="18" height="84"/>
-    <rect class="sh-stick" x="102" y="100" width="18" height="84"/>
-    <rect class="sh-stick is-out" x="150" y="88" width="18" height="84" transform="rotate(-16 159 130)"/>
-    <path class="sh-spark" d="M186 108 l12 18 l-14 4 l16 22"/>
-    <circle class="sh-hand" cx="214" cy="168" r="16"/>
-    <path class="sh-arm" d="M228 176 C270 196 300 188 330 170"/>
-    <rect class="sh-rug" x="24" y="252" width="320" height="88" rx="6"/>
-    <g class="sh-carpet">${[0, 1, 2, 3, 4].map(i => `<line x1="36" y1="${268 + i * 14}" x2="330" y2="${268 + i * 14}"/>`).join("")}</g>
-    <text class="sh-k" x="36" y="324">carpet</text>
-    <g class="sh-read" transform="translate(360,64)">
-      <rect width="170" height="120" rx="12"/>
-      <text class="sh-k" x="16" y="32">THE AIR</text>
-      <text class="sh-warn" x="16" y="72">dry</text>
-      <text class="sh-u" x="16" y="100">winter office</text>
-    </g>`;
-  if (j.look === "buzz") return `
-    <rect class="sh-case" x="48" y="100" width="280" height="180" rx="10"/>
-    <rect class="sh-psu" x="230" y="124" width="78" height="132" rx="4"/>
-    <circle class="sh-screw" cx="246" cy="142" r="4"/>
-    <circle class="sh-screw" cx="292" cy="142" r="4"/>
-    <circle class="sh-screw" cx="246" cy="238" r="4"/>
-    <circle class="sh-screw" cx="292" cy="238" r="4"/>
-    <text class="sh-k sh-mid" x="269" y="196">supply</text>
-    <path class="sh-heat" d="M238 92 q18 -24 32 0 q18 24 32 0"/>
-    <path class="sh-heat" d="M246 66 q16 -22 28 0 q16 22 28 0"/>
-    <path class="sh-heat" d="M254 42 q14 -18 24 0 q14 18 24 0"/>
-    <g class="sh-read" transform="translate(360,80)">
-      <rect width="168" height="160" rx="12"/>
-      <text class="sh-k" x="16" y="32">SOUND</text>
-      <text class="sh-warn" x="16" y="64">buzzing</text>
-      <text class="sh-k" x="16" y="100">SMELL</text>
-      <text class="sh-warn" x="16" y="132">hot</text>
-    </g>`;
-  if (j.look === "hot") return `
-    <rect class="sh-printer" x="36" y="56" width="320" height="188" rx="14"/>
-    <rect class="sh-board" x="54" y="74" width="284" height="108" rx="6"/>
-    <rect class="sh-fuser" x="196" y="108" width="124" height="36" rx="8"/>
-    <text class="sh-onhot sh-mid" x="258" y="132">FUSER</text>
-    <path class="sh-heat" d="M210 96 q16 -16 28 0 q16 16 28 0"/>
-    <rect class="sh-mouth" x="68" y="198" width="130" height="18" rx="3"/>
-    <g transform="rotate(7 110 207)">
-      <rect class="sh-paper" x="78" y="206" width="64" height="92" rx="2"/>
-      <path class="sh-fold" d="M88 232 h44 M88 248 h44"/>
-    </g>
-    <text class="sh-warn" x="78" y="330">jam</text>
-    <g class="sh-read" transform="translate(376,80)">
-      <rect width="156" height="150" rx="12"/>
-      <text class="sh-k" x="16" y="32">THE ROLLER</text>
-      <text class="sh-n" x="16" y="84">hot</text>
-      <text class="sh-u" x="16" y="116">just printed</text>
-    </g>`;
-  if (j.look === "spill") return `
-    <rect class="sh-floor" x="36" y="118" width="280" height="210" rx="8"/>
-    <rect class="sh-tray" x="48" y="56" width="220" height="40" rx="4"/>
-    <text class="sh-k" x="64" y="82">toner tray</text>
-    ${dots(6, 168, 66, 3)}
-    ${dots(32, 56, 148, 8)}
-    <text class="sh-warn" x="48" y="312">fine powder</text>
-    <g class="sh-read" transform="translate(340,72)">
-      <rect width="190" height="140" rx="12"/>
-      <text class="sh-k" x="16" y="32">ON THE FLOOR</text>
-      <text class="sh-warn" x="16" y="72">toner</text>
-      <text class="sh-u" x="16" y="104">melts if heated</text>
-    </g>`;
-  if (j.look === "cell") return `
-    <rect class="sh-case" x="36" y="48" width="250" height="100" rx="10"/>
-    <rect class="sh-screen" x="50" y="60" width="222" height="76" rx="4"/>
-    <rect class="sh-hinge" x="110" y="148" width="90" height="8" rx="2"/>
-    <path class="sh-bow" d="M28 168 C100 118 250 114 330 168 L316 230 Q174 248 42 230 Z"/>
-    <rect class="sh-cell" x="148" y="186" width="78" height="26" rx="8"/>
-    <g class="sh-keys">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => {
-      const lift = Math.round(36 * Math.sin((i / 7) * Math.PI));
-      return `<rect x="${52 + i * 32}" y="${162 - lift}" width="24" height="11" rx="2"/>`;
-    }).join("")}</g>
-    <text class="sh-k" x="36" y="268">keyboard lifted</text>
-    <g class="sh-read" transform="translate(340,56)">
-      <rect width="190" height="120" rx="12"/>
-      <text class="sh-k" x="16" y="30">THE CELL</text>
-      <text class="sh-warn" x="16" y="68">swollen</text>
-      <text class="sh-u" x="16" y="98">keyboard lifted</text>
-    </g>`;
-  if (j.look === "spray") return `
-    <rect class="sh-lid" x="78" y="64" width="36" height="28" rx="4"/>
-    <rect class="sh-bottle" x="64" y="90" width="64" height="150" rx="10"/>
-    <text class="sh-k sh-mid" x="96" y="170">cleaner</text>
-    <rect class="sh-sheet" x="200" y="56" width="200" height="250" rx="4"/>
-    <rect class="sh-sheethead" x="200" y="56" width="200" height="40"/>
-    <text class="sh-onhot sh-mid" x="300" y="82">SDS</text>
-    <text class="sh-line" x="220" y="128">Hazards</text>
-    <text class="sh-line" x="220" y="156">Handling</text>
-    <text class="sh-line" x="220" y="184">Storage</text>
-    <text class="sh-line" x="220" y="212">First aid</text>
-    <text class="sh-line" x="220" y="240">Disposal</text>
-    <text class="sh-k" x="200" y="340">the sheet that comes with it</text>`;
-  if (j.look === "dip") return `
-    <text class="sh-k" x="48" y="64">MAINS</text>
-    <polyline class="sh-trace" points="48,140 150,140 176,210 210,128 360,128"/>
-    <text class="sh-warn" x="156" y="242">dip</text>
-    <rect class="sh-switch" x="400" y="88" width="120" height="90" rx="10"/>
-    <circle class="sh-led is-off" cx="460" cy="124" r="10"/>
-    <text class="sh-k sh-mid" x="460" y="158">restarted</text>
-    <g class="sh-read" transform="translate(48,280)">
-      <rect width="280" height="80" rx="12"/>
-      <text class="sh-k" x="16" y="32">THE SWITCH</text>
-      <text class="sh-u" x="16" y="58">drops out when the power dips</text>
-    </g>`;
-  return `
-    <rect class="sh-van" x="36" y="70" width="220" height="170" rx="8"/>
-    <rect class="sh-door" x="200" y="90" width="16" height="130"/>
-    <rect class="sh-box" x="64" y="108" width="120" height="112" rx="4"/>
-    <text class="sh-kg sh-mid" x="124" y="162">25</text>
-    <text class="sh-u sh-mid" x="124" y="198">kg</text>
-    <circle class="sh-head" cx="340" cy="118" r="16"/>
-    <path class="sh-body" d="M340 136 v80 M308 158 h64 M340 216 l-22 50 M340 216 l22 50"/>
-    <text class="sh-k sh-mid" x="340" y="292">one person</text>
-    <g class="sh-read" transform="translate(390,80)">
-      <rect width="146" height="120" rx="12"/>
-      <text class="sh-k" x="16" y="32">TO MOVE</text>
-      <text class="sh-warn" x="16" y="70">van</text>
-      <text class="sh-u" x="16" y="98">to the cupboard</text>
-    </g>`;
+  if (j.look === "static") return `${poly("bk-rug", [[36, 312], [78, 226], [424, 226], [462, 312]])}<path class="bk-pile" d="${[238, 252, 268, 286, 304].map((y, i) => `M${74 - i * 8} ${y}H${428 + i * 8}`).join("")}"/>${text("bk-sub", 250, 302, "carpet", true)}
+    ${openCase(66, 52, 248, 212, `${board(84, 70, 152, 176)}<rect class="bk-chip" x="102" y="92" width="50" height="50" rx="2"/><circle class="bk-fan" cx="127" cy="117" r="20"/><path class="bk-fanblade" d="M127 97v40M107 117h40M113 103l28 28M141 103l-28 28"/>${[0, 1].map(i => `<rect class="bk-slot" x="${168 + i * 14}" y="86" width="7" height="92" rx="1.5"/>`).join("")}<rect class="bk-pcb" x="167" y="80" width="9" height="96" rx="1"/>
+      <rect class="bk-chip" x="102" y="188" width="110" height="9" rx="2"/><rect class="bk-chip" x="102" y="208" width="110" height="9" rx="2"/><rect class="hw-body" x="246" y="74" width="52" height="60" rx="3"/><rect class="hw-body" x="246" y="146" width="52" height="34" rx="3"/><rect class="hw-body" x="246" y="190" width="52" height="34" rx="3"/>`)}
+    <g transform="rotate(10 222 118)"><rect class="bk-pcb" x="206" y="62" width="17" height="100" rx="1.5"/>${[0, 1, 2, 3].map(i => `<rect class="bk-chip" x="209" y="${69 + i * 21}" width="11" height="15" rx="1"/>`).join("")}<path class="bk-pinsv" d="M206 66v92"/></g>
+    <g transform="translate(-50,-14)"><path class="bk-sleeve" d="M529 226C464 226 390 186 330 148"/><path class="bk-cuff" d="M345 158l-15-10"/><path class="bk-reach" d="M330 148L300 128"/><path class="bk-fingers" d="M306 132L276 116M306 134L276 126M308 138L282 138"/><circle class="bk-hand" cx="308" cy="134" r="11"/></g>
+    <circle class="bk-glow amber" cx="197" cy="148" r="15"/><path class="bk-spark" d="M208 140l-11 3 4 5-15 6 9-10-5-3 13-6z"/>`;
+  if (j.look === "buzz") return `${heat(286, 50, 4, 24)}${openCase(70, 72, 330, 196, `${board(90, 92, 146, 156)}<rect class="bk-chip" x="108" y="112" width="46" height="46" rx="2"/><rect class="bk-chip" x="108" y="186" width="106" height="9" rx="2"/><rect class="bk-chip" x="108" y="206" width="106" height="9" rx="2"/>${[0, 1, 2].map(i => `<rect class="bk-slot" x="${172 + i * 14}" y="108" width="7" height="60" rx="1.5"/>`).join("")}
+      ${cable("M262 150C240 150 244 172 228 176")}${cable("M262 160C246 162 248 200 214 202")}<rect class="bk-psu" x="258" y="90" width="124" height="128" rx="4"/><circle class="bk-fan" cx="320" cy="146" r="42"/><path class="bk-grille" d="M320 104v84M278 146h84M290 116l60 60M350 116l-60 60"/><circle class="bk-grillering" cx="320" cy="146" r="28"/><circle class="bk-grillering" cx="320" cy="146" r="14"/>
+      ${[[267, 99], [373, 99], [267, 209], [373, 209]].map(([x, y]) => `<circle class="bk-screw" cx="${x}" cy="${y}" r="4"/>`).join("")}<rect class="bk-label" x="284" y="194" width="72" height="18" rx="1.5"/>${text("bk-ink small", 320, 207, "SEALED", true)}`)}
+    <path class="bk-buzz" d="M250 122q-7 7 0 14t0 14 0 14M240 128q-6 6 0 12t0 12 0 8M390 122q7 7 0 14t0 14 0 14M400 128q6 6 0 12t0 12 0 8"/>${name(330, 294, "Power supply")}`;
+  if (j.look === "hot") return `${heat(150, 56, 3, 26)}${shadow(246, 276, 196, 16)}${hwSlab(66, 92, 330, 176, 8, 32)}<rect class="bk-black" x="82" y="106" width="226" height="116" rx="5"/>${poly("hw-body hw-top", [[82, 222], [308, 222], [296, 246], [94, 246]])}
+    <rect class="bk-roller cold" x="98" y="172" width="194" height="22" rx="11"/><rect class="bk-roller" x="94" y="124" width="202" height="34" rx="17"/>${text("bk-lcd on fuser", 195, 146, "FUSER", true)}
+    <path class="bk-paper" d="M212 160q8-10 18 0t18 0 18 0 14 2l-4 50q-10 8-18-1t-18 3-18-3-12 1z"/><path class="bk-crumple" d="M224 166l8 40M242 162l-4 48M260 168l4 38"/>
+    ${screen(322, 108, 60, 34, `<rect class="bk-alarm" width="60" height="34"/>${text("bk-lcd on", 30, 22, "JAM", true)}`)}<circle class="hw-led amber" cx="328" cy="156" r="3"/>${[0, 1, 2].map(i => `<circle class="bk-key" cx="${346 + i * 14}" cy="156" r="4.4"/>`).join("")}<rect class="bk-seam" x="320" y="176" width="66" height="74" rx="4"/><path class="bk-grip" d="M338 190h30"/>`;
+  if (j.look === "spill") return `<ellipse class="bk-floor" cx="236" cy="262" rx="222" ry="50"/>${hwSlab(256, 58, 180, 130, 7, 26)}${shadow(352, 196, 108, 9)}${hwSlab(256, 58, 180, 130, 7, 26)}<rect class="bk-black" x="268" y="74" width="120" height="58" rx="4"/><circle class="hw-led amber" cx="412" cy="84" r="3"/><rect class="bk-seam" x="264" y="142" width="164" height="36" rx="4"/><path class="bk-grip" d="M322 154h46"/>
+    ${powder(SPECKS)}<g transform="rotate(-9 150 190)">${shadow(150, 216, 96, 10)}${hwSlab(62, 160, 176, 46, 6, 20)}<rect class="bk-black" x="76" y="170" width="148" height="22" rx="4"/><path class="bk-tonerheap" d="M80 192q24-20 48-10t44-4 48 14z"/><path class="bk-grip" d="M130 200h40"/></g>
+    ${powder(Array.from({ length: 70 }, (_, i) => [84 + (i * 37) % 30 + (i % 7), 210 + (i * 23) % 44, 0.9 + (i % 3) * 0.5]))}<path class="bk-pile2" d="M52 270q10-6 24-9 10-15 24-17 8-4 18 1 18 4 28 13 24 3 40 12-60 9-134 0z"/><path class="bk-pilelit" d="M76 261q10-15 24-17 8-4 18 1-14 4-20 14-8 6-22 2z"/>${powder(Array.from({ length: 60 }, (_, i) => [48 + (i * 53) % 150, 263 + (i * 7) % 15, 1 + (i % 3) * 0.6]))}${text("bk-tag small", 112, 134, "Toner tray", true)}${text("bk-sub", 300, 304, "fine powder", true)}`;
+  if (j.look === "cell") return `${shadow(236, 296, 210, 12)}${poly("hw-body hw-top", [[34, 286], [92, 214], [388, 214], [446, 286]])}${poly("bk-black", [[56, 280], [102, 220], [378, 220], [424, 280]])}
+    ${laptop(122, 40, 236, `<path class="bk-line" d="M0 0"/>`, { bulge: 46, deep: 92, lean: 30, peak: 0.36 })}<rect class="hw-body" x="34" y="284" width="412" height="26" rx="4"/><path class="bk-grip" d="M212 297h56"/>`;
+  if (j.look === "spray") return `<path class="bk-shelf" d="M24 274h432v12H24z"/>${shadow(118, 276, 62, 8)}<path class="bk-bottle" d="M78 160q0-22 24-28h22q26 6 26 28v106q0 8-8 8H86q-8 0-8-8z"/><path class="bk-liquid" d="M82 196h64v68q0 6-6 6H88q-6 0-6-6z"/><path class="hw-body hw-top" d="M100 134v-20h26v20z"/><path class="hw-body" d="M82 92h52l14 10v14h-34l-8 2v18l-10-4v-16H82q-6-12 0-24z"/><path class="hw-body hw-side" d="M72 96h10v14H72z"/>
+    <rect class="bk-label" x="84" y="186" width="60" height="54" rx="3"/>${text("bk-ink strong small", 114, 208, "SCREEN", true)}${text("bk-ink small", 114, 226, "cleaner", true)}
+    ${g(228, 46, `<rect class="bk-sheetshade" x="6" y="8" width="196" height="222" rx="2"/><rect class="bk-paper" width="196" height="222" rx="2"/>${text("bk-ink strong", 98, 28, "Safety data sheet", true)}<path class="bk-fold" d="M16 40h164"/>${["Hazards", "Handling", "Storage", "First aid", "Disposal"].map((l, i) => `<text class="bk-ink" x="18" y="${65 + i * 34}">${l}</text><path class="bk-copy" d="M104 ${58 + i * 34}h74M104 ${66 + i * 34}h${[58, 70, 44, 66, 52][i]}"/>`).join("")}`)}`;
+  if (j.look === "dip") return `<rect class="bk-scope" x="34" y="48" width="412" height="104" rx="6"/><path class="bk-grid" d="${[0, 1, 2].map(i => `M34 ${74 + i * 26}h412`).join("")}${Array.from({ length: 9 }, (_, i) => `M${75 + i * 41} 48v104`).join("")}"/><path class="bk-mains" d="M34 100${Array.from({ length: 24 }, (_, i) => { const x = 34 + i * 17.1667, low = i >= 10 && i < 14, a = low ? 6 : 52; return `Q${(x + 8.58).toFixed(1)} ${100 + (i % 2 ? a : -a)} ${(x + 17.17).toFixed(1)} 100`; }).join("")}"/>
+    <path class="bk-dipmark" d="M206 56v88M274 56v88"/>${text("bk-tag warn", 240, 84, "dip", true)}${text("bk-name", 34, 172, "Mains")}<path class="bk-callout" d="M240 154v40"/>
+    ${shadow(246, 282, 178, 13)}${hwSlab(82, 206, 316, 68, 4, 20)}${Array.from({ length: 24 }, (_, i) => `<rect class="hw-port" x="${100 + (i % 12) * 18}" y="${222 + Math.floor(i / 12) * 24}" width="14" height="14" rx="1.5"/><circle class="hw-led off" cx="${107 + (i % 12) * 18}" cy="${218 + Math.floor(i / 12) * 42}" r="1.6"/>`).join("")}${glow("amber", 342, 226, 6)}${text("bk-tag warn", 356, 258, "restart", true)}${name(240, 306, "Switch")}`;
+  // The van with its back doors open, the box on its floor, and one person.
+  return `${shadow(172, 280, 160, 13)}<path class="hw-body hw-side" d="M296 62l34 24v158l-34 28z"/><path class="hw-body hw-top" d="M36 62l26-20h240l28 44-34-24z"/><rect class="hw-body" x="36" y="62" width="260" height="196" rx="8"/><rect class="bk-black" x="50" y="78" width="232" height="152" rx="4"/>${poly("bk-vanfloor", [[50, 230], [282, 230], [252, 204], [80, 204]])}
+    ${poly("hw-body hw-side", [[50, 78], [18, 92], [18, 246], [50, 232]])}<rect class="hw-port" x="44" y="258" width="244" height="12" rx="3"/><rect class="bk-tyre" x="58" y="262" width="30" height="24" rx="5"/><rect class="bk-tyre" x="244" y="262" width="30" height="24" rx="5"/><circle class="bk-glow red" cx="43" cy="240" r="4"/><circle class="bk-glow red" cx="289" cy="240" r="4"/>
+    ${carton(104, 128, 116, 92, "25 kg", 22)}${person(392, 288, { s: 1.24, flip: true })}`;
 }
 
-function stage(j) {
-  return `<svg class="sh-svg" viewBox="0 0 560 400" role="img" aria-label="${esc(j.seen)}">
-    <rect class="sh-mat" width="560" height="400"/>
-    <text class="sh-cap" x="24" y="26">${esc(j.place)}</text>
-    ${scene(j)}
-  </svg>`;
-}
+export const stage = j => room("sh-svg", j.seen, j.place, scene(j));
 
 function facts(j) {
   return `<div class="sh-status" aria-label="What you can see">

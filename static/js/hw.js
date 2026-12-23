@@ -9,7 +9,7 @@
 // Rounded things (a phone, a laptop lid) need their depth to follow the corners, or the faces meet the curve at a
 // sharp angle and look stuck on. hwSlab sweeps a rounded rectangle d units back (up and right): the whole sweep
 // as the shaded side, the strip along the top as the lit top, then the front on top of both.
-const hwSlab = (x, y, w, h, r, d, cls = "") => {
+export const hwSlab = (x, y, w, h, r, d, cls = "") => {
   const s = r * Math.SQRT1_2, n = v => +v.toFixed(2), A = (px, py, sw = 1) => `A${r} ${r} 0 0 ${sw} ${n(px)} ${n(py)}`;
   const tl = (ox, oy) => [x + ox + r - s, y + oy + r - s], tr = (ox, oy) => [x + ox + w - r + s, y + oy + r - s], br = (ox, oy) => [x + ox + w - r + s, y + oy + h - r + s];
   const [tlbX, tlbY] = tl(d, -d), [tlfX, tlfY] = tl(0, 0), [trbX, trbY] = tr(d, -d), [trfX, trfY] = tr(0, 0), [brbX, brbY] = br(d, -d), [brfX, brfY] = br(0, 0);
@@ -18,7 +18,7 @@ const hwSlab = (x, y, w, h, r, d, cls = "") => {
   const top = `M${n(tlfX)} ${n(tlfY)}L${n(tlbX)} ${n(tlbY)}${A(x + d + r, y - d)}H${n(x + d + w - r)}${A(trbX, trbY)}L${n(trfX)} ${n(trfY)}${A(x + w - r, y, 0)}H${n(x + r)}${A(tlfX, tlfY, 0)}Z`;
   return `<path class="hw-body hw-side${cls}" d="${side}"/><path class="hw-body hw-top${cls}" d="${top}"/><rect class="hw-body${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
 };
-const hwBox = (x, y, w, h, d = 6, cls = "") => `<path class="hw-body hw-side${cls}" d="M${x + w} ${y}l${d}-${d}v${h}l-${d} ${d}z"/><path class="hw-body hw-top${cls}" d="M${x} ${y}l${d}-${d}h${w}l-${d} ${d}z"/>`;
+export const hwBox = (x, y, w, h, d = 6, cls = "") => `<path class="hw-body hw-side${cls}" d="M${x + w} ${y}l${d}-${d}v${h}l-${d} ${d}z"/><path class="hw-body hw-top${cls}" d="M${x} ${y}l${d}-${d}h${w}l-${d} ${d}z"/>`;
 
 export const HW = {
   // A monitor on a stand (screen, a chin with its power light) beside a tower (two drive bays, power button, vents).

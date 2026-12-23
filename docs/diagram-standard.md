@@ -32,6 +32,8 @@ The idea in one line: **the hardware stands in a dark room under one light; it i
 - The subnet calculator's network picture (styles under `.sc-net`).
 - The Agency client file no longer has a map (removed 16 Nov: thin line art under a cinematic photo, half width, and it didn't match the desk). Its "What you're watching" section is one card per searchable source (`static/js/agency/watch.js`), built from the shift's `sources`.
 
+- The five A+ bench labs (23 Dec: print room, phone pile, office kit, safe hands, ticket manner; `static/js/labs/scenekit.js`, styles under `.bk-svg`). Close-ups rather than networks, so one or two devices fill the room. Rings mark the parts a move touches; the moves themselves are buttons under the picture.
+
 ## Still to bring up to it
 Checked 12 November 2026. Each of these draws devices its own way:
 - The home hero's device row. Not touched: the owner's standing instruction is that the home page stays as it is.

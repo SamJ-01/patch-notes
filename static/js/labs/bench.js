@@ -1,6 +1,7 @@
 // The phone pile (16 Dec): the picture is the work. You do a move on the device.
 // A wrong move says why it does not fit. Two misses mark the way on. Pure judge/offers/wayOn.
 import { hintLadder } from "./hints.js";
+import { room, laptop, handset, hwSlab, text, name, shadow, heat, glow, ring, g, bubble } from "./scenekit.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -28,14 +29,14 @@ const SHOW = {
 
 // A ring only where that part is actually on this picture.
 const DOT = {
-  swell: { battery: [198, 330], glass: [198, 124] },
-  lint: { port: [252, 329], glass: [252, 170] },
-  crack: { glass: [448, 150] },
-  ads: { app: [286, 114] },
-  slots: { ram: [400, 132] },
-  byod: { mdm: [324, 155], app: [270, 274] },
-  abroad: { cap: [290, 156] },
-  headset: { pair: [120, 190] },
+  swell: { battery: [212, 262, 17], glass: [146, 158] },
+  lint: { port: [336, 168, 42], glass: [96, 226] },
+  crack: { glass: [345, 102, 19] },
+  ads: { app: [273, 91, 18] },
+  slots: { ram: [332, 176, 17] },
+  byod: { mdm: [279, 170, 26], app: [203, 173, 18] },
+  abroad: { cap: [157, 197, 18] },
+  headset: { pair: [102, 196, 17] },
 };
 
 const GENERIC = {
@@ -73,142 +74,57 @@ export function progress(devices, solved) {
   return { done: done.length, total: ids.length, finished: ids.length > 0 && done.length === ids.length, next: ids.find(id => !(solved || []).includes(id)) || null };
 }
 
-const keys = (x, y, cols, rows) => {
-  let s = "";
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) s += `<rect class="bn-key" x="${x + c * 16}" y="${y + r * 12}" width="13" height="8" rx="1.5"/>`;
-  return s;
-};
+// An app icon: a rounded tile with a simple mark.
+const icon = (x, y, cls, d = "") => `<rect class="bk-app ${cls}" x="${x}" y="${y}" width="24" height="24" rx="6"/>${d ? `<path class="bk-appmark" transform="translate(${x},${y})" d="${d}"/>` : ""}`;
+const CAM = "M6 8h12v9h-12zM12 10.5a2 2 0 1 0 .1 0", CHAT = "M6 7h12v8h-7l-3 3v-3h-2z", BOLT = "M13 4l-6 9h5l-1 7 6-9h-5z", MAILM = "M5 7.5h14v10h-14zM5 8l7 5 7-5";
 
 function scene(d) {
-  if (d.look === "swell") return `
-    <rect class="bn-chassis" x="48" y="48" width="300" height="156" rx="12"/>
-    <rect class="bn-screen" x="64" y="62" width="268" height="124" rx="4"/>
-    <rect class="bn-window" x="78" y="76" width="110" height="8" rx="2"/>
-    <rect class="bn-hinge" x="130" y="204" width="140" height="8" rx="2"/>
-    <rect class="bn-chassis" x="40" y="212" width="316" height="64" rx="6"/>
-    ${keys(58, 224, 14, 3)}
-    <path class="bn-bow" d="M40 276 C120 236 250 228 356 276 L356 348 Q198 372 40 348 Z"/>
-    <ellipse class="bn-pad" cx="198" cy="312" rx="46" ry="20"/>
-    <g class="bn-read" transform="translate(390,64)">
-      <rect width="142" height="108" rx="12"/>
-      <text class="bn-k" x="16" y="28">FULL CHARGE</text>
-      <text class="bn-n" x="16" y="68">21</text>
-      <text class="bn-u" x="70" y="68">of 54 Wh</text>
-      <rect class="bn-track" x="16" y="82" width="110" height="10" rx="5"/>
-      <rect class="bn-fill is-warn" x="16" y="82" width="43" height="10" rx="5"/>
-    </g>`;
-  if (d.look === "lint") return `
-    <rect class="bn-chassis bn-phone" x="168" y="36" width="168" height="312" rx="24"/>
-    <rect class="bn-screen" x="182" y="56" width="140" height="248" rx="6"/>
-    <rect class="bn-port" x="230" y="322" width="44" height="14" rx="3"/>
-    <g class="bn-lint">
-      <circle cx="242" cy="328" r="3"/><circle cx="252" cy="331" r="2.4"/><circle cx="262" cy="327" r="2.8"/>
-      <circle cx="248" cy="334" r="2"/><circle cx="258" cy="333" r="2.2"/>
-    </g>
-    <path class="bn-cable" d="M118 372 L214 336"/>
-    <rect class="bn-plug" x="196" y="322" width="22" height="16" rx="3" transform="rotate(-28 207 330)"/>
-    <circle class="bn-glassring" cx="252" cy="329" r="36"/>`;
-  if (d.look === "crack") return `
-    <rect class="bn-chassis" x="36" y="48" width="488" height="300" rx="18"/>
-    <rect class="bn-screen" x="52" y="64" width="456" height="268" rx="8"/>
-    <path class="bn-crack" d="M508 72 L430 140 L468 190 L392 248"/>
-    <path class="bn-crack" d="M508 72 L470 160"/>
-    <circle class="bn-btn" cx="170" cy="250" r="36"/>
-    <text class="bn-btnlabel" x="170" y="256">Start</text>
-    <path class="bn-miss" d="M202 228 L270 172"/>
-    <circle class="bn-tap" cx="288" cy="156" r="16"/>
-    <text class="bn-taplabel" x="288" y="122">tap landed here</text>`;
-  if (d.look === "ads") return `
-    <rect class="bn-chassis bn-phone" x="150" y="28" width="200" height="340" rx="26"/>
-    <rect class="bn-screen" x="164" y="48" width="172" height="292" rx="8"/>
-    <g class="bn-heat"><path d="M178 70 q8 -10 16 0 q8 10 16 0"/><path d="M214 70 q8 -10 16 0 q8 10 16 0"/><path d="M250 70 q8 -10 16 0"/></g>
-    <g class="bn-apps">
-      <rect x="176" y="96" width="36" height="36" rx="8"/><rect x="222" y="96" width="36" height="36" rx="8"/>
-      <rect class="is-bad" x="268" y="96" width="36" height="36" rx="8"/>
-      <text class="bn-app" x="286" y="148">Booster</text>
-    </g>
-    <g class="bn-popup">
-      <rect x="184" y="168" width="148" height="120" rx="10"/>
-      <text class="bn-pop" x="258" y="198">SPEED UP</text>
-      <text class="bn-pop2" x="258" y="220">your phone</text>
-      <rect x="214" y="240" width="88" height="28" rx="8"/>
-      <text class="bn-pop3" x="258" y="259">Install</text>
-    </g>`;
-  if (d.look === "ram") return `
-    <rect class="bn-underside" x="36" y="48" width="488" height="220" rx="14"/>
-    <text class="bn-k" x="56" y="80">SODIMM SLOTS</text>
-    <rect class="bn-slot is-full" x="56" y="100" width="200" height="64" rx="6"/>
-    <text class="bn-slotlabel" x="156" y="138">8 GB</text>
-    <rect class="bn-slot" x="300" y="100" width="200" height="64" rx="6"/>
-    <text class="bn-slotempty" x="400" y="138">empty</text>
-    <text class="bn-k" x="56" y="300">MEMORY IN USE</text>
-    <rect class="bn-track bn-wide" x="56" y="314" width="400" height="16" rx="8"/>
-    <rect class="bn-fill is-warn" x="56" y="314" width="368" height="16" rx="8"/>
-    <text class="bn-pct" x="470" y="328">92%</text>`;
-  if (d.look === "byod") return `
-    <rect class="bn-chassis bn-phone" x="150" y="24" width="240" height="348" rx="26"/>
-    <rect class="bn-screen" x="164" y="44" width="212" height="308" rx="8"/>
-    <line class="bn-split" x1="270" y1="64" x2="270" y2="228"/>
-    <text class="bn-side" x="217" y="84">Personal</text>
-    <rect class="bn-photo a" x="184" y="100" width="28" height="28" rx="4"/>
-    <rect class="bn-photo b" x="218" y="100" width="28" height="28" rx="4"/>
-    <rect class="bn-photo c" x="184" y="134" width="28" height="28" rx="4"/>
-    <text class="bn-side" x="323" y="84">Company</text>
-    <rect class="bn-mail" x="292" y="104" width="64" height="44" rx="6"/>
-    <path class="bn-lock" d="M312 164 h24 v22 h-24 z"/>
-    <path class="bn-lockshackle" d="M316 164 v-8 a8 8 0 0 1 16 0 v8"/>
-    <rect class="bn-policybar" x="178" y="248" width="184" height="58" rx="8"/>
-    <text class="bn-policy" x="270" y="272">Wipe company data</text>
-    <text class="bn-policy2" x="270" y="292">if this phone is lost</text>`;
-  if (d.look === "cap") return `
-    <rect class="bn-chassis bn-phone" x="48" y="48" width="160" height="280" rx="22"/>
-    <rect class="bn-screen dim" x="62" y="66" width="132" height="236" rx="6"/>
-    <path class="bn-road" d="M80 120 H160 M90 160 H170 M76 210 H150"/>
-    <g class="bn-read" transform="translate(240,64)">
-      <rect width="280" height="200" rx="14"/>
-      <text class="bn-k" x="20" y="32">CARRIER TEXT</text>
-      <text class="bn-n" x="20" y="92">100%</text>
-      <text class="bn-u" x="20" y="122">of the 10 GB allowance</text>
-      <text class="bn-k" x="20" y="156">SPEED NOW</text>
-      <rect class="bn-track" x="20" y="168" width="160" height="12" rx="6"/>
-      <rect class="bn-fill is-warn" x="20" y="168" width="22" height="12" rx="6"/>
-    </g>`;
-  return `
-    <path class="bn-band" d="M120 150 Q200 40 280 150"/>
-    <circle class="bn-cup" cx="120" cy="190" r="54"/>
-    <circle class="bn-cup" cx="280" cy="190" r="54"/>
-    <circle class="bn-led is-steady" cx="120" cy="190" r="10"/>
-    <g class="bn-read" transform="translate(360,80)">
-      <rect width="170" height="150" rx="12"/>
-      <text class="bn-k" x="16" y="28">THE MANUAL</text>
-      <text class="bn-u" x="16" y="58">Pairing mode</text>
-      <circle class="bn-led is-flash" cx="36" cy="96" r="10"/>
-      <circle class="bn-led is-flash red" cx="68" cy="96" r="10"/>
-      <text class="bn-u" x="88" y="101">flashes</text>
-      <text class="bn-steady" x="16" y="132">This light is steady</text>
-    </g>`;
+  if (d.look === "swell") return laptop(108, 46, 262, `<rect class="bk-bar" width="248" height="16"/><rect class="bk-line" x="12" y="28" width="92" height="7" rx="2"/><rect class="bk-line" x="12" y="42" width="140" height="7" rx="2"/>
+    <g transform="translate(180,30)"><rect class="bk-cellbox" width="46" height="24" rx="4"/><rect class="bk-cellbox" x="46" y="7" width="4" height="10" rx="1"/><rect class="bk-cellfill" x="4" y="4" width="11" height="16" rx="1.5"/></g>`, { bulge: 34, deep: 86, lean: 34 });
+  if (d.look === "lint") return `${handset(44, 66, 104, 200, `<rect class="bk-line" x="22" y="60" width="46" height="7" rx="2"/>${text("bk-ui dim", 45, 92, "9%", true)}`)}
+    <path class="bk-callout" d="M104 262L262 246M112 252L262 90"/><circle class="bk-lens" cx="336" cy="168" r="106"/>
+    <svg x="230" y="62" width="212" height="212" viewBox="0 0 212 212"><clipPath id="bk-lens"><circle cx="106" cy="106" r="104"/></clipPath><g clip-path="url(#bk-lens)">
+      ${hwSlab(-40, 58, 292, 92, 40, 12)}${[0, 1, 2, 3].map(i => `<circle class="hw-port" cx="${16 + i * 13}" cy="106" r="3.6"/><circle class="hw-port" cx="${158 + i * 13}" cy="106" r="3.6"/>`).join("")}
+      <rect class="bk-socket" x="68" y="88" width="76" height="35" rx="17"/><rect class="bk-tongue" x="82" y="102" width="48" height="7" rx="2"/>
+      <g class="bk-lint"><path d="M72 112q6-12 14-4t12-3 14 5 13-6 15 3q3 12-9 14h-48q-11 0-11-9z"/><path class="f" d="M76 110q8-9 15 2M96 104q9 12 18 0M118 112q7-10 17-3M84 118q18-7 36 1"/></g></g></svg>
+    <g transform="rotate(-24 262 268)"><path class="bk-lead" d="M150 270h70"/>${hwSlab(208, 258, 40, 22, 5, 5)}<rect class="bk-metal" x="248" y="262" width="22" height="14" rx="4"/></g>`;
+  if (d.look === "crack") return handset(66, 50, 340, 224, `<rect class="bk-desk" width="326" height="200"/>${[0, 1, 2, 3].map(i => icon(24 + i * 40, 20, "abcd"[i], [CAM, CHAT, MAILM, ""][i])).join("")}
+    <circle class="bk-start" cx="86" cy="142" r="30"/>${text("bk-ui big", 86, 147, "Start", true)}<path class="bk-miss" d="M112 124L176 92"/><circle class="bk-tap" cx="190" cy="85" r="13"/><circle class="bk-taphalo" cx="190" cy="85" r="20"/>
+    <path class="bk-shard" d="M326 0L262 34 286 66 248 108 270 122 326 60z"/><path class="bk-crack" d="M326 0L262 34 286 66 248 108 262 158M286 66L326 88M262 34L236 10M248 108L206 122M270 122L326 60M306 10L300 44 326 40M262 158L240 200M262 34L300 44 286 66"/>`, { r: 16, edge: 7 });
+  if (d.look === "ads") return `${heat(196, 44, 5, 22)}${handset(170, 50, 140, 240, `<rect class="bk-desk" width="126" height="216"/>${icon(12, 16, "a", CAM)}${icon(48, 16, "b", CHAT)}${icon(84, 16, "bad", BOLT)}${icon(12, 52, "c", MAILM)}${icon(48, 52, "d")}
+    <rect class="bk-popback" x="14" y="92" width="102" height="98" rx="8"/><rect class="bk-pop" x="8" y="84" width="110" height="104" rx="8"/>${text("bk-ink strong", 63, 108, "SPEED UP", true)}${text("bk-ink", 63, 127, "your phone", true)}<rect class="bk-popbtn" x="22" y="142" width="82" height="30" rx="7"/>${text("bk-ink strong", 63, 162, "Install", true)}`)}${text("bk-tag warn", 326, 96, "Booster")}`;
+  if (d.look === "ram") {
+    const slot = (x, full) => `<g transform="translate(${x},96)"><rect class="bk-slot" x="0" y="84" width="156" height="15" rx="2"/><path class="bk-latch" d="M-4 24v64M160 24v64"/>${full
+      ? `<rect class="bk-pcb" x="6" y="6" width="144" height="82" rx="3"/>${[0, 1, 2, 3].map(i => `<rect class="bk-chip" x="${14 + i * 34}" y="14" width="26" height="30" rx="1.5"/>`).join("")}<rect class="bk-label" x="38" y="50" width="80" height="24" rx="2"/>${text("bk-ink strong", 78, 67, "8 GB", true)}<path class="bk-pins" d="M12 84h56M76 84h68"/>`
+      : `<rect class="bk-ghost" x="6" y="6" width="144" height="78" rx="3"/>${text("bk-tag", 78, 50, "empty", true)}<path class="bk-pins off" d="M12 91h56M76 91h68"/>`}</g>`;
+    return `${shadow(242, 286, 210, 15)}${hwSlab(36, 60, 400, 214, 14, 12)}<rect class="bk-board" x="50" y="74" width="372" height="186" rx="6"/>
+      <path class="bk-trace" d="M66 224h80l14 12h110l12-12h124M66 236h70l14 12h130"/>${slot(64, true)}${slot(254, false)}
+      ${[[56, 80], [416, 80], [56, 254], [416, 254]].map(([x, y]) => `<circle class="bk-screw" cx="${x}" cy="${y}" r="3.6"/>`).join("")}<rect class="bk-chip" x="300" y="222" width="92" height="28" rx="2"/>${text("bk-tag small", 144, 90, "SODIMM slots", true)}`;
+  }
+  if (d.look === "byod") return `${handset(156, 42, 168, 246, `<rect class="bk-half mine" width="77" height="222"/><rect class="bk-half work" x="77" width="77" height="222"/>
+    ${[["a", 10, 22], ["b", 42, 22], ["c", 10, 54], ["d", 42, 54]].map(([c, x, y]) => `<g transform="translate(${x},${y})"><rect class="bk-photo ${c}" width="27" height="27" rx="3"/><path class="bk-hill" d="M0 27v-7l8-8 7 8 5-5 7 7v5z"/><circle class="bk-sun" cx="20" cy="7" r="2.6"/></g>`).join("")}${icon(24, 100, "b", CHAT)}
+    <g transform="translate(90,30)"><rect class="bk-envelope" width="52" height="36" rx="4"/><path class="bk-flap" d="M0 3l26 19L52 3"/></g><g transform="translate(116,100)"><path class="bk-shackle" d="M-9 0v-9a9 9 0 0 1 18 0v9"/><rect class="bk-padlock" x="-14" y="0" width="28" height="22" rx="4"/><circle class="hw-port" cx="0" cy="10" r="3"/></g>
+    <path class="bk-divide" d="M77 0v222"/>`)}${text("bk-name", 82, 122, "Personal", true)}${text("bk-name", 400, 122, "Company", true)}${text("bk-sub", 82, 140, "theirs", true)}${text("bk-sub", 400, 140, "locked, ours", true)}`;
+  if (d.look === "cap") return `${handset(62, 46, 132, 242, `<rect class="bk-map" width="118" height="218"/><path class="bk-road" d="M-4 60L60 78 122 40M60 78L50 150 122 172M50 150L-4 176M88 60L104 226"/><path class="bk-route" d="M50 150L60 78 88 62"/>
+    <rect class="bk-blank" x="59" y="109" width="59" height="109"/><rect class="bk-blank" y="164" width="59" height="54"/><path class="bk-tile" d="M59 109h59M59 164h59M0 164h59M59 109v109"/><circle class="bk-pin" cx="88" cy="60" r="6"/><circle class="bk-me" cx="50" cy="150" r="6"/><g class="bk-spin"><circle cx="88" cy="138" r="11"/><path d="M88 127a11 11 0 0 1 11 11"/></g>`)}
+    ${bubble(222, 84, 224, ["100% of your 10 GB", "allowance is used.", "Speed is reduced."], { size: 20 })}${text("bk-sub", 334, 188, "Text from the carrier", true)}`;
+  // The headset: a padded band, two cups in 3/4 view with cushions, a boom mic, and the light on the near cup.
+  return `${shadow(170, 270, 128, 12)}<path class="bk-band under" d="M96 170C88 60 244 44 254 160"/><path class="bk-band" d="M96 170C88 60 244 44 254 160"/><path class="bk-bandpad" d="M122 98C146 66 204 62 228 92"/>
+    <g><ellipse class="hw-body hw-side" cx="258" cy="206" rx="34" ry="46"/><ellipse class="bk-cushion" cx="244" cy="206" rx="27" ry="42"/><ellipse class="hw-port" cx="240" cy="206" rx="14" ry="26"/></g>
+    <g><ellipse class="bk-cushion" cx="118" cy="208" rx="32" ry="48"/><ellipse class="hw-body hw-side" cx="106" cy="208" rx="36" ry="48"/><ellipse class="hw-body" cx="98" cy="208" rx="34" ry="46"/><ellipse class="bk-cupring" cx="96" cy="208" rx="22" ry="31"/></g>
+    <path class="bk-boom" d="M92 250C100 288 146 286 168 268"/><ellipse class="bk-mic" cx="174" cy="264" rx="11" ry="7" transform="rotate(-28 174 264)"/>${glow("steady", 102, 196, 9)}
+    ${g(318, 86, `<rect class="bk-sheetshade" x="5" y="7" width="132" height="152" rx="3"/><rect class="bk-paper" width="132" height="152" rx="3"/><path class="bk-fold" d="M66 0v152"/>${text("bk-ink strong", 66, 26, "Pairing mode", true)}<circle class="bk-flash" cx="42" cy="64" r="13"/><circle class="bk-flash red" cx="90" cy="64" r="13"/>${text("bk-ink", 66, 104, "flashes blue", true)}${text("bk-ink", 66, 122, "and red", true)}`, 1, "", 3)}${name(384, 268, "The manual")}`;
 }
 
-
-function stage(d, aim, last) {
-  // 22 Dec: moves are HTML buttons under the picture (readable on a phone); rings on the picture stay pressable.
-  const rings = offers(d).map(id => {
-    const dot = (DOT[d.look] || {})[id]; if (!dot) return "";
-    const cls = [aim === id ? "aim" : "", last && last.device === d.id && last.id === id ? (last.right ? "ok" : "bad") : ""].filter(Boolean).join(" ");
-    return `<g class="bn-act ${cls}" data-move="${id}"><circle class="bn-hit" cx="${dot[0]}" cy="${dot[1]}" r="16"/></g>`;
-  }).join("");
-  return `<svg class="bn-svg" viewBox="0 0 560 400" role="img" aria-label="${esc(d.seen)}">
-    <rect class="bn-mat" width="560" height="400" rx="12"/>
-    <text class="bn-cap" x="24" y="26">${esc(d.device)}</text>
-    ${scene(d)}
-    ${rings}
-  </svg>`;
+export function stage(d, aim, last) {
+  const rings = offers(d).map(id => { const dot = (DOT[d.id] || {})[id]; return dot ? ring(dot[0], dot[1], "move", id, mark(d, id, aim, last), dot[2]) : ""; }).join("");
+  return room("bn-svg", d.seen, d.device, scene(d) + rings);
 }
+const mark = (d, id, aim, last) => [aim === id ? "aim" : "", last && last.device === d.id && last.id === id ? (last.right ? "ok" : "bad") : ""].filter(Boolean).join(" ");
 
 const moves = (d, aim, last) => `<div class="bn-moves">${offers(d).map(id => {
   const move = MOVES.find(m => m.id === id);
-  const cls = [aim === id ? "aim" : "", last && last.device === d.id && last.id === id ? (last.right ? "ok" : "bad") : ""].filter(Boolean).join(" ");
-  return `<button type="button" class="kt-move ${cls}" data-move="${move.id}">${esc(move.name)}</button>`;
+  return `<button type="button" class="kt-move ${mark(d, id, aim, last)}" data-move="${move.id}">${esc(move.name)}</button>`;
 }).join("")}</div>`;
 
 function facts(d) {

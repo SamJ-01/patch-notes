@@ -20474,7 +20474,7 @@
     "look": "smudge",
     "part": "fuser",
     "said": "The letters smudge when I run my thumb over them. Toner comes off on my hand.",
-    "seen": "A printed page where the toner is smeared and not stuck to the paper.",
+    "seen": "A printed page with its letters smeared, loose toner on it and a clean thumbprint through the print.",
     "hints": [
      "Toner is powder until something melts it onto the paper.",
      "The status panel shows this fuser near the end of its rated life.",
@@ -20495,7 +20495,7 @@
     "look": "code",
     "part": "driver",
     "said": "Pages come out full of text like %!PS-Adobe-3.0. It started after the printer was re-added this morning.",
-    "seen": "The page in the tray is printer code, starting %!PS-Adobe-3.0, and the PC says PS driver. The printer only speaks PCL 6.",
+    "seen": "The page is lines of printer code, starting %!PS-Adobe-3.0. The PC sending it is labelled PS driver.",
     "hints": [
      "Read the first line on the page, then the language on the status panel.",
      "%!PS-Adobe is how a PostScript file starts. This printer only speaks PCL.",
@@ -20516,7 +20516,7 @@
     "look": "pale",
     "part": "toner",
     "said": "Every page is evenly pale, top to bottom.",
-    "seen": "A whole page printed evenly pale. The toner meter is at 3 percent.",
+    "seen": "A whole page printed evenly pale, top to bottom.",
     "hints": [
      "Check the consumables on the status panel before you order any parts.",
      "Even fading across the whole page is a nearly empty cartridge.",
@@ -20537,7 +20537,7 @@
     "look": "queue",
     "part": "spooler",
     "said": "Nothing prints. The server queue shows 14 jobs and the top one has said Error - Printing since 08:12.",
-    "seen": "No page in the tray. Three jobs are stacked and the top one is marked stuck.",
+    "seen": "The printer's tray is empty. The print server's screen shows a queue of 14 jobs: the top one says Error - Printing and the ones below are waiting.",
     "hints": [
      "Every job is waiting behind one. What is holding the queue?",
      "The top job has been in an error state since 08:12. The rest cannot pass it.",
@@ -20579,7 +20579,7 @@
     "look": "kit",
     "part": "kit",
     "said": "The status panel says the fuser is at 198,400 of 200,000 pages, and asks for a maintenance kit.",
-    "seen": "The fuser meter is nearly empty and the panel says to replace the maintenance kit soon.",
+    "seen": "The printer's panel is lit amber: kit due, 198,400 pages. The page beside it still prints cleanly.",
     "hints": [
      "The printer is already warning about a part near the end of its rated life.",
      "A maintenance kit is the fuser, the pickup rollers and the pads.",
@@ -20600,7 +20600,7 @@
     "look": "secure",
     "part": "secure",
     "said": "A borrower picked up someone else's membership form from the output tray.",
-    "seen": "Two pages sitting in the output tray. Secure print on the status panel is off.",
+    "seen": "Two printed forms left lying at the printer, where anyone could pick them up.",
     "hints": [
      "Look at the security line on the status panel.",
      "With secure print off, every job lands in the tray for anyone to take.",
@@ -20639,7 +20639,7 @@
     "look": "swell",
     "move": "battery",
     "said": "The case is bulging near the trackpad and the battery lasts about 40 minutes.",
-    "seen": "The palm rest is bowed up. A full charge is 21 Wh of a 54 Wh battery.",
+    "seen": "An open laptop with its palm rest bowed up, showing the battery pack bulging under it. The battery icon is low.",
     "facts": [
      {
       "name": "Full charge",
@@ -20676,7 +20676,7 @@
     "look": "lint",
     "move": "port",
     "said": "It only charges if I hold the cable at an angle.",
-    "seen": "Lint is packed in the port. A second cable does the same.",
+    "seen": "A phone at 9 percent, with a close look at its charging port: grey lint is packed inside. A cable waits beside it.",
     "facts": [
      {
       "name": "Other cable",
@@ -20713,7 +20713,7 @@
     "look": "crack",
     "move": "glass",
     "said": "Taps land in the wrong place, and the pointer drifts on its own.",
-    "seen": "The glass cracked at the corner after a drop. A tap is not landing on the button.",
+    "seen": "A tablet with its glass cracked from the top corner. A tap aimed at the Start button lands away from it.",
     "facts": [
      {
       "name": "Glass",
@@ -20750,7 +20750,7 @@
     "look": "ads",
     "move": "app",
     "said": "It is hot, the battery drains by lunch, and adverts pop up.",
-    "seen": "Battery Booster Pro was installed on Friday from a link in a text. The screen is asking to install more.",
+    "seen": "A hot phone with a pop-up saying speed up your phone, and an Install button. One app icon, Booster, stands out.",
     "facts": [
      {
       "name": "Since Friday",
@@ -20787,7 +20787,7 @@
     "look": "ram",
     "move": "ram",
     "said": "It is too slow with the route-planning software open.",
-    "seen": "8 GB is fitted in one of two SODIMM slots, and 92 percent of memory is in use.",
+    "seen": "The laptop with its base off. One SODIMM slot holds an 8 GB module and the one beside it is empty.",
     "facts": [
      {
       "name": "Memory in use",
@@ -20824,7 +20824,7 @@
     "look": "byod",
     "move": "mdm",
     "said": "I need work email on my phone.",
-    "seen": "The phone is the starter's own. Policy: company data only if IT can wipe that data when the phone is lost.",
+    "seen": "One phone, split down the middle: their photos and chats on the left, company mail behind a padlock on the right.",
     "facts": [
      {
       "name": "Phone",
@@ -20860,7 +20860,7 @@
     "look": "cap",
     "move": "cap",
     "said": "Maps and email crawl since Thursday.",
-    "seen": "The carrier says 100 percent of the 10 GB allowance is used, and speeds are reduced.",
+    "seen": "A phone whose map has only half loaded. A text from the carrier says 100% of the 10 GB allowance is used and speed is reduced.",
     "facts": [
      {
       "name": "Since",
@@ -20901,7 +20901,7 @@
     "look": "pair",
     "move": "pair",
     "said": "The phone cannot find the headset.",
-    "seen": "The headset light is steady. The manual says pairing mode flashes blue and red.",
+    "seen": "A headset with one steady light on its ear cup. The manual beside it says pairing mode flashes blue and red.",
     "facts": [
      {
       "name": "Light now",
@@ -21164,7 +21164,7 @@
     "look": "angles",
     "move": "ips",
     "said": "Photo editing. Colours must stay true when two people look from different angles.",
-    "seen": "A monitor, and the same colour swatch from the front and from the side. The side one must match.",
+    "seen": "The same monitor from the front and from the side. From the side, its orange swatch and the whole photo look washed out.",
     "facts": [
      {
       "name": "From the side",
@@ -21202,7 +21202,7 @@
     "look": "blur",
     "move": "hz",
     "said": "The editor sees blur when footage scrolls quickly.",
-    "seen": "A screen with the picture smeared as it moves, redrawing 60 times a second.",
+    "seen": "A monitor marked 60 Hz, with a moving car smeared across it.",
     "facts": [
      {
       "name": "Redraws",
@@ -21279,7 +21279,7 @@
     "look": "tap",
     "move": "nfc",
     "said": "Customers pay by holding a phone against the reader.",
-    "seen": "A phone held a few centimetres from a card reader.",
+    "seen": "A phone held a few centimetres above a card reader that shows £12.40.",
     "facts": [
      {
       "name": "Gap",
@@ -21393,7 +21393,7 @@
     "look": "sky",
     "move": "sat",
     "said": "If the radio link is down, they still need something that works with a view of the sky.",
-    "seen": "A dish pointed at a satellite. The only requirement drawn is a clear view of the sky.",
+    "seen": "A dish on the ground by the farm shop, pointed up at a satellite with nothing in the way.",
     "facts": [
      {
       "name": "Needs",
@@ -21431,7 +21431,7 @@
     "look": "miles",
     "move": "wan",
     "said": "Link the studio to head office, 60 miles away, so staff can use the file server there.",
-    "seen": "The studio and head office, 60 miles apart, with a link drawn between them.",
+    "seen": "The studio and head office, 60 miles apart by road. The file server stands at head office.",
     "facts": [
      {
       "name": "Distance",
@@ -21469,7 +21469,7 @@
     "look": "disks",
     "move": "san",
     "said": "Two editing servers need fast shared disks, on their own network.",
-    "seen": "Two servers wired to a shelf of disks. The office network is drawn apart from that link.",
+    "seen": "Two editing servers wired straight to a shelf of shared disks. The office network, with its switch and PCs, is separate.",
     "facts": [
      {
       "name": "Job",
@@ -21507,7 +21507,7 @@
     "look": "glow",
     "move": "oled",
     "said": "A screen for a dim room. Deep blacks, and each pixel should make its own light.",
-    "seen": "A dark screen. One shape is lit. The black around it is pixels that are off, and there is no backlight.",
+    "seen": "A bright moon on a black screen. A close look at its edge shows lit pixels beside pixels that are completely off.",
     "facts": [
      {
       "name": "Blacks",
@@ -22089,7 +22089,7 @@
     "look": "static",
     "move": "strap",
     "said": "Fit more RAM in the reception desktop. The office is carpeted and the air is dry.",
-    "seen": "An open PC on carpet. A memory stick is halfway out, a hand is reaching in, and a spark jumps in dry air.",
+    "seen": "An open PC standing on carpet. A bare hand holds a memory stick by its slot, and a spark jumps from it to the board.",
     "facts": [
      {
       "name": "Air",
@@ -22126,7 +22126,7 @@
     "look": "buzz",
     "move": "swap",
     "said": "The surgery PC's power supply buzzes and smells hot.",
-    "seen": "A sealed power supply screwed into the case, with heat rising off it. It is buzzing.",
+    "seen": "A PC with its side off. The power supply, marked sealed and screwed in, is buzzing, and heat is rising above it.",
     "facts": [
      {
       "name": "Sound",
@@ -22163,7 +22163,7 @@
     "look": "hot",
     "move": "cool",
     "said": "Paper is jammed deep in the laser printer, next to the fuser, just after a long run.",
-    "seen": "A laser printer with paper stuck in the mouth, beside an orange fuser that has just been printing.",
+    "seen": "A laser printer opened up. Crumpled paper is stuck right beside the glowing roller marked FUSER, and the panel says jam.",
     "facts": [
      {
       "name": "The roller",
@@ -22199,7 +22199,7 @@
     "look": "spill",
     "move": "vacuum",
     "said": "Toner has spilled across the tray and onto the floor.",
-    "seen": "A toner tray and a scatter of fine powder across the floor.",
+    "seen": "A toner tray tipped up in front of the printer, with fine powder in it, pouring out and scattered across the floor.",
     "facts": [
      {
       "name": "On the floor",
@@ -22236,7 +22236,7 @@
     "look": "cell",
     "move": "recycle",
     "said": "An old laptop in a drawer has a battery that has swollen and lifted the keyboard.",
-    "seen": "A laptop whose keyboard bows up in the middle. The cell underneath has swollen.",
+    "seen": "A laptop in an open drawer. Its keyboard bows up in the middle and the swollen battery shows under the edge.",
     "facts": [
      {
       "name": "The cell",
@@ -22273,7 +22273,7 @@
     "look": "spray",
     "move": "sheet",
     "said": "A new screen-cleaning spray is in the store cupboard. How should it be handled, stored and thrown away?",
-    "seen": "A bottle of screen cleaner beside its safety data sheet, listing hazards, handling, storage, first aid and disposal.",
+    "seen": "A spray bottle of screen cleaner beside its safety data sheet, which lists hazards, handling, storage, first aid and disposal.",
     "facts": [
      {
       "name": "Product",
@@ -22309,7 +22309,7 @@
     "look": "dip",
     "move": "ups",
     "said": "The switch in the comms cupboard restarts whenever the power dips for a moment.",
-    "seen": "The mains trace drops, and the switch's light shows it has restarted.",
+    "seen": "The mains trace goes almost flat for a moment, marked dip. Below it, every port light on the switch is out and it is restarting.",
     "facts": [
      {
       "name": "Mains",
@@ -22346,7 +22346,7 @@
     "look": "heavy",
     "move": "lift",
     "said": "A 25 kg UPS has to go from the van to the comms cupboard.",
-    "seen": "A 25 kg box in the van, and one person standing ready to carry it.",
+    "seen": "A box marked 25 kg in the back of an open van, and one person standing beside it.",
     "facts": [
      {
       "name": "Weight",
@@ -22399,7 +22399,7 @@
     "look": "slang",
     "move": "plain",
     "said": "A reply is drafted and ready to send: \"ur NIC was borked lol, reseated it.\"",
-    "seen": "A ticket reply in slang and jargon, with a Send button, about to go to the user.",
+    "seen": "A reply on screen: ur NIC was borked lol, reseated it. The pointer is on the Send button.",
     "facts": [
      {
       "name": "Tone",
@@ -22436,7 +22436,7 @@
     "look": "late",
     "move": "early",
     "said": "You will be 30 minutes late for a desk visit booked at 10:00.",
-    "seen": "A clock at 09:40, and a desk visit booked for 10:00 that you will miss by 30 minutes.",
+    "seen": "A wall clock at 09:40, and a phone calendar with a desk visit booked at 10:00.",
     "facts": [
      {
       "name": "Now",
@@ -22477,7 +22477,7 @@
     "look": "pay",
     "move": "shut",
     "said": "A payroll spreadsheet is open on the PC you are fixing.",
-    "seen": "A monitor showing a payroll sheet with names and pay. You are at that desk.",
+    "seen": "A payroll sheet open on the user's monitor, with names and what each person is paid.",
     "facts": [
      {
       "name": "On screen",
@@ -22514,7 +22514,7 @@
     "look": "upset",
     "move": "listen",
     "said": "The user is upset and keeps interrupting while you diagnose.",
-    "seen": "An upset person talking over the work, with several interruptions, and your work paused.",
+    "seen": "An upset person with their arms up, speaking three times in a row: it's been down all morning, are you even listening, just fix it. You stand facing them.",
     "facts": [
      {
       "name": "The user",
@@ -22551,7 +22551,7 @@
     "look": "part",
     "move": "when",
     "said": "The fix needs a part that arrives in two days.",
-    "seen": "A calendar with the part two days away, and the machine's bay still empty.",
+    "seen": "A calendar with today on Monday and the part arriving on Wednesday, beside an open machine with an empty space where the part goes.",
     "facts": [
      {
       "name": "Arrives",
@@ -22587,7 +22587,7 @@
     "look": "ring",
     "move": "later",
     "said": "Your personal phone rings in the middle of a visit.",
-    "seen": "A personal phone ringing beside the user's screen, while you are with them.",
+    "seen": "Your own phone ringing on the user's desk, beside their screen: Sis is calling.",
     "facts": [
      {
       "name": "The call",
@@ -22623,7 +22623,7 @@
     "look": "leave",
     "move": "confirm",
     "said": "The fault looks fixed, and you are about to leave.",
-    "seen": "The screen says the fault looks fixed, the ticket notes are blank, and you are about to go.",
+    "seen": "The ticket on screen says looks fixed and its notes box is blank. You are already walking out of the door.",
     "facts": [
      {
       "name": "The fault",
@@ -22660,7 +22660,7 @@
     "look": "lic",
     "move": "refuse",
     "said": "A user asks you to install an unlicensed copy of some software, just this once.",
-    "seen": "An installer for a copy with no licence, and a request to do it just this once.",
+    "seen": "A set-up window for a copy with no licence key and an Install button. A person points at it and asks: just this once?",
     "facts": [
      {
       "name": "The copy",
