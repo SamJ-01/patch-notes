@@ -3,16 +3,18 @@
 // worm needs patching), picks are cleaned, and the copy is plain and fictional.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanPicks, esc, gridHtml } from "../static/js/explore/chooser.js";
+import { cleanPicks, gridHtml } from "../static/js/explore/chooser.js";
 import * as FW from "../static/js/explore/frameworks.js";
 import * as MW from "../static/js/explore/malware.js";
 import * as SC from "../static/js/explore/supplychain.js";
 import * as LAW from "../static/js/explore/law.js";
 import * as OS from "../static/js/explore/osint.js";
 import * as APT from "../static/js/explore/apt.js";
+import { createShell } from "../static/js/labs/terminal.js";
 import * as LX from "../static/js/explore/linux.js";
+import { readFileSync } from "node:fs";
 
-const MODELS = [FW, MW, SC, LAW, OS, APT, LX].map(m => m.MODEL);
+const MODELS = [FW, MW, SC, LAW, OS, APT].map(m => m.MODEL);
 const scen = m => Object.keys(m.scenarios);
 const kinds = (m, picks) => scen(m).map(k => m.assess(k, picks).verdict.kind);
 
@@ -135,21 +137,43 @@ test("nation-state: antivirus sees nothing, hunting finds the inside but not the
   assert.ok(good.length && good.every(p => p.includes("patch") && p.includes("segment")), good.join(" | "));
 });
 
-test("linux: each job's answer shows its real command; extras and half answers aren't full marks", () => {
-  for (const [k, j] of Object.entries(LX.JOBS)) {
-    const r = LX.assess(k, j.answer);
-    assert.equal(r.verdict.kind, "good", k); assert.ok(r.picture.includes(esc(j.cmd)) && r.picture.includes(esc(j.out)), k);
-    assert.equal(j.answer.length > 1, j.cmd.includes("|"), `${k}: two commands means a pipe`);
-    for (const c of j.answer) assert.ok(Object.hasOwn(LX.COMMANDS, c) && j.why[c], `${k}/${c}`);
-    for (const c of Object.keys(j.not)) assert.ok(Object.hasOwn(LX.COMMANDS, c) && !j.answer.includes(c), `${k}: not ${c}`);
-    assert.doesNotMatch(LX.assess(k, []).picture, new RegExp(j.cmd.split(" ")[0] + " "), `${k}: no answer before a pick`);
-  }
-  assert.equal(LX.assess("failed", ["grep"]).verdict.kind, "part");
-  assert.equal(LX.assess("where", ["find", "ls"]).verdict.kind, "part");
-  assert.equal(LX.assess("where", ["grep"]).verdict.kind, "bad");
-  assert.match(LX.assess("where", ["grep"]).rows[0].text, /inside files/);
-  const ips = Object.values(LX.JOBS).map(j => j.out).join(" ").match(/\b\d+\.\d+\.\d+\.\d+\b/g) || [];
-  assert.ok(ips.every(ip => /^(0\.0\.0\.0|203\.0\.113\.|198\.51\.100\.|192\.0\.2\.)/.test(ip)), ips.join());
+test("linux lesson: you finish a job by typing the command, not by ticking its name", () => {
+  const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
+  const lab = labs.find(l => l.id === "linux-terminal");
+  const sh = createShell(lab);
+  assert.equal(LX.openJob(sh.state), "look");
+  sh.run("help");
+  assert.equal(LX.met("look", sh.state), false);
+  sh.run("ls");
+  assert.equal(LX.met("look", sh.state), true);
+  assert.match(sh.run("cat notes.txt").out, /auth\.log/);
+  assert.equal(LX.met("note", sh.state), true);
+  sh.run("ps");
+  assert.equal(LX.met("ps", sh.state), false);
+  assert.match(sh.run("ps aux").out, /sshd/);
+  assert.equal(LX.met("ps", sh.state), true);
+  sh.run("grep Failed /var/log/auth.log");
+  assert.equal(LX.met("failed", sh.state), false);
+  assert.equal(sh.run('grep "Failed password" /var/log/auth.log | wc -l').out.trim(), "4");
+  assert.equal(LX.met("failed", sh.state), true);
+  sh.run("find /home -name backup.sh");
+  assert.equal(LX.met("find", sh.state), false);
+  assert.match(sh.run("find / -name backup.sh").out, /\/opt\/backup\/backup\.sh/);
+  assert.equal(LX.met("find", sh.state), true);
+  assert.equal(LX.fileMode(sh.state)[2], "-");
+  assert.equal(LX.met("run", sh.state), false);
+  sh.run("chmod +x /opt/backup/backup.sh");
+  assert.equal(LX.fileMode(sh.state)[2], "x");
+  assert.equal(LX.met("run", sh.state), true);
+  assert.equal(LX.openJob(sh.state), null);
+  assert.match(sh.run("/opt/backup/backup.sh").out, /Backup complete/);
+  const counted = createShell(lab);
+  counted.run('grep -c "Failed password" /var/log/auth.log');
+  assert.equal(LX.met("failed", counted.state), true);
+  const text = JSON.stringify(LX.JOBS);
+  assert.ok(!/—/.test(text), "no em dashes");
+  assert.equal(LX.JOBS.length, 6);
+  for (const j of LX.JOBS) assert.equal(j.hints.length, 3, j.id);
 });
 
 test("supply chain picture: each attack drawn as its chain, the outcome on the right device", () => {

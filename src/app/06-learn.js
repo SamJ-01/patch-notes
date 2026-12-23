@@ -548,15 +548,51 @@ const labStage = x => (x && x.stage === "diagnose") ? "diagnose" : "experiment";
 // Experiment stage counts and lists only that group, so a lab doesn't open on "0/15" (5 Dec audit E1).
 const labGroup = (labs, here) => { const id = /^#lab-(.+)$/.exec(here || "")?.[1], g = labs.find(x => x.id === id)?.group;
   return g && labs.filter(x => x.group === g).length > 1 ? g : ""; };
+// Shared experiment sets, in the order they appear in the content. A set of one stays part of the whole topic.
+function experimentSets(labs, done = () => false) {
+  const names = [];
+  for (const x of labs) if (x.group && labs.filter(y => y.group === x.group).length > 1 && !names.includes(x.group)) names.push(x.group);
+  return names.map(name => {
+    const members = labs.filter(y => y.group === name), open = members.find(x => !done(x.id)) || members[0];
+    return { name, count: members.length, done: members.filter(x => done(x.id)).length, href: "#lab-" + open.id };
+  });
+}
+// On a lab, its own set. On the lesson, the set last opened for this topic, else the first in content order.
+// A lab that isn't in a shared set still sees the whole topic (here starts with #lab- and labGroup is empty).
+function experimentGroup(labs, here, remembered = "") {
+  const fromLab = labGroup(labs, here);
+  if (fromLab) return fromLab;
+  if (/^#lab-/.test(here || "")) return "";
+  const names = experimentSets(labs).map(s => s.name);
+  if (!names.length) return "";
+  return names.includes(remembered) ? remembered : names[0];
+}
+const EXP_GROUP = "pn-exp-group";
+function rememberedGroup(lessonId) {
+  try { const g = JSON.parse(sessionStorage.getItem(EXP_GROUP) || "{}")?.[lessonId]; return typeof g === "string" ? g : ""; }
+  catch (e) { return ""; }
+}
+function rememberGroup(lessonId, group) {
+  if (!lessonId || !group) return;
+  try {
+    const o = JSON.parse(sessionStorage.getItem(EXP_GROUP) || "{}") || {};
+    if (o[lessonId] === group) return;
+    o[lessonId] = group; sessionStorage.setItem(EXP_GROUP, JSON.stringify(o));
+  } catch (e) {}
+}
 function topicStages(lessonId, here = "") {
   const l = LESSON[lessonId]; if (!l) return [];
   const stages = [{ key: "understand", status: P.done[lessonId] ? "done" : "now", href: "#lesson-" + lessonId }];
   // A lab or mission belongs to its own lesson and to any it lists in `also`; a shift to the lessons it lists. Own ones first.
   const mine = list => list.filter(x => x.lesson === lessonId).concat(list.filter(x => x.lesson !== lessonId && (x.also || []).includes(lessonId)));
-  const all = mine(DATA.labs).filter(x => labStage(x) === "experiment"), group = labGroup(all, here), labs = group ? all.filter(x => x.group === group) : all;
+  const all = mine(DATA.labs).filter(x => labStage(x) === "experiment");
+  const sets = experimentSets(all, id => !!P.labs[id]);
+  const group = experimentGroup(all, here, rememberedGroup(lessonId));
+  if (labGroup(all, here)) rememberGroup(lessonId, group);  // opening a lab in a set is what the lesson returns to
+  const labs = group ? all.filter(x => x.group === group) : all;
   // Each stage keeps its items ({ href, title, done }), so a stage with several can list them all (loopItems).
   if (labs.length) { const items = labs.map(x => ({ href: "#lab-" + x.id, title: x.title, done: !!P.labs[x.id] })), d = items.filter(i => i.done).length, nx = items.find(i => !i.done) || items[0];
-    stages.push({ key: "experiment", status: d === items.length ? "done" : d ? "part" : "open", href: nx.href, count: items.length > 1 ? `${d}/${items.length}` : "", items, group }); }
+    stages.push({ key: "experiment", status: d === items.length ? "done" : d ? "part" : "open", href: nx.href, count: items.length > 1 ? `${d}/${items.length}` : "", items, group, groups: sets }); }
   const faults = [...mine(DATA.missions).map(m => ({ href: "#mission-" + m.id, title: m.title, done: count((P.missions || {})[m.id]) > 0 })),
     ...(DATA.agency || []).filter(sh => (sh.lessons || []).includes(lessonId)).map(sh => ({ href: "#agency-" + sh.id, title: `PATCH//AGENCY: ${sh.title}`, done: !!(P.agency || {})[sh.id] })),
     ...mine(DATA.labs).filter(x => labStage(x) === "diagnose").map(x => ({ href: "#lab-" + x.id, title: x.title, done: !!P.labs[x.id] }))];
@@ -580,9 +616,16 @@ function loopStrip(lessonId, current, label = "This topic's steps") {
     return here ? `<span class="loop-node ${s.status} here" aria-current="step">${inner}<span class="sr-only">(you're here)</span></span>`
       : `<a class="loop-node ${s.status}" href="${s.href}"${s.prove ? ` data-prove='${esc(JSON.stringify(s.prove))}'` : ""}>${inner}</a>`; };
   const onRoute = trailStop(trailSteps(), "#lesson-" + lessonId);
+  const exp = stages.find(s => s.key === "experiment");
   return `<div class="loopwrap"><p class="${onRoute ? "eyebrow loop-eyebrow" : "sr-only"}">${onRoute ? "Go deeper on this topic (optional)" : "This topic, step by step"}</p>
     <nav class="looptrack" aria-label="${esc(label)}">${stages.map(node).join('<span class="loop-arr" aria-hidden="true">→</span>')}</nav>
+    ${current === "understand" ? groupChoices(exp) : ""}
     ${loopItems(stages.find(s => s.key === current), here, label)}</div>`;
+}
+// On the lesson, name each experiment set so the Experiment step isn't a surprise. The lit one is where it will go.
+function groupChoices(stage) {
+  const groups = stage?.groups || []; if (groups.length < 2) return "";
+  return `<nav class="loop-items loop-groups" aria-label="Experiment sets"><span class="loop-items-h">Experiment sets:</span>${groups.map(g => `<a class="chip${g.name === stage.group ? " on" : ""}" href="${esc(g.href)}">${esc(g.name)} <span class="muted">${g.done}/${g.count}</span></a>`).join("")}</nav>`;
 }
 // On a stage with several items (Experiment 1/2, say), list them all under the strip, the one you're on marked, with a
 // link to the next: otherwise the only way to the others was to leave the stage and come back.
@@ -598,13 +641,16 @@ function loopItems(stage, here, label = "This topic's steps") {
   // In list order, wrapping round, so Next always leads somewhere. With two, the other chip is the next one, so no Next
   // button repeats it (8 Dec: it took a line of its own above the lab).
   const prev = at >= 0 ? items[(at - 1 + items.length) % items.length] : null, next = at >= 0 ? items[(at + 1) % items.length] : items.find(i => !i.done) || items[0];
+  // A route bar already has its own Next stop, which is a different list. Don't show a second Next beside it.
+  const routed = typeof trailPath === "function" && !!trailPath();
+  const nextLink = !routed && next && next.href !== here ? `<a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>` : "";
   if (items.length <= 4) return `<nav class="loop-items" aria-label="${name}"><span class="loop-items-h">All ${items.length} ${what}${of}:</span>
-    ${items.map(chip).join("")}${items.length > 2 && next && next.href !== here ? `<a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>` : ""}</nav>`;
+    ${items.map(chip).join("")}${items.length > 2 ? nextLink : ""}</nav>`;
   const done = items.filter(i => i.done).length;
   return `<nav class="loop-items long" aria-label="${name}">
     ${prev ? `<a class="btn ghost" href="${esc(prev.href)}" aria-label="Previous: ${esc(prev.title)}">‹ Previous</a>` : ""}
     <span class="loop-pos">${at >= 0 ? `${at + 1} of ${items.length}` : `${items.length} ${what}`}<span class="muted"> · ${done} done</span></span>
-    <a class="btn ghost loop-next" href="${esc(next.href)}">Next: ${esc(next.title)} ›</a>
+    ${nextLink}
     <details class="loop-all"><summary>All ${items.length} ${what}${of}</summary><div class="loop-all-list">${items.map(chip).join("")}</div></details></nav>`;
 }
 // The same strip at the top of a lab, mission or "Prove it" page, under its title, with that page's stage lit. A lab or
@@ -777,6 +823,17 @@ function jobBlock(l, seen) {
 function lessonPracticeLabs(id, labs) {
   return labs.filter(x => (x.lesson === id || (x.also || []).includes(id)) && !x.hideFromLessonPractice);
 }
+// "Start here" (15 Dec, the owner: a newcomer was "thrown in the deep end" by the SQL injection picture): before any
+// picture, the lesson says what it is (the hook), its three key ideas (`keys`: what it is, how it works, the fix) and
+// why it matters (`matters`, one sentence, usually tied to the real case). Tested: every lesson has all three.
+function startHere(l, seen) {
+  return `<section class="lesson-start" id="l-start" aria-labelledby="l-start-h"><h2 class="eyebrow" id="l-start-h">Start here</h2>
+    <p class="hook">${esc(l.hook)}</p>
+    ${l.keys ? `<ul class="keys">${l.keys.map(k => `<li>${keyIcon(k.icon)}<b>${esc(k.label)}</b><span>${gloss(k.text, 1, seen)}</span></li>`).join("")}</ul>` : ""}
+    ${l.matters ? `<p class="l-matters"><b>Why it matters.</b> ${gloss(l.matters, 2, seen)}</p>` : ""}
+  </section>`;
+}
+
 function lessonView(id) {
   const l = LESSON[id]; if (!l) return notFound(VIEWS.learn);
   const internal = l.practice.url.startsWith("#");
@@ -820,8 +877,9 @@ function lessonView(id) {
     <a class="link-btn" href="#learn">← All lessons</a>
     <header class="lesson-open"><p class="eyebrow">${esc(l.track)} · ${esc(l.level)} · ${l.minutes} min</p><h1>${esc(l.title)}</h1></header>
     ${loopStrip(id, "understand")}
+    ${startHere(l, lseen)}
     ${seeBlock}
-    <section id="l-what" tabindex="-1"><p class="hook">${esc(l.hook)}</p><p>${gloss(lede.lede, 2, lseen)}</p>
+    <section id="l-what" tabindex="-1"><p>${gloss(lede.lede, 2, lseen)}</p>
       ${lede.more ? `<details class="more-what" id="l-what-more"><summary>Read the full explanation</summary><p>${gloss(l.what, 6, lseen)}</p></details>` : ""}</section>
     ${l.tip ? `<div class="qtip" role="note"><span class="qtip-k">★ Quick tip</span><p>${gloss(l.tip, 3, lseen)}</p></div>` : ""}
     <section class="case" id="l-example" tabindex="-1"><div class="eyebrow">Real case · ${esc(l.example.year)}</div><h2 class="case-h">${esc(l.example.title)}</h2><p>${gloss(l.example.text, 4, lseen)}</p>${l.example.source ? `<p class="muted" style="font-size:0.85rem">Source: <a href="${esc(l.example.source.url)}" target="_blank" rel="noopener">${esc(l.example.source.label)} ↗</a></p>` : ""}</section>
@@ -847,8 +905,16 @@ function lessonView(id) {
     main.querySelectorAll(".see-switch [data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     for (const [v, box] of [["explore", "l-explore"], ["explainer", "l-xpl"], ["photo", "l-scene"], ["diagram", "l-concept"]]) if ($(box)) $(box).hidden = b.dataset.view !== v;
   });
-  if (showExplore) import("./js/explainers.js").then(x => { if (parseRoute().path === "learn/" + id && $("lexplore")) x.mount($("lexplore"), l.explore.kind, { head: false }); })
-    .catch(() => { if ($("lexplore")) $("lexplore").innerHTML = `<div class="empty">Couldn't load it.</div>`; });
+  if (showExplore) {
+    const boot = () => import("./js/explainers.js").then(mod => {
+      if (parseRoute().path !== "learn/" + id || !$("lexplore")) return;
+      const opts = { head: false };
+      if (l.explore.kind === "linux") opts.lab = LAB["linux-terminal"];
+      return mod.mount($("lexplore"), l.explore.kind, opts);
+    });
+    const ready = l.explore.kind === "linux" ? loadFull("labs", LAB["linux-terminal"]) : Promise.resolve();
+    ready.then(boot).catch(() => { if ($("lexplore")) $("lexplore").innerHTML = `<div class="empty">Couldn't load it.</div>`; });
+  }
   if (showConcept) { const el = $("lconcept"); if (el) el.id = "lconcept-" + id; import("./js/concept.js").then(c => { const t = $("lconcept-" + id); if (parseRoute().path === "learn/" + id && t) c.mount(t, l.concept); })
     .catch(() => { const t = $("lconcept-" + id); if (t) t.innerHTML = `<div class="empty">Couldn't load the diagram.</div>`; }); }
   if (showExplainer) import("./js/explainers.js").then(x => { if (parseRoute().path === "learn/" + id && $("lxpl")) x.mount($("lxpl"), l.explainer.kind, { ...(l.explainer.opts || {}), head: false }); })

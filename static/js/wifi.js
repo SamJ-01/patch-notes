@@ -143,7 +143,7 @@ function planSvg(state, ev, sel, v) {
   const label = (x, y, t) => { const [X, Y] = P(x, y); return `<text class="wf-zone" x="${X}" y="${Y}" text-anchor="middle">${t}</text>`; };
   const circle = (x, y, r, attrs) => { const [X, Y] = P(x, y); return `<circle ${attrs} cx="${X}" cy="${Y}" r="${(r * S).toFixed(1)}"/>`; };
   const n = PLAN.neighbour, leak = ev.leaks.length;
-  const circles = state.aps.map((ap, i) => circle(ap.x, ap.y, radius(ap), `class="wf-cover ${COLOURS[i]}${ap.id === sel ? " on" : ""}"`)).join("");
+  const circles = state.aps.map((ap, i) => circle(ap.x, ap.y, radius(ap), `class="wf-cover ${COLOURS[i]}${ap.id === sel ? " on" : ""}" data-bleed`)).join("");
   const spot = (x, y, cls, txt, extra = "") => { const [X, Y] = P(x, y); return `<g class="wf-spot ${cls}"${extra}><circle cx="${X}" cy="${Y}" r="13"/><text x="${X}" y="${Y}" dy="0.35em" text-anchor="middle">${txt}</text></g>`; };
   const spots = ev.spots.map((s, k) => spot(s.x, s.y, s.state, k + 1, ` data-spot="${s.id}"`)).join("");
   const box = `<rect x="-15" y="-9" width="30" height="18" rx="4"/>`;
@@ -157,7 +157,7 @@ function planSvg(state, ev, sel, v) {
     ${rect(-8.5, 2, 7, 12, `class="wf-cafe"`)}${v.tall ? label(-5, 8, "Café next door") : label(-5, 3.2, "Café next door")}
     ${rect(31, 1, 7.5, 14, `class="wf-park${leak ? " leak" : ""}"`)}${v.tall ? label(37.6, 8, "Car park") : label(34.75, 2.4, "Car park")}
     ${rect(0, 0, PLAN.w, PLAN.h, `class="wf-bldg"`)}<path class="wf-wall" d="${walls}"/>
-    <g>${circle(n.x, n.y, n.r, `class="wf-cover cafe"`)}${circles}</g>
+    <g>${circle(n.x, n.y, n.r, `class="wf-cover cafe" data-bleed`)}${circles}</g>
     <g class="wf-ap cafe" transform="translate(${at(n.x, n.y)})" aria-hidden="true">${box}<text y="30" text-anchor="middle">Café · ${n.channel}</text></g>
     ${spot(PLAN.outside.x, PLAN.outside.y, `outside${leak ? " leak" : ""}`, leak ? "!" : "P")}
     ${spots}${aps}</svg>`;

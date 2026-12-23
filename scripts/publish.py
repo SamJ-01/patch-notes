@@ -26,8 +26,9 @@ from pathlib import Path
 DEV = Path(__file__).resolve().parent.parent
 # Files that are meant to differ between dev and production: never copied across.
 # Review write-ups (docs/audit-*.md) name the private preview addresses, so they stay in dev too (5 Dec audit, A1).
+# Handover notes between assistants (docs/handover-*.md) are internal as well (22 Dec).
 KEEP_APART = ["CLAUDE.md", "README.md", "docs/claude-handover.md", "docs/course-plan.md", "AI_CONTEXT.md", "AGENTS.md", "GEMINI.md", "GROK.md",
-              "docs/audit-*.md", "wrangler.jsonc", ".github/workflows/draft-preview.yml"]
+              "docs/audit-*.md", "docs/handover-*.md", "wrangler.jsonc", ".github/workflows/draft-preview.yml"]
 GATE = [["python3", "-m", "unittest", "discover", "-s", "tests", "-q"],
         ["bash", "-c", "node --test tests/*.test.mjs"],
         ["python3", "build.py", "--offline"],

@@ -334,9 +334,14 @@ await journey("pick and see in the lesson Explore views", async () => {
     if ((await page.locator(".xc-res.good").count()) !== 4) problems.push(`explore apt @${width}: patch, separate and hunt didn't cover all four stages`);
     await overflow(page, `explore apt @${width}`); await page.close();
     page = await open("#lesson-linux", width, theme);
-    await page.waitForSelector('.xc-linux [data-xo="grep"]');
-    for (const c of ["grep", "wc"]) await page.click(`[data-xo="${c}"]`);
-    if (!/wc -l\s+412/.test(await page.locator(".xc-term").innerText())) problems.push(`explore linux @${width}: the right pair didn't show its command and output`);
+    await page.waitForSelector("#lx-in");
+    await page.fill("#lx-in", "ls");
+    await page.press("#lx-in", "Enter");
+    if (!/notes\.txt/.test(await page.locator("#lx-out").innerText())) problems.push(`explore linux @${width}: ls didn't list the home folder`);
+    if ((await page.locator(".lx-job.got").count()) !== 1) problems.push(`explore linux @${width}: listing the folder didn't finish the job`);
+    await page.fill("#lx-in", 'grep "Failed password" /var/log/auth.log | wc -l');
+    await page.press("#lx-in", "Enter");
+    if (!/(?:^|\n)4(?:\n|$)/.test(await page.locator("#lx-out").innerText())) problems.push(`explore linux @${width}: the pipe didn't count 4 failed passwords`);
     await overflow(page, `explore linux @${width}`); await page.close();
   }
 });
@@ -405,7 +410,7 @@ const SIGNATURE = {
   "#lab-sqli-shop": [".bw #ws-u", "#sq-behind", "#sq-safe"],
   "#lab-malware-tree": [".pt-node", "#lab-pre", "#lab-tree [data-pt-at]", "#lab-read .lr-line"],
   "#log-search": ["#lg-lines .lr-row", "#lg-read .lr-line", "#lg-read .lr-glance", ".lr-guide"],
-  "#lesson-networking": [".flow .flow-stage", ".flow-node"],
+  "#lesson-networking": [".flow .flow-stage", ".flow-node", "#l-start .keys li", "#l-start .l-matters"],
   "#lesson-zero-day": [".zd-svg", "#zd-n"],
   "#lesson-attack-models": [".kc-chain", "[data-run]"],
   "#lesson-wireless": [".wf-svg .wf-ap", ".wf-band", ".wf-goals"],
@@ -416,10 +421,14 @@ const SIGNATURE = {
   "#lesson-law": [".xc-law .xc-o", ".xc-rows", ".xc-law .xg-t"],
   "#lesson-osint": [".xc-osint .os-map .os-atk", ".xc-rows"],
   "#lesson-nation-state": [".xc-apt .xc-tally", ".xc-rows", ".xc-apt .np-pic .np-mark"],
-  "#lesson-linux": [".xc-linux .xc-term", ".xc-rows"],
+  "#lesson-linux": ["#lx-in", "#lx-pr .pm-seg", ".lx-bit", ".lx-job"],
   "#lesson-network-ops": [".ox .ox-track", ".ox .ox-target", "[data-ox]"],
   "#lesson-network-modern": [".v6 #v6-addr", ".v6-halves", ".v6-steps", "[data-v6v=\"sdn\"]", "#l-xpl"],
   "#lab-service-desk-1": [".hd-app .hd-titlebar", ".hd-signin [data-start]", ".hd-statusbar [data-askrestart]", ".hd-ladder", ".hd-list .hd-qitem", ".hd-work"],
+  "#lab-mobile-faults": [".bn-svg", ".bn-fact", ".bn-moves [data-move]"],
+  "#lab-kit-the-office": [".kt-svg", ".kt-fact", ".kt-moves button"],
+  "#lab-safe-hands": [".sh-svg", ".sh-fact", ".sh-moves button"],
+  "#lab-ticket-manner": [".tm-svg", ".tm-fact", ".tm-moves button"],
   "#lesson-ransomware": ["main .xpl"],
   "#lesson-computer-anatomy": [".pc-shot img", ".pc-pin", ".pc-detail", ".pc-part-list"],
   "#missions": [".pr-feature .lcard", ".pr-feature .pr-feature-go", ".pr-journeys a[href=\"#path-it-support\"]", ".pr-journeys a[href=\"#path-attack-defence\"]", ".pr-journeys a[href=\"#path-network-engineer\"]", ".pr-journeys a[href=\"#path-soc\"]", ".pr-journeys a[href=\"#path-ot-security\"]"],

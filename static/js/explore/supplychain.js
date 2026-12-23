@@ -139,7 +139,7 @@ function chainSvg(attack, r) {
       }
     }
     c.nodes.forEach(([kind, name, sub], i) => { body += node(kind, at(i), name, { ...st.nodes[i], sub, side: tall }); });
-    return { box: tall ? [360, ty(n - 1) + (c.out ? 62 : 46)] : [640, 256], body };
+    return { box: tall ? [360, ty(n - 1) + 80] : [640, 256], body };  // the zone ends 74 below the last device
   };
   const last = st.nodes[n - 1].badge || st.nodes.find(x => x.badge)?.badge || "";
   return pair("np-supply", `${ATTACKS[attack].label}: ${c.nodes.map(d => d[1]).join(" to ")}. ${last}${st.out === "cut" ? ", nothing got back out" : st.out === "live" ? `, ${c.out.toLowerCase()} to the attacker` : ""}.`, draw(false), draw(true));

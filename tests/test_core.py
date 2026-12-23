@@ -1168,6 +1168,18 @@ class ContentIntegrity(unittest.TestCase):
             parts = {i.get("label") for i in (l.get("concept") or {}).get("items", [])}
             self.assertLess(len(labels & parts), 2, f"{l['id']}: key ideas repeat the diagram")
 
+    def test_lesson_starts_with_why_it_matters(self):
+        """15 Dec, the owner: a newcomer to SQL injection was "thrown in the deep end" by the picture. Every lesson says
+        what it is, its key ideas and why it matters (`matters`) before any picture, in one plain sentence or two."""
+        page = (ROOT / "src" / "app" / "06-learn.js").read_text()
+        self.assertLess(page.index("${startHere(l, lseen)}"), page.index("${seeBlock}"), "Start here comes before See it")
+        for l in self.lessons.values():
+            m = l.get("matters", "")
+            self.assertTrue(m, f"{l['id']}: say why it matters")
+            self.assertLessEqual(len(m.split()), 35, l["id"])
+            self.assertNotIn("—", m)
+            self.assertNotEqual(m.strip(), l["hook"].strip())
+
     def test_glossary_ids_unique_and_links_valid(self):
         ids = [g["id"] for g in self.glossary]
         self.assertEqual(len(ids), len(set(ids)))
@@ -1407,7 +1419,7 @@ class LabQuestionHelp(unittest.TestCase):
                 for a in answers:
                     self.assertFalse(len(a) >= 4 and a.lower() in hint.lower(), f"{lab['id']} step {k}: the hint gives the answer away")
                 self.assertTrue(where and any(where.lower() in x for x in lines), f"{lab['id']} step {k}: '{where}' isn't on one line of the evidence")
-        self.assertGreaterEqual(asked, 340)
+        self.assertGreaterEqual(asked, 305)  # 16 Dec: print room (8), the phone pile (8), the office kit (10), safe hands (8) and manner (8) left the question format for visual labs
 
     def test_every_lab_says_what_it_simplifies(self):
         """Standard point 5: anything simplified says so in `simplification` (the "How this differs from real life" fold).
@@ -1456,6 +1468,11 @@ class LabDepth(unittest.TestCase):
         "syn-flood": ("guided.test.mjs", "labs/synflood.js"), "peel-the-payload": ("guided.test.mjs", "labs/peel.js"),
         "attack-path": ("guided.test.mjs", "labs/attackpath.js"), "write-the-finding": ("guided.test.mjs", "labs/finding.js"),
         "power-on": ("guided.test.mjs", "labs/pcpower.js"), "no-picture": ("pcfault.test.mjs", "labs/pcfault.js"),
+        "printer-faults": ("printroom.test.mjs", "labs/printroom.js"),
+        "mobile-faults": ("bench.test.mjs", "labs/bench.js"),
+        "kit-the-office": ("showroom.test.mjs", "labs/showroom.js"),
+        "safe-hands": ("hands.test.mjs", "labs/hands.js"),
+        "ticket-manner": ("manner.test.mjs", "labs/manner.js"),
         "finding-the-server": ("journey.test.mjs", "labs/journey.js"), "one-request": ("journey.test.mjs", "labs/journey.js"),
         "network-builder": ("netbuilder-hints.test.mjs", "applyMove"), "hashing": ("hashing.test.mjs", "labs/hashing.js"),
         "cvss-builder": ("page.test.mjs", "CVSS_CLUES"), "sqli-shop": ("sqli.test.mjs", "nextMove"),

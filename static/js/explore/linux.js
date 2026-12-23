@@ -1,88 +1,185 @@
-// "Pick the command for the job" (11 Dec): the Linux lesson's Explore view. Six everyday jobs on a web server; pick up
-// to two commands for each and see why each one helps or doesn't. The right pair shows the real command line and its
-// output (Ubuntu 22.04, shortened where marked), so the lesson's "commands by job" idea is something you try, not a
-// list. Pure; tests/explore.test.mjs. The terminal labs are where you type them for real.
-import { mountChooser, cleanPicks, esc } from "./chooser.js";
+// The Linux lesson's See it (15 Dec): a prompt, not a list of commands to tick. Six jobs on web-01.
+// You type. The shell is the same one as the Linux terminal lab (createShell), so ls, grep and chmod
+// really change the machine. A job is done only when that happened. Pure met/openJob/fileMode; tests/explore.test.mjs.
+import { createShell, readPrompt, readCommand } from "../labs/terminal.js";
+import { hintLadder } from "../labs/hints.js";
 
-export const BUDGET = 2;
-export const COMMANDS = {
-  ls: { label: "ls", sub: "List what's in a folder" },
-  cat: { label: "cat", sub: "Print a whole file" },
-  grep: { label: "grep", sub: "Keep only lines that match" },
-  wc: { label: "wc", sub: "Count lines, words, bytes" },
-  head: { label: "head", sub: "First few lines" },
-  tail: { label: "tail", sub: "Last lines, or follow new ones" },
-  find: { label: "find", sub: "Search folders for files" },
-  ps: { label: "ps", sub: "Running processes" },
-  ss: { label: "ss", sub: "Network sockets" },
-  chmod: { label: "chmod", sub: "Change permissions" },
-};
-// Why a command doesn't fit a job, when it's a tempting pick. Anything else gets its general line.
-export const JOBS = {
-  failed: {
-    label: "Count failed logins", about: "How many failed SSH password attempts are in /var/log/auth.log?",
-    answer: ["grep", "wc"], cmd: `grep "Failed password" /var/log/auth.log | wc -l`, out: "412",
-    why: { grep: "Keeps only the failed attempts.", wc: "wc -l counts the lines grep passes on." },
-    not: { cat: "Prints all 9,000 lines for you to count by eye.", tail: "Shows only the end of the file, not every attempt.", head: "Shows only the start of the file." },
-  },
-  cpu: {
-    label: "Find the busy process", about: "The server is slow. Which process is using the most CPU?",
-    answer: ["ps", "head"], cmd: "ps aux --sort=-%cpu | head -3",
-    out: "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nwww-data    2231 97.9  1.4 412300 56120 ?        R    09:14  41:02 python3 /opt/reports/nightly.py\nmysql        904  3.1  9.8 1792440 391204 ?      Ssl  Dec10  12:40 /usr/sbin/mysqld",
-    why: { ps: "ps aux lists every process; --sort=-%cpu puts the busiest first.", head: "head -3 keeps the header and the top two." },
-    not: { ss: "Shows network connections, not CPU use.", cat: "There is no single file listing CPU use to read." },
-  },
-  port: {
-    label: "Is SSH listening?", about: "Is anything listening for connections on port 22?",
-    answer: ["ss", "grep"], cmd: "ss -tln | grep :22",
-    out: "LISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      128             [::]:22            [::]:*",
-    why: { ss: "ss -tln lists listening TCP ports as numbers.", grep: "Keeps only the lines for port 22." },
-    not: { ps: "Shows sshd is running, but not which port it's listening on.", cat: "There's no single file to read for this." },
-  },
-  where: {
-    label: "Find a file", about: "Somewhere on this server is a script called backup.sh. Where?",
-    answer: ["find"], cmd: "find / -name backup.sh 2>/dev/null", out: "/opt/backup/backup.sh",
-    why: { find: "Searches every folder under / for that name; 2>/dev/null hides the \"Permission denied\" noise." },
-    not: { ls: "Lists one folder at a time: you'd have to guess where to look.", grep: "Searches inside files, not for file names." },
-  },
-  watch: {
-    label: "Watch a log live", about: "You want to see new errors from the web server as they happen.",
-    answer: ["tail"], cmd: "tail -f /var/log/nginx/error.log",
-    out: `2026/12/11 09:20:14 [error] 914#914: *2207 open() "/var/www/html/wp-login.php" failed (2: No such file or directory), client: 203.0.113.45, server: _, request: "GET /wp-login.php HTTP/1.1", host: "198.51.100.10"`,
-    why: { tail: "tail -f prints the last lines, then keeps printing new ones until you press Ctrl+C." },
-    not: { cat: "Prints the file once and stops: you'd miss what comes next.", head: "Shows the oldest lines, not the new ones." },
-  },
-  lock: {
-    label: "Lock down a script", about: "Only the owner should be able to read, change or run deploy.sh.",
-    answer: ["chmod"], cmd: "chmod 700 deploy.sh && ls -l deploy.sh",
-    out: "-rwx------ 1 analyst analyst 1204 Dec 11 09:22 deploy.sh",
-    why: { chmod: "700 gives the owner read, write and run (7) and the group and everyone else nothing (0)." },
-    not: { ls: "ls -l shows the permissions, but doesn't change them." },
-  },
-};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const SCRIPT = "/opt/backup/backup.sh";
 
-export function assess(job, picks) {
-  if (!Object.hasOwn(JOBS, job)) return null;
-  const j = JOBS[job], p = cleanPicks(MODEL, picks);
-  const rows = p.map(c => j.answer.includes(c) ? { state: "good", title: c, text: j.why[c] }
-    : { state: "none", title: c, text: (Object.hasOwn(j.not, c) && j.not[c]) || `${COMMANDS[c].sub}: not what this job needs.` });
-  const right = p.filter(c => j.answer.includes(c)).length, extra = p.length - right;
-  const done = right === j.answer.length;
-  const verdict = done && !extra ? { kind: "good", title: "That's the one", text: j.answer.length > 1 ? "The pipe | passes the first command's output to the second." : "One command does it." }
-    : done ? { kind: "part", title: "It works, with a spare", text: "One of your picks isn't needed here." }
-    : right ? { kind: "part", title: "Half there", text: "That's one piece. What would finish the job?" }
-    : { kind: "bad", title: p.length ? "Not for this job" : "Pick a command", text: p.length ? "Read what each pick does, then try another." : `Tick up to ${BUDGET} commands.` };
-  const picture = `<pre class="xc-term" aria-label="Terminal"><span class="xc-pr">analyst@web-01:~$</span> ${done ? esc(j.cmd) + "\n" + esc(j.out) : `<span class="xc-cur" aria-hidden="true">_</span><span class="sr-only">waiting for a command</span>`}</pre>`;
-  return { rows: rows.length ? rows : [{ state: "none", title: "Nothing picked yet", text: "Each command does one job well. Some jobs need two joined with a pipe." }], verdict, picture };
+export const JOBS = [
+  {
+    id: "look", label: "Look around", ask: "List what is in your home folder.", cmd: "ls",
+    hints: ["Listing a folder is one short command.", "You are already in your home folder, so you do not need a path.", "Type ls and press Enter."],
+    why: "ls prints the names in this folder. notes.txt is the night shift's handover.",
+  },
+  {
+    id: "note", label: "Read the note", ask: "Read the note the night shift left.", cmd: "cat notes.txt",
+    hints: ["One command prints a whole file to the screen.", "The file is notes.txt, in this folder.", "Type cat notes.txt and press Enter."],
+    why: "cat prints the file. The note points at the log and at the backup script.",
+  },
+  {
+    id: "ps", label: "What's running", ask: "Show every process, in the full table.", cmd: "ps aux",
+    hints: ["The process list is ps.", "aux is the usual full table: every user, with CPU and the command.", "Type ps aux and press Enter."],
+    why: "ps aux is a snapshot. sshd is the program listening for SSH logins.",
+  },
+  {
+    id: "failed", label: "Count failures", ask: "How many failed SSH passwords are in /var/log/auth.log?", cmd: 'grep "Failed password" /var/log/auth.log | wc -l',
+    hints: ["Search the log for Failed password, then count those lines.", "grep keeps the lines. A pipe | hands them to wc -l.", 'Type grep "Failed password" /var/log/auth.log | wc -l and press Enter.'],
+    why: "grep keeps the failed lines. The pipe | hands them to wc -l, which prints the count.",
+  },
+  {
+    id: "find", label: "Find the script", ask: "Somewhere on this server is backup.sh. Where?", cmd: "find / -name backup.sh",
+    hints: ["Searching by file name is find, not grep.", "Start at / so the search covers the whole server, and add -name.", "Type find / -name backup.sh and press Enter."],
+    why: "find / walks from the top of the disk. -name backup.sh keeps that name.",
+  },
+  {
+    id: "run", label: "Let it run", ask: "backup.sh is yours, but it will not run. Give yourself permission to run it.", cmd: "chmod +x /opt/backup/backup.sh",
+    hints: ["Changing who can run a file is chmod.", "+x adds permission to run. You own /opt/backup/backup.sh.", "Type chmod +x /opt/backup/backup.sh and press Enter."],
+    why: "chmod +x, with nothing before the plus, adds an x for you, the group and everyone else. Those x bits are why the script can start.",
+  },
+];
+
+export function fileMode(state) {
+  const n = state && state.fs && state.fs[SCRIPT];
+  return String(n && n.mode || "---------").replace(/[^rwx-]/g, "-").padEnd(9, "-").slice(0, 9);
 }
 
-export const MODEL = {
-  kind: "linux", title: "Pick the command for the job",
-  brief: `Six everyday jobs on a web server. Pick up to ${BUDGET} commands for each and see what they do.`,
-  scenarioLabel: "Job", scenarios: JOBS,
-  optionsLabel: "Commands", options: COMMANDS, budget: BUDGET,
-  assess, best: job => [...JOBS[job].answer],
-  foot: "Output as Ubuntu 22.04 prints it, from a fictional server; the process list is cut to three lines. Type them for real in the Linux terminal lab.",
-  praise: "Small tools, each doing one job, joined by pipes: that's the Linux way.",
+const MET = {
+  look: state => state.events.some(e => e.cmd === "ls" && e.path === "/home/analyst"),
+  note: state => state.events.some(e => ["cat", "less", "head", "tail"].includes(e.cmd) && e.path === "/home/analyst/notes.txt"),
+  ps: state => state.history.some(h => /^\s*ps\b/.test(h) && /(^|\s)aux(\s|$)/.test(h)),
+  failed: state => state.history.some(h => /Failed/.test(h) && /\bgrep\b/.test(h) && /auth\.log/.test(h) && (/\|\s*wc\b/.test(h) && /\s-l(\s|$)/.test(h) || /(^|\s)-[A-Za-z]*c(\s|$)/.test(h))),
+  find: state => state.events.some(e => e.cmd === "find" && (e.found || []).includes(SCRIPT)),
+  run: state => fileMode(state)[2] === "x",
 };
-export const mount = (el, opts) => mountChooser(el, MODEL, opts);
+
+export function met(id, state) {
+  const fn = MET[id];
+  return !!(fn && state && fn(state));
+}
+export function doneIds(state) { return JOBS.filter(j => met(j.id, state)).map(j => j.id); }
+export function openJob(state) {
+  const j = JOBS.find(j => !met(j.id, state));
+  return j ? j.id : null;
+}
+
+const WHO = ["You", "Group", "Everyone else"];
+
+function bits(mode) {
+  return WHO.map((name, i) => `<div class="lx-who"><b>${name}</b><span>${[...mode.slice(i * 3, i * 3 + 3)].map(bit => {
+    const on = bit !== "-";
+    return `<i class="lx-bit${on ? " on" : ""}${bit === "x" ? " x" : ""}">${esc(bit)}</i>`;
+  }).join("")}</span></div>`).join("");
+}
+
+function sayMode(mode) {
+  const word = (s, i) => `${{ r: "read", w: "change", x: "run" }[s] || ""}`.trim() || "nothing";
+  const part = i => [...mode.slice(i * 3, i * 3 + 3)].map(word).filter(w => w !== "nothing").join(", ") || "nothing";
+  return `backup.sh: ${part(0)} for you, ${part(1)} for the group, ${part(2)} for everyone else.`;
+}
+
+export function mount(el, { lab, head = true } = {}) {
+  if (!lab || !lab.fs) { el.innerHTML = `<p class="muted">The server didn't load.</p>`; return null; }
+  const sh = createShell(lab);
+  let selected = openJob(sh.state) || JOBS[0].id;
+  let histI = null;
+  el.innerHTML = `<figure class="lx">
+    ${head ? `<div class="xpl-head"><div class="eyebrow">Explore</div><b>Type it on web-01</b></div>` : ""}
+    <p class="lx-brief">Type at the prompt. A job is done when the command actually does the work.</p>
+    <div class="lx-top">
+      <div class="lx-jobs" role="group" aria-label="Jobs"></div>
+      <div class="lx-stage">
+        <div class="lx-read"><h3 class="eyebrow">Read the prompt</h3><div class="pm-big t-prompt" id="lx-pr"></div></div>
+        <div class="lx-file" id="lx-file"></div>
+        <section class="term-shell lx-shell" aria-label="Simulated terminal">
+          <div class="term-bar"><span>${esc(lab.user)}@${esc(lab.host)}</span><span class="tag">Simulated</span></div>
+          <div class="term-out" id="lx-out" tabindex="0" aria-label="Terminal output"></div>
+          <form class="term-in" id="lx-form"><label class="sr" for="lx-in">Command</label><span class="term-ps" id="lx-ps"></span><input id="lx-in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></form>
+        </section>
+        <div class="lx-parts" id="lx-parts" hidden></div>
+        <p class="lx-note" id="lx-note" aria-live="polite"></p>
+        <div id="lx-hints"></div>
+      </div>
+    </div>
+    <p class="muted xpl-foot">Same simulated server as the <a href="#lab-linux-terminal">Linux terminal lab</a>. Type help to see the commands. ss, sudo and tail -f are not in this one.</p>
+  </figure>`;
+  const q = s => el.querySelector(s);
+  const jobs = q(".lx-jobs"), out = q("#lx-out"), input = q("#lx-in"), note = q("#lx-note");
+  jobs.innerHTML = JOBS.map(j => `<button type="button" class="lx-job" data-job="${esc(j.id)}" aria-pressed="false"><b>${esc(j.label)}</b><span></span></button>`).join("");
+  const jobBy = id => JOBS.find(j => j.id === id);
+  const ladder = hintLadder(el, () => paint(), id => {
+    const job = jobBy(id); if (!job) return;
+    input.value = job.cmd; input.focus();
+    note.textContent = "The command is in the prompt. Press Enter to run it.";
+    note.className = "lx-note";
+  });
+  function print(html) { out.insertAdjacentHTML("beforeend", html); out.scrollTop = out.scrollHeight; }
+  function paint() {
+    const open = openJob(sh.state), mode = fileMode(sh.state), job = jobBy(selected) || JOBS[0];
+    const n = doneIds(sh.state).length;
+    jobs.querySelectorAll(".lx-job").forEach(b => {
+      const id = b.dataset.job, done = met(id, sh.state);
+      b.classList.toggle("got", done); b.classList.toggle("on", id === selected);
+      b.setAttribute("aria-pressed", String(id === selected));
+      b.querySelector("span").textContent = done ? "Done" : (id === open ? "Now" : "");
+    });
+    q("#lx-pr").innerHTML = readPrompt(lab.user, lab.host, sh.state.cwd, lab.home).map(([t, l]) => l
+      ? `<span class="pm-seg"><b>${esc(t)}</b><i>${esc(l)}</i></span>` : `<span class="pm-seg t-sep" aria-hidden="true"><b>${esc(t)}</b></span>`).join("");
+    q("#lx-ps").textContent = sh.prompt();
+    const runs = mode[2] === "x";
+    const can = !runs ? "It will not run yet. Your three bits have no x."
+      : mode[5] === "x" && mode[8] === "x" ? "You, the group and everyone else can run it."
+      : "You can run it.";
+    q("#lx-file").innerHTML = `<p class="lx-ls"><code>${esc("-" + mode)}</code> <span class="mono">${esc(SCRIPT)}</span></p>
+      <div class="lx-bits" aria-hidden="true">${bits(mode)}</div>
+      <p class="lx-can">${esc(can)}</p>`;
+    q("#lx-file").setAttribute("aria-label", sayMode(mode) + " " + can);
+    q(".lx-jobs").setAttribute("aria-label", `Jobs, ${n} of ${JOBS.length} done`);
+    const ask = q(".lx-ask") || document.createElement("p");
+    if (!ask.classList.contains("lx-ask")) { ask.className = "lx-ask"; q(".lx-stage").insertBefore(ask, q(".lx-read")); }
+    ask.innerHTML = `<b>${esc(job.label)}.</b> ${esc(met(job.id, sh.state) ? job.why : job.ask)}`;
+    q("#lx-hints").innerHTML = met(job.id, sh.state) ? "" : ladder(job);
+  }
+  function parts(line) {
+    const box = q("#lx-parts");
+    box.hidden = false;
+    box.innerHTML = `<p class="muted t-cmd-note">Your last command.</p><div class="ln-parts">${readCommand(line).map(([t, l]) => `<span class="ln-p"><code>${esc(t)}</code><small>${esc(l)}</small></span>`).join("")}</div>`;
+  }
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-job]"); if (!b || !el.contains(b)) return;
+    selected = b.dataset.job; paint();
+  });
+  q("#lx-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const line = input.value; input.value = ""; histI = null;
+    if (!line.trim()) return;
+    const before = doneIds(sh.state);
+    print(`<div><span class="term-ps">${esc(sh.prompt())}</span> ${esc(line)}</div>`);
+    const res = sh.run(line);
+    if (res.clear) out.innerHTML = "";
+    else if (res.out) print(`<div class="${res.error ? "t-err" : ""}">${esc(res.out)}</div>`);
+    if (line.trim()) parts(line.trim());
+    const just = JOBS.filter(j => !before.includes(j.id) && met(j.id, sh.state));
+    const next = openJob(sh.state);
+    if (just.length) {
+      if (next) selected = next;
+      note.className = "lx-note good";
+      note.textContent = just.map(j => j.why).join(" ") + (next ? ` Next: ${jobBy(next).label}.` : " That's the set. The terminal lab continues on this same server.");
+    } else if (res.error) { note.className = "lx-note bad"; note.textContent = "The server refused that. Read the line above."; }
+    else if (line.trim()) { note.className = "lx-note"; note.textContent = "That ran. This job is still open."; }
+    paint();
+    input.focus();
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    const h = sh.state.history; if (!h.length) return;
+    e.preventDefault();
+    if (e.key === "ArrowUp") histI = histI === null ? h.length - 1 : Math.max(0, histI - 1);
+    else histI = Math.min(h.length, (histI === null ? h.length : histI) + 1);
+    input.value = histI >= h.length ? "" : h[histI];
+  });
+  print(`<div class="muted">web-01. You are ${esc(lab.user)}. Type a command and press Enter.</div>`);
+  paint();
+  return { shell: sh };
+}

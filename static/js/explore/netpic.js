@@ -12,13 +12,15 @@ export const wire = (a, b, state = "", extra = "") =>
 // A device with its name under it and an optional badge pill above it. state colours the drawing:
 // hit (red), part (amber), seen (cyan), safe (green).
 // side: true puts the name, sub line and badge to the right of the device (tall, phone-width layouts).
-export function node(kind, [x, y], name, { state = "", badge = "", sub = "", s = 0.95, side = false } = {}) {
+// bounds [left, right]: keep the badge pill inside the picture (a long badge on an end device was cut off, 15 Dec).
+export function node(kind, [x, y], name, { state = "", badge = "", sub = "", s = 0.95, side = false, bounds = null } = {}) {
   const w = Math.max(64, badge.length * 7.4 + 18);
   if (side) {
     const tx = x + 40, pill = badge ? `<g class="np-badge ${state}"><rect x="${tx}" y="${y + (sub ? 17 : 5)}" width="${w}" height="17" rx="8.5"/><text x="${tx + w / 2}" y="${y + (sub ? 29 : 17)}" text-anchor="middle">${esc(badge)}</text></g>` : "";
     return `<g class="np-dev ${state}">${hw(kind, x, y, s)}<text class="np-name" x="${tx}" y="${y - 4}">${esc(name)}</text>${sub ? `<text class="np-sub" x="${tx}" y="${y + 10}">${esc(sub)}</text>` : ""}${pill}</g>`;
   }
-  const pill = badge ? `<g class="np-badge ${state}"><rect x="${x - w / 2}" y="${y - 47}" width="${w}" height="17" rx="8.5"/><text x="${x}" y="${y - 35}" text-anchor="middle">${esc(badge)}</text></g>` : "";
+  const px = bounds ? Math.min(Math.max(x - w / 2, bounds[0]), bounds[1] - w) : x - w / 2;
+  const pill = badge ? `<g class="np-badge ${state}"><rect x="${+px.toFixed(1)}" y="${y - 47}" width="${w}" height="17" rx="8.5"/><text x="${+(px + w / 2).toFixed(1)}" y="${y - 35}" text-anchor="middle">${esc(badge)}</text></g>` : "";
   const subl = sub ? `<text class="np-sub" x="${x}" y="${y + 51}" text-anchor="middle">${esc(sub)}</text>` : "";
   return `<g class="np-dev ${state}">${hw(kind, x, y, s)}<text class="np-name" x="${x}" y="${y + 37}" text-anchor="middle">${esc(name)}</text>${subl}${pill}</g>`;
 }
@@ -44,9 +46,11 @@ export const gate = ([x, y]) =>
   `<g class="np-gate"><circle cx="${x}" cy="${y}" r="9"/><path d="M${x - 4} ${y - 4}l8 8M${x + 4} ${y - 4}l-8 8"/></g>`;
 
 // Both layouts in one go: the wide one shows above 560 px, the tall one below.
+// box is [width, height] or [x, y, width, height] (a picture can crop empty space at its top).
+const vb = b => (b.length === 4 ? b : [0, 0, ...b]).join(" ");
 export const pair = (cls, label, wide, tall) =>
-  `<svg class="np-pic wide ${cls}" viewBox="0 0 ${wide.box[0]} ${wide.box[1]}" role="img" aria-label="${esc(label)}">${wide.body}</svg>` +
-  `<svg class="np-pic tall ${cls}" viewBox="0 0 ${tall.box[0]} ${tall.box[1]}" role="img" aria-label="${esc(label)}">${tall.body}</svg>`;
+  `<svg class="np-pic wide ${cls}" viewBox="${vb(wide.box)}" role="img" aria-label="${esc(label)}">${wide.body}</svg>` +
+  `<svg class="np-pic tall ${cls}" viewBox="${vb(tall.box)}" role="img" aria-label="${esc(label)}">${tall.body}</svg>`;
 
 // A chain of devices (15 Dec): someone sends something along it. nodes [{ kind, name, sub?, state?, badge? }],
 // links [{ state?, label?, gate? }] (link i joins node i to i + 1; gate draws a block in its middle), back
@@ -86,8 +90,12 @@ export function chainPic(cls, label, { nodes, links = [], back = null, zone: z =
         if (back.gate) body += gate([t[0], by - 18]);
       }
     }
-    nodes.forEach((d, i) => { body += node(d.kind, at(i), d.name, { state: d.state || "", badge: d.badge || "", sub: d.sub || "", side: tall }); });
-    return { box: tall ? [back ? 340 : 300, ty(n - 1) + (back ? 68 : 50)] : [640, back ? 246 : 160], body };
+    nodes.forEach((d, i) => { body += node(d.kind, at(i), d.name, { state: d.state || "", badge: d.badge || "", sub: d.sub || "", side: tall, bounds: tall ? null : [6, 634] }); });
+    // Wide: nothing is drawn above the badges (y 53) unless a zone starts at 24, so crop the empty band.
+    const top = z ? 14 : nodes.some(d => d.badge) ? 42 : 60, h = back ? 246 : 160;
+    // Tall: a zone that runs to the last device with a return path ends 74 below it, so the picture grows to fit it.
+    const zoneEnd = z && back && z[1] === n - 1 ? 80 : 0;
+    return { box: tall ? [back ? 340 : 300, ty(n - 1) + Math.max(back ? 68 : 50, zoneEnd)] : [0, top, 640, h - top], body };
   };
   return pair(cls, label, draw(false), draw(true));
 }

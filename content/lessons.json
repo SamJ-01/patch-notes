@@ -13,6 +13,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "The three goals every security control serves: keep data secret, correct and available.",
+  "matters": "Security teams use these three words every day to judge an incident. Naming which one an attack breaks tells you what to protect or restore first.",
   "what": "Security has three core goals, the CIA triad. Confidentiality means only the right people can see data (passwords, encryption, access control). Integrity means data is correct and hasn't been tampered with (hashes, digital signatures, change control). Availability means systems are up when people need them (backups, redundancy, DDoS protection). Almost every control you'll meet protects one or more of these, and they can pull against each other: locking something down tightly (confidentiality) can make it harder to reach (availability).",
   "example": {
    "title": "Ransomware hits all three",
@@ -219,6 +220,7 @@
   "level": "Beginner",
   "minutes": 7,
   "hook": "The playbooks organisations use to decide what to protect, and to prove they have.",
+  "matters": "Customers, insurers and government contracts ask which framework you follow. Knowing each one's job lets you meet those asks without wasted effort.",
   "what": "A security framework is a tested set of good practice, so an organisation doesn't invent security from scratch. Each does a different job. The NIST Cybersecurity Framework (CSF) 2.0 organises a whole security programme into six functions: Govern, Identify, Protect, Detect, Respond and Recover, split into 22 categories. A profile describes where you are now and where you want to be. ISO/IEC 27001:2022 is the international standard for an information security management system (ISMS): a managed cycle of risk assessment, controls and review that an accredited body can certify. Its Annex A lists 93 controls in four themes: organisational, people, physical and technological. The CIS Controls v8.1 are 18 prioritised controls, broken into specific safeguards, and Implementation Group 1 is the essential starting set. In the UK, Cyber Essentials is a government-backed scheme built on five controls: firewalls, secure configuration, security update management, user access control and malware protection. NIST SP 800-53 is the large control catalogue that US government systems use. Compliance (meeting rules like UK GDPR or PCI DSS) overlaps with security but isn't the same thing: you can be compliant and still insecure. How attackers behave (MITRE ATT&CK) is covered in How attacks are modelled.",
   "example": {
    "title": "Cyber Essentials and government contracts",
@@ -419,6 +421,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "Prevent, detect, correct: what each defence is for.",
+  "matters": "No single defence stops everything. Knowing whether a control prevents, detects or corrects shows you where a defence has gaps.",
   "what": "A control is anything that reduces risk. Controls come in four categories by how they work: technical (enforced by technology, like a firewall or MFA), managerial (decisions and policies, like a risk assessment), operational (things people do, like security awareness training or checking logs) and physical (locks, fences, badges). Each control also has a type, by what it does: preventive controls stop something happening, deterrent controls discourage the attempt, detective controls notice it, corrective controls fix things afterwards, directive controls tell people what to do, and compensating controls stand in when the usual control can't be used. Good defence layers several types, because no single control is perfect.",
   "example": {
    "title": "Target",
@@ -605,6 +608,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Phishing is one of the three most common ways attackers get in, and it targets people, not machines.",
+  "matters": "One convincing email or call can hand over a password. Many breaches start with a person being tricked, so spotting the signs protects everyone.",
   "what": "Phishing is tricking someone into clicking a link, opening a file, handing over a password or sending money by pretending to be someone they trust. Social engineering is the wider skill of manipulating people: fake IT support calls (vishing), texts (smishing), or emails that impersonate the boss asking for an urgent payment (business email compromise). Attackers lean on urgency, authority and fear because people under pressure skip the checks they'd normally do.",
   "example": {
    "title": "MGM Resorts (Scattered Spider)",
@@ -819,6 +823,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Encrypt everything, steal a copy, then demand payment twice.",
+  "matters": "Ransomware can stop hospitals, councils and pipelines for days or weeks. In 2021 it shut down Colonial Pipeline, a major US fuel supplier.",
   "what": "Ransomware is malware that encrypts an organisation's files so they can't be used, then demands payment for the key. Modern gangs also steal the data first and threaten to publish it (double extortion). Most groups run as businesses: developers rent the ransomware to 'affiliates' who break in, often through stolen passwords, unpatched VPNs or phishing, then spend days quietly spreading before they strike.",
   "example": {
    "title": "Colonial Pipeline",
@@ -949,6 +954,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Trojans, worms, stealers, RATs: know what you're looking at.",
+  "matters": "Each kind of malware gets in, spreads and does harm in its own way. Naming what you're looking at tells you how to contain it.",
   "what": "Malware is any software built to cause harm. A trojan pretends to be something useful. A worm spreads by itself between machines. An infostealer grabs saved passwords, cookies and crypto wallets. A RAT (remote access trojan) gives the attacker control of your machine. A loader's only job is to download other malware. A botnet is thousands of infected devices taking orders from one controller.",
   "example": {
    "title": "WannaCry",
@@ -1170,6 +1176,7 @@
   "level": "Intermediate",
   "minutes": 3,
   "hook": "A bug the vendor has had zero days to fix.",
+  "matters": "With no patch to apply, defenders have to spot and limit the attack instead. Log4Shell in 2021 put millions of servers at risk overnight.",
   "what": "A zero-day is a vulnerability attackers know about before the vendor does, so there's no patch yet. When it's being used in real attacks it's an 'in-the-wild zero-day'. They're rare and valuable, often used by nation-states or spyware vendors. Once a patch ships, it becomes an 'n-day', and the race is on: attackers reverse-engineer the patch while defenders try to install it.",
   "example": {
    "title": "Log4Shell",
@@ -1312,6 +1319,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "CVE, CVSS, EPSS, KEV: how teams decide what to fix first.",
+  "matters": "Thousands of new vulnerabilities are published every month, far more than anyone can patch at once. Equifax's 2017 breach came from one missed patch.",
   "what": "Every public security bug gets a CVE ID. CVSS scores how bad it could be (0–10). EPSS estimates how likely it is to be exploited in the next 30 days. CISA's KEV list confirms which are being exploited right now. Tens of thousands of CVEs appear every year, far more than anyone can patch at once, so good teams prioritise by real-world risk: exploited first, likely next, then severity.",
   "example": {
    "title": "Equifax",
@@ -1448,6 +1456,7 @@
   "level": "Intermediate",
   "minutes": 4,
   "hook": "Why break in when you can ship inside a trusted update?",
+  "matters": "One poisoned update can reach thousands of companies at once. In 2024 a backdoor in XZ Utils was caught just before it reached major Linux releases.",
   "what": "A supply chain attack compromises something many organisations trust (a software vendor, an update server, an open-source package or a managed service provider) so the attacker reaches all of their customers at once. Malicious npm and PyPI packages, typosquatted library names and hijacked maintainer accounts are now constant.",
   "example": {
    "title": "XZ Utils backdoor",
@@ -1668,6 +1677,7 @@
   "level": "Beginner",
   "minutes": 3,
   "hook": "Your data is probably already out there. Here's what that means.",
+  "matters": "Stolen data feeds fraud, scams and identity theft for years. Knowing what happens after a breach helps you protect the people affected.",
   "what": "A data breach is when information is accessed or taken by someone who shouldn't have it. It can be a hack, a misconfigured database left open to the internet, or an insider. Stolen data is sold, leaked or used for further attacks. Reused passwords from one breach get tried on other sites, which is called credential stuffing.",
   "example": {
    "title": "MOVEit",
@@ -1889,6 +1899,7 @@
   "level": "Intermediate",
   "minutes": 4,
   "hook": "Patient, well-funded and usually after secrets, not ransom.",
+  "matters": "These groups target governments and services such as energy and water. SolarWinds in 2020 showed one quiet intrusion can reach thousands of networks.",
   "what": "Advanced Persistent Threats (APTs) are hacking groups backed by governments. They spy, steal intellectual property, pre-position inside critical infrastructure and sometimes sabotage. Security companies give them names (Fancy Bear, Lazarus, Volt Typhoon) and track their tactics. Many 'live off the land', using built-in admin tools so they blend in with normal activity.",
   "example": {
    "title": "SolarWinds",
@@ -2046,6 +2057,7 @@
   "level": "Beginner",
   "minutes": 3,
   "hook": "Knock a site offline by drowning it in traffic.",
+  "matters": "A flood of traffic can take a shop, bank or game offline for hours. In 2016 the Mirai botnet, built from home cameras and routers, knocked major sites offline.",
   "explainer": {
    "kind": "ddos",
    "why": "You have met the attack. Now watch what a flood does to a server as the requests pile up, and why it is hard to tell from a genuinely busy day."
@@ -2204,6 +2216,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Deepfakes, prompt injection and AI-powered defence.",
+  "matters": "AI now writes scams, fakes voices and reads company email. In 2024 a deepfake video call tricked an Arup employee into sending about US$25 million.",
   "what": "AI cuts both ways. Attackers use it to write convincing phishing in any language, clone voices and faces for fraud, and speed up finding bugs. AI systems also bring new weaknesses: prompt injection hides instructions in content an AI reads so it does something its user didn't intend, and AI agents with access to tools can be tricked into leaking data. Defenders use AI to sort alerts, analyse malware and spot anomalies faster.",
   "example": {
    "title": "Arup deepfake call",
@@ -2346,6 +2359,7 @@
   "level": "Intermediate",
   "minutes": 4,
   "hook": "Most cloud breaches are misconfigurations, not clever hacks.",
+  "matters": "Most organisations keep their data in the cloud, and one wrong setting can expose all of it. Capital One's 2019 breach affected over 100 million people.",
   "what": "In the cloud, the provider secures the infrastructure but you secure what you put on it: the shared responsibility model. The biggest risks are storage buckets left public, over-powered access keys, leaked secrets in code, and identities with far more permissions than they need. Because everything is an API, one stolen key can be as bad as a stolen server room.",
   "example": {
    "title": "Capital One",
@@ -2505,6 +2519,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Identity is the new perimeter.",
+  "matters": "Stolen passwords are one of the most common ways in. In 2024 attackers used a single login without MFA to break into Change Healthcare.",
   "what": "Attackers would rather log in than break in. Passwords get phished, guessed, reused and leaked. Multi-factor authentication (MFA) adds a second proof, but not all MFA is equal: SMS codes can be SIM-swapped, push prompts can be spammed until someone taps Approve (MFA fatigue), and fake login pages can relay codes in real time. Passkeys and hardware security keys are phishing-resistant because they only work on the real website.",
   "example": {
    "title": "Change Healthcare",
@@ -2789,6 +2804,7 @@
   "level": "Intermediate",
   "minutes": 4,
   "hook": "When hacking moves from data to the physical world.",
+  "matters": "Here a breach can stop a factory, a water works or the power. Stuxnet in 2010 showed code can physically break machines.",
   "what": "IoT means internet-connected devices: cameras, routers, smart TVs. OT (operational technology) and ICS (industrial control systems) run power grids, water plants and factories. These devices often run old software, rarely get patched and were built before anyone expected them to be online. Attacks here can cause physical damage, not just data loss.",
   "example": {
    "title": "Stuxnet",
@@ -3000,6 +3016,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Talk to the database directly through a login box.",
+  "matters": "One unchecked box can hand an attacker every customer record. In 2023 a SQL injection in MOVEit let attackers steal data from thousands of organisations.",
   "what": "Websites store data in databases and ask for it using SQL queries. If a site pastes your input straight into a query, you can change what the query does. Typing ' OR '1'='1 into a login box might turn 'find this user with this password' into 'find any user at all'. It's one of the oldest web bugs and it still causes major breaches.",
   "example": {
    "title": "MOVEit Transfer",
@@ -3131,6 +3148,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Make someone else's browser run your code.",
+  "matters": "XSS turns a trusted website against its own visitors. In 2005 the Samy worm used it to spread to over a million MySpace profiles in a day.",
   "what": "XSS happens when a website shows user-supplied content without making it safe, so a script the attacker wrote runs in other visitors' browsers. Because it runs on the real site, it can read what the user sees, act as them and steal session tokens. Stored XSS is saved on the site (like a comment); reflected XSS bounces off a link the victim clicks.",
   "example": {
    "title": "The Samy worm",
@@ -3262,6 +3280,7 @@
   "level": "Beginner",
   "minutes": 3,
   "hook": "Change one number in the URL and see someone else's data.",
+  "matters": "It is first in the OWASP Top 10 list of web risks. In 2022 an unprotected address at Optus exposed the details of almost 10 million customers.",
   "what": "Access control decides who can see and do what. It's #1 on the OWASP Top 10 because it's easy to get wrong. The classic version is IDOR (insecure direct object reference): /invoice/1001 is yours, and changing it to /invoice/1002 shows a stranger's because the app never checks ownership. Others include normal users reaching admin pages or APIs that trust whatever role the browser claims.",
   "example": {
    "title": "Optus",
@@ -3395,6 +3414,7 @@
   "level": "Beginner",
   "minutes": 6,
   "hook": "Two computers. One question: how do they exchange information?",
+  "matters": "Every attack and every defence travels over a network. Knowing how data finds its way makes logs, firewalls and faults make sense.",
   "what": "A computer network is two or more devices connected so they can exchange information or share resources. Start with two computers in one room. Each has a network interface (NIC), and a cable or wireless link carries the data. A switch gives several wired devices a central place to connect. A router connects separate networks, such as the office network and the internet. We will build the local network first, then add addresses, DHCP, ARP, routing and services only when we need them. You do not need to memorise those terms yet.",
   "example": {
    "title": "Exposed RDP",
@@ -3558,6 +3578,7 @@
   "level": "Beginner",
   "minutes": 6,
   "hook": "Bands, channels and the locks on the air.",
+  "matters": "Wi-Fi reaches past your walls, into the car park and next door. The wrong channel slows everyone down; the wrong security lets strangers in.",
   "what": "Wi-Fi sends data by radio, so anyone in range can pick it up: encryption is what keeps it private. Networks are named by an SSID, and each access point radio has its own BSSID (a MAC address). Wi-Fi uses three bands. 2.4 GHz reaches furthest but is crowded, with only three channels that don't overlap (1, 6 and 11). 5 GHz has many more channels and more speed over a shorter range, and 6 GHz (Wi-Fi 6E and Wi-Fi 7) adds more room still. Standards have generation names: 802.11n is Wi-Fi 4, 802.11ac is Wi-Fi 5 and 802.11ax is Wi-Fi 6. For security, WEP is broken and must never be used. WPA2-Personal uses one shared password, so a captured handshake can be attacked offline with password guesses. WPA3-Personal uses SAE, which stops that offline guessing. Enterprise mode (802.1X with a RADIUS server) gives every user their own login, which is what businesses should use. An open network, even one with a captive portal sign-in page, doesn't encrypt anything.",
   "example": {
    "title": "KRACK",
@@ -3774,6 +3795,7 @@
   "level": "Beginner",
   "minutes": 6,
   "hook": "Racks, power, changes, monitoring and the plan for the worst day.",
+  "matters": "Many outages come from a change, a power cut or a missed warning, not an attacker. Planning decides whether a failure costs minutes or days.",
   "what": "Keeping a network running is mostly careful routine, and much of it is on the exam. Physically, equipment sits in racks measured in rack units (1U is 1.75 inches, 44.45 mm). A UPS (a battery unit) rides through short power cuts and gives a generator time to start, and PDUs share power out to each device. Hot and cold aisles keep air moving, and temperature, humidity and fire suppression are watched. Processes keep it known: change management means every change is requested, assessed, approved, scheduled and recorded, with a way to roll it back. Documentation covers physical and logical diagrams, IP address records and an asset inventory, and life-cycle tracking flags kit reaching end of life or end of support. For monitoring, SNMP lets a monitoring server poll devices and receive traps (alerts); use SNMPv3, which adds authentication and encryption. Flow data such as NetFlow shows who talked to whom, syslog gathers logs, and a baseline shows what normal looks like. For disaster recovery, the RPO is how much data you can afford to lose and the RTO is how long you can afford to be down. MTBF is the average time between failures, and MTTR the average time to repair. A hot site can take over at once, a warm site has hardware but needs data and setup, and a cold site is space and power only. Plans are tested, often with a tabletop exercise.",
   "example": {
    "title": "British Airways data centre outage",
@@ -4005,6 +4027,7 @@
   "level": "Beginner",
   "minutes": 7,
   "hook": "IPv6, software-defined networks, zero trust and SASE, without the buzzwords.",
+  "matters": "IPv6, the cloud and remote work have changed how networks are built. Exams and interviews now expect you to know these words and what they mean.",
   "explainer": {
    "kind": "zero-trust",
    "why": "Old networks trusted anyone inside the walls. Compare that with zero trust, which checks every request on its own, wherever it comes from."
@@ -4176,6 +4199,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "Locks, keys and fingerprints for data.",
+  "matters": "Encryption keeps data secret on a stolen laptop or across the internet; hashing protects passwords when a database leaks. LinkedIn's weak hashing in 2012 exposed millions.",
   "what": "Encryption scrambles data so only someone with the key can read it. Symmetric encryption (AES) uses one shared key. Asymmetric encryption (RSA, elliptic curve) uses a public key to lock and a private key to unlock, which is how HTTPS starts a secure connection with a site you've never met. Hashing is different: it's a one-way fingerprint. You can't reverse it, so sites store password hashes, ideally with slow algorithms like bcrypt or Argon2 plus a unique salt.",
   "example": {
    "title": "LinkedIn",
@@ -4424,6 +4448,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "How your browser knows a site is real.",
+  "matters": "Certificates are why the padlock means something. When DigiNotar was hacked in 2011, fake certificates let attackers spy on Gmail users in Iran.",
   "explainer": {
    "kind": "cert",
    "why": "See what your browser checks before it trusts a site: the right name, a valid date, and a signature it recognises. Break each one and watch what happens."
@@ -4584,6 +4609,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "Most servers and most security tools live here.",
+  "matters": "Reading files, logs and processes at the command line is an everyday skill in IT and security jobs. Later labs on this site build on it.",
   "what": "Most of the internet runs on Linux, and most security tools are built for it. Core commands to know: ls (list files), cd (move), cat and less (read files), grep (search text), find (search files), ps and top (running processes), ss or netstat (network connections), chmod and chown (permissions), sudo (run as admin). Many system logs live in /var/log; individual services and applications may also log elsewhere or send events to a central service. Pipes (|) chain commands together, and that's where the real power is.",
   "example": {
    "title": "Log triage",
@@ -4745,6 +4771,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "Where most cyber careers start.",
+  "matters": "The SOC is where attacks are spotted, often before the damage is done. Target's 2013 breach showed alerts only help if someone acts on them.",
   "what": "A Security Operations Center (SOC) is the team that watches for attacks around the clock. Logs from servers, laptops, firewalls and cloud services flow into a SIEM (Security Information and Event Management) tool such as Splunk, Microsoft Sentinel or Elastic, where detection rules raise alerts. Analysts triage each alert: is it real, how bad is it, and what's affected? Most alerts are false positives, so the skill is investigating quickly and calmly.",
   "example": {
    "title": "Target",
@@ -4965,6 +4992,7 @@
   "level": "Intermediate",
   "minutes": 4,
   "hook": "What to do in the worst hour of the year.",
+  "matters": "How the first hours are handled decides how bad an incident gets. A practised plan turns panic into a checklist.",
   "what": "Incident response (IR) is the plan for when something goes wrong. The classic phases: Preparation, Detection & Analysis, Containment, Eradication, Recovery, and Lessons Learned. The first instinct, wiping the machine, can destroy evidence. Good IR teams contain first (isolate the host, disable the account), preserve evidence, find the root cause and then rebuild. Clear communication matters as much as technical skill.",
   "example": {
    "title": "CrowdStrike outage",
@@ -5112,6 +5140,7 @@
   "level": "Beginner",
   "minutes": 4,
   "hook": "Finding out a lot from what's already public.",
+  "matters": "Attackers research you before they strike. Seeing your organisation as they do shows what to tidy up before anyone uses it.",
   "what": "Open-Source Intelligence means gathering information from public sources: websites, social media, job ads, DNS records, code repositories, breach dumps and photo metadata. Attackers use it to plan phishing and find exposed systems. Defenders use it to see their organisation the way attackers do. Ethical OSINT stays on public information and respects privacy: you investigate organisations and threats, not stalk individuals.",
   "example": {
    "title": "Job ads as recon",
@@ -5318,6 +5347,7 @@
   "level": "Beginner",
   "minutes": 5,
   "hook": "How organisations decide which dangers to fix first, and which to live with.",
+  "matters": "No organisation can fix everything at once. Understanding risk tells you who decides, who owns each danger and when to look at it again.",
   "what": "Risk is the chance that a threat exploits a weakness, combined with how much it would hurt. Most organisations score both on a simple scale, often 1 to 5, so likelihood × impact gives a score from 1 to 25 and the biggest numbers get attention first. Each risk goes in a risk register with an owner: a named person who decides what happens to it. There are four ways to treat a risk: mitigate it (add controls so it is less likely or less harmful), transfer it (insurance or a contract), avoid it (stop doing the risky thing) or accept it (live with it, on record). Risk appetite is how much risk leadership is willing to take on; anything above it must be treated. What is left after controls is the residual risk. Some teams also put a money figure on it: single loss expectancy (SLE) × annual rate of occurrence (ARO) = annual loss expectancy (ALE). A business impact analysis (BIA) works out which systems matter most, how fast they must come back (RTO) and how much data you could afford to lose (RPO).",
   "example": {
    "title": "TSB's IT migration",
@@ -5525,6 +5555,7 @@
   "level": "Beginner",
   "minutes": 6,
   "hook": "The rules that decide what you're allowed to touch, and what must happen after a breach.",
+  "matters": "Some actions are crimes, and some breaches must be reported within 72 hours. Knowing the rules keeps you and your employer on the right side of them.",
   "what": "Laws set the floor, and some apply to you as soon as you start practising. In the UK, the Computer Misuse Act 1990 makes it an offence to access a computer without authorisation (section 1), to do so in order to commit another offence (section 2), or to impair a system, for example with malware or a denial-of-service attack (section 3). Making, supplying or obtaining a tool intending it to be used for one of these offences, or believing it's likely to be, is covered too (section 3A); simply owning a security tool isn't. Good intentions are no defence: what matters is authorisation from someone entitled to give it, which is why testers work from a signed scope. UK GDPR and the Data Protection Act 2018 cover personal data. They set seven principles, including keeping data secure (integrity and confidentiality); a notifiable breach must be reported to the ICO without undue delay and, where feasible, within 72 hours of becoming aware of it (later reports must say why); and fines can reach £17.5 million or 4% of global turnover. The NIS Regulations 2018 cover essential services such as energy and transport, and the EU's NIS2 widens this across Europe. Some rules are contracts, not laws: PCI DSS is required by the card brands of anyone who stores, processes or transmits card data. In the EU, the Digital Operational Resilience Act (DORA) covers financial firms' digital resilience. Breaking these rules can bring fines, lost contracts or licences, and lasting damage to reputation. This is a plain-English summary for learning, not legal advice.",
   "example": {
    "title": "TalkTalk",
@@ -5701,6 +5732,7 @@
   "level": "Intermediate",
   "minutes": 5,
   "hook": "Shared maps of how attacks unfold, so defenders can spot them and break them.",
+  "matters": "Attacks follow patterns. When an advisory says T1078, these models tell you what happened and where it could have been stopped.",
   "what": "Defenders use models to describe attacks in a shared language. The Cyber Kill Chain (Lockheed Martin, 2011) breaks an intrusion into seven stages: reconnaissance, weaponisation, delivery, exploitation, installation, command and control, and actions on objectives. Break any link and the attack fails, ideally early. MITRE ATT&CK is a far more detailed catalogue built from real incidents: tactics are the attacker's goals (such as initial access or persistence) and techniques are how they achieve them, each with an ID such as T1566 for phishing. The Diamond Model links four parts of every intrusion event: adversary, capability, infrastructure and victim, so one known piece helps you find the others. Threat modelling turns this round before anything is built: STRIDE asks what could go wrong with a design under six headings: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.",
   "example": {
    "title": "Advisories written in ATT&CK",
@@ -5854,6 +5886,7 @@
   "level": "Beginner",
   "minutes": 15,
   "hook": "A computer is a team of components: each has a job, and the system only works when they work together.",
+  "matters": "Every fault, from a slow laptop to a failed server, comes back to one of these parts. Knowing their jobs is where IT support begins.",
   "keys": [
    {
     "icon": "pc",

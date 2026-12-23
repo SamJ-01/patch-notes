@@ -20431,9 +20431,9 @@
    }
   ]
  },
- {
+  {
   "id": "printer-faults",
-  "kind": "doc",
+  "kind": "printroom",
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
@@ -20443,179 +20443,184 @@
   "title": "The print room queue",
   "skill": "Diagnose printer faults from the symptom: drum, fuser, toner, driver, spooler and print heads",
   "card": "Lines, smudges, symbols and a queue that won't move",
-  "intro": "Monday morning at Ashgrove Library (fictional): seven printer tickets and the front desk printer's status page. Work out what's wrong with each.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Service desk queue and printer status page",
-   "text": "SERVICE DESK QUEUE (extract)\nClient: Ashgrove Library (fictional), Mon 30 Nov 2026\nSimplified: real tickets carry more fields; these show what matters here.\n\nPR-101  Front desk MFP (laser)\n        \"Every page has the same thin black line down the left side,\n        top to bottom, in the same place.\"\nPR-102  Front desk MFP (laser)\n        \"Printed letters smudge when I run my thumb over them.\n        Toner comes off on my hand.\"\nPR-103  Office PC-07\n        \"Pages come out full of text like %!PS-Adobe-3.0 and long\n        strings of code. It started after the printer was re-added\n        this morning.\"\nPR-104  Front desk MFP (laser)\n        \"Every page is evenly pale, top to bottom.\"\nPR-105  All staff\n        \"Nothing prints. The server's print queue shows 14 jobs and the\n        top one has said 'Error - Printing' since 08:12.\"\nPR-106  Children's room inkjet\n        \"Text has thin white gaps running through it, as if lines\n        are missing.\"\nPR-107  Front desk MFP (laser)\n        \"A borrower picked up someone else's printed membership form\n        from the output tray.\"\n\nPRINTER STATUS PAGE: Front desk MFP\n  Model:           FL-4200 laser multifunction (fictional)\n  Language:        PCL 6 only\n  Toner (black):   3%\n  Drum unit:       41,200 pages (rated 50,000)\n  Fuser unit:      198,400 pages (rated 200,000)\n  Message:         Replace maintenance kit soon\n  Connection:      Ethernet, 192.0.2.55\n  Secure print:    off"
-  },
-  "steps": [
+  "intro": "Monday morning at Ashgrove Library (fictional). A ticket is a page in the tray, or a queue that will not move. Do the move the picture is asking for.",
+  "simplification": "One laser and one inkjet, with the counters that matter here. A real device shows more, and some faults have more than one cause.",
+  "faults": [
    {
-    "type": "choice",
-    "q": "PR-101: the same black line, in the same place, on every page. Which part is most likely at fault?",
-    "options": [
-     "The imaging drum: a scratch or debris on it marks every page in the same place",
-     "Low toner",
-     "The wrong printer driver",
-     "The paper tray"
+    "id": "line",
+    "ref": "PR-101",
+    "device": "laser",
+    "look": "line",
+    "part": "drum",
+    "said": "Every page has the same thin black line down the left, top to bottom.",
+    "seen": "A printed page with one thin black line in the same place from top to bottom.",
+    "hints": [
+     "A mark that repeats in exactly the same place comes from something that touches every page the same way.",
+     "The drum carries the image. A scratch on it prints in the same spot every time.",
+     "It's the imaging drum."
     ],
-    "answer": 0,
-    "where": "same thin black line",
-    "hint": "A mark that repeats in exactly the same place comes from something that touches every page the same way.",
-    "explain": "The drum carries the image to the paper, so a scratch or speck on it prints in the same spot every time. Replace or clean the drum unit.",
-    "notes": [
-     null,
-     "Low toner fades the whole page evenly; it doesn't draw one sharp line.",
-     "A wrong driver garbles the content; it doesn't add a clean line in one place.",
-     "The tray feeds paper. It doesn't put marks on the page."
-    ]
+    "fixTitle": "The imaging drum is marked",
+    "fix": "The drum carries the image to the paper, so a scratch or speck on it prints in the same spot every time. Clean or replace the drum unit.",
+    "miss": {
+     "toner": "Low toner fades the whole page evenly. It does not draw one sharp line.",
+     "driver": "A wrong driver garbles the content. It does not add a clean line in one place.",
+     "heads": "This is a laser. It has no print heads. A repeating line comes from the drum."
+    }
    },
    {
-    "type": "choice",
-    "q": "PR-102: toner rubs off the page. Which part has failed?",
-    "options": [
-     "The fuser, which heats and presses toner onto the paper",
-     "The imaging drum",
-     "The network card",
-     "The toner cartridge is too full"
+    "id": "smudge",
+    "ref": "PR-102",
+    "device": "laser",
+    "look": "smudge",
+    "part": "fuser",
+    "said": "The letters smudge when I run my thumb over them. Toner comes off on my hand.",
+    "seen": "A printed page where the toner is smeared and not stuck to the paper.",
+    "hints": [
+     "Toner is powder until something melts it onto the paper.",
+     "The status panel shows this fuser near the end of its rated life.",
+     "It's the fuser."
     ],
-    "answer": 0,
-    "where": "Toner comes off on my hand",
-    "hint": "Toner is powder until something melts it onto the paper. Which part does that?",
-    "explain": "The fuser melts toner into the paper. When it fails, the toner sits loose and smudges. The status page shows this fuser near its rated life, too.",
-    "notes": [
-     null,
-     "The drum puts toner on the page; bonding it is a later step.",
-     "The job printed, so the connection works.",
-     "There's no such fault: a full cartridge doesn't loosen toner."
-    ]
+    "fixTitle": "The fuser is not bonding the toner",
+    "fix": "The fuser heats and presses toner into the paper. When it fails, the powder sits loose and smudges. This fuser is also near the end of its life.",
+    "miss": {
+     "drum": "The drum puts the toner on the page. Bonding it is the next step, and that is the fuser.",
+     "spooler": "The page arrived, so the queue did its job.",
+     "toner": "A cartridge being full or empty does not leave loose powder. The powder was never melted."
+    }
    },
    {
-    "type": "choice",
-    "q": "PR-103: pages full of text like %!PS-Adobe-3.0. What's wrong?",
-    "options": [
-     "The PC is using a PostScript driver, but this printer only speaks PCL: install the right driver",
-     "The toner is low",
-     "The fuser is failing",
-     "The network cable is loose"
+    "id": "code",
+    "ref": "PR-103",
+    "device": "laser",
+    "look": "code",
+    "part": "driver",
+    "said": "Pages come out full of text like %!PS-Adobe-3.0. It started after the printer was re-added this morning.",
+    "seen": "The page in the tray is printer code, starting %!PS-Adobe-3.0, and the PC says PS driver. The printer only speaks PCL 6.",
+    "hints": [
+     "Read the first line on the page, then the language on the status panel.",
+     "%!PS-Adobe is how a PostScript file starts. This printer only speaks PCL.",
+     "Install the PCL driver for this printer. The PC is sending PostScript."
     ],
-    "answer": 0,
-    "where": "%!PS-Adobe-3.0",
-    "hint": "Compare the start of the garbled text with the language the status page says the printer understands.",
-    "explain": "%!PS-Adobe is how a PostScript file starts. A printer that only understands PCL prints that code as text. The right driver for the printer and the operating system fixes it.",
-    "notes": [
-     null,
-     "Low toner fades pages; it doesn't change what's printed.",
-     "A failing fuser smudges toner; the content would still be right.",
-     "A loose cable stops jobs arriving at all; these pages did arrive."
-    ]
+    "fixTitle": "The PC is speaking PostScript",
+    "fix": "%!PS-Adobe is the start of a PostScript file. A printer that only understands PCL prints that code as text. Install the PCL driver for this model and this operating system.",
+    "miss": {
+     "toner": "Low toner fades a page. It does not change the words into code.",
+     "fuser": "A failing fuser smudges toner. The content would still be the form.",
+     "spooler": "A stuck queue prints nothing. These pages did arrive."
+    }
    },
    {
-    "type": "choice",
-    "q": "PR-104: every page evenly pale. What's the first fix?",
-    "options": [
-     "Replace the toner cartridge",
-     "Replace the drum unit",
-     "Reinstall the printer driver",
-     "Clean the print heads"
+    "id": "pale",
+    "ref": "PR-104",
+    "device": "laser",
+    "look": "pale",
+    "part": "toner",
+    "said": "Every page is evenly pale, top to bottom.",
+    "seen": "A whole page printed evenly pale. The toner meter is at 3 percent.",
+    "hints": [
+     "Check the consumables on the status panel before you order any parts.",
+     "Even fading across the whole page is a nearly empty cartridge.",
+     "Replace the toner. It is at 3 percent."
     ],
-    "answer": 0,
-    "where": "Toner (black):   3%",
-    "hint": "Check the consumables on the status page before replacing any parts.",
-    "explain": "Even fading across the whole page is the classic sign of a nearly empty toner cartridge, and the status page shows 3%.",
-    "notes": [
-     null,
-     "A drum problem shows as marks or patches, and this drum has life left.",
-     "The driver controls what's printed, not how dark it is.",
-     "Laser printers don't have print heads; that's inkjets."
-    ]
+    "fixTitle": "The toner is nearly empty",
+    "fix": "Even fading across the whole page is a nearly empty cartridge, and the status panel shows 3 percent.",
+    "miss": {
+     "drum": "A drum fault shows as marks or patches, and this drum still has life left.",
+     "driver": "The driver controls what is printed, not how dark the whole page is.",
+     "heads": "A laser has no print heads. Even fading is the toner."
+    }
    },
    {
-    "type": "choice",
-    "q": "PR-105: 14 jobs waiting and the top one stuck since 08:12. What's the usual fix?",
-    "options": [
-     "Clear the stuck job and restart the print spooler service",
-     "Replace the toner",
-     "Restart every staff PC",
-     "Replace the fuser"
+    "id": "queue",
+    "ref": "PR-105",
+    "device": "laser",
+    "look": "queue",
+    "part": "spooler",
+    "said": "Nothing prints. The server queue shows 14 jobs and the top one has said Error - Printing since 08:12.",
+    "seen": "No page in the tray. Three jobs are stacked and the top one is marked stuck.",
+    "hints": [
+     "Every job is waiting behind one. What is holding the queue?",
+     "The top job has been in an error state since 08:12. The rest cannot pass it.",
+     "Clear the stuck job and restart the print spooler on the server."
     ],
-    "answer": 0,
-    "where": "Error - Printing",
-    "hint": "Every job is waiting behind one. What is holding the queue?",
-    "explain": "One job stuck in an error state blocks everything behind it. Cancel it, restart the spooler service on the print server, and the rest print.",
-    "notes": [
-     null,
-     "Toner wouldn't hold jobs in the server's queue; the printer never receives them.",
-     "The queue is on the server, so restarting PCs leaves it stuck.",
-     "The fuser can't be the cause: the jobs haven't reached the printer."
-    ]
+    "fixTitle": "One job is blocking the queue",
+    "fix": "One job stuck in an error state blocks everything behind it. Cancel that job and restart the print spooler on the server. The rest will print.",
+    "miss": {
+     "toner": "Toner cannot hold jobs on the server. They have not reached the printer.",
+     "driver": "A bad driver garbles a page. Here nothing is coming out, and one job is stuck at the top.",
+     "fuser": "The jobs have not reached the printer, so the fuser cannot be the cause."
+    }
    },
    {
-    "type": "choice",
-    "q": "PR-106: thin white gaps through the text from the inkjet. What should be done first?",
-    "options": [
-     "Run the print head cleaning and a nozzle check",
-     "Replace the toner",
-     "Replace the fuser",
-     "Turn on duplex printing"
+    "id": "gaps",
+    "ref": "PR-106",
+    "device": "inkjet",
+    "look": "gaps",
+    "part": "heads",
+    "said": "Text has thin white gaps running through it, as if lines are missing.",
+    "seen": "An inkjet page with white stripes through the lines of text.",
+    "hints": [
+     "Inkjets spray ink through tiny holes. Some of those holes clog.",
+     "A nozzle check shows which holes are blocked. Cleaning usually clears them.",
+     "Run the print-head cleaning, then a nozzle check."
     ],
-    "answer": 0,
-    "where": "thin white gaps",
-    "hint": "Inkjets spray ink through tiny holes. What happens when some of them dry up?",
-    "explain": "Dried ink blocks some nozzles, so lines of the print are missing. The printer's head cleaning routine usually clears them; a nozzle check shows when it's fixed.",
-    "notes": [
-     null,
-     "Inkjets use ink, not toner.",
-     "Inkjets don't have a fuser; that's a laser part.",
-     "Duplex prints on both sides; it doesn't fix gaps."
-    ]
+    "fixTitle": "Nozzles are clogged",
+    "fix": "Dried ink blocks some nozzles, so lines of the print are missing. Run the head cleaning, then a nozzle check to see that they are clear.",
+    "miss": {
+     "toner": "This is an inkjet. It uses ink, not toner.",
+     "fuser": "An inkjet has no fuser. That is a laser part.",
+     "secure": "Holding the page at the printer does not unblock a nozzle."
+    }
    },
    {
-    "type": "choice",
-    "q": "The status page says the fuser is at 198,400 of 200,000 pages. What should IT plan?",
-    "options": [
-     "Fit the maintenance kit (fuser and rollers) now, before it fails",
-     "Wait until it breaks",
-     "Replace the drum",
-     "Change the IP address"
+    "id": "kit",
+    "ref": "PR-104b",
+    "device": "laser",
+    "look": "kit",
+    "part": "kit",
+    "said": "The status panel says the fuser is at 198,400 of 200,000 pages, and asks for a maintenance kit.",
+    "seen": "The fuser meter is nearly empty and the panel says to replace the maintenance kit soon.",
+    "hints": [
+     "The printer is already warning about a part near the end of its rated life.",
+     "A maintenance kit is the fuser, the pickup rollers and the pads.",
+     "Fit the kit now, before the fuser fails and pages start to smudge."
     ],
-    "answer": 0,
-    "where": "Replace maintenance kit soon",
-    "hint": "The printer is already warning about a part near the end of its rated life.",
-    "explain": "Laser printers count pages and ask for a maintenance kit (fuser, pickup rollers, pads) when parts near their rated life. Fitting it on time avoids smudging and jams.",
-    "notes": [
-     null,
-     "That means downtime and smudged pages, as in PR-102.",
-     "The drum has about 8,800 pages left; it's the fuser that's due.",
-     "The address has nothing to do with worn parts."
-    ]
+    "fixTitle": "The maintenance kit is due",
+    "fix": "Laser printers count pages and ask for a maintenance kit when the fuser and rollers near their rated life. Fitting it now avoids smudges and jams.",
+    "miss": {
+     "drum": "The drum still has thousands of pages left. The warning is the fuser.",
+     "toner": "Toner at 3 percent is the pale pages. This warning is the fuser's page count.",
+     "spooler": "The address and the queue are fine. The printer is warning about a worn part."
+    }
    },
    {
-    "type": "choice",
-    "q": "PR-107: a borrower took someone else's printout from the tray. Which setting fixes this?",
-    "options": [
-     "Turn on secure printing: jobs wait until the owner signs in or badges at the printer",
-     "Turn on duplex printing",
-     "Move the printer to Wi-Fi",
-     "Raise the print quality"
+    "id": "secure",
+    "ref": "PR-107",
+    "device": "laser",
+    "look": "secure",
+    "part": "secure",
+    "said": "A borrower picked up someone else's membership form from the output tray.",
+    "seen": "Two pages sitting in the output tray. Secure print on the status panel is off.",
+    "hints": [
+     "Look at the security line on the status panel.",
+     "With secure print off, every job lands in the tray for anyone to take.",
+     "Turn on secure print, so a job waits until its owner badges at the printer."
     ],
-    "answer": 0,
-    "where": "someone else's printed membership form",
-    "hint": "Look at the security line on the status page.",
-    "explain": "With secure (pull) printing, a job is held until its owner authenticates at the device, so nothing sits in the tray for anyone to take.",
-    "notes": [
-     null,
-     "Duplex saves paper; pages still wait in the tray.",
-     "The connection type doesn't change who collects the page.",
-     "Quality doesn't affect who picks the page up."
-    ]
+    "fixTitle": "Jobs are left in the tray",
+    "fix": "Turn on secure print. The job stays on the printer until its owner signs in or badges, so a page is not left for the next person to pick up.",
+    "miss": {
+     "driver": "How the PC talks to the printer does not change who can take the page.",
+     "kit": "A new fuser does not stop a stranger collecting the page.",
+     "heads": "Print quality does not decide who picks the page up."
+    }
    }
   ],
-  "simplification": "Simplified: one printer status page with the parts that matter here. A real device shows more counters, and some faults have more than one cause."
+  "learnt": "A line in the same place is the drum. Toner that rubs off is the fuser. Code on the page is the driver. An even fade is the cartridge. One stuck job blocks the queue. White gaps on an inkjet are clogged nozzles. A counter at the end of its life is the maintenance kit. Pages left in the tray need secure print.",
+  "sits": "This is a diagnose step of Computer anatomy. On the IT support path it comes after Windows and before permissions."
  },
- {
+   {
   "id": "mobile-faults",
-  "kind": "doc",
+  "kind": "bench",
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
@@ -20625,175 +20630,310 @@
   "title": "The phone and laptop pile",
   "skill": "Diagnose laptop, phone and tablet faults, and set up mobile connectivity and MDM",
   "card": "A bulging battery, a fussy port and a phone that won't stop popping up",
-  "intro": "Pellow & Finch (fictional) sent its field team's devices back to IT this week. Read the tickets and decide what each one needs.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Device tickets",
-   "text": "DEVICE TICKETS (extract)\nClient: Pellow & Finch Logistics (fictional), w/c 30 Nov 2026\nSimplified: one line of evidence per ticket; a real ticket has the full history.\n\nMD-201  Laptop, 3 years old\n        \"The case is bulging near the trackpad and the battery lasts 40 minutes.\"\n        Battery report: design capacity 54 Wh, full charge capacity 21 Wh\nMD-202  Phone\n        \"It only charges if I hold the cable at an angle.\"\n        Another cable does the same. Lint visible inside the port.\nMD-203  Tablet\n        \"Taps land in the wrong place and the pointer drifts on its own.\"\n        Corner of the glass cracked after a drop last week.\nMD-204  Phone\n        \"It's hot, the battery drains by lunch and adverts pop up on the\n        home screen.\" An app called 'Battery Booster Pro' was installed\n        from a link in a text message on Friday.\nMD-205  Laptop\n        \"Too slow with our route-planning software open.\"\n        8 GB RAM, 1 of 2 SODIMM slots in use, 92% memory in use.\nMD-206  New starter's own phone\n        \"I need work email on my phone.\" Policy: personal phones may hold\n        company data only if IT can wipe the company data if it's lost.\nMD-207  Phone, driver abroad\n        \"Maps and email crawl since Thursday.\" Text from the carrier:\n        You've used 100% of your 10 GB data allowance. Speeds reduced.\nMD-208  Bluetooth headset\n        \"The phone can't find it.\" The headset's light glows steadily;\n        the manual says it flashes blue and red in pairing mode."
-  },
-  "steps": [
+  "intro": "Pellow & Finch (fictional) sent its field team's devices back. Do the move the picture is asking for.",
+  "devices": [
    {
-    "type": "choice",
-    "q": "MD-201: a bulging case and 21 Wh left of 54. What should happen?",
-    "options": [
-     "Stop using it, power it off and replace the battery",
-     "Calibrate the battery by running it flat",
-     "Update the BIOS",
-     "Press the case flat and carry on"
+    "id": "swell",
+    "ref": "MD-201",
+    "device": "Field laptop",
+    "look": "swell",
+    "move": "battery",
+    "said": "The case is bulging near the trackpad and the battery lasts about 40 minutes.",
+    "seen": "The palm rest is bowed up. A full charge is 21 Wh of a 54 Wh battery.",
+    "facts": [
+     {
+      "name": "Full charge",
+      "value": "21 of 54 Wh",
+      "warn": true
+     },
+     {
+      "name": "Case",
+      "value": "Bowed by the trackpad",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "bulging near the trackpad",
-    "hint": "A lithium-ion cell that has swollen is a fire risk, not just a short runtime.",
-    "explain": "A swollen battery can catch fire and is already pushing on the case. Take the laptop out of use and fit the correct replacement battery.",
-    "notes": [
-     null,
-     "Calibration fixes a wrong reading; it can't shrink a swollen cell, and draining it adds risk.",
-     "Firmware can't repair a physically damaged cell.",
-     "Pressing on a swollen cell can puncture it and start a fire."
-    ]
+    "hints": [
+     "A short runtime can be age. A case that has changed shape cannot.",
+     "A lithium cell that swells is a fire risk, not a setting.",
+     "Stop using it and replace the battery. Do not press the case flat."
+    ],
+    "fixTitle": "Stop using it and replace the battery",
+    "fix": "A swollen cell is already pushing the case and can catch fire. Power the laptop off and fit the correct replacement. Do not run it flat or press it flat.",
+    "miss": {
+     "port": "It still charges. The case itself has changed shape.",
+     "glass": "Touches still land where they should. The glass is intact.",
+     "app": "Nothing new was installed. The palm rest is physically bowed.",
+     "ram": "More memory would not flatten a swollen cell.",
+     "mdm": "This laptop is already the company's. The cell is the fault.",
+     "cap": "A data allowance does not push a case out of shape.",
+     "pair": "No headset is involved."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-202: charges only at an angle, with lint in the port. What's the fix?",
-    "options": [
-     "Power it off and carefully clear the port, then test; repair the port if it still fails",
-     "Factory reset the phone",
-     "Replace the battery",
-     "Turn off Bluetooth"
+    "id": "lint",
+    "ref": "MD-202",
+    "device": "Phone",
+    "look": "lint",
+    "move": "port",
+    "said": "It only charges if I hold the cable at an angle.",
+    "seen": "Lint is packed in the port. A second cable does the same.",
+    "facts": [
+     {
+      "name": "Other cable",
+      "value": "Same fault",
+      "warn": true
+     },
+     {
+      "name": "Port",
+      "value": "Lint visible",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "Lint visible inside the port",
-    "hint": "Another cable does the same, so look at what the cable plugs into.",
-    "explain": "Lint packed into a charging port stops the plug seating fully, so it only makes contact at an angle. Clean it with a non-metal tool; if it still fails, the port is damaged and needs repair.",
-    "notes": [
-     null,
-     "Software doesn't decide whether a plug makes contact.",
-     "A worn battery charges fine; it just doesn't last.",
-     "Bluetooth has nothing to do with the charging port."
-    ]
+    "hints": [
+     "A second cable does the same, so the cable is not the fault.",
+     "Look at what the plug has to seat into.",
+     "Power it off and clear the port. Repair the port if it still fails."
+    ],
+    "fixTitle": "Clear the port, then test it",
+    "fix": "Lint stops the plug seating, so it only makes contact at an angle. Clear it with a non-metal tool, power off. If it still fails, the port itself needs repair.",
+    "miss": {
+     "battery": "A worn battery charges, then does not last. This one will not charge unless the cable is held.",
+     "glass": "The screen is not the part the cable plugs into.",
+     "app": "Software does not decide whether a plug makes contact.",
+     "ram": "This is a phone, and the fault is in the port.",
+     "mdm": "A management profile does not clear lint.",
+     "cap": "The allowance is about speed, not whether a cable seats.",
+     "pair": "Bluetooth is not the charging port."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-203: taps land in the wrong place after a drop. Which part is most likely damaged?",
-    "options": [
-     "The digitizer, the touch layer under the cracked glass",
-     "The SIM card",
-     "The battery",
-     "The camera"
+    "id": "crack",
+    "ref": "MD-203",
+    "device": "Tablet",
+    "look": "crack",
+    "move": "glass",
+    "said": "Taps land in the wrong place, and the pointer drifts on its own.",
+    "seen": "The glass cracked at the corner after a drop. A tap is not landing on the button.",
+    "facts": [
+     {
+      "name": "Glass",
+      "value": "Cracked at the corner",
+      "warn": true
+     },
+     {
+      "name": "Touches",
+      "value": "Land in the wrong place",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "Corner of the glass cracked",
-    "hint": "Which part turns a touch into a position on the screen?",
-    "explain": "The digitizer senses touches. Cracked glass often damages it, so touches register in the wrong place or by themselves. Recalibration may help a little; a damaged digitizer needs replacing.",
-    "notes": [
-     null,
-     "The SIM is for the mobile network; it doesn't sense touch.",
-     "Battery faults show as runtime or charging problems.",
-     "The camera isn't used for touch."
-    ]
+    "hints": [
+     "The glass cracked in a drop last week. What sits under the glass?",
+     "The part that turns a touch into a position is not the battery.",
+     "Replace the digitiser, the touch layer under the glass."
+    ],
+    "fixTitle": "Replace the digitiser",
+    "fix": "The digitiser senses touches. Cracked glass often damages it, so taps register in the wrong place or on their own. A damaged digitiser has to be replaced.",
+    "miss": {
+     "battery": "A battery fault shows as runtime or charging, not as a wandering pointer.",
+     "port": "Nothing here is about the charging port.",
+     "app": "The crack and the wandering tap started with the drop, not with a new app.",
+     "ram": "A tablet's memory does not move a tap across the glass.",
+     "mdm": "A policy cannot reseat a cracked touch layer.",
+     "cap": "A slow connection does not move taps.",
+     "pair": "This is the touch screen, not a headset."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-204: heat, battery drain and pop-up adverts after a 'Battery Booster' app from a text link. What is it?",
-    "options": [
-     "Malware: remove the app, scan the phone, and reset it if the pop-ups continue",
-     "A worn battery that needs replacing",
-     "A weak Wi-Fi signal",
-     "A faulty screen"
+    "id": "ads",
+    "ref": "MD-204",
+    "device": "Phone",
+    "look": "ads",
+    "move": "app",
+    "said": "It is hot, the battery drains by lunch, and adverts pop up.",
+    "seen": "Battery Booster Pro was installed on Friday from a link in a text. The screen is asking to install more.",
+    "facts": [
+     {
+      "name": "Since Friday",
+      "value": "Battery Booster Pro",
+      "warn": true
+     },
+     {
+      "name": "Came from",
+      "value": "A link in a text",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "Battery Booster Pro",
-    "hint": "Look at what changed on Friday and where it came from.",
-    "explain": "Apps installed from links in texts are a common way in. Pop-ups, heat and drain together point to something running in the background. Remove it, scan, and restore or reset if needed; report it too.",
-    "notes": [
-     null,
-     "A worn battery drains faster but doesn't show adverts.",
-     "A weak signal costs a little battery; it doesn't create pop-ups.",
-     "The screen shows the adverts; it doesn't cause them."
-    ]
+    "hints": [
+     "Look at what changed on Friday, and where it came from.",
+     "Heat, drain and adverts together mean something is running.",
+     "Remove the app, scan the phone, and reset it if the pop-ups continue."
+    ],
+    "fixTitle": "Remove the app and scan",
+    "fix": "Apps from links in texts are a common way in. Pop-ups, heat and drain mean something is running in the background. Remove it, scan, and reset if the pop-ups stay. Report it too.",
+    "miss": {
+     "battery": "A worn battery drains faster. It does not draw adverts.",
+     "port": "The cable seats. The new thing is the app.",
+     "glass": "The screen is showing the advert. It is not causing it.",
+     "ram": "This phone is not short of memory modules.",
+     "mdm": "Enrolling it would not remove an app that is already misbehaving. Remove that first.",
+     "cap": "A data cap slows the network. It does not install a booster.",
+     "pair": "A headset light is not this popup."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-205: 92% memory in use with one of two SODIMM slots free. What upgrade helps most?",
-    "options": [
-     "Add a matching SODIMM in the free slot",
-     "Add a full-size DIMM",
-     "Replace the battery",
-     "Fit a faster Wi-Fi card"
+    "id": "slots",
+    "ref": "MD-205",
+    "device": "Field laptop",
+    "look": "ram",
+    "move": "ram",
+    "said": "It is too slow with the route-planning software open.",
+    "seen": "8 GB is fitted in one of two SODIMM slots, and 92 percent of memory is in use.",
+    "facts": [
+     {
+      "name": "Memory in use",
+      "value": "92%",
+      "warn": true
+     },
+     {
+      "name": "Slots",
+      "value": "1 of 2 SODIMM",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "1 of 2 SODIMM slots in use",
-    "hint": "The laptop is short of memory, and there's room for more of the laptop kind.",
-    "explain": "Laptops take SODIMMs, the smaller memory modules. A matching module in the free slot doubles the memory and often lets the two run as a dual-channel pair.",
-    "notes": [
-     null,
-     "Full-size DIMMs are for desktops; they won't fit a laptop slot.",
-     "The battery doesn't affect how much memory there is.",
-     "Wi-Fi speed doesn't help a laptop that has run out of memory."
-    ]
+    "hints": [
+     "The laptop is short of memory, and there is a free slot.",
+     "Laptops take the smaller modules, not desktop ones.",
+     "Fit a matching SODIMM in the empty slot."
+    ],
+    "fixTitle": "Fit a matching SODIMM",
+    "fix": "Laptops take SODIMMs. A matching module in the free slot doubles the memory, and the two often run as a pair.",
+    "miss": {
+     "battery": "The battery is not what the route software is running out of.",
+     "port": "The port is not the slowdown.",
+     "glass": "The screen is fine. The memory meter is the clue.",
+     "app": "The software is the one they need for work. The machine has no room for it.",
+     "mdm": "A profile will not add a memory module.",
+     "cap": "This laptop is slow with a program open, not slow on the mobile network.",
+     "pair": "No headset is on this ticket."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-206: a personal phone needs work email, and IT must be able to wipe company data. What should IT use?",
-    "options": [
-     "Enrol the phone in MDM with a BYOD profile that keeps company data separate",
-     "Just add the email account",
-     "Turn on location services",
-     "Give the starter a data cap"
+    "id": "byod",
+    "ref": "MD-206",
+    "device": "Personal phone",
+    "look": "byod",
+    "move": "mdm",
+    "said": "I need work email on my phone.",
+    "seen": "The phone is the starter's own. Policy: company data only if IT can wipe that data when the phone is lost.",
+    "facts": [
+     {
+      "name": "Phone",
+      "value": "The starter's own"
+     },
+     {
+      "name": "Policy",
+      "value": "Wipe company data if lost",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "IT can wipe the company data",
-    "hint": "The policy needs IT to control company data on a phone the company doesn't own.",
-    "explain": "Mobile device management enforces policies (a passcode, encryption) and can remove company apps and data from an enrolled device without touching personal photos.",
-    "notes": [
-     null,
-     "That gives IT no way to wipe the company data, which the policy requires.",
-     "Location helps find a phone; it doesn't control its data.",
-     "A data cap limits mobile data; it doesn't protect anything."
-    ]
+    "hints": [
+     "The company does not own the phone, but it must control its own data.",
+     "Just adding the mailbox leaves IT unable to wipe anything.",
+     "Enrol it in MDM with a profile that keeps company data separate."
+    ],
+    "fixTitle": "Enrol it in MDM",
+    "fix": "Mobile device management can require a passcode and encryption, and can remove company apps and data without touching personal photos.",
+    "miss": {
+     "battery": "The phone is not failing. The question is whose data is on it.",
+     "port": "The port is not part of the policy.",
+     "glass": "The glass is intact. Touches are not wandering.",
+     "app": "Work email is wanted. The risk is having no way to remove it later.",
+     "ram": "Memory is not the policy.",
+     "cap": "A data cap limits usage. It does not let IT wipe company data.",
+     "pair": "Pairing a headset does not separate work data."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-207: everything crawls since Thursday. What explains it?",
-    "options": [
-     "The data allowance is used up, so the carrier has reduced the speed",
-     "The phone has malware",
-     "The SIM card is broken",
-     "Bluetooth is off"
+    "id": "abroad",
+    "ref": "MD-207",
+    "device": "Driver's phone",
+    "look": "cap",
+    "move": "cap",
+    "said": "Maps and email crawl since Thursday.",
+    "seen": "The carrier says 100 percent of the 10 GB allowance is used, and speeds are reduced.",
+    "facts": [
+     {
+      "name": "Since",
+      "value": "Thursday"
+     },
+     {
+      "name": "Allowance",
+      "value": "10 GB used",
+      "warn": true
+     },
+     {
+      "name": "Speed",
+      "value": "Reduced",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "100% of your 10 GB data allowance",
-    "hint": "Read the carrier's text.",
-    "explain": "Once a data cap is reached, many carriers slow the connection until the allowance renews. Recognising data caps, and using Wi-Fi or a bigger plan, is part of supporting mobile users.",
-    "notes": [
-     null,
-     "Nothing here points to malware; the carrier said what happened.",
-     "A broken SIM gives no service at all, not slow service.",
-     "Bluetooth isn't used for maps or email."
-    ]
+    "hints": [
+     "Read the carrier's text before looking for a fault in the phone.",
+     "Slow since Thursday matches when the allowance ran out.",
+     "The data allowance is used up, so the carrier has cut the speed."
+    ],
+    "fixTitle": "The data allowance is used up",
+    "fix": "Once the allowance is gone, many carriers slow the connection until it renews. Use Wi-Fi, or a bigger plan, until then.",
+    "miss": {
+     "battery": "The battery is not the crawl. The carrier named the cause.",
+     "port": "The phone is online, just slow.",
+     "glass": "The screen is not slowing maps.",
+     "app": "Nothing here points to a new app. The carrier said what happened.",
+     "ram": "This is not a laptop short of memory.",
+     "mdm": "A management profile does not refill a data allowance.",
+     "pair": "Maps and email do not use the headset."
+    }
    },
    {
-    "type": "choice",
-    "q": "MD-208: the phone can't find the headset. What should the user do first?",
-    "options": [
-     "Put the headset into pairing mode so its light flashes, then search for it on the phone",
-     "Restart the phone's mobile data",
-     "Install a new SIM",
-     "Turn on the phone's hotspot"
+    "id": "headset",
+    "ref": "MD-208",
+    "device": "Headset",
+    "look": "pair",
+    "move": "pair",
+    "said": "The phone cannot find the headset.",
+    "seen": "The headset light is steady. The manual says pairing mode flashes blue and red.",
+    "facts": [
+     {
+      "name": "Light now",
+      "value": "Steady",
+      "warn": true
+     },
+     {
+      "name": "Pairing mode",
+      "value": "Flashes blue and red"
+     }
     ],
-    "answer": 0,
-    "where": "flashes blue and red in pairing mode",
-    "hint": "Compare the light now with what the manual says it does when it can be found.",
-    "explain": "A Bluetooth device only shows up to a phone when it's in pairing mode. Then: find it, enter a PIN if asked, and test that it works.",
-    "notes": [
-     null,
-     "Mobile data has nothing to do with Bluetooth pairing.",
-     "The SIM is for the phone network, not accessories.",
-     "A hotspot shares the phone's internet over Wi-Fi; headsets pair over Bluetooth."
-    ]
+    "hints": [
+     "Compare the light now with what the manual says it does when the phone can find it.",
+     "A steady light is not the flashing pattern.",
+     "Put the headset into pairing mode, then search for it on the phone."
+    ],
+    "fixTitle": "Put it in pairing mode",
+    "fix": "A Bluetooth device only shows up while it is in pairing mode. Then find it on the phone, enter a PIN if asked, and test it.",
+    "miss": {
+     "battery": "The headset has power: the light is on. It is just not advertising.",
+     "port": "Nothing is plugged in. The phone is searching over Bluetooth.",
+     "glass": "The phone screen is not the missing piece.",
+     "app": "No new app. The light is the clue.",
+     "ram": "Memory will not make a headset advertise.",
+     "mdm": "A profile does not start pairing mode.",
+     "cap": "The allowance is not why a headset stays hidden."
+    }
    }
   ],
-  "simplification": "Simplified: one line of evidence per ticket. Real diagnosis checks more, and some repairs (a swollen battery, a port) go to a technician or the maker."
+  "simplification": "Simplified: one fault you can see, not a full service history. A swollen battery or a damaged port goes to a technician or the maker. The pictures are drawings of the devices.",
+  "learnt": "A case that has changed shape is the battery, so power it off. Lint in the port is why the cable only works at an angle. A tap that misses is the digitiser. A new app and pop-ups are that app. A full memory bar and an empty slot need a matching stick. Company mail on a personal phone needs MDM. A used-up allowance is why the map will not load. A steady light is not pairing mode.",
+  "sits": "This is a diagnose step of Computer anatomy. On the IT support path it comes after the office kit and before networking. On A+ Core 1 it comes after the print room."
  },
  {
   "id": "vm-or-cloud",
@@ -21001,9 +21141,9 @@
    "why": "Before you choose, see who looks after each layer in each kind of cloud. The line moves; your data never does."
   }
  },
- {
+  {
   "id": "kit-the-office",
-  "kind": "doc",
+  "kind": "showroom",
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
@@ -21014,216 +21154,392 @@
   ],
   "title": "Kit out the new office",
   "skill": "Choose displays, mobile accessories and connections, and name internet connection and network types",
-  "card": "Screens, docks, a farm with no fibre and a dozen requests",
-  "intro": "Wrenfield & Co (fictional) is opening a design studio and a farm-shop office. Read the requests and choose what each one needs.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Purchase requests",
-   "text": "PURCHASE REQUESTS (extract)\nClient: Wrenfield & Co (fictional), new sites, Dec 2026\nSimplified: one line per request; product names left out on purpose.\n\nK-301  Design studio: monitors for photo editing. Colours must stay\n       accurate when two people look from different angles.\nK-302  Design studio: a monitor for the video editor, who sees blur\n       when footage scrolls quickly.\nK-303  Hot desks: staff bring USB-C laptops and want one cable at the\n       desk for charging, two monitors, a keyboard and wired network.\nK-304  Shop tills: customers pay by tapping their phone on the card\n       reader.\nK-305  Delivery van: the driver's tablet needs internet away from Wi-Fi\n       and has no SIM; the driver's phone has signal.\nK-306  Farm-shop office: no fibre, no cable and no phone line reach the\n       site. A local provider offers a radio link from a mast 4 km away.\nK-307  Farm-shop office fallback if the radio link is down: anything\n       that works almost anywhere with a view of the sky.\nK-308  Studio: link the studio's network to head office 60 miles away\n       so staff can use the file server there.\nK-309  Studio: give the two editing servers fast shared disk storage\n       on its own dedicated network.\nK-310  Studio reception: a screen that shows deep blacks in a dim room;\n       each pixel should make its own light."
-  },
-  "steps": [
+  "card": "Screens, one cable, a mast and two sites",
+  "intro": "Wrenfield & Co (fictional) is opening a design studio and a farm-shop office. Look at each request and choose what it needs.",
+  "requests": [
    {
-    "type": "choice",
-    "q": "K-301: accurate colours from different angles. Which panel type?",
-    "options": [
-     "IPS",
-     "TN",
-     "A higher refresh rate on any panel",
-     "A CCFL backlight"
+    "id": "angles",
+    "ref": "K-301",
+    "place": "Design studio",
+    "look": "angles",
+    "move": "ips",
+    "said": "Photo editing. Colours must stay true when two people look from different angles.",
+    "seen": "A monitor, and the same colour swatch from the front and from the side. The side one must match.",
+    "facts": [
+     {
+      "name": "From the side",
+      "value": "Must match",
+      "warn": true
+     },
+     {
+      "name": "Work",
+      "value": "Photo colour"
+     }
     ],
-    "answer": 0,
-    "where": "different angles",
-    "hint": "Some LCD panels shift colour when you look from the side.",
-    "explain": "IPS panels keep colour and contrast steady across wide viewing angles, which is why they're used for photo and design work.",
-    "notes": [
-     null,
-     "TN is fast and cheap but its colours shift when viewed from an angle.",
-     "Refresh rate is about motion, not colour accuracy.",
-     "That's an old backlight type, not a panel type."
-    ]
+    "hints": [
+     "Compare the two swatches. Someone is looking from the side.",
+     "Some panels shift colour as soon as you move off to the side.",
+     "An IPS panel keeps colour steady across wide angles."
+    ],
+    "fixTitle": "An IPS panel",
+    "fix": "IPS keeps colour and contrast steady when you look from the side, which is what photo work needs. A TN panel shifts as soon as you move off centre.",
+    "miss": {
+     "hz": "Refresh rate is how often the picture redraws. These swatches are about colour from the side.",
+     "dock": "A dock adds ports at a desk. It does not keep colour true from an angle.",
+     "nfc": "NFC is a tap at a few centimetres, not a kind of panel.",
+     "tether": "Sharing a phone's data does not change how a screen looks from the side.",
+     "wisp": "A radio link from a mast is how a building gets online, not a panel.",
+     "sat": "Satellite is a connection that needs the sky, not a display.",
+     "wan": "A wide area network joins distant sites. This is one screen in the studio.",
+     "san": "A storage network is disks for servers, not a monitor.",
+     "oled": "OLED is about black and pixels that make their own light. This request is colour from an angle."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-302: blur when footage scrolls quickly. Which attribute matters most?",
-    "options": [
-     "Refresh rate",
-     "Colour gamut",
-     "Pixel density",
-     "Screen size"
+    "id": "blur",
+    "ref": "K-302",
+    "place": "Video desk",
+    "look": "blur",
+    "move": "hz",
+    "said": "The editor sees blur when footage scrolls quickly.",
+    "seen": "A screen with the picture smeared as it moves, redrawing 60 times a second.",
+    "facts": [
+     {
+      "name": "Redraws",
+      "value": "60 a second",
+      "warn": true
+     },
+     {
+      "name": "Motion",
+      "value": "Smeared",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "when footage scrolls quickly",
-    "hint": "Blur in motion is about how often the picture changes each second.",
-    "explain": "The refresh rate, in hertz, is how many times a second the screen redraws. A higher rate shows fast motion more smoothly.",
-    "notes": [
-     null,
-     "Gamut is the range of colours, not how motion looks.",
-     "Density is sharpness at a given size.",
-     "A bigger screen doesn't redraw faster."
-    ]
+    "hints": [
+     "The smear is in the moving picture, not in the colours.",
+     "How many times a second the screen redraws is its refresh rate.",
+     "A higher refresh rate shows fast motion more smoothly."
+    ],
+    "fixTitle": "A higher refresh rate",
+    "fix": "Refresh rate, in hertz, is how many times a second the screen redraws. A higher rate keeps fast footage from smearing.",
+    "miss": {
+     "ips": "IPS keeps colour steady from the side. This picture is smeared while it moves.",
+     "dock": "A dock would not make scrolling footage less blurred.",
+     "nfc": "A tap-to-pay reader has nothing to do with motion on a screen.",
+     "tether": "A shared mobile connection does not redraw a monitor faster.",
+     "wisp": "A mast link is an internet connection, not a refresh rate.",
+     "sat": "Satellite does not change how often a screen redraws.",
+     "wan": "Joining two sites does not stop footage looking smeared.",
+     "san": "Faster disks do not redraw the panel more times a second.",
+     "oled": "OLED is about black level. The smear is how often the picture changes."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-303: one cable for charging, two monitors, a keyboard and wired network. What goes on each hot desk?",
-    "options": [
-     "A USB-C docking station",
-     "A port replicator with no power delivery",
-     "A Bluetooth keyboard",
-     "An NFC reader"
+    "id": "cable",
+    "ref": "K-303",
+    "place": "Hot desk",
+    "look": "dock",
+    "move": "dock",
+    "said": "One cable for charging, two monitors, a keyboard and the wired network.",
+    "seen": "A laptop joined to a dock by one cable. That cable also charges it. The dock feeds two screens, a keyboard and a wired network.",
+    "facts": [
+     {
+      "name": "Cables from the laptop",
+      "value": "One",
+      "warn": true
+     },
+     {
+      "name": "Must carry",
+      "value": "Power, video, USB, network"
+     }
     ],
-    "answer": 0,
-    "where": "one cable at the",
-    "hint": "They want power, video, USB and network through one plug.",
-    "explain": "A USB-C (or Thunderbolt) dock passes power, video, USB and Ethernet over the one cable, so staff plug in once.",
-    "notes": [
-     null,
-     "It adds ports but can't charge the laptop, and the request needs charging too.",
-     "That covers the keyboard only.",
-     "NFC is for tapping at a few centimetres, not desk peripherals."
-    ]
+    "hints": [
+     "Count the cables leaving the laptop.",
+     "They want power as well as screens, a keyboard and Ethernet.",
+     "A USB-C dock does all of that through the one cable."
+    ],
+    "fixTitle": "A USB-C dock",
+    "fix": "A USB-C dock passes power, video, USB and Ethernet over one cable, so someone sits down and plugs in once.",
+    "miss": {
+     "ips": "The panel type does not give them one cable for power and screens.",
+     "hz": "A faster refresh does not carry video, a keyboard and the network.",
+     "nfc": "NFC works at a few centimetres. It is not a desk full of peripherals.",
+     "tether": "Tethering shares mobile data. This desk wants a wired network and power.",
+     "wisp": "A wireless ISP is a link from a mast, not a cable at a hot desk.",
+     "sat": "Satellite does not plug a laptop into two screens.",
+     "wan": "A wide area network joins buildings. This is one desk.",
+     "san": "A storage network is for servers and disks, not a laptop at a hot desk.",
+     "oled": "OLED is a screen type. They already named the screens. The missing piece is the one cable."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-304: customers tap a phone on the reader to pay. Which technology is that?",
-    "options": [
-     "NFC (near-field communication)",
-     "Bluetooth",
-     "Wi-Fi Direct",
-     "Lightning"
+    "id": "till",
+    "ref": "K-304",
+    "place": "Shop till",
+    "look": "tap",
+    "move": "nfc",
+    "said": "Customers pay by holding a phone against the reader.",
+    "seen": "A phone held a few centimetres from a card reader.",
+    "facts": [
+     {
+      "name": "Gap",
+      "value": "A few centimetres",
+      "warn": true
+     },
+     {
+      "name": "Action",
+      "value": "Tap to pay"
+     }
     ],
-    "answer": 0,
-    "where": "tapping their phone",
-    "hint": "It only works at a few centimetres.",
-    "explain": "NFC works over a few centimetres, which suits tap-to-pay: the phone has to be held right at the reader.",
-    "notes": [
-     null,
-     "Bluetooth works over metres and pairs devices, not tap payments.",
-     "That links devices across a room.",
-     "Lightning is a cable connector."
-    ]
+    "hints": [
+     "Look at how close the phone has to be.",
+     "It only works at a few centimetres, not across the shop.",
+     "That is NFC, near-field communication."
+    ],
+    "fixTitle": "NFC, near-field communication",
+    "fix": "NFC only works at a few centimetres, which is why a phone has to be held against the reader to pay.",
+    "miss": {
+     "ips": "A panel type does not take a payment from a phone.",
+     "hz": "Refresh rate is about motion on a display, not paying.",
+     "dock": "A dock is for a desk. The phone only has to reach the reader.",
+     "tether": "Tethering shares internet. Paying here needs the phone against the reader.",
+     "wisp": "A mast link is not how a customer taps to pay.",
+     "sat": "Satellite is a connection to the sky, not a tap.",
+     "wan": "A wide area network is not the gap between a phone and a reader.",
+     "san": "Shared disks do not take a contactless payment.",
+     "oled": "The reader is not asking for deeper blacks."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-305: the tablet has no SIM, but the driver's phone has signal. How does the tablet get online?",
-    "options": [
-     "Tether it to the phone or use the phone's hotspot",
-     "Pair it to the van's radio",
-     "Plug it into a docking station",
-     "Turn on NFC"
+    "id": "van",
+    "ref": "K-305",
+    "place": "Delivery van",
+    "look": "hotspot",
+    "move": "tether",
+    "said": "The tablet has no SIM. The driver's phone has signal.",
+    "seen": "A tablet marked no SIM, and a phone with signal, sharing its connection.",
+    "facts": [
+     {
+      "name": "Tablet",
+      "value": "No SIM",
+      "warn": true
+     },
+     {
+      "name": "Phone",
+      "value": "Has signal"
+     }
     ],
-    "answer": 0,
-    "where": "the driver's phone has signal",
-    "hint": "One device has a mobile connection the other could share.",
-    "explain": "Tethering or a mobile hotspot shares the phone's cellular data with the tablet over Wi-Fi, USB or Bluetooth.",
-    "notes": [
-     null,
-     "The van's radio doesn't give internet.",
-     "A dock adds ports at a desk; there's no desk in a van.",
-     "NFC doesn't carry an internet connection."
-    ]
+    "hints": [
+     "One device is online. The other has no SIM.",
+     "A phone can share its mobile data.",
+     "Tether the tablet to the phone, or use the phone as a hotspot."
+    ],
+    "fixTitle": "Tether it to the phone",
+    "fix": "Tethering, or a hotspot, shares the phone's mobile data with the tablet over Wi-Fi, USB or Bluetooth.",
+    "miss": {
+     "ips": "A panel choice does not give a tablet a connection.",
+     "hz": "Refresh rate does not put the tablet online.",
+     "dock": "A dock adds ports at a desk. This is a van, and the tablet has no SIM.",
+     "nfc": "NFC does not carry an internet connection.",
+     "wisp": "A wireless ISP is a fixed radio link to a building, not a phone in a van.",
+     "sat": "They already have signal, on the phone. The tablet needs to share it.",
+     "wan": "A wide area network joins offices. This is one phone and one tablet.",
+     "san": "Disks on a storage network do not give the tablet mobile data.",
+     "oled": "The screen type does not matter. The tablet has no SIM."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-306: a radio link from a local provider's mast 4 km away. What connection type is that?",
-    "options": [
-     "A wireless internet service provider (WISP)",
-     "DSL",
-     "Cable",
-     "Satellite"
+    "id": "farm",
+    "ref": "K-306",
+    "place": "Farm shop",
+    "look": "mast",
+    "move": "wisp",
+    "said": "No fibre, no cable and no phone line reach the site. A mast is 4 km away.",
+    "seen": "A farm shop with a dish aimed at a mast 4 km away. No cable runs to the building.",
+    "facts": [
+     {
+      "name": "Cables to the site",
+      "value": "None",
+      "warn": true
+     },
+     {
+      "name": "Offer",
+      "value": "Radio from a mast, 4 km"
+     }
     ],
-    "answer": 0,
-    "where": "radio link from a mast",
-    "hint": "It's fixed wireless from a nearby tower, run by a local provider.",
-    "explain": "A WISP delivers internet by radio from a mast to an antenna on the building. It suits rural sites without fibre, cable or phone lines.",
-    "notes": [
-     null,
-     "DSL needs a phone line, and none reaches the site.",
-     "Cable needs the provider's coaxial network.",
-     "Satellite links to space, not a mast 4 km away."
-    ]
+    "hints": [
+     "Nothing wired reaches the building.",
+     "The offer is a radio link from a nearby mast, not from space.",
+     "That is a wireless ISP, a WISP."
+    ],
+    "fixTitle": "A wireless ISP",
+    "fix": "A WISP sends internet by radio from a mast to an antenna on the building. It suits a site with no fibre, cable or phone line.",
+    "miss": {
+     "ips": "A panel does not bring internet to a site with no cables.",
+     "hz": "Refresh rate is a property of a screen, not of a link from a mast.",
+     "dock": "A dock needs a laptop at a desk. Nothing here is a peripheral.",
+     "nfc": "NFC works across a few centimetres, not 4 km.",
+     "tether": "Tethering shares one phone. The request is a link for the whole site.",
+     "sat": "Satellite looks at the sky. This offer is a mast 4 km away.",
+     "wan": "They are not joining two offices. They need this site online at all.",
+     "san": "A storage network does not replace a missing cable to the building.",
+     "oled": "OLED is a display. The shop has no line to it at all."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-307: a fallback that works almost anywhere with a view of the sky. Which type?",
-    "options": [
-     "Satellite",
-     "Fibre",
-     "DSL",
-     "Cable"
+    "id": "fallback",
+    "ref": "K-307",
+    "place": "Farm shop",
+    "look": "sky",
+    "move": "sat",
+    "said": "If the radio link is down, they still need something that works with a view of the sky.",
+    "seen": "A dish pointed at a satellite. The only requirement drawn is a clear view of the sky.",
+    "facts": [
+     {
+      "name": "Needs",
+      "value": "A view of the sky",
+      "warn": true
+     },
+     {
+      "name": "Cables",
+      "value": "None"
+     }
     ],
-    "answer": 0,
-    "where": "a view of the sky",
-    "hint": "Which connection only needs the sky, not cables?",
-    "explain": "Satellite needs no cables to the site, only a clear view of the sky. Latency is higher than wired links, but it works almost anywhere.",
-    "notes": [
-     null,
-     "Fibre needs a cable run to the site, which it doesn't have.",
-     "DSL needs a phone line.",
-     "Cable needs the provider's network to reach the site."
-    ]
+    "hints": [
+     "The dish is aimed up, not at a mast down the road.",
+     "It has to work almost anywhere, with no cable to the site.",
+     "That is satellite."
+    ],
+    "fixTitle": "Satellite",
+    "fix": "Satellite needs no cable to the site, only a clear view of the sky. It is slower to answer than a wired link, but it works almost anywhere.",
+    "miss": {
+     "ips": "A panel type is not a fallback connection.",
+     "hz": "A higher refresh rate does not work when the radio link is down.",
+     "dock": "A dock does not reach a site that only has a view of the sky.",
+     "nfc": "NFC cannot be the backup internet for a building.",
+     "tether": "A phone hotspot is one person's data, not a fallback for the whole site.",
+     "wisp": "The wireless ISP is the link that has gone down. This request is the backup.",
+     "wan": "A wide area network joins sites that are already online. This one is not.",
+     "san": "Shared storage does not work without a connection to the building.",
+     "oled": "A screen type does not replace a failed radio link."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-308: link the studio to head office 60 miles away. What kind of network joins the two sites?",
-    "options": [
-     "A wide area network (WAN)",
-     "A personal area network (PAN)",
-     "A storage area network (SAN)",
-     "A wireless LAN"
+    "id": "sites",
+    "ref": "K-308",
+    "place": "Two sites",
+    "look": "miles",
+    "move": "wan",
+    "said": "Link the studio to head office, 60 miles away, so staff can use the file server there.",
+    "seen": "The studio and head office, 60 miles apart, with a link drawn between them.",
+    "facts": [
+     {
+      "name": "Distance",
+      "value": "60 miles",
+      "warn": true
+     },
+     {
+      "name": "They need",
+      "value": "The file server at head office"
+     }
     ],
-    "answer": 0,
-    "where": "60 miles away",
-    "hint": "Think about the distance between the two places.",
-    "explain": "A WAN links networks in different places, across towns or countries, often over the internet with a VPN or a leased line.",
-    "notes": [
-     null,
-     "A PAN covers one person's devices, a metre or two.",
-     "A SAN connects servers to storage, usually in one room.",
-     "A WLAN is Wi-Fi within one site."
-    ]
+    "hints": [
+     "Read the distance. These are two different places.",
+     "A network that joins distant sites is not the Wi-Fi in one room.",
+     "That link is a wide area network, a WAN."
+    ],
+    "fixTitle": "A wide area network",
+    "fix": "A WAN joins networks in different places, across towns or further, often over the internet with a VPN or a leased line.",
+    "miss": {
+     "ips": "A panel does not link a studio to an office 60 miles away.",
+     "hz": "Refresh rate does not cross 60 miles.",
+     "dock": "A dock serves one desk, not a file server in another town.",
+     "nfc": "NFC only reaches a few centimetres, not another site.",
+     "tether": "A phone hotspot is not how two offices share a file server.",
+     "wisp": "A wireless ISP brings internet in from a nearby mast. These two sites need joining.",
+     "sat": "Satellite is one site's link to the sky, not the join between these two.",
+     "san": "A storage network stays in one room. Head office is 60 miles away.",
+     "oled": "OLED does not connect two buildings."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-309: fast shared disk storage for two servers on its own network. What is it?",
-    "options": [
-     "A storage area network (SAN)",
-     "A metropolitan area network (MAN)",
-     "A personal area network (PAN)",
-     "A WAN"
+    "id": "disks",
+    "ref": "K-309",
+    "place": "Edit bay",
+    "look": "disks",
+    "move": "san",
+    "said": "Two editing servers need fast shared disks, on their own network.",
+    "seen": "Two servers wired to a shelf of disks. The office network is drawn apart from that link.",
+    "facts": [
+     {
+      "name": "Job",
+      "value": "Shared disks",
+      "warn": true
+     },
+     {
+      "name": "Network",
+      "value": "Its own, not the office"
+     }
     ],
-    "answer": 0,
-    "where": "fast shared disk storage",
-    "hint": "It's a network whose only job is storage.",
-    "explain": "A SAN is a dedicated network that gives servers fast block-level access to shared storage, separate from the office network.",
-    "notes": [
-     null,
-     "A MAN spans a town or city.",
-     "A PAN is one person's devices.",
-     "A WAN links distant sites; this is two servers in one studio."
-    ]
+    "hints": [
+     "The link in the picture only joins the servers to the disks.",
+     "A network whose only job is storage is not a link between towns.",
+     "That is a storage area network, a SAN."
+    ],
+    "fixTitle": "A storage area network",
+    "fix": "A SAN is a dedicated network that gives servers fast access to shared disks, kept off the office network.",
+    "miss": {
+     "ips": "A panel type does not give two servers shared disks.",
+     "hz": "A faster screen does not add a disk network.",
+     "dock": "A USB-C dock is for a laptop at a desk, not two editing servers.",
+     "nfc": "NFC does not connect servers to storage.",
+     "tether": "A phone hotspot is not a dedicated disk network.",
+     "wisp": "A mast link is internet for a building, not disks for two servers.",
+     "sat": "Satellite does not sit between these servers and their disks.",
+     "wan": "A wide area network joins distant sites. Both servers are in this studio.",
+     "oled": "OLED is a screen. The picture is servers and a shelf of disks."
+    }
    },
    {
-    "type": "choice",
-    "q": "K-310: deep blacks in a dim room, each pixel making its own light. Which display type?",
-    "options": [
-     "OLED",
-     "Mini-LED",
-     "TN LCD",
-     "IPS LCD"
+    "id": "reception",
+    "ref": "K-310",
+    "place": "Reception",
+    "look": "glow",
+    "move": "oled",
+    "said": "A screen for a dim room. Deep blacks, and each pixel should make its own light.",
+    "seen": "A dark screen. One shape is lit. The black around it is pixels that are off, and there is no backlight.",
+    "facts": [
+     {
+      "name": "Blacks",
+      "value": "Pixels fully off",
+      "warn": true
+     },
+     {
+      "name": "Light",
+      "value": "Each pixel makes its own"
+     }
     ],
-    "answer": 0,
-    "where": "each pixel should make its own light",
-    "hint": "Which type has no backlight at all?",
-    "explain": "OLED pixels emit their own light and switch fully off for black, so contrast is very high. Every LCD, Mini-LED included, needs a backlight.",
-    "notes": [
-     null,
-     "Mini-LED is an LCD with a backlight of many small LEDs; the pixels don't make light.",
-     "Every LCD, TN included, needs a backlight.",
-     "IPS is still an LCD with a backlight."
-    ]
+    "hints": [
+     "Look at the black. Those pixels are off, not dimmed behind a lamp.",
+     "Every LCD needs a backlight. This screen has none.",
+     "That is OLED."
+    ],
+    "fixTitle": "OLED",
+    "fix": "OLED pixels make their own light and switch fully off for black, so a dim room stays dark. An LCD, even Mini-LED, still has a backlight.",
+    "miss": {
+     "ips": "IPS is still an LCD. It has a backlight, so black is not fully off.",
+     "hz": "A higher refresh rate does not turn a backlight off.",
+     "dock": "A dock does not change how black the screen can be.",
+     "nfc": "NFC is a tap, not a display.",
+     "tether": "Sharing mobile data does not make pixels emit their own light.",
+     "wisp": "A radio link is not a screen for reception.",
+     "sat": "Satellite is a connection, not a panel whose pixels switch off.",
+     "wan": "A wide area network does not make a dim room stay dark.",
+     "san": "A storage network is disks, not a display."
+    }
    }
   ],
-  "simplification": "Simplified: one line per request. Real buying also weighs cost, warranty and what the provider can actually deliver to the site."
+  "simplification": "Simplified: one request you can see, not a full quote. Real buying also weighs cost, warranty and what the provider can actually deliver. The pictures are drawings."
  },
  {
   "id": "install-or-upgrade",
@@ -21751,9 +22067,9 @@
    }
   ]
  },
- {
+  {
   "id": "safe-hands",
-  "kind": "doc",
+  "kind": "hands",
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
@@ -21762,180 +22078,308 @@
   "title": "Safe hands: before you open the case",
   "skill": "Handle static, power supplies, hot printers, toner, swollen batteries, chemicals, heavy kit and bad power safely",
   "card": "Static, a buzzing power supply, hot toner and a swollen battery",
-  "intro": "A week of hands-on jobs at Fernhollow Vets (fictional). For each, pick the safe way to do it.",
+  "intro": "A week of hands-on jobs at Fernhollow Vets (fictional). Look at each one and choose the safe way.",
   "why": "Hardware work can hurt you or the kit: static kills chips, power supplies hold charge, and lithium batteries can catch fire.",
-  "simplification": "Simplified job notes. The guidance follows standard practice (antistatic straps grounded to the chassis, never opening power supplies, toner vacuums, safety data sheets, recycling batteries and electrical waste under UK WEEE rules). Always follow the maker's instructions and your workplace's own procedures. The practice is fictional.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Job notes",
-   "text": "JOB NOTES (extract)\nClient: Fernhollow Vets (fictional), this week\nSimplified: one line per job.\n\nH-701  Reception desktop: fit more RAM. Carpeted office, dry winter air.\nH-702  Surgery PC: the power supply buzzes and smells hot. Fix it?\nH-703  Laser printer: paper jammed deep inside, next to the fuser, just\n       after a long print run.\nH-704  Same printer: toner spilled across the tray and the floor.\nH-705  Old laptop in a drawer: the battery has swollen and lifted the\n       keyboard.\nH-706  A new screen-cleaning spray: how should it be handled, stored\n       and thrown away?\nH-707  Comms cupboard: the switch restarts whenever the power dips for\n       a moment.\nH-708  A 25 kg UPS to carry from the van to the comms cupboard."
-  },
-  "steps": [
+  "simplification": "Simplified job notes, drawn as pictures of each hazard. The guidance follows standard practice (antistatic straps clipped to the bare metal of the case, never opening power supplies, toner vacuums, safety data sheets, recycling batteries and electrical waste under UK WEEE rules, and lifting with the legs). Always follow the maker's instructions and your workplace's own procedures. The practice is fictional.",
+  "jobs": [
    {
-    "type": "choice",
-    "q": "H-701: fitting RAM on carpet in dry air. What protects the parts?",
-    "options": [
-     "Unplug it and wear an antistatic wrist strap clipped to the bare metal of the case",
-     "Keep the PC plugged in and switched on so it's earthed",
-     "Rub your hands on the carpet first",
-     "Wear rubber gloves"
+    "id": "ram",
+    "ref": "H-701",
+    "place": "Reception desk",
+    "look": "static",
+    "move": "strap",
+    "said": "Fit more RAM in the reception desktop. The office is carpeted and the air is dry.",
+    "seen": "An open PC on carpet. A memory stick is halfway out, a hand is reaching in, and a spark jumps in dry air.",
+    "facts": [
+     {
+      "name": "Air",
+      "value": "Dry",
+      "warn": true
+     },
+     {
+      "name": "Floor",
+      "value": "Carpet",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "fit more RAM",
-    "hint": "Dry air and carpet build up static that can kill memory chips without a spark you'd notice.",
-    "explain": "Electrostatic discharge (ESD) can damage chips silently. Unplug the PC, and wear a wrist strap clipped to the case's bare metal (or touch it first) so you and the PC stay at the same charge.",
-    "notes": [
-     null,
-     "Working inside a PC that's on risks shocks and short circuits.",
-     "That builds up more static, not less.",
-     "Gloves don't stop static, and they make small parts hard to handle."
-    ]
+    "hints": [
+     "Look at the carpet and the dry air, then at the chip in your hand.",
+     "A spark you might not even feel can kill a memory chip.",
+     "Unplug the PC and clip a wrist strap to the bare metal of the case."
+    ],
+    "fixTitle": "Wrist strap to the case",
+    "fix": "Dry air and carpet build a charge. Unplug the PC and clip a wrist strap to the bare metal of the case so you and the board stay at the same charge.",
+    "miss": {
+     "swap": "The supply is not buzzing or smelling hot. The hazard is a spark while a chip is in your hand.",
+     "cool": "Nothing here has just finished a long print run. There is no hot roller.",
+     "vacuum": "There is no fine powder on the floor. A vacuum does not stop a spark.",
+     "recycle": "The part in your hand is memory, not a swollen cell. It is not a battery to send away.",
+     "sheet": "No new chemical is in the cupboard. A data sheet will not stop a spark.",
+     "ups": "The mains are not dipping. The desktop is being opened, not losing power.",
+     "lift": "This is not a heavy box. The risk is a charge jumping to the chip."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-702: the power supply buzzes and smells hot. Do you open it to fix it?",
-    "options": [
-     "No: replace the whole power supply",
-     "Yes: open it and replace the capacitors",
-     "Yes, once it's been unplugged for a minute",
-     "Spray it with compressed air while it runs"
+    "id": "psu",
+    "ref": "H-702",
+    "place": "Surgery PC",
+    "look": "buzz",
+    "move": "swap",
+    "said": "The surgery PC's power supply buzzes and smells hot.",
+    "seen": "A sealed power supply screwed into the case, with heat rising off it. It is buzzing.",
+    "facts": [
+     {
+      "name": "Sound",
+      "value": "Buzzing",
+      "warn": true
+     },
+     {
+      "name": "Smell",
+      "value": "Hot",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "power supply buzzes",
-    "hint": "Some parts inside keep a dangerous charge after the plug is pulled.",
-    "explain": "Power supply units aren't opened in the field: their capacitors can hold a dangerous charge long after unplugging. Swap the whole unit for one with the right rating and connectors.",
-    "notes": [
-     null,
-     "That's a job for a specialist, not a support visit, and it's dangerous.",
-     "Capacitors can hold a charge far longer than a minute.",
-     "Never work on a faulty unit while it's powered."
-    ]
+    "hints": [
+     "The unit is sealed, and it is buzzing and hot.",
+     "Parts inside can hold a dangerous charge long after the plug is out.",
+     "Replace the whole power supply. Do not open it."
+    ],
+    "fixTitle": "Replace the whole unit",
+    "fix": "A buzzing, hot power supply is swapped as a whole unit. Capacitors inside can hold a dangerous charge long after you unplug it, so it is not opened on a visit.",
+    "miss": {
+     "strap": "A wrist strap is for a chip you are fitting. This unit is sealed, buzzing and hot.",
+     "cool": "Waiting would not stop a supply that already smells hot. The unit itself has failed.",
+     "vacuum": "There is no powder to lift. Air will not fix a supply that buzzes and smells hot.",
+     "recycle": "This is a power supply, not a swollen cell. Sending it for battery recycling does not stop the buzz.",
+     "sheet": "No chemical has arrived. A data sheet does not cover a failed supply.",
+     "ups": "The fault is the supply itself, not a dip in the mains. Extra backup power would still feed a unit that smells hot.",
+     "lift": "The job is a failed supply, not a weight to carry."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-703: a jam next to the fuser after a long print run. What's the risk?",
-    "options": [
-     "The fuser is very hot: switch off and let it cool first",
-     "The laser can blind you, so close your eyes",
-     "The paper is charged with static",
-     "There's no risk inside a printer"
+    "id": "jam",
+    "ref": "H-703",
+    "place": "Laser printer",
+    "look": "hot",
+    "move": "cool",
+    "said": "Paper is jammed deep in the laser printer, next to the fuser, just after a long run.",
+    "seen": "A laser printer with paper stuck in the mouth, beside an orange fuser that has just been printing.",
+    "facts": [
+     {
+      "name": "The roller",
+      "value": "Hot",
+      "warn": true
+     },
+     {
+      "name": "Last job",
+      "value": "A long run"
+     }
     ],
-    "answer": 0,
-    "where": "next to the fuser",
-    "hint": "The fuser melts toner into the paper.",
-    "explain": "The fuser runs at around 200°C to melt toner onto paper. Switch off, let it cool, then clear the jam the way the maker shows.",
-    "notes": [
-     null,
-     "The laser is sealed inside its unit; the burn risk is the fuser.",
-     "Static isn't the danger here.",
-     "The fuser can burn, and there's high voltage inside."
-    ]
+    "hints": [
+     "The jam is next to the roller marked FUSER, and the printer has just been working.",
+     "That roller melts toner onto the page, so it runs very hot.",
+     "Switch off and let the fuser cool before you clear the jam."
+    ],
+    "fixTitle": "Let the fuser cool",
+    "fix": "The fuser runs at about 200°C to melt toner onto the page. Switch the printer off and let it cool, then clear the jam the way the maker shows. The laser stays sealed in its unit.",
+    "miss": {
+     "strap": "A wrist strap does not cool a hot roller. The risk here is a burn, not a spark.",
+     "swap": "The power supply is not the part that is hot. The jam sits next to the fuser.",
+     "vacuum": "This is a stuck page, not powder on the floor. Suction will not cool the roller.",
+     "recycle": "No battery is swollen. The hazard is heat beside the jam.",
+     "sheet": "You are not handling a new chemical. A sheet will not make a hot roller safe to touch.",
+     "ups": "The printer has power. The problem is a hot roller after a long run, not a dip.",
+     "lift": "A jam is not a heavy lift. Reaching in now is how you get burned."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-704: toner spilled on the tray and floor. How do you clean it?",
-    "options": [
-     "A toner vacuum, then a cloth with cold water",
-     "The office vacuum cleaner",
-     "Hot soapy water",
-     "Blow it away with compressed air"
+    "id": "toner",
+    "ref": "H-704",
+    "place": "Laser printer",
+    "look": "spill",
+    "move": "vacuum",
+    "said": "Toner has spilled across the tray and onto the floor.",
+    "seen": "A toner tray and a scatter of fine powder across the floor.",
+    "facts": [
+     {
+      "name": "On the floor",
+      "value": "Toner",
+      "warn": true
+     },
+     {
+      "name": "Heat",
+      "value": "Melts it",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "toner spilled",
-    "hint": "Toner is a very fine powder that melts with heat.",
-    "explain": "Use a toner vacuum: its filter catches particles a normal one would blow back into the air. Cold water lifts what's left; hot water melts toner into the fabric.",
-    "notes": [
-     null,
-     "Its filter lets fine toner through, back into the room.",
-     "Heat melts toner and sets the stain.",
-     "That spreads the powder through the air."
-    ]
+    "hints": [
+     "The powder is very fine, and it is on the tray and the floor.",
+     "Heat melts toner, and a normal vacuum blows the fine dust back into the room.",
+     "Use a toner vacuum, then a cloth with cold water."
+    ],
+    "fixTitle": "Toner vacuum, then cold water",
+    "fix": "A toner vacuum has a filter that catches powder a normal vacuum would blow back into the air. Cold water lifts what is left. Hot water melts toner and sets the stain.",
+    "miss": {
+     "strap": "A wrist strap does not pick up powder. The spill is already on the floor.",
+     "swap": "The power supply is not what failed. The mess is toner.",
+     "cool": "Nothing is hot yet. Waiting does not lift the powder, and you still must not use hot water on it.",
+     "recycle": "Toner is not a battery. Recycling a cell does not clean a spill.",
+     "sheet": "You already know this is toner. The job in front of you is the powder on the floor.",
+     "ups": "The mains are steady. Backup power does not clean a floor.",
+     "lift": "This is a fine powder, not a weight. The wrong kind of sweep spreads it through the air."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-705: a swollen laptop battery. What do you do with it?",
-    "options": [
-     "Stop using it, keep it somewhere safe, and send it for battery recycling",
-     "Press it flat and refit the keyboard",
-     "Put it in the general waste",
-     "Pierce it to let the gas out"
+    "id": "cell",
+    "ref": "H-705",
+    "place": "A drawer",
+    "look": "cell",
+    "move": "recycle",
+    "said": "An old laptop in a drawer has a battery that has swollen and lifted the keyboard.",
+    "seen": "A laptop whose keyboard bows up in the middle. The cell underneath has swollen.",
+    "facts": [
+     {
+      "name": "The cell",
+      "value": "Swollen",
+      "warn": true
+     },
+     {
+      "name": "Keyboard",
+      "value": "Lifted",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "battery has swollen",
-    "hint": "Swollen lithium batteries can catch fire if they're damaged.",
-    "explain": "A swollen lithium-ion battery is a fire risk. Don't press or pierce it; store it away from anything flammable and take it to a battery recycling point. It must never go in general waste.",
-    "notes": [
-     null,
-     "Pressing a swollen cell can make it catch fire.",
-     "Batteries must be recycled, and can start fires in bin lorries.",
-     "Piercing a lithium cell can make it catch fire."
-    ]
+    "hints": [
+     "The keyboard is pushed up. That is the battery underneath.",
+     "A swollen lithium cell can catch fire if it is pressed, pierced or binned.",
+     "Stop using it, keep it somewhere safe, and send it for battery recycling."
+    ],
+    "fixTitle": "Recycle the battery",
+    "fix": "A swollen lithium-ion cell is a fire risk. Do not press it, pierce it or put it in general waste. Keep it away from anything that can burn and take it to battery recycling. In the UK that sits under the WEEE rules.",
+    "miss": {
+     "strap": "A wrist strap will not make a swollen cell safe. The keyboard is already lifted.",
+     "swap": "This is not a buzzing power supply. The part that has failed is the battery.",
+     "cool": "The laptop is not a hot roller. Leaving it in the drawer does not make a swollen cell safe to press.",
+     "vacuum": "There is no powder. Suction does not deflate a cell, and the cell must not be damaged.",
+     "sheet": "No new spray has arrived. A data sheet is not how you store a swollen cell.",
+     "ups": "The laptop is not dropping off the mains. The cell itself is the hazard.",
+     "lift": "The laptop is not a 25 kg box. The risk is the cell catching fire, not your back."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-706: how to handle, store and dispose of a new chemical. Where do you look?",
-    "options": [
-     "Its safety data sheet (SDS)",
-     "The printer manual",
-     "The ticket history",
-     "The product's advert"
+    "id": "spray",
+    "ref": "H-706",
+    "place": "Store cupboard",
+    "look": "spray",
+    "move": "sheet",
+    "said": "A new screen-cleaning spray is in the store cupboard. How should it be handled, stored and thrown away?",
+    "seen": "A bottle of screen cleaner beside its safety data sheet, listing hazards, handling, storage, first aid and disposal.",
+    "facts": [
+     {
+      "name": "Product",
+      "value": "New spray"
+     },
+     {
+      "name": "The sheet",
+      "value": "With the bottle",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "screen-cleaning spray",
-    "hint": "Suppliers must provide a standard sheet for hazardous products.",
-    "explain": "A safety data sheet (SDS, once called an MSDS) lists the hazards, safe handling, storage, first aid and disposal for the product.",
-    "notes": [
-     null,
-     "That covers the printer, not this product.",
-     "Old tickets won't list a new product's hazards.",
-     "Adverts aren't safety guidance."
-    ]
+    "hints": [
+     "The bottle is new, and a sheet came with it.",
+     "That sheet lists hazards, handling, storage, first aid and disposal. It used to be called an MSDS.",
+     "Read the safety data sheet before you use, store or throw the spray away."
+    ],
+    "fixTitle": "Read the safety data sheet",
+    "fix": "A safety data sheet (SDS, once called an MSDS) is the supplier's list of hazards, safe handling, storage, first aid and disposal. The printer manual, old tickets and the advert do not cover this bottle.",
+    "miss": {
+     "strap": "A wrist strap is for chips, not for a bottle of cleaner.",
+     "swap": "No power supply is buzzing. The question is how to handle a new chemical.",
+     "cool": "Nothing has just printed. Waiting does not tell you how to store the spray.",
+     "vacuum": "There is no toner spill. A vacuum is not the instructions for this bottle.",
+     "recycle": "Do not guess that it goes out with batteries. How this product is thrown away is written for this bottle, not for cells.",
+     "ups": "The mains are not dipping. Backup power does not say if the spray is safe on a screen.",
+     "lift": "The bottle is not a heavy lift. The risk is using a chemical without its instructions."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-707: the switch restarts whenever the power dips. What fixes that?",
-    "options": [
-     "A UPS (uninterruptible power supply)",
-     "A surge protector only",
-     "A longer power cable",
-     "A faster switch"
+    "id": "dip",
+    "ref": "H-707",
+    "place": "Comms cupboard",
+    "look": "dip",
+    "move": "ups",
+    "said": "The switch in the comms cupboard restarts whenever the power dips for a moment.",
+    "seen": "The mains trace drops, and the switch's light shows it has restarted.",
+    "facts": [
+     {
+      "name": "Mains",
+      "value": "A dip",
+      "warn": true
+     },
+     {
+      "name": "The switch",
+      "value": "Restarted",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "power dips",
-    "hint": "Something must carry the load through brief drops in power.",
-    "explain": "A UPS keeps power flowing from its battery through dips and short cuts, so the switch stays up. A surge protector only stops spikes, not drops.",
-    "notes": [
-     null,
-     "It stops spikes, but can't fill a dip.",
-     "A longer cable doesn't keep the power steady.",
-     "The switch is fine; its power isn't."
-    ]
+    "hints": [
+     "The trace drops, and the switch comes back from a restart.",
+     "A protector that only stops spikes cannot fill a gap in the mains.",
+     "A UPS keeps power flowing from its battery through a short dip."
+    ],
+    "fixTitle": "A UPS",
+    "fix": "An uninterruptible power supply carries the switch from its battery through a dip or a short cut, so the switch stays up. A surge protector only stops spikes. It cannot fill a drop.",
+    "miss": {
+     "strap": "A wrist strap does not keep a switch powered. The mains are dipping.",
+     "swap": "The switch's own supply is not buzzing or hot. It restarts because the mains drop.",
+     "cool": "Nothing is a hot roller. Waiting does not stop the next dip.",
+     "vacuum": "There is no powder in the cupboard. Cleaning will not hold the power up.",
+     "recycle": "No battery here is swollen. The switch needs power through the dip, not a trip to recycling.",
+     "sheet": "No new chemical is involved. A data sheet will not hold the switch up.",
+     "lift": "The switch is not a weight. The hazard is the power dropping."
+    }
    },
    {
-    "type": "choice",
-    "q": "H-708: carrying a 25 kg UPS. What's the safe way?",
-    "options": [
-     "Bend your knees, keep it close and your back straight, or share the lift",
-     "Bend at the waist and lift quickly",
-     "Carry it at arm's length",
-     "Twist to turn while holding it"
+    "id": "carry",
+    "ref": "H-708",
+    "place": "The van",
+    "look": "heavy",
+    "move": "lift",
+    "said": "A 25 kg UPS has to go from the van to the comms cupboard.",
+    "seen": "A 25 kg box in the van, and one person standing ready to carry it.",
+    "facts": [
+     {
+      "name": "Weight",
+      "value": "25 kg",
+      "warn": true
+     },
+     {
+      "name": "The move",
+      "value": "Van to cupboard"
+     }
     ],
-    "answer": 0,
-    "where": "25 kg UPS",
-    "hint": "Your legs, not your back, should do the work.",
-    "explain": "Lift with your legs, keep the load close to your body, don't twist, and get help (or a trolley) for heavy kit like a UPS.",
-    "notes": [
-     null,
-     "That puts the strain on your lower back.",
-     "Holding it away from you multiplies the strain.",
-     "Twisting under load is a common cause of back injury."
-    ]
+    "hints": [
+     "The box is marked 25 kg, and one person is standing by the van.",
+     "Your legs should do the work, with the load close. Do not twist.",
+     "Bend your knees, keep it close and your back straight, or share the lift."
+    ],
+    "fixTitle": "Lift with your legs",
+    "fix": "Bend your knees, keep the load close to your body and your back straight, and do not twist. For a 25 kg UPS, share the lift or use a trolley.",
+    "miss": {
+     "strap": "A wrist strap does not make 25 kg lighter. The hazard is the carry.",
+     "swap": "The unit is not buzzing. It is a weight to move, not a supply that has failed.",
+     "cool": "Nothing is hot. Waiting does not change how you carry 25 kg.",
+     "vacuum": "There is no powder. A vacuum does not move a UPS.",
+     "recycle": "This UPS is not a swollen cell. It is going to the cupboard, not to recycling.",
+     "sheet": "No chemical is being handled. A data sheet does not show a safe carry.",
+     "ups": "Another power backup does not move this box. The hazard is the weight in the van."
+    }
    }
   ]
  },
- {
+  {
   "id": "ticket-manner",
-  "kind": "doc",
+  "kind": "manner",
   "category": "IT support",
   "track": "IT support",
   "minutes": 8,
@@ -21944,174 +22388,307 @@
   "title": "Say it better: the professional technician",
   "skill": "Explain a fix in plain words, keep appointments, respect private data, calm an upset user, set expectations and follow up",
   "card": "A late visit, an angry user and payroll left on screen",
-  "intro": "Read situations from a week of support visits at Halstead & Rowe (fictional) and choose the professional response.",
+  "intro": "A week of visits at Halstead & Rowe (fictional). Look at each moment and choose the professional response.",
   "why": "Users judge IT on how they were treated as much as on the fix. Good communication prevents repeat calls and complaints.",
-  "simplification": "Simplified situations. The behaviours follow common service desk practice; your workplace's own policies come first. The company and people are fictional.",
-  "artifact": {
-   "kind": "doc",
-   "name": "Visit notes",
-   "text": "VISIT NOTES (extract)\nClient: Halstead & Rowe (fictional), this week\nSimplified: one line per situation; names left out.\n\nP-801  Draft reply to a user: \"ur NIC was borked lol, reseated it.\"\nP-802  You'll be 30 minutes late for a 10:00 desk visit.\nP-803  While fixing a PC, a payroll spreadsheet is open on screen.\nP-804  A user is upset and keeps interrupting while you diagnose.\nP-805  The fix needs a part that arrives in two days.\nP-806  Your personal phone rings in the middle of a visit.\nP-807  The fault looks fixed, and you're about to leave.\nP-808  A user asks you to install an unlicensed copy of some software,\n       just this once."
-  },
-  "steps": [
+  "simplification": "Simplified moments, drawn as pictures. The responses follow common service desk practice: plain language, notice before you are late, leaving private data unread, staying calm with an upset person, a clear timeline, no personal calls during a visit, confirming a fix and noting it, and refusing unlicensed software. Your workplace's own policies come first. The company and people are fictional.",
+  "visits": [
    {
-    "type": "choice",
-    "q": "P-801: the draft says \"ur NIC was borked lol, reseated it.\" What's the better reply?",
-    "options": [
-     "\"The network adapter was loose. I've reseated it, and your connection is working.\"",
-     "\"Fixed. Don't touch it.\"",
-     "\"Your NIC was not seated in its PCIe slot correctly.\"",
-     "No reply: they'll notice it works"
+    "id": "draft",
+    "ref": "P-801",
+    "place": "The ticket",
+    "look": "slang",
+    "move": "plain",
+    "said": "A reply is drafted and ready to send: \"ur NIC was borked lol, reseated it.\"",
+    "seen": "A ticket reply in slang and jargon, with a Send button, about to go to the user.",
+    "facts": [
+     {
+      "name": "Tone",
+      "value": "Slang",
+      "warn": true
+     },
+     {
+      "name": "Words",
+      "value": "Jargon",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "Draft reply to a user",
-    "hint": "Plain words, no slang or jargon, and what it means for them.",
-    "explain": "Say what was wrong and what you did in plain language, and confirm it works. Jargon and slang leave users confused or unsure the job was done properly.",
-    "notes": [
-     null,
-     "It's curt and blames the user.",
-     "It's correct but full of jargon the user won't follow.",
-     "Users need to know it's fixed and what happened."
-    ]
+    "hints": [
+     "Read the draft as the user would, just before it is sent.",
+     "Slang and jargon leave them unsure what was wrong, and whether it is fixed.",
+     "Say it in plain words: the network adapter was loose, you reseated it, and the connection works."
+    ],
+    "fixTitle": "Plain words, and it works",
+    "fix": "Say what was wrong and what you did in plain language, and confirm it works. Jargon and slang leave people unsure the job was done properly.",
+    "miss": {
+     "early": "Nobody is waiting on a clock. The problem is the words about to be sent.",
+     "shut": "There is no private sheet on the screen. The draft itself is what needs changing.",
+     "listen": "The user is not in the room talking over you. This is a written reply.",
+     "when": "The job is already done. They need to understand it, not a delivery date.",
+     "later": "No personal phone is ringing. The reply is what is about to go out.",
+     "confirm": "You have not said what you did yet. A note full of jargon is not a confirmation.",
+     "refuse": "Nobody has asked for software. The draft is about a loose adapter."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-802: you'll be 30 minutes late for a 10:00 visit. What do you do?",
-    "options": [
-     "Contact the user before 10:00, apologise and give a new time",
-     "Arrive late and explain then",
-     "Skip it and rebook later",
-     "Send someone else without telling them"
+    "id": "clock",
+    "ref": "P-802",
+    "place": "On the way",
+    "look": "late",
+    "move": "early",
+    "said": "You will be 30 minutes late for a desk visit booked at 10:00.",
+    "seen": "A clock at 09:40, and a desk visit booked for 10:00 that you will miss by 30 minutes.",
+    "facts": [
+     {
+      "name": "Now",
+      "value": "09:40"
+     },
+     {
+      "name": "The visit",
+      "value": "10:00",
+      "warn": true
+     },
+     {
+      "name": "Late by",
+      "value": "30 min",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "30 minutes late",
-    "hint": "Respect their time before it's wasted.",
-    "explain": "Let them know as soon as you can, before the appointment, with an apology and a realistic new time. Being on time, or saying early when you won't be, is basic professionalism.",
-    "notes": [
-     null,
-     "They've already waited by then, and may have planned around you.",
-     "Missing it without notice loses their trust.",
-     "They should know who's coming and when."
-    ]
+    "hints": [
+     "The visit is at 10:00, and the clock already says 09:40.",
+     "They will have planned the morning around you.",
+     "Contact them before 10:00, apologise, and give a realistic new time."
+    ],
+    "fixTitle": "Tell them before 10:00",
+    "fix": "Let them know before the appointment, with an apology and a realistic new time. Turning up late to explain, or missing it without a word, wastes time they had set aside.",
+    "miss": {
+     "plain": "Clearer words do not give them the morning back. They need the new time before 10:00.",
+     "shut": "Nothing private is open. The issue is the clock and the booking.",
+     "listen": "You are not with them yet. They need notice, not a talk after you are already late.",
+     "when": "This is not a part that takes days. The slip is thirty minutes, and they do not know it yet.",
+     "later": "A personal call is not the point. The visit itself is about to slip.",
+     "confirm": "There is no fix to confirm. You have not arrived.",
+     "refuse": "No one has asked you to break a rule. They are expecting you at 10:00."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-803: payroll is open on the screen you're fixing. What do you do?",
-    "options": [
-     "Don't read it: ask the user to close or minimise it",
-     "Read it quickly in case it's relevant",
-     "Take a photo for the ticket",
-     "Mention salaries to the user to show you noticed"
+    "id": "sheet",
+    "ref": "P-803",
+    "place": "The desk",
+    "look": "pay",
+    "move": "shut",
+    "said": "A payroll spreadsheet is open on the PC you are fixing.",
+    "seen": "A monitor showing a payroll sheet with names and pay. You are at that desk.",
+    "facts": [
+     {
+      "name": "On screen",
+      "value": "Payroll",
+      "warn": true
+     },
+     {
+      "name": "You need it",
+      "value": "No",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "payroll spreadsheet",
-    "hint": "You'll often see private data. What you do with it matters.",
-    "explain": "Treat what you see as confidential: don't read, copy or discuss it. Ask the user to close it, or minimise it yourself with their permission.",
-    "notes": [
-     null,
-     "Reading private data you don't need breaks confidentiality.",
-     "That copies personal data where it doesn't belong.",
-     "Discussing it breaches their privacy."
-    ]
+    "hints": [
+     "The sheet is other people's pay, and it is open in front of you.",
+     "Seeing private data is common. Reading, copying or discussing it is not.",
+     "Do not read it. Ask them to close it, or minimise it with their permission."
+    ],
+    "fixTitle": "Ask them to close it",
+    "fix": "Treat what you see as confidential. Do not read it, copy it or mention the figures. Ask the user to close it, or minimise it yourself with their permission.",
+    "miss": {
+     "plain": "Rewording a reply does not cover pay figures sitting on the screen.",
+     "early": "You are not late for a booking. The hazard is data you should not read.",
+     "listen": "They are not upset and talking over you. The open sheet is the problem.",
+     "when": "There is no part on order. The sheet should not stay open while you work.",
+     "later": "A ringing phone is not this scene. The payroll is.",
+     "confirm": "Confirming a fix does not make their pay yours to look at.",
+     "refuse": "No software is being requested. This is private data on the screen."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-804: the user is upset and keeps interrupting. How do you respond?",
-    "options": [
-     "Stay calm, listen, and repeat the problem back to show you've understood",
-     "Tell them to stop interrupting",
-     "Argue that it isn't IT's fault",
-     "Ignore them and keep working"
+    "id": "cross",
+    "ref": "P-804",
+    "place": "At the desk",
+    "look": "upset",
+    "move": "listen",
+    "said": "The user is upset and keeps interrupting while you diagnose.",
+    "seen": "An upset person talking over the work, with several interruptions, and your work paused.",
+    "facts": [
+     {
+      "name": "The user",
+      "value": "Upset",
+      "warn": true
+     },
+     {
+      "name": "While you work",
+      "value": "Interrupting",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "upset and keeps interrupting",
-    "hint": "Their frustration is with the problem, not with you.",
-    "explain": "Stay calm and don't take it personally. Listen without interrupting, then restate the problem in your own words. Feeling heard often settles the conversation.",
-    "notes": [
-     null,
-     "It escalates the situation.",
-     "Blame makes things worse, even if it's true.",
-     "They'll feel dismissed."
-    ]
+    "hints": [
+     "The interruptions are about the problem, and the person is upset.",
+     "Telling them to stop, or arguing whose fault it is, makes it worse.",
+     "Stay calm, let them finish, and repeat the problem back so they know you heard it."
+    ],
+    "fixTitle": "Listen, then reflect",
+    "fix": "Stay calm and do not take it personally. Listen without cutting in, then restate the problem in your own words. Feeling heard often settles the conversation.",
+    "miss": {
+     "plain": "A tidier sentence does not help while they are still talking over you.",
+     "early": "You are already there. This is not a late arrival.",
+     "shut": "There is no private sheet to close. They need to be heard.",
+     "when": "You do not yet have a date to give. First show you understood the problem.",
+     "later": "Ignoring a personal phone is not this. They are upset, and you are in the room.",
+     "confirm": "You have not finished. Walking off to write a note leaves them unheard.",
+     "refuse": "They have not asked for an unlicensed copy. They are frustrated with the fault."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-805: the part arrives in two days. What do you tell the user?",
-    "options": [
-     "The timeline, what happens next, and any workaround meanwhile",
-     "Nothing until the part arrives",
-     "That it will be fixed today",
-     "Close the ticket and open a new one later"
+    "id": "wait",
+    "ref": "P-805",
+    "place": "The workshop",
+    "look": "part",
+    "move": "when",
+    "said": "The fix needs a part that arrives in two days.",
+    "seen": "A calendar with the part two days away, and the machine's bay still empty.",
+    "facts": [
+     {
+      "name": "Arrives",
+      "value": "In 2 days",
+      "warn": true
+     },
+     {
+      "name": "The machine",
+      "value": "Still waiting"
+     }
     ],
-    "answer": 0,
-    "where": "arrives in two days",
-    "hint": "People cope better with a delay they know about.",
-    "explain": "Set clear expectations: when the part arrives, when you'll fit it, and what they can do meanwhile (a loan laptop, say). Then keep them updated.",
-    "notes": [
-     null,
-     "Silence leaves them guessing and chasing.",
-     "Overpromising damages trust.",
-     "The issue isn't solved, so the ticket stays open."
-    ]
+    "hints": [
+     "The part is not here. The marked day is two days on.",
+     "A delay they know about is easier than silence, or a promise you cannot keep.",
+     "Tell them when it arrives, what you will do then, and what they can use meanwhile."
+    ],
+    "fixTitle": "Set the timeline",
+    "fix": "Say when the part arrives, when you will fit it, and what they can do meanwhile, such as a loan laptop. Then keep them updated. The ticket stays open until it is done.",
+    "miss": {
+     "plain": "Plain words alone do not say when they will be working again.",
+     "early": "This is not a thirty-minute slip. The wait is two days, and they have not been told.",
+     "shut": "No payroll is open. They are waiting on a part.",
+     "listen": "Listening matters, and they still need the date and something to use meanwhile.",
+     "later": "A personal call is not ringing. The news is the two-day wait.",
+     "confirm": "It is not fixed yet. A closed note would hide a job that is still open.",
+     "refuse": "No one has asked you to install a copy. They need a date."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-806: your personal phone rings mid-visit. What do you do?",
-    "options": [
-     "Let it go to voicemail and deal with it later",
-     "Answer it and chat briefly",
-     "Text back while the user talks",
-     "Step out for a few minutes"
+    "id": "phone",
+    "ref": "P-806",
+    "place": "Mid-visit",
+    "look": "ring",
+    "move": "later",
+    "said": "Your personal phone rings in the middle of a visit.",
+    "seen": "A personal phone ringing beside the user's screen, while you are with them.",
+    "facts": [
+     {
+      "name": "The call",
+      "value": "Personal",
+      "warn": true
+     },
+     {
+      "name": "You are",
+      "value": "With the user"
+     }
     ],
-    "answer": 0,
-    "where": "personal phone rings",
-    "hint": "The user's time comes first while you're with them.",
-    "explain": "Avoid distractions while you're with a user: no personal calls, texts or social media. Return the call afterwards.",
-    "notes": [
-     null,
-     "It tells the user they're not your priority.",
-     "They'll see you aren't listening.",
-     "That leaves them waiting for a personal matter."
-    ]
+    "hints": [
+     "The phone is yours, and the user is right there.",
+     "Answering, texting or stepping out tells them they are not the priority.",
+     "Let it go to voicemail and return the call after the visit."
+    ],
+    "fixTitle": "Call back later",
+    "fix": "The user's time comes first while you are with them. Let a personal call go to voicemail, and deal with it afterwards. No texts, and no stepping out for it.",
+    "miss": {
+     "plain": "The phone is not a badly worded reply. It is a distraction in front of them.",
+     "early": "You are not running late to somewhere else. You are already in the visit.",
+     "shut": "There is no spreadsheet to close. The ringing is the distraction.",
+     "listen": "They are not the one interrupting. Your phone is.",
+     "when": "There is no delivery date to set. The call can wait until you leave.",
+     "confirm": "The job is not finished. Taking the call now drops the person in front of you.",
+     "refuse": "No licence question is on the table. The phone is personal."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-807: the fault looks fixed. What do you do before you go?",
-    "options": [
-     "Check with the user that it works for them, then record the fix in the ticket",
-     "Leave quietly so you don't disturb them",
-     "Close the ticket without notes",
-     "Tell them to call if it breaks again, and go"
+    "id": "door",
+    "ref": "P-807",
+    "place": "The doorway",
+    "look": "leave",
+    "move": "confirm",
+    "said": "The fault looks fixed, and you are about to leave.",
+    "seen": "The screen says the fault looks fixed, the ticket notes are blank, and you are about to go.",
+    "facts": [
+     {
+      "name": "The fault",
+      "value": "Looks fixed",
+      "warn": true
+     },
+     {
+      "name": "The ticket",
+      "value": "Blank",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "about to leave",
-    "hint": "Fixed for you isn't always fixed for them.",
-    "explain": "Confirm with the user that the problem is solved for them, then document what you found and did, so the next person can see it. Follow up later if needed.",
-    "notes": [
-     null,
-     "They don't know it's done, and it may not be.",
-     "Without notes, the next technician starts from scratch.",
-     "Confirm it first; it may not be solved."
-    ]
+    "hints": [
+     "It looks fixed to you. The notes are still empty.",
+     "Fixed for you is not always fixed for them, and the next person cannot read a blank ticket.",
+     "Check with the user that it works for them, then write what you found and what you did."
+    ],
+    "fixTitle": "Confirm, then note it",
+    "fix": "Ask the user to try the thing that failed, so you know it is solved for them. Then record what you found and what you did, so the next person does not start from scratch.",
+    "miss": {
+     "plain": "A clearer sentence is not the same as watching them try it, or writing the ticket.",
+     "early": "You are not late. You are about to leave a job that only looks done.",
+     "shut": "No private sheet is the issue. The blank ticket and the unchecked fix are.",
+     "listen": "They are not upset. They have not yet been asked if it works for them.",
+     "when": "There is no part still to come. The question is whether this fix holds for them.",
+     "later": "Your phone is not ringing. Leaving without a word skips the check.",
+     "refuse": "No one has asked for software. The job needs a confirmation and a note."
+    }
    },
    {
-    "type": "choice",
-    "q": "P-808: a user asks for an unlicensed copy, just this once. What do you do?",
-    "options": [
-     "Politely decline, explain the licensing policy, and point them to the request process",
-     "Install it, since it's only once",
-     "Install it and remove it later",
-     "Tell them where to download it themselves"
+    "id": "copy",
+    "ref": "P-808",
+    "place": "The request",
+    "look": "lic",
+    "move": "refuse",
+    "said": "A user asks you to install an unlicensed copy of some software, just this once.",
+    "seen": "An installer for a copy with no licence, and a request to do it just this once.",
+    "facts": [
+     {
+      "name": "The copy",
+      "value": "No licence",
+      "warn": true
+     },
+     {
+      "name": "The ask",
+      "value": "Just once",
+      "warn": true
+     }
     ],
-    "answer": 0,
-    "where": "unlicensed copy",
-    "hint": "Software licences are a legal matter, and policy applies every time.",
-    "explain": "Unlicensed software breaks the licence agreement and company policy, and can bring malware. Say no politely, explain why, and help them request a proper licence.",
-    "notes": [
-     null,
-     "Once is still a breach of the licence and policy.",
-     "It's still installed unlicensed in the meantime.",
-     "That's the same breach, just done by them."
-    ]
+    "hints": [
+     "The installer has no licence, and the ask is just this once.",
+     "Once is still a breach of the licence and of policy, and it can bring malware.",
+     "Say no politely, explain the policy, and point them to the proper request."
+    ],
+    "fixTitle": "Decline, and show the request",
+    "fix": "Unlicensed software breaks the licence and company policy, and can bring malware. Decline politely, explain why, and help them request a proper licence. Do not install it, even briefly, and do not point them at a download.",
+    "miss": {
+     "plain": "Nicer wording does not make an unlicensed install allowed.",
+     "early": "You are not late. They are asking you to skip the licence.",
+     "shut": "There is no payroll to hide. The installer itself is the problem.",
+     "listen": "Hearing them out does not change the licence. The answer is still no, with the proper route.",
+     "when": "A delivery date does not give the copy a licence. It stays unlicensed whenever it arrives.",
+     "later": "This is not a personal phone. The request is in front of you.",
+     "confirm": "There is nothing fixed to confirm. Installing it would be the breach."
+    }
    }
   ]
  },

@@ -535,6 +535,49 @@ test("topic steps: a grouped lab sees only its group", () => {
   assert.equal(c.f(labs, ""), "");
 });
 
+// 15 Dec: the lesson's Experiment step stays in one set. Opening a lab remembers that set; with nothing
+// remembered, the lesson uses the first set in content order, and the first unfinished lab inside it.
+test("experiment sets: the lesson stays in the last set, else the first", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext([
+    template.match(/const esc = .*\n/)[0],
+    extract("const labGroup = "),
+    extract("function experimentSets("),
+    extract("function experimentGroup("),
+    extract("function groupChoices("),
+    "this.group = experimentGroup; this.sets = experimentSets; this.choices = groupChoices;",
+  ].join("\n"), c);
+  const labs = [
+    { id: "osi", group: "Ports and rules" }, { id: "ports", group: "Ports and rules" },
+    { id: "bits", group: "Bits and addresses" }, { id: "sub", group: "Bits and addresses" },
+    { id: "req", group: "How a request travels" }, { id: "dns", group: "How a request travels" },
+  ];
+  assert.equal(c.group(labs, "#lesson-networking", ""), "Ports and rules", "nothing remembered: first set in content order");
+  assert.equal(c.group(labs, "#lesson-networking", "Bits and addresses"), "Bits and addresses");
+  assert.equal(c.group(labs, "#lesson-networking", "gone"), "Ports and rules", "a set that no longer exists falls back");
+  assert.equal(c.group(labs, "#lab-dns", "Ports and rules"), "How a request travels", "a lab page uses its own set");
+  assert.equal(c.group(labs, "#lab-dns", ""), "How a request travels");
+  const sets = c.sets(labs, id => id === "osi");
+  assert.equal([...sets].map(s => s.name).join("|"), "Ports and rules|Bits and addresses|How a request travels");
+  assert.equal(sets[0].href, "#lab-ports", "first unfinished lab in the set, not one already done");
+  assert.equal(sets[0].done, 1);
+  assert.equal(sets[1].href, "#lab-bits");
+  const html = c.choices({ group: "Bits and addresses", groups: sets });
+  assert.match(html, /aria-label="Experiment sets"/);
+  assert.match(html, /class="chip on" href="#lab-bits">Bits and addresses/);
+  assert.match(html, /href="#lab-ports">Ports and rules/);
+  assert.equal(c.choices({ group: "Only", groups: [sets[0]] }), "", "one set: nothing to choose");
+});
+
+test("topic steps: a route hides the strip's Next, because the route bar has its own", () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext([template.match(/const esc = .*\n/)[0], extract('function loopItems(stage, here, label = "This topic\'s steps")'), "this.f = loopItems; this.trailPath = () => ({ id: 'soc' });"].join("\n"), c);
+  const items = Array.from({ length: 3 }, (_, i) => ({ href: `#lab-x${i}`, title: `Lab ${i}`, done: false }));
+  assert.doesNotMatch(c.f({ key: "experiment", items, group: "Ports and rules" }, "#lab-x0"), /loop-next/, "on a route, no second Next");
+  const long = Array.from({ length: 6 }, (_, i) => ({ href: `#lab-x${i}`, title: `Lab ${i}`, done: false }));
+  assert.doesNotMatch(c.f({ key: "experiment", items: long }, "#lab-x1"), /loop-next/);
+});
+
 // Patch as a guide (30 Nov): he no longer copies on-page hints; he says what a page is for and points at its help.
 const hcx = {}; vm.createContext(hcx);
 vm.runInContext(fn("function pageAbout(path") + "\n" + fn("function helpMenu(c = {})") + "\nthis.a = pageAbout; this.m = helpMenu;", hcx);

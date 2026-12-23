@@ -1,5 +1,5 @@
 // By hand, before a release (a few minutes a width; run widths in parallel): every route at the widths in WIDTHS, and every
-// SVG <text> on it must sit inside its own SVG's box. The box check skips SVG text, so a diagram label drawn past its
+// SVG <text> (and, since 15 Dec, every drawn shape) on it must sit inside its own SVG's box. The box check skips SVG text, so a diagram label drawn past its
 // viewBox (the 19 Nov cycle diagram: "Remediate" below a fixed 220 x 200 box) was only found by eye. Prints
 // "width #route svg-class: "label" past the left/right/top/bottom by Npx". Labels hidden or inside a closed fold are skipped.
 // Use: WIDTHS=390,1280 node tests/svg_check.mjs   (ONLY=route,route to narrow)
@@ -30,6 +30,23 @@ const probe = () => {
     const past = { left: o.left - a.left, right: a.right - o.right, top: o.top - a.top, bottom: a.bottom - o.bottom };
     const [side, px] = Object.entries(past).sort((x, y) => y[1] - x[1])[0];
     if (px > 2) res.push(`${cls(svg)}: "${t.textContent.trim().slice(0, 30)}" past the ${side} by ${Math.round(px)}px`);
+  }
+  // Shapes too (15 Dec: the owner found a badge pill cut off by the SQL injection picture's left edge, which the text-only
+  // check missed). Anything drawn that crosses its SVG's edge is clipped. Backgrounds and full-bleed bands (a shape at
+  // least 80% of the SVG's size on the axis it crosses) are allowed to run past the edge.
+  for (const el of document.querySelectorAll("main svg rect, main svg circle, main svg ellipse, main svg path, main svg polyline, main svg polygon, main svg line")) {
+    // data-bleed: drawn to run past the edge on purpose (Wi-Fi coverage reaching the car park and next door).
+    if (hidden(el) || el.closest("defs, clipPath, mask, pattern, marker, symbol, [data-bleed]")) continue;
+    const cs = getComputedStyle(el); if (cs.fill === "none" && cs.stroke === "none") continue;
+    let svg = el.ownerSVGElement; while (svg?.parentElement?.closest("svg")) svg = svg.parentElement.closest("svg");
+    if (!svg || getComputedStyle(svg).overflow === "visible") continue;
+    const a = el.getBoundingClientRect(), o = svg.getBoundingClientRect();
+    if (a.width < 1 && a.height < 1 || o.width < 1) continue;
+    const past = { left: o.left - a.left, right: a.right - o.right, top: o.top - a.top, bottom: a.bottom - o.bottom };
+    for (const [side, px] of Object.entries(past)) {
+      const big = side === "left" || side === "right" ? a.width >= o.width * 0.8 : a.height >= o.height * 0.8;
+      if (px > 2 && !big) { const g = el.closest("g[class]"); res.push(`${cls(svg)}: ${el.tagName}${g ? " in ." + cls(g) : ""} cut at the ${side} by ${Math.round(px)}px`); break; }
+    }
   }
   return [...new Set(res)];
 };
