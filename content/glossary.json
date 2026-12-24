@@ -7332,5 +7332,187 @@
   ],
   "short": "An independent auditor's report on a company's security controls. Type 1 checks one day; Type 2 checks they worked over months.",
   "lesson": "supply-chain"
+ },
+ {
+  "id": "administrative-distance",
+  "term": "Administrative distance",
+  "kind": "Networking",
+  "aliases": [
+   "administrative distance"
+  ],
+  "short": "How far a router trusts where a route came from; lower wins. On Cisco routers connected is 0, static 1, EIGRP 90, OSPF 110 and RIP 120.",
+  "lesson": "networking",
+  "see": [
+   "routing-table",
+   "dynamic-routing"
+  ]
+ },
+ {
+  "id": "static-route",
+  "term": "Static route",
+  "kind": "Networking",
+  "aliases": [
+   "static route",
+   "static routes",
+   "floating static route"
+  ],
+  "short": "A route someone typed in by hand. A floating one has a higher distance, so it waits as a backup.",
+  "lesson": "networking",
+  "see": [
+   "routing-table",
+   "router"
+  ]
+ },
+ {
+  "id": "default-route",
+  "term": "Default route",
+  "kind": "Networking",
+  "aliases": [
+   "default route",
+   "default routes",
+   "0.0.0.0/0"
+  ],
+  "short": "Where a router sends anything that matches no other route, usually towards the internet. Written 0.0.0.0/0 in IPv4.",
+  "lesson": "networking",
+  "see": [
+   "default-gateway",
+   "routing-table"
+  ]
+ },
+ {
+  "id": "native-vlan",
+  "term": "Native VLAN",
+  "kind": "Networking",
+  "aliases": [
+   "native VLAN"
+  ],
+  "short": "The one VLAN a trunk carries without a tag. Moving it to an unused number stops double-tagging attacks.",
+  "lesson": "networking",
+  "see": [
+   "trunk",
+   "vlan-hopping"
+  ]
+ },
+ {
+  "id": "port-security",
+  "term": "Port security",
+  "kind": "Defence",
+  "aliases": [
+   "port security"
+  ],
+  "short": "A switch setting that limits how many MAC addresses, or which ones, a port accepts.",
+  "lesson": "networking",
+  "see": [
+   "mac-flooding"
+  ]
+ },
+ {
+  "id": "dhcp-snooping",
+  "term": "DHCP snooping",
+  "kind": "Defence",
+  "aliases": [
+   "DHCP snooping"
+  ],
+  "short": "A switch feature that drops DHCP server replies from ports you haven't marked as trusted, which stops rogue DHCP servers.",
+  "lesson": "networking",
+  "see": [
+   "dhcp",
+   "arp-spoofing"
+  ]
+ },
+ {
+  "id": "dynamic-arp-inspection",
+  "term": "Dynamic ARP inspection",
+  "kind": "Defence",
+  "aliases": [
+   "dynamic ARP inspection"
+  ],
+  "short": "A switch feature that checks ARP messages against the list DHCP snooping keeps, and drops the ones that lie.",
+  "lesson": "networking",
+  "see": [
+   "arp",
+   "arp-spoofing"
+  ]
+ },
+ {
+  "id": "single-mode-fibre",
+  "term": "Single-mode fibre",
+  "kind": "Hardware",
+  "aliases": [
+   "single-mode",
+   "single-mode fibre"
+  ],
+  "short": "Fibre with a very thin core for long distances, often kilometres. Usually has a yellow jacket.",
+  "lesson": "networking",
+  "see": [
+   "sfp"
+  ]
+ },
+ {
+  "id": "multimode-fibre",
+  "term": "Multimode fibre",
+  "kind": "Hardware",
+  "aliases": [
+   "multimode",
+   "multimode fibre"
+  ],
+  "short": "Fibre with a wider core for short runs, such as 300 m at 10 Gb/s on OM3. OM3 usually has an aqua jacket.",
+  "lesson": "networking",
+  "see": [
+   "sfp"
+  ]
+ },
+ {
+  "id": "direct-attach-copper",
+  "term": "Direct attach copper (DAC)",
+  "kind": "Hardware",
+  "aliases": [
+   "direct attach",
+   "direct attach copper"
+  ],
+  "short": "A short copper cable with SFP+ ends built on. A cheap way to join two devices in the same cabinet.",
+  "lesson": "networking",
+  "see": [
+   "sfp"
+  ]
+ },
+ {
+  "id": "dual-channel",
+  "term": "Dual channel memory",
+  "kind": "Hardware",
+  "aliases": [
+   "dual channel"
+  ],
+  "short": "Two matched memory sticks in different channels, so the processor can read both at once.",
+  "lesson": "computer-anatomy",
+  "see": [
+   "dimm"
+  ]
+ },
+ {
+  "id": "system-restore",
+  "term": "System Restore",
+  "kind": "Technology",
+  "aliases": [
+   "System Restore"
+  ],
+  "short": "A Windows feature that saves system files and settings to roll back to. Turn it off before cleaning malware: an old point can hold a copy.",
+  "lesson": "malware",
+  "see": [
+   "malware"
+  ]
+ },
+ {
+  "id": "safe-mode",
+  "term": "Safe Mode",
+  "kind": "Technology",
+  "aliases": [
+   "Safe Mode"
+  ],
+  "short": "Windows started with only the basics, so most extra programs, including much malware, don't load.",
+  "lesson": "malware",
+  "see": [
+   "malware"
+  ]
  }
 ]

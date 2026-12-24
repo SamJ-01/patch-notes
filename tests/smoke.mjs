@@ -355,6 +355,40 @@ await journey("set a decoy, choose a supplier, save the evidence", async () => {
   }
 });
 
+// The exam-gap labs (24 Dec), worked by hand: the wrong turns teach, and each finishes.
+await journey("build a PC, pull drives, run cables, set permissions, clean a PC, lock a switch, route around a cut", async () => {
+  for (const width of [1280, 390]) {
+    const theme = width > 600 ? "dark" : "light";
+    const lab = async (id, ready) => { const page = await open(`#lab-${id}`, width, theme); await page.waitForSelector(ready); return page; };
+    const press = async (page, attr, ids) => { for (const x of ids) await page.click(`[data-${attr}="${x}"]`); };
+    const tally = async (page, want, what) => { const got = await page.locator(".dl-n").innerText(); if (got !== want) problems.push(`${what} @${width}: ${got}, not ${want}`); };
+    const says = async (page, re, what) => { const t = await page.locator(".dl-said").last().innerText(); if (!re.test(t)) problems.push(`${what} @${width}: said "${t.slice(0, 80)}"`); };
+    const done = async (page, what) => { await overflow(page, `${what} @${width}`); await page.close(); };
+    let page = await lab("parts-that-fit", "#bn-go"); const go = async (attr, ids) => { await press(page, attr, ids); await page.click("#bn-go"); };
+    await page.click("#bn-go"); await says(page, /doesn't go together/, "parts: start");
+    await go("pt", ["cpu:lga1700", "ram:pair", "drive:nvme"]); await tally(page, "2/6", "parts: starts on 450 W");
+    await go("pt", ["slots:ab", "psu:w750", "fw:full"]); await tally(page, "6/6", "parts"); await done(page, "parts");
+    page = await lab("run-the-cable", "#bn-go");
+    await go("cr", ["job:lift", "cable:cat6"]); await says(page, /losing data/, "cable: the motor"); await go("cr", ["cable:cat6a"]); await go("cr", ["job:desk", "cable:cat6"]);
+    await go("cr", ["job:rack", "cable:dac", "end:bare"]); await go("cr", ["job:hall", "cable:om3", "end:sr"]); await go("cr", ["job:site", "cable:os2", "end:lr"]); await tally(page, "5/5", "cable"); await done(page, "cable");
+    page = await lab("share-and-folder", "#bn-go");
+    await page.click("#bn-go"); await tally(page, "1/4", "shares: as it is"); await go("sr", ["share:change", "temps:none", "staff:read", "managers:modify"]); await tally(page, "4/4", "shares"); await done(page, "shares");
+    page = await lab("lock-the-switch", "#bn-go");
+    await go("sd", ["sec:two"]); await says(page, /attack works/, "switch: port security refused"); await go("sd", ["mode:vlan"]); await go("sd", ["attack:hop", "snoop:trust"]); await go("sd", ["attack:dhcp", "dai:on"]); await go("sd", ["attack:arp"]);
+    await go("sd", ["attack:plug", "nac:on"]); await tally(page, "6/6", "switch"); await done(page, "switch");
+    page = await lab("pull-a-drive", "[data-rd]");
+    await press(page, "rd", ["level:0", "pull:1", "level:5", "pull:2", "swap:2", "level:6", "pull:0", "pull:1", "level:10", "pull:0", "pull:2", "level:10", "pull:0", "pull:1", "ticket", "swap:2", "backup", "delete", "restore"]); await tally(page, "6/6", "raid"); await done(page, "raid");
+    page = await lab("clean-the-pc", "[data-cp]");
+    await press(page, "cp", ["net", "scan"]); await says(page, /Removed, then back/, "clean: too soon"); await page.click("#cp-again");
+    await press(page, "cp", ["tasks", "browser", "net", "restoreoff", "defs", "safe", "scan", "reset", "updates", "restoreon", "teach"]); await tally(page, "5/5", "clean"); await done(page, "clean");
+    page = await lab("which-way-out", "[data-rtq]");
+    for (const [n, k] of ["10.20.5.0/24", "0.0.0.0/0", "D", "21"].entries()) { await page.click(`[data-rtq="${k}"]`); if (n < 3) await page.click("#rt-q .btn.brand"); }
+    await press(page, "rt", ["r1:one"]); await page.click("#rt-go"); await says(page, /slow link/, "routes: distance 1");
+    await press(page, "rt", ["r1:float", "r2:float"]); await page.click("#rt-go"); await press(page, "rt", ["fibre:cut"]); await page.click("#rt-go"); await tally(page, "5/6", "routes: the backup");
+    await press(page, "rt", ["fibre:up", "to:empty"]); await page.click("#rt-go"); await press(page, "rt", ["drop:on"]); await page.click("#rt-go"); await tally(page, "6/6", "routes"); await done(page, "routes");
+  }
+});
+
 // The pick-and-see Explore views (11 Dec): ticking by hand changes the verdict; the budget holds; the good plan is good.
 await journey("pick and see in the lesson Explore views", async () => {
   for (const width of [1280, 390]) {
@@ -438,6 +472,13 @@ await journey("plan for the worst day and read an IPv6 address", async () => {
 // dropped the VLAN lab's live colour-coded diagram and addressing table (10 Nov) and nothing noticed until the owner
 // did (19 Nov); if one of these goes missing, the build fails instead.
 const SIGNATURE = {
+  "#lab-parts-that-fit": [".pt-svg .pt-socket", ".pt-svg .pt-stick", "[data-pt=\"drive:nvme\"]", "#bn-go"],
+  "#lab-pull-a-drive": [".rd-svg .rd-b.par", "[data-rd=\"level:6\"]", "[data-rd=\"ticket\"]"],
+  "#lab-run-the-cable": [".cr-pic .cr-coat", "[data-cr=\"cable:os2\"]", "#bn-go"],
+  "#lab-share-and-folder": [".sr-pic .sr-folder", "[data-sr=\"temps:deny\"]", "#bn-go"],
+  "#lab-clean-the-pc": [".cp-svg .cp-warn", "#cp-facts li", "[data-cp=\"safe\"]"],
+  "#lab-lock-the-switch": [".sd-pic .hw-k-switch", ".sd-cfg pre", "[data-sd=\"snoop:trust\"]"],
+  "#lab-which-way-out": ["[data-rtq]", ".rt-pic .hw-k-router", "#rt-tables pre", "#rt-go"],
   "#lab-decoy-file": [".dc-pic .dc-file", ".dc-pic .hw-k-server", "[data-dc=\"ignore:pair\"]", "#dc-go"],
   "#lab-choose-a-supplier": ["[data-req]"],
   "#lab-save-the-evidence": [".ev-svg .ev-win", "[data-ev=\"memory\"]", "#ev-items li"],
@@ -1193,6 +1234,21 @@ await journey("titles, a steady load and readable pictures", async () => {
   await ctx.close();
 });
 
+// The first screen (24 Dec): the headline and buttons show before the app arrives, and are the same size once it has.
+await journey("first screen before the app", async () => {
+  for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" }), page = await ctx.newPage(); let go;
+    const held = new Promise(r => { go = r; });
+    await page.route(/\/(app|data)\.[0-9a-f]{10}\.js$/, async r => { await held; await r.continue(); });
+    await page.goto(base, { waitUntil: "commit" });
+    const size = () => page.evaluate(() => { const h = document.querySelector(".hh-title").getBoundingClientRect(), b = document.querySelector(".hh-cta .btn").getBoundingClientRect(); return [h.top, h.height, b.top, b.width]; });
+    await page.waitForSelector(".hh-title", { timeout: 8000 }); await page.waitForSelector(".hh-cta .btn"); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
+    const before = await size(); go(); await page.waitForSelector(".how-title"); await page.waitForTimeout(300);
+    const after = await size(); if (before.some((x, i) => Math.abs(x - after[i]) > 2)) problems.push(`first screen: the hero moves at ${width} when the app arrives (${before} to ${after})`);
+    await ctx.close();
+  }
+});
+
 // Offline: after one online visit the service worker (static/sw.js) serves the page and a lesson with no connection.
 await journey("works offline after a visit", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" }), page = await ctx.newPage();
@@ -1217,6 +1273,9 @@ await journey("works offline after a visit", async () => {
   await page.waitForFunction(() => document.querySelector(".sc-photo img")?.complete, null, { timeout: 8000 }).catch(() => {});
   if (!(await page.evaluate(() => document.querySelector(".sc-photo img")?.naturalWidth))) problems.push("offline: the lesson's photo didn't load from the cache");
   if (!/Malware/i.test(await page.locator("h1").first().textContent())) problems.push("offline: the lesson didn't load from the cache");
+  // A lesson never opened, and a glossary explanation, work offline too: the worker stored their text when it installed (24 Dec).
+  await page.goto(base + "#lesson-risk"); await page.waitForSelector("#l-example", { timeout: 8000 }).catch(() => problems.push("offline: a lesson not opened before didn't load"));
+  await page.goto(base + "#glossary"); await page.waitForSelector(".gl-item p", { timeout: 8000 }).catch(() => problems.push("offline: the glossary didn't load"));
   if (!(await page.evaluate(() => [...document.styleSheets].some(sh => /\/site\.[0-9a-f]{10}\.css$/.test(sh.href || "") && sh.cssRules.length > 100))))
     problems.push("offline: the page lost its stylesheet");
   await ctx.close();

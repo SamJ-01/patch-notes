@@ -301,9 +301,13 @@
       {
        "type": "lab",
        "id": "service-desk-2"
+      },
+      {
+       "type": "lab",
+       "id": "share-and-folder"
       }
      ],
-     "gap": "Local accounts, Defender and the firewall are practised at the prompt, and Active Directory tasks (unlock, group membership, Group Policy filtering) on the service desk; BitLocker, NTFS vs share permissions and UAC are only in questions."
+     "gap": "Local accounts, Defender and the firewall are practised at the prompt, Active Directory tasks (unlock, group membership, Group Policy filtering) on the service desk, and NTFS vs share permissions on a shared folder; BitLocker, EFS and UAC are only in questions."
     },
     {
      "id": "2.3",
@@ -383,14 +387,17 @@
     {
      "id": "2.6",
      "title": "SOHO malware removal steps",
-     "coverage": "partial",
+     "coverage": "strong",
      "activities": [
       {
        "type": "lab",
        "id": "malware-tree"
+      },
+      {
+       "type": "lab",
+       "id": "clean-the-pc"
       }
-     ],
-     "gap": "Finding what ran is practised; the removal steps in order (quarantine, System Restore, remediate, educate) are in questions and a PBQ."
+     ]
     },
     {
      "id": "2.7",
@@ -472,9 +479,13 @@
       {
        "type": "lab",
        "id": "why-untrusted"
+      },
+      {
+       "type": "lab",
+       "id": "clean-the-pc"
       }
      ],
-     "gap": "Certificate warnings are read and explained; extensions, pop-up blockers, private browsing and secure DNS are only in questions."
+     "gap": "Certificate warnings, a bad extension, a changed proxy and pop-up permissions are practised; private browsing, password managers and secure DNS are only in questions."
     }
    ]
   },
@@ -526,7 +537,7 @@
     {
      "id": "3.4",
      "title": "PC security issues",
-     "coverage": "partial",
+     "coverage": "strong",
      "activities": [
       {
        "type": "lab",
@@ -539,9 +550,12 @@
       {
        "type": "lab",
        "id": "cert-check"
+      },
+      {
+       "type": "lab",
+       "id": "clean-the-pc"
       }
-     ],
-     "gap": "Malware, renamed files and certificate warnings are investigated; redirection and fake antivirus alerts are only in questions."
+     ]
     }
    ]
   },

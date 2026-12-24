@@ -91,6 +91,7 @@ function searchAll(q) {
 function go(id) { closeCmd(); if (location.hash === "#" + id) route(); else location.hash = id; }
 function define(id) {
   const g = GLOSS[id];
+  if (!g.short) { loadLate().then(() => define(id), () => say("Couldn't load the glossary. Check your connection.", "err")); return; }
   say(`${g.term} [${g.kind}]`, "ok"); say(g.short);
   if (g.lesson && LESSON[g.lesson]) say(`→ open ${g.lesson}   (lesson: ${LESSON[g.lesson].title})`);
 }
@@ -348,11 +349,12 @@ function route() {
   if (CVE_VIEWS.includes(r.path)) loadCves();
   // Following a link moves the reader's place to the new page, so a screen reader starts there, not on a link that has gone.
   if (routed) main.focus({ preventScroll: true });
-  routed = true;
+  const booted = !routed && r.path === "today" && $("boot-hero") && document.documentElement.dataset.boot !== "page";  // the hero was already on screen: redraw it without the fade
+  routed = true; delete document.documentElement.dataset.boot;
   r.draw();
   document.title = titleFor(pageName(location.hash || "#today"), main.querySelector("h1")?.textContent);
   drawTrail();
-  main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
+  main.classList.remove("enter"); if (!booted) { void main.offsetWidth; main.classList.add("enter"); }
   revealLater();
 }
 // Cards and panels below the fold fade up as they scroll into view. Anything already on screen is left alone,
@@ -759,8 +761,10 @@ addEventListener("hashchange", () => { clearTimeout(patchFitTimer); patchFitTime
 if ("ResizeObserver" in globalThis) new ResizeObserver(() => { clearTimeout(patchFitTimer); patchFitTimer = setTimeout(patchFit, 250); }).observe(document.body);
 function unmountCompanion() { clearInterval(patchIdleTimer); clearTimeout(patchBubbleTimer); patchEl?.remove(); patchEl = null; }
 
+try { sessionStorage.removeItem("pn-reload"); } catch (e) {}  // the app arrived (see the script in site_template.html)
 renderXP();
 route();
+setTimeout(() => loadLate().catch(() => {}), 0);  // tried again when a page needs it
 mountCompanion();
 setTimeout(patchFit, 800);
 document.fonts?.ready.then(() => setTimeout(patchFit, 50));

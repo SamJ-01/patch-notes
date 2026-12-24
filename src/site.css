@@ -135,6 +135,11 @@ nav.tabs a[aria-current="page"] kbd { color: var(--brand); border-color: rgba(va
    (layout shift 0.48 on a phone, 23 Dec audit). */
 main { padding-inline: 16px; min-height: 100vh; min-height: 100svh; }
 #main:focus { outline: none; }
+/* Before the app arrives (site_template.html): the home address shows its hero, any other says it's loading. */
+.boot-wait { display: none; padding: 48px 0; text-align: center; color: var(--muted); }
+[data-boot="page"] #boot-hero { display: none; }
+[data-boot="page"] .boot-wait { display: block; }
+[data-boot="back"] #boot-hero .hh-cta { visibility: hidden; }  /* a returning visitor's button is Carry on: the app writes it */
 .view { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px; display: grid; gap: 28px; }
 .view-head { display: grid; gap: 8px; }
 .view-head h1 { font-size: clamp(1.7rem, 4.6vw, 2.6rem); font-weight: 800; line-height: 1.08; }
@@ -2982,7 +2987,7 @@ button.try-row { font: inherit; text-align: left; cursor: pointer; width: 100%; 
 @media (max-width: 600px) { .cv-metrics > div { grid-template-columns: minmax(0, 1fr); } .cv-bands span:first-child { visibility: hidden; } }
 .lg-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .lg-tables caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
-.lg-tables td { white-space: normal; overflow-wrap: anywhere; }
+.lg-tables td { white-space: normal; overflow-wrap: break-word; }
 .lg-tables .wide { grid-column: 1 / -1; }
 .lg-tables td.mono { white-space: nowrap; }
 
@@ -8270,3 +8275,33 @@ button.sp-cell { border-color: var(--line); background: var(--surface); cursor: 
 .sel-full { display: block; margin-top: 2px; font: 500 0.86rem/1.4 var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .sd-queue li { row-gap: 6px; } }
 @media (max-width: 420px) { .obj.log pre { font-size: 0.76rem; } }
+
+/* ---- The exam-gap labs (24 Dec): parts, raid, cablerun, shareperms, cleanpc, switchdef, routes. The first, second and fifth draw
+   in scenekit's dark room, so they carry fixed colours; the rest use the network pictures and follow the theme. */
+.dl-rows { list-style: none; margin: 12px 0 0; padding: 0; }
+.dl-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.dl-rows p { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+.dl-rows em { font: 600 0.8rem var(--font-body); font-style: normal; color: var(--muted); }
+.dl-rows .good em { color: var(--good); } .dl-rows .part em { color: var(--sun); } .dl-rows .bad em { color: var(--bad); } .dl-rows .none { opacity: 0.75; }
+.bn-out:empty { display: none; }
+.bn-spec { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 12px 0 0; font-size: 0.88rem; } .bn-spec dt { color: var(--muted); font-size: 0.8rem; } .bn-spec dd { margin: 0; font-weight: 600; }
+.dl-opt b { overflow-wrap: anywhere; }
+.pt-board { fill: #14352F; stroke: #3E7568; stroke-width: 1.4; } .pt-trace { fill: none; stroke: #2B5B50; stroke-width: 1.6; } .pt-socket { fill: #0E1720; stroke: #8FA3BC; stroke-width: 1.4; } .pt-cpu { fill: #AEB9C6; stroke: #E3EAF2; stroke-width: 1.4; }
+.pt-slot { fill: #0A1018; stroke: #6B83A3; stroke-width: 1; } .pt-stick { fill: #3FA9B5; stroke: #BFF3F6; stroke-width: 1; } .pt-m2 { fill: #2E6FA8; stroke: #BFE0F6; stroke-width: 1; } .pt-chips { fill: #0E1720; }
+.pt-stick.good { fill: #2FA874; stroke: #C9F7E2; } .pt-stick.bad, .pt-cpu.bad, .pt-m2.bad { fill: #B23B50; stroke: #FFC2CC; } .pt-fan { fill: #0E1720; stroke: #6B83A3; stroke-width: 1.4; } .pt-red { fill: #E0485E; } .pt-win { fill: #123A63; }
+.rd-b { stroke-width: 1.2; } .rd-b.dA { fill: #1F5F86; stroke: #8CCBEE; } .rd-b.dB { fill: #2C6B52; stroke: #93E0BE; } .rd-b.dC { fill: #6A5524; stroke: #EBCB83; } .rd-b.par { fill: #54427F; stroke: #C9B8F2; } .rd-b.out { fill: #141C27; stroke: #4A5A70; stroke-dasharray: 3 3; }
+.rd-t { fill: #fff; font: 700 13.5px var(--font-mono); } .rd-t.out { fill: #7F90A8; } .rd-n { fill: #DCE6F2; font: 600 13px var(--font-mono); } .hw-body.rd-dead { stroke: #FF5470; }
+.rd-levels { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 14px; } .rd-bays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 8px; }
+.tag.rd-healthy { color: var(--good); } .tag.rd-degraded { color: var(--sun); } .tag.rd-failed { color: var(--bad); }
+.cp-desk { fill: #12314F; } .cp-safe { fill: #05070B; } .cp-web { fill: #E9EEF4; } .cp-bar { fill: #B9C6D5; } .cp-warn { fill: #7C1F2D; stroke: #FF9AAA; stroke-width: 1.4; } .cp-t { fill: #1C2733; font: 700 14px var(--font-body); } .cp-w { fill: #fff; font: 600 13px var(--font-body); } .cp-w.big { font-size: 16px; font-weight: 700; }
+.cp-facts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; font-size: 0.88rem; } .cp-facts span { display: block; color: var(--muted); font-size: 0.8rem; } .cp-facts b { color: var(--sun); } .cp-facts .ok b { color: var(--good); }
+.cp-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+.cr-coat { stroke: #8C99AB; stroke-width: 9; stroke-linecap: round; } .cr-coat.cat6a { stroke: #A9B4C2; } .cr-coat.dac { stroke: #55606F; } .cr-coat.om3 { stroke: #2FB3B8; } .cr-coat.os2 { stroke: #D9B21F; }
+.cr-motor .b { fill: var(--dg-box, var(--surface-2)); stroke: var(--sun); stroke-width: 1.8; } .cr-motor .f { stroke: var(--sun); stroke-width: 1.3; opacity: 0.6; } .cr-motor .s { fill: var(--sun); } .cr-motor .z { fill: none; stroke: var(--sun); stroke-width: 2; }
+.sr-folder .b { fill: #C99A2E; } .sr-folder .f { fill: #EBC565; stroke: #8A6717; stroke-width: 1; } .np-sub.sr-l0 { fill: var(--muted); } .np-sub.sr-l1 { fill: var(--brand); } .np-sub.sr-l2 { fill: var(--good); }
+.sd-cfg { margin-top: 12px; } .sd-cfg pre { margin: 8px 0 0; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: break-word; }
+.rt-ask { margin: 0 0 10px; font-weight: 600; } .rt-lines { display: grid; gap: 8px; } .rt-lines .dl-opt { font-family: var(--font-mono); white-space: pre-wrap; font-size: 0.84rem; overflow-wrap: break-word; } .rt-key { margin: 12px 0 0; font-size: 0.86rem; }
+.rt-tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; } .rt-tables h3 { margin: 0 0 6px; font: 600 0.86rem var(--font-mono); } .rt-tables pre { margin: 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 0.8rem; line-height: 1.55; white-space: pre; overflow-x: auto; }
+.rt-cut circle { stroke: var(--bad); } .rt-cut path { stroke: var(--bad); } .rt-loop { fill: none; stroke: var(--bad); stroke-width: 2.4; stroke-dasharray: 5 4; }
+#rt-said, #rt-set { margin-top: 14px; }
+@media (max-width: 640px) { #bn-set .dl-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } #bn-set h3 { grid-column: 1 / -1; } .rd-levels, .cp-facts, .rd-bays { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cp-groups { grid-template-columns: minmax(0, 1fr); } .rd-t { font-size: 15px; } .rd-n { font-size: 14.5px; } .cp-w { font-size: 14.5px; } .cp-t { font-size: 14.5px; } }

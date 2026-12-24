@@ -6,7 +6,7 @@ import { ladderHtml, nextLabel } from "../static/js/labs/hints.js";
 
 const labs = JSON.parse(readFileSync(new URL("../content/labs.json", import.meta.url), "utf8"));
 // Interactive labs whose objectives use the shared ladder. Add a kind here when its module renders ladder(t).
-const LADDER_KINDS = ["bits", "mitm", "synflood", "peel", "attackpath", "finding", "pcpower", "account", "decoy", "supplier", "evidence"];
+const LADDER_KINDS = ["bits", "mitm", "synflood", "peel", "attackpath", "finding", "pcpower", "account", "decoy", "supplier", "evidence", "parts", "raid", "cablerun", "shareperms", "cleanpc", "switchdef", "routes"];
 
 test("the ladder shows one more step per press and ends on the answer, with no button left", () => {
   const h = ["nudge", "more", "answer"];
@@ -40,7 +40,7 @@ test("every objective in a ladder lab has three hints, getting more specific, wi
 test("every module that renders objectives uses the ladder", () => {
   for (const k of LADDER_KINDS) {
     const src = readFileSync(new URL(`../static/js/labs/${k}.js`, import.meta.url), "utf8");
-    if (/from "\.\/labkit\.js"/.test(src)) { assert.match(src, /objectives\(root, lab/, `${k} draws its objectives with labkit.js`); continue; }
+    if (/from "\.\/labkit\.js"/.test(src)) { assert.match(src, /(objectives|bench)\(root, lab/, `${k} draws its objectives with labkit.js`); continue; }
     assert.match(src, /hintLadder\(root/, k);
     assert.match(src, /: ladder\(t\)\}/, `${k} shows the ladder on unfinished objectives`);
   }

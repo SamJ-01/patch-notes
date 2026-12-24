@@ -25432,5 +25432,507 @@
     ]
    }
   ]
+ },
+ {
+  "id": "parts-that-fit",
+  "kind": "parts",
+  "lesson": "computer-anatomy",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 10,
+  "level": "Beginner",
+  "title": "Parts that fit: build an editing PC",
+  "card": "Sockets, sticks, drives and watts",
+  "skill": "Match processor, memory, drive and power supply to a board, and turn on what Windows 11 needs",
+  "intro": "Halstead & Rowe need a PC for video editing. The board and graphics card are here. Choose the rest, press power, and let the PC tell you what's wrong.",
+  "simplification": "Simplified: one board and a short list of parts, with the power each can draw rounded. Cooling, cases and prices are left out. Real boards list their supported processors and memory, sometimes after a firmware update, and some M.2 slots take SATA drives as well. The 550 W result is a rule of thumb: many builders aim to keep the supply under about 80%. Windows 11 also has a list of supported processors. Never open a power supply.",
+  "tasks": [
+   {
+    "id": "fit",
+    "text": "Find a processor and memory that go into this board, and get it to power on.",
+    "why": "The socket has to match exactly, and memory has to match in generation and in shape. The notches are there to stop the wrong part going in.",
+    "hints": [
+     "Compare each part's name with the list under the picture.",
+     "The socket is LGA1700 and the slots take DDR5 DIMMs. Laptop and server memory won't go in.",
+     "Choose the LGA1700 processor and Two 16 GB DDR5 DIMMs, with any power supply except the older one. Press power."
+    ]
+   },
+   {
+    "id": "chan",
+    "text": "Get the memory running in dual channel.",
+    "why": "The board has two channels, A and B. One stick in each lets the processor read both at once.",
+    "hints": [
+     "One stick, or two in the same channel, leaves half the road empty.",
+     "You need two sticks, one on channel A and one on channel B.",
+     "Choose Two 16 GB DDR5 DIMMs and slots A2 and B2. Press power."
+    ]
+   },
+   {
+    "id": "quick",
+    "text": "Start Windows from the fastest drive this board can use.",
+    "why": "M.2 is the shape and NVMe is the language. This slot only speaks NVMe, over PCIe, which is over ten times faster than SATA.",
+    "hints": [
+     "Two of the drives look the same. The board can only talk to one of them.",
+     "The M.2 slot is NVMe only, and starting from NVMe needs UEFI.",
+     "Choose the M.2 NVMe SSD and either UEFI setting. Press power."
+    ]
+   },
+   {
+    "id": "power",
+    "text": "Export a film with the power supply under 80% of its limit.",
+    "why": "The processor, graphics card and the rest can ask for 540 W together. Leave room for spikes, and check the voltage switch on an older supply.",
+    "hints": [
+     "Add up the watts: 180 for the processor, then the two figures under the picture.",
+     "That's 540 W. Which supply leaves room, and is safe on UK mains at 230 V?",
+     "Choose the 750 W, modular supply. Press power."
+    ]
+   },
+   {
+    "id": "win",
+    "text": "Pass the Windows 11 check.",
+    "why": "Windows 11 needs a TPM 2.0 chip switched on, and firmware that can do Secure Boot, which means UEFI. Many boards ship with the TPM off.",
+    "hints": [
+     "The PC isn't too old. Something in the firmware is switched off.",
+     "It needs Secure Boot and TPM 2.0 together.",
+     "Choose UEFI, Secure Boot on, with TPM 2.0 on. Press power."
+    ]
+   },
+   {
+    "id": "whole",
+    "text": "Build it so every line says Works.",
+    "why": "Right parts, right slots, right settings. Reading the board's list first would have saved you every mistake.",
+    "hints": [
+     "Look for any line that says Works, but.",
+     "Keep each choice that worked: memory in both channels, NVMe, enough watts, TPM on.",
+     "LGA1700, Two 16 GB DDR5 DIMMs, A2 and B2, M.2 NVMe, 750 W modular, UEFI with TPM 2.0 on. Press power."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pull-a-drive",
+  "kind": "raid",
+  "lesson": "computer-anatomy",
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 9,
+  "level": "Beginner",
+  "title": "Pull a drive: what RAID can survive",
+  "card": "Break drives and see what's left",
+  "skill": "Tell RAID 0, 1, 5, 6 and 10 apart by what they survive, and replace the right drive",
+  "intro": "RAID spreads files across several drives, so one can die without stopping work. Pick a level, pull a drive and see. Then find out what RAID can't save you from.",
+  "simplification": "Simplified: rebuilds finish at once, and every drive is 4 TB. Real rebuilds take hours or days, and a second drive can fail while they run. RAID 5 and 6 rotate parity in a fixed order that varies between makers, so the block letters are an example. Replacing a drive while the server runs needs hot-swap bays. Pull a drive only when you've matched its serial number.",
+  "tasks": [
+   {
+    "id": "zero",
+    "text": "Find the level where losing one drive loses everything.",
+    "why": "RAID 0 only stripes, so every file has a piece on every drive. It's quick, and it's riskier than having no RAID at all.",
+    "hints": [
+     "Look at the letters on the drives. Which level never repeats a piece and has no parity?",
+     "It's the one with all 16 TB to use.",
+     "Choose RAID 0, then pull the drive in any bay."
+    ]
+   },
+   {
+    "id": "five",
+    "text": "In RAID 5, lose a drive, keep running, and rebuild it.",
+    "why": "Parity lets the array work out any one missing piece. It needs at least three drives, and gives up one drive's space.",
+    "hints": [
+     "RAID 5 has one drive's worth of parity. How many losses is that good for?",
+     "Pull one drive, then fit a new one in the same bay.",
+     "Choose RAID 5, pull the drive in bay 3, then choose Bay 3: fit a new drive."
+    ]
+   },
+   {
+    "id": "two",
+    "text": "Find a level that survives any two drives.",
+    "why": "RAID 6 keeps two different sets of parity, so any two can go. That matters with big drives, because rebuilds are long.",
+    "hints": [
+     "Which level holds both P and Q?",
+     "It has the word two in its description, but it isn't the one with pairs.",
+     "Choose RAID 6, then pull the drives in bays 1 and 2."
+    ]
+   },
+   {
+    "id": "ten",
+    "text": "In RAID 10, survive losing two drives, then lose everything with two drives.",
+    "why": "RAID 10 is mirrored pairs. Two losses are fine in different pairs and fatal in the same pair. It's quick, and it rebuilds quickly.",
+    "hints": [
+     "Which bays hold the same letters?",
+     "Bays 1 and 2 are a pair, and so are 3 and 4. Lose one of each, then start again and lose both of one.",
+     "Choose RAID 10 and pull bays 1 and 3. Choose RAID 10 again and pull bays 1 and 2."
+    ]
+   },
+   {
+    "id": "ticket",
+    "text": "Take the ticket and fix the server without losing anything.",
+    "why": "The red light is the failed drive. In a degraded RAID 5, pulling a healthy drive by mistake loses the lot.",
+    "hints": [
+     "Take the ticket, then look at the lights before you touch anything.",
+     "A noisy drive isn't always the bad one. S.M.A.R.T. and the light both point at the same bay.",
+     "Choose Take the ticket, then Bay 3: fit a new drive."
+    ]
+   },
+   {
+    "id": "backup",
+    "text": "Delete the photos folder, then get it back.",
+    "why": "RAID copies mistakes and ransomware as faithfully as files. Only a separate copy, made earlier, brings something back.",
+    "hints": [
+     "Try it. Does any RAID level still have the folder?",
+     "You need a copy somewhere else, made before the mistake.",
+     "Choose any RAID level to start fresh, then Copy it all to a backup, Delete the photos folder, and Restore from the backup."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "run-the-cable",
+  "kind": "cablerun",
+  "lesson": "networking",
+  "group": "Cables, switches and VLANs",
+  "also": [
+   "computer-anatomy"
+  ],
+  "category": "Networking",
+  "track": "Networking",
+  "minutes": 8,
+  "level": "Beginner",
+  "title": "The right cable for the run",
+  "card": "Copper, fibre and what goes on the end",
+  "skill": "Choose copper, fibre and transceivers by distance, speed and interference, and read a bad link",
+  "intro": "Pellow & Finch are opening a depot. Five runs need a cable and something to plug it into. Choose both, test the link, and see why the wrong ones fail.",
+  "simplification": "Simplified: one length limit for each cable, and only 1 and 10 Gb/s. The limits are the usual ones: 100 m for copper, 55 m for 10 Gb/s on Cat 6, about 7 m for passive direct attach, 300 m for 10GBASE-SR on OM3 and 10 km for 10GBASE-LR. Real runs also need the right fire rating, clean fibre ends and a tested earth on shielded cable. The error counts are made up, in the words Cisco's show interfaces uses. Never look into a fibre.",
+  "tasks": [
+   {
+    "id": "desk",
+    "text": "Connect the desk, 40 m away at 1 Gb/s, without spending more than you need.",
+    "why": "Ordinary twisted pair with RJ45 ends does 1 Gb/s for 100 m. That's why every desk has it.",
+    "hints": [
+     "What's already in the wall in most offices?",
+     "Copper, into the port the PC already has.",
+     "Choose A desk, Cat 6 and The RJ45 port, then test."
+    ]
+   },
+   {
+    "id": "lift",
+    "text": "Run a cable past the lift motor with no errors.",
+    "why": "A motor makes electrical noise that copper picks up. The link light stays on while CRC errors climb. Shielding, earthed, keeps it out.",
+    "hints": [
+     "Try ordinary copper first, and read the error count.",
+     "You need copper that wears a coat.",
+     "Choose Past the lift motor, Cat 6A, shielded and The RJ45 port, then test."
+    ]
+   },
+   {
+    "id": "rack",
+    "text": "Join a switch and a server in one cabinet at 10 Gb/s, as cheaply as you can.",
+    "why": "A direct attach cable has its SFP+ ends built on, so there are no modules to buy. It only reaches a few metres.",
+    "hints": [
+     "Two fibre modules cost more than the cable. Is there one that needs none?",
+     "It plugs straight into an empty slot at each end.",
+     "Choose Inside one cabinet, Direct attach copper and The empty SFP+ slot, then test."
+    ]
+   },
+   {
+    "id": "hall",
+    "text": "Cross the warehouse: 250 m at 10 Gb/s.",
+    "why": "Copper stops at 100 m. Multimode fibre with short-reach modules does 10 Gb/s for 300 m on OM3, and costs less than long-reach modules.",
+    "hints": [
+     "It's too far for copper, and close for fibre.",
+     "Multimode goes with short reach. The module's wavelength is 850 nm.",
+     "Choose Across the warehouse, OM3 fibre and SFP+ with an SR module, then test."
+    ]
+   },
+   {
+    "id": "site",
+    "text": "Join the office to the depot, 4 km away.",
+    "why": "Single-mode has a tiny core, so light goes straight down it for kilometres. It needs a long-reach module to match.",
+    "hints": [
+     "Which fibre is measured in kilometres?",
+     "Yellow jacket, and a module at 1310 nm.",
+     "Choose Office to depot, OS2 fibre and SFP+ with an LR module, then test."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "share-and-folder",
+  "kind": "shareperms",
+  "lesson": "identity",
+  "category": "Identity",
+  "track": "IT support",
+  "minutes": 8,
+  "level": "Beginner",
+  "title": "Two locks on one folder: share and NTFS",
+  "card": "Owen can open the rota but can't save it",
+  "skill": "Work out what someone can really do when share and NTFS permissions both apply",
+  "intro": "Owen can't save the rota. Priya can't even open it. A shared Windows folder has two sets of permissions, so find out which one is stopping each of them.",
+  "simplification": "Simplified: one folder with one share entry and three NTFS entries, and no inheritance from the folder above. Administrators and SYSTEM are left out. Real NTFS has finer permissions, and an explicit Allow on a file beats a Deny it only inherits. Many teams set the share to Full Control or Change and do all the deciding in NTFS. Group changes apply the next time someone signs in.",
+  "tasks": [
+   {
+    "id": "see",
+    "text": "Test it as it is, and find someone who gets more at the PC than over the network.",
+    "why": "Share permissions only apply over the network. Someone sitting at the PC only meets NTFS.",
+    "hints": [
+     "Nothing needs changing yet.",
+     "Compare the two results on each person's line.",
+     "Leave the share on Read, as it started, and press Test all four people."
+    ]
+   },
+   {
+    "id": "gate",
+    "text": "Let Owen save over the network.",
+    "why": "NTFS already let him. The share only allowed Read, and over the network the stricter of the two wins.",
+    "hints": [
+     "His NTFS permission is Modify at the PC itself. What else is in the way?",
+     "The share allows less than NTFS does.",
+     "Set the share permission to Change, then test."
+    ]
+   },
+   {
+    "id": "deny",
+    "text": "Let Priya in, and keep Sam out.",
+    "why": "Priya was a temp once and is still in that group. A Deny on any of someone's groups beats every Allow, so use it rarely. No entry already means no access.",
+    "hints": [
+     "Priya is in two groups. What does each one say?",
+     "Sam doesn't need a Deny. What does no entry at all give him?",
+     "Set the share to Change and Temps to No entry, then test."
+    ]
+   },
+   {
+    "id": "least",
+    "text": "Give everyone exactly what they need, and no more.",
+    "why": "Permissions from several groups add up, so Staff can be Read while Owen gets Modify through Managers as well.",
+    "hints": [
+     "Staff only need to read. Who needs more, and which group are they in?",
+     "Lower Staff, and give Managers what Owen needs. Full control would let him change who has access.",
+     "Share: Change. Staff: Read. Managers: Modify. Temps: No entry. Then test."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clean-the-pc",
+  "kind": "cleanpc",
+  "lesson": "malware",
+  "also": [
+   "computer-anatomy"
+  ],
+  "category": "IT support",
+  "track": "IT support",
+  "minutes": 10,
+  "level": "Beginner",
+  "title": "47 threats found: clean the PC",
+  "card": "It keeps coming back. Find out why",
+  "skill": "Remove malware from a home PC in an order that works, then keep it clean",
+  "intro": "Ellis's screen says 47 threats and gives a number to ring. It's a scam, but something is on that PC. Get rid of it so it stays gone.",
+  "simplification": "Simplified: one fake antivirus with one helper, on a Windows 11 Home PC, and scans that finish at once. The names are made up. Real removal can need an offline or bootable scanner, and many workplaces wipe and reinstall instead, because it's quicker and surer. The steps follow the order CompTIA's A+ Core 2 objectives give. If passwords may have been stolen, change them from a different, clean device.",
+  "tasks": [
+   {
+    "id": "look",
+    "text": "Find out what's really wrong before you change anything.",
+    "why": "Check the symptoms first. You now know there's a program, a helper and three browser changes, so you'll know when it's all gone.",
+    "hints": [
+     "Ellis described two problems. Where would each one show?",
+     "One is a program that starts with Windows. The other is in the browser.",
+     "Look at Task Manager and start-up apps, then Look at the browser's extensions and proxy."
+    ]
+   },
+   {
+    "id": "cut",
+    "text": "Quarantine it before it can use the connection.",
+    "why": "Off the network, it can't send data out, fetch more or spread. That comes before any cleaning.",
+    "hints": [
+     "Every move you make while it's online is time for the malware too.",
+     "You get about two moves. Start again if you were too slow.",
+     "Start again, look at both places, then Take it off the network."
+    ]
+   },
+   {
+    "id": "clean",
+    "text": "Remove both programs so they stay gone, with no copy left behind.",
+    "why": "Restore off so there's no infected copy, new definitions so nothing is missed, and Safe Mode so nothing can fight back. Then scan.",
+    "hints": [
+     "If it comes back, ask what put it back. Something was running, missed or saved.",
+     "Three things need changing before the scan. They're all under Change the PC.",
+     "Turn off System Restore, Update the scanner, Restart in Safe Mode, then Run a full scan."
+    ]
+   },
+   {
+    "id": "web",
+    "text": "Put the browser right.",
+    "why": "Malware often changes the browser as well: an extension, a proxy, a website allowed to send pop-ups. Removing the program doesn't undo them.",
+    "hints": [
+     "Searches still go to Search Plus. Which of your moves deals with that?",
+     "Do it after the scan, or the program changes it back.",
+     "Once the scan is clean, Remove the extension, proxy and pop-up permission."
+    ]
+   },
+   {
+    "id": "keep",
+    "text": "Leave it safe to use, and leave Ellis knowing what happened.",
+    "why": "Updates, a scan schedule, a clean restore point and a friendly word. The last step is the one that stops the next call.",
+    "hints": [
+     "Everything under Finish is there for a reason.",
+     "Reconnect only once it's clean. Then make a fresh restore point.",
+     "Reconnect, run updates and schedule scans, then Turn on System Restore, then Show Ellis how it got in."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lock-the-switch",
+  "kind": "switchdef",
+  "lesson": "networking",
+  "group": "Cables, switches and VLANs",
+  "category": "Network security",
+  "track": "Networking",
+  "minutes": 11,
+  "level": "Intermediate",
+  "title": "Lock down the switch",
+  "card": "Five attacks from inside the office",
+  "skill": "Match port security, DHCP snooping, ARP inspection, native VLANs and 802.1X to the attacks they stop",
+  "intro": "Someone controls a PC on Pellow & Finch's network. A switch trusts everyone by default, so five old tricks still work. Try each, then stop it without cutting off the office.",
+  "simplification": "Simplified: one access switch, with each attack working or failing at once. The commands are Cisco IOS 15's. 802.1X also needs a RADIUS server, and settings for devices that can't sign in, such as printers. Anything with a fixed address needs its own entry, or ARP inspection drops it. Port security and 802.1X overlap, and many teams choose one. On live equipment, plan changes like these and have a way back.",
+  "safety": "intercept",
+  "tasks": [
+   {
+    "id": "flood",
+    "text": "Stop MAC flooding, and keep the desks working.",
+    "why": "Port security limits how many addresses a port may use. Two covers a phone with a PC plugged into it. The switch only allows it on a fixed access port.",
+    "hints": [
+     "The attack needs thousands of addresses on one port. What would limit that?",
+     "Fix the desk ports as access ports first. Then count what's really on each desk.",
+     "Choose MAC flooding, Fixed as access ports, and Two addresses a port. Try the attack."
+    ]
+   },
+   {
+    "id": "hop",
+    "text": "Stop both ways of hopping to another VLAN.",
+    "why": "Turning off negotiation stops a port posing as a switch. Moving the native VLAN to one nobody uses stops double tagging.",
+    "hints": [
+     "There are two tricks. Fix the first and read how the second gets in.",
+     "A double tag only works from inside the trunk's native VLAN.",
+     "Choose VLAN hopping and Access ports in VLAN 10. Try the attack."
+    ]
+   },
+   {
+    "id": "dhcp",
+    "text": "Stop the rogue DHCP server, and keep the real one.",
+    "why": "DHCP snooping drops offers from any port you haven't trusted. Forget to trust the uplink and it drops the real ones too.",
+    "hints": [
+     "The switch needs to know which port the real server is behind.",
+     "Snooping on its own trusts nobody.",
+     "Choose A rogue DHCP server and On, uplink trusted. Try the attack."
+    ]
+   },
+   {
+    "id": "arp",
+    "text": "Stop ARP poisoning.",
+    "why": "ARP inspection checks each reply against the list DHCP snooping built. Without that list it has nothing to check, so it drops everybody.",
+    "hints": [
+     "ARP inspection needs to know who really has each address. Who keeps that list?",
+     "Turn on two settings, not one.",
+     "Choose ARP poisoning, DHCP snooping On, uplink trusted, and Dynamic ARP inspection On. Try the attack."
+    ]
+   },
+   {
+    "id": "plug",
+    "text": "Keep a strange laptop off the network.",
+    "why": "802.1X makes a device or person sign in before the port opens. That's network access control. Port security only counts.",
+    "hints": [
+     "The laptop behaves perfectly. The question is who it belongs to.",
+     "You want the port to ask before it opens. It has to be an access port first.",
+     "Choose A strange laptop, Access ports in VLAN 10, and 802.1X On. Try the attack."
+    ]
+   },
+   {
+    "id": "all",
+    "text": "Turn on the whole set, and keep the office working.",
+    "why": "No single setting stops all five. Each covers what the others miss, and the test is always the same: attack stopped, users fine.",
+    "hints": [
+     "Look back at what stopped each one. They can all be on together.",
+     "Five settings: VLAN 10, two addresses, snooping with the uplink trusted, inspection, and 802.1X.",
+     "Access ports in VLAN 10, Two addresses a port, both On, uplink trusted settings, and 802.1X On. Try any attack."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "which-way-out",
+  "kind": "routes",
+  "lesson": "networking",
+  "group": "How a request travels",
+  "category": "Networking",
+  "track": "Networking",
+  "minutes": 11,
+  "level": "Intermediate",
+  "title": "Which way out? How a router chooses",
+  "card": "Longest match, then trust, then cost",
+  "skill": "Read a routing table, choose the winning route, and build a backup route that takes over by itself",
+  "intro": "A router's table often holds several ways to one place. Pick the winner for four packets. Then give Pellow & Finch's depot a backup link that only steps in when the fibre is cut.",
+  "simplification": "Simplified: two routers, a summary route for the depot, and tables that change at once. Lines are laid out as Cisco IOS 15's show ip route, without the heading for each main network that groups its subnets. The distances are Cisco's defaults: static 1, EIGRP 90, OSPF 110, RIP 120. A static route stays in the table while its next hop looks reachable, so real backups often watch the link as well.",
+  "tasks": [
+   {
+    "id": "read",
+    "text": "Pick the route for 10.20.5.9.",
+    "why": "The longest matching prefix wins. A /24 describes the place more exactly than a /16, so the router follows it.",
+    "hints": [
+     "More than one line matches. Which describes the address most closely?",
+     "Compare the numbers after the slash on the lines that match.",
+     "Press the line for 10.20.5.0/24."
+    ]
+   },
+   {
+    "id": "default",
+    "text": "Pick the route for 192.0.2.80.",
+    "why": "0.0.0.0/0 matches every address, but by nothing at all, so it only wins when nothing else matches. That's the gateway of last resort.",
+    "hints": [
+     "Does any line start with 192?",
+     "When nothing else matches, one line still does.",
+     "Press the line for 0.0.0.0/0, marked S*."
+    ]
+   },
+   {
+    "id": "distance",
+    "text": "Choose between three routing protocols.",
+    "why": "Administrative distance says how far a router trusts each source, and lower is better. Only the winner goes in the table.",
+    "hints": [
+     "The first number in the brackets is the one that matters here.",
+     "Each protocol counts its metric differently, so ignore the second number.",
+     "Press the line marked D, with 90 in the brackets."
+    ]
+   },
+   {
+    "id": "metric",
+    "text": "Choose between three OSPF paths.",
+    "why": "When the source is the same, the metric decides. OSPF adds up a cost based on bandwidth.",
+    "hints": [
+     "The distance is 110 on all three. What's left to compare?",
+     "The second number is the cost, and lower is better.",
+     "Press the line with [110/21]."
+    ]
+   },
+   {
+    "id": "backup",
+    "text": "Build a backup that stays out of the way, then takes over when the fibre is cut.",
+    "why": "A static route with a distance of 200 loses to OSPF while the fibre works. When OSPF's route goes, it floats up. Both routers need one, or replies get lost.",
+    "hints": [
+     "Try the backup with the fibre working. Which way did the packet go?",
+     "The backup needs a worse distance than OSPF's 110, and R2 needs a way home too.",
+     "Set R1's backup with 200 on the end and R2's backup. Send a packet with the fibre working, then cut it and send another."
+    ]
+   },
+   {
+    "id": "loop",
+    "text": "Send a packet round in circles, then stop it.",
+    "why": "Each router thought the other knew the way. A Null0 route at R2 throws away addresses in its own range that nobody uses.",
+    "hints": [
+     "Try an address in the depot's range that nobody uses.",
+     "R2 should drop what it doesn't know, not send it back to R1.",
+     "Set the fibre to Working, send a packet to 10.20.77.7, then turn on R2's catch-all and send it again."
+    ]
+   }
+  ]
  }
 ]

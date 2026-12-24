@@ -523,7 +523,7 @@ class SafetyNotes(unittest.TestCase):
                 self.assertTrue(self.NOTES["sim"]["how"].get(lab["kind"]), f"no Show me how steps for {lab['kind']}")
 
     # Labs that show how an attack is done (7 Dec): each carries an amber note that doing it for real needs permission.
-    ATTACK_LABS = {"sqli-shop", "sqli-log", "xss-review", "idor-log", "signin-spray", "prompt-injection", "typosquat-pr",
+    ATTACK_LABS = {"lock-the-switch", "sqli-shop", "sqli-log", "xss-review", "idor-log", "signin-spray", "prompt-injection", "typosquat-pr",
                    "talk-to-the-api", "physical-test", "syn-flood", "man-in-the-middle", "recon-basics", "nmap-read",
                    "validate-findings", "recon-script", "automation-script", "factory-scan", "what-did-we-leak"}
 
@@ -568,6 +568,15 @@ class LazyBodies(unittest.TestCase):
             self.assertEqual([q["id"] for q in slim["questions"]], [q["id"] for q in c["questions"]])
             for q, s in zip(c["questions"], slim["questions"]):
                 self.assertEqual(s, {"id": q["id"], "objective": q["objective"], "single": sum(o["correct"] for o in q["options"]) == 1})
+        lessons, glossary, cmap = content("lessons.json"), content("glossary.json"), content("concept-map.json")
+        light2, files2 = build.split_bodies({"labs": [], "missions": [], "agency": [], "certs": certs, "lessons": lessons, "glossary": glossary, "conceptMap": cmap})
+        for l, slim in zip(lessons, light2["lessons"]):
+            self.assertEqual(files2[f"lessons/{l['id']}.json"], l); self.assertNotIn("what", slim); self.assertTrue(slim["hook"])
+        for g, slim in zip(glossary, light2["glossary"]):
+            self.assertEqual({**slim, **files2["late.json"]["glossary"][g["id"]]}, g)
+        self.assertEqual(files2["late.json"]["conceptMap"], cmap); self.assertNotIn("conceptMap", light2)
+        for q in {q["id"]: q for c in certs for q in c["pbqs"]}.values():
+            self.assertEqual({k: v for k, v in files2[f"pbqs/{q['id']}.json"].items() if k != "objectives"}, {k: v for k, v in q.items() if k != "objectives"})
         # Fields the page reads before a body loads must be in the light copies.
         for m in light["missions"]:
             self.assertTrue(all("label" in v and "xp" in v for v in m["modes"].values()), m["id"])
@@ -632,10 +641,45 @@ class PracticePages(unittest.TestCase):
         page = build.link_css(template, name, text)
         self.assertIn(f'<link rel="stylesheet" href="{name}">', page)
         self.assertNotIn(text[:2000], page)
-        self.assertLess(len(page), len(template) - len(text) + 200)
-        sw = build.sw_with_css((ROOT / "static" / "sw.js").read_text(), name)
-        self.assertRegex(sw, r'const CORE = \[[^\]]*"' + re.escape(name) + r'"')
+        page, files = build.link_app(page)
+        self.assertEqual([n.split(".")[0] for n in files], ["data", "app"], "the data runs before the app that reads it")
+        sw = build.sw_with_files((ROOT / "static" / "sw.js").read_text(), [name, *files], ["data/full/late.json"])
+        for f in (name, *files):
+            self.assertRegex(sw, r'const CORE = \[[^\]]*"' + re.escape(f) + r'"')
+        self.assertIn('const LATER = ["data/full/late.json"];', sw)
         self.assertIn("style-src 'self'", build.csp_meta(page), "the page's policy allows the linked stylesheet")
+
+    def test_first_screen_does_not_wait_for_the_app(self):
+        """24 Dec: on a slow phone the headline took 4 s, because it was drawn by a 343 KB script. Now the page is small, the
+        header and hero are in it with their own styles, and the full stylesheet and app come after. These limits stop it
+        creeping back: raise one only for something a first visit really needs."""
+        import gzip
+        template = build.assemble_template(notes=False)
+        name, text, _ = build.shared_css(template)
+        page, files = build.link_app(build.link_css(template, name, text))
+        gz = lambda s: len(gzip.compress(s.encode()))
+        self.assertLess(gz(page), 12_000, "the page itself")
+        self.assertLess(page.index('class="hh-title"'), page.index(f'href="{name}"'), "the hero comes before the full stylesheet")
+        self.assertLess(page.index(f'href="{name}"'), page.index('<script src="data.'), "scripts wait for the styles")
+        first = re.search(r"<style>(.*?)</style>", page, re.S).group(1)
+        for sel in (".masthead", ".hh-title", ".hm-glass", ".btn.brand", ":root"):
+            self.assertIn(sel, first, "a first-screen rule")
+        self.assertNotIn(".vl-table", first)
+        load = lambda f: content(f)
+        light, _ = build.split_bodies({"labs": load("labs.json"), "missions": [], "agency": [], "lessons": load("lessons.json"),
+                                       "certs": build.load_certs(), "glossary": load("glossary.json"), "conceptMap": load("concept-map.json")})
+        self.assertLess(gz(build.embed_json(light)), 75_000, "labs, lessons, exams and glossary as lists need them")
+
+    def test_hero_in_the_page_matches_the_one_the_app_draws(self):
+        """The home hero is in site_template.html (so it shows at once) and in 04-home.js (which redraws it)."""
+        squash = lambda s: re.sub(r"\s+", " ", re.sub(r">\s+", ">", s)).strip()
+        home = (ROOT / "src/app/04-home.js").read_text()
+        drawn = re.search(r"const screenHero = `(.*?)`;", home, re.S).group(1)
+        start = re.search(r": '(<a class=\"btn brand lg\".*?</a>)'\}(<a class=\"btn ghost lg\".*?</a>)</div>`", home)
+        drawn = drawn.replace("${cta}", f'<div class="hh-cta">{start.group(1)}{start.group(2)}</div>')
+        page = (ROOT / "site_template.html").read_text()
+        boot = re.search(r'id="boot-hero">(.*?</section>)', page, re.S).group(1)
+        self.assertEqual(squash(boot), squash(drawn))
 
     def test_sitemap_lists_the_practice_pages(self):
         smap = ET.fromstring(build.sitemap(content("lessons.json"), {"url": "https://example.com/"}, self.items))
@@ -1304,7 +1348,8 @@ class CardPhotos(unittest.TestCase):
     # 6 Dec (the owner's screenshot): "Guard your account" showed the network drawing, because a card with no photo and
     # no drawn scene of its own fell back to SCENE.networking. Command-line stops show a terminal instead (TOOL_PROMPT).
     # The 7 Dec photo batch filled all fourteen missing labs; future additions still need their own picture.
-    AWAITING_PHOTO = {"decoy-file", "choose-a-supplier", "save-the-evidence"}  # 23 Dec: drawn scenes until photos are made
+    AWAITING_PHOTO = {"decoy-file", "choose-a-supplier", "save-the-evidence",  # 23 Dec: drawn scenes until photos are made
+                      "parts-that-fit", "pull-a-drive", "run-the-cable", "share-and-folder", "clean-the-pc", "lock-the-switch", "which-way-out"}  # 24 Dec
 
     def test_every_card_has_its_own_picture(self):
         js = (ROOT / "src" / "app" / "07-labs.js").read_text()
@@ -1337,7 +1382,8 @@ class OfflineApp(unittest.TestCase):
     def test_service_worker_is_network_first_and_same_site_only(self):
         sw = (ROOT / "static" / "sw.js").read_text()
         self.assertIn('req.method !== "GET" || url.origin !== self.location.origin', sw)
-        self.assertLess(sw.index("fetch(req)"), sw.index("caches.match(req"), "network first, cache only as the fallback")
+        pages = sw[sw.index("  }))); return; }"):]  # after the files named by their contents, which can't go out of date
+        self.assertLess(pages.index("fetch(req)"), pages.index("caches.match(req"), "network first, cache only as the fallback")
 
 
 class PublishScript(unittest.TestCase):
@@ -1478,6 +1524,13 @@ class LabDepth(unittest.TestCase):
         "ticket-manner": ("manner.test.mjs", "labs/manner.js"),
         "decoy-file": ("decoy.test.mjs", "labs/decoy.js"), "choose-a-supplier": ("supplier.test.mjs", "labs/supplier.js"),
         "save-the-evidence": ("evidence.test.mjs", "labs/evidence.js"),
+        "parts-that-fit": ("parts.test.mjs", "labs/parts.js"),
+        "pull-a-drive": ("raid.test.mjs", "labs/raid.js"),
+        "run-the-cable": ("cablerun.test.mjs", "labs/cablerun.js"),
+        "share-and-folder": ("shareperms.test.mjs", "labs/shareperms.js"),
+        "clean-the-pc": ("cleanpc.test.mjs", "labs/cleanpc.js"),
+        "lock-the-switch": ("switchdef.test.mjs", "labs/switchdef.js"),
+        "which-way-out": ("routes.test.mjs", "labs/routes.js"),
         "finding-the-server": ("journey.test.mjs", "labs/journey.js"), "one-request": ("journey.test.mjs", "labs/journey.js"),
         "network-builder": ("netbuilder-hints.test.mjs", "applyMove"), "hashing": ("hashing.test.mjs", "labs/hashing.js"),
         "cvss-builder": ("page.test.mjs", "CVSS_CLUES"), "sqli-shop": ("sqli.test.mjs", "nextMove"),

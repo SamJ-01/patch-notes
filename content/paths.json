@@ -484,6 +484,14 @@
    },
    {
     "type": "lab",
+    "id": "parts-that-fit"
+   },
+   {
+    "type": "lab",
+    "id": "pull-a-drive"
+   },
+   {
+    "type": "lab",
     "id": "no-picture"
    },
    {
@@ -501,6 +509,10 @@
    {
     "type": "lab",
     "id": "cable-wiring"
+   },
+   {
+    "type": "lab",
+    "id": "run-the-cable"
    },
    {
     "type": "course",
@@ -574,6 +586,10 @@
    },
    {
     "type": "lab",
+    "id": "share-and-folder"
+   },
+   {
+    "type": "lab",
     "id": "tool-grep"
    },
    {
@@ -596,6 +612,10 @@
    {
     "type": "lab",
     "id": "vishing-call"
+   },
+   {
+    "type": "lab",
+    "id": "clean-the-pc"
    },
    {
     "type": "lab",
@@ -663,6 +683,10 @@
    },
    {
     "type": "lab",
+    "id": "run-the-cable"
+   },
+   {
+    "type": "lab",
     "id": "topologies"
    },
    {
@@ -714,6 +738,14 @@
    {
     "type": "lab",
     "id": "intervlan"
+   },
+   {
+    "type": "lab",
+    "id": "which-way-out"
+   },
+   {
+    "type": "lab",
+    "id": "lock-the-switch"
    },
    {
     "type": "lesson",
@@ -1173,6 +1205,14 @@
    },
    {
     "type": "lab",
+    "id": "parts-that-fit"
+   },
+   {
+    "type": "lab",
+    "id": "pull-a-drive"
+   },
+   {
+    "type": "lab",
     "id": "safe-hands"
    },
    {
@@ -1262,6 +1302,10 @@
    {
     "type": "lab",
     "id": "permissions"
+   },
+   {
+    "type": "lab",
+    "id": "share-and-folder"
    },
    {
     "type": "lab",

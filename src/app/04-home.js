@@ -240,7 +240,9 @@ VIEWS.today = () => {
   const featured = news.filter(n => n.topics.length);
 
   // The desk photo's monitor shows a live terminal (static/js/hero.js), warped onto the screen's corners.
-  const liveHero = () => import("./js/hero.js").then(m => { const el = main.querySelector(".home-hero"); if (el) m.mount(el, { kev: DATA.kev, news: DATA.news, lessons: DATA.lessons }); }).catch(() => {});
+  // One of its scenes asks a lesson's own question: today's lesson, so only that one's text is fetched.
+  const today = DATA.lessons[dayNumber() % DATA.lessons.length];
+  const liveHero = () => Promise.all([import("./js/hero.js"), loadFull("lessons", today).catch(() => {})]).then(([m]) => { const el = main.querySelector(".home-hero"); if (el) m.mount(el, { kev: DATA.kev, news: DATA.news, lessons: DATA.lessons }); }).catch(() => {});
   const carry = carryOnHtml();
   const cta = `${carry ? carry.line : ""}<div class="hh-cta">${carry ? carry.cta : '<a class="btn brand lg" href="#path-awareness" data-trail="awareness">Start with the basics&nbsp;→</a>'}<a class="btn ghost lg" href="#learn">Browse every topic</a></div>`;
   const photoHero = `<section class="home-hero"><div class="hh-bg" aria-hidden="true"><img class="hh-img" src="img/hero-desk.webp" srcset="img/hero-desk-800.webp 800w, img/hero-desk.webp 1914w" sizes="100vw" alt="" width="1914" height="822" decoding="async" fetchpriority="high"><div class="hh-scrim"></div></div>

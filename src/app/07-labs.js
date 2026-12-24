@@ -143,6 +143,16 @@ Object.assign(SCENE, {
   "choose-a-supplier": { g: [["doc", 44, 42, 1.4, "bad"], ["doc", 100, 42, 1.4, "good"], ["doc", 156, 42, 1.4, "bad"]], t: [["proof, then paper", 100, 84]] },
   "save-the-evidence": { d: [["laptop", 46, 52, 0.58]], g: [["clock", 112, 42, 1.4, "bad"], ["lock", 164, 42, 1.3, "good"]], l: [[66, 50, 98, 44], [126, 44, 150, 44]], t: [["memory first", 112, 84]] },
 });
+// The exam-gap labs (24 Dec): drawn until they get photos.
+Object.assign(SCENE, {
+  "parts-that-fit": { d: [["pc", 48, 52, 0.62]], g: [["chip", 116, 42, 1.5, "good"], ["alert", 166, 42, 1.2, "bad"]], l: [[68, 50, 102, 44]], t: [["LGA1700 · 750 W", 134, 84]] },
+  "pull-a-drive": { d: [["server", 44, 48, 0.68]], g: [["alert", 104, 42, 1.3, "bad"], ["cycle", 158, 42, 1.4, "good"]], l: [[62, 46, 90, 44], [118, 44, 142, 44]], t: [["A1  A2  P", 130, 84]] },
+  "run-the-cable": { d: [["switch", 38, 50, 0.62], ["switch", 164, 50, 0.62]], l: [[58, 50, 144, 50]], t: [["4 km", 100, 40], ["single-mode", 100, 82, "good"]] },
+  "share-and-folder": { d: [["laptop", 40, 52, 0.52]], g: [["lock", 92, 42, 1.3, "bad"], ["lock", 128, 42, 1.3, "good"], ["doc", 170, 42, 1.4]], l: [[58, 48, 80, 44]], t: [["share · NTFS", 110, 84]] },
+  "clean-the-pc": { d: [["pc", 48, 52, 0.62]], g: [["alert", 112, 42, 1.4, "bad"], ["shield", 164, 42, 1.4, "good"]], l: [[68, 50, 98, 44], [126, 44, 148, 44]], t: [["47 threats!", 112, 84, "bad"]] },
+  "lock-the-switch": { d: [["attacker", 34, 50, 0.5], ["switch", 104, 52, 0.66]], g: [["lock", 166, 42, 1.4, "good"]], l: [[50, 52, 84, 52]], t: [["port-security", 118, 84]] },
+  "which-way-out": { d: [["router", 34, 50, 0.6], ["router", 164, 50, 0.6]], l: [[54, 44, 144, 44], [54, 58, 144, 58]], t: [["/24 beats /16", 100, 32, "good"], ["[110/21]", 100, 80]] },
+});
 SCENE["ssh-brute"] = SCENE["log-detective"];
 SCENE["phish-triage"] = { d: [["attacker", 34, 46, 0.58], ["laptop", 166, 48, 0.55]], g: [["mail", 100, 46, 1.1]], t: [["1 ≠ l", 100, 20, "bad"]], l: [[50, 46, 86, 46], [114, 46, 148, 48]], p: ["M34 46L166 48"], tone: "bad" };
 SCENE["one-request"] = { d: [["phone", 30, 48, 0.62], ["firewall", 100, 48, 0.5], ["server", 168, 46, 0.6]], l: [[42, 48, 84, 48], [116, 48, 154, 46]], t: [["GET 200", 64, 22], ["TLS", 136, 22]], p: ["M30 48L168 46", "M168 46L30 48"] };
@@ -695,7 +705,7 @@ function missionView(id) {
 }
 // A lab's safety notes (content/safety.json): "safety": key or [keys]; terminal labs get "Show me how" steps for their kind.
 const labSafety = (l, compact) => [].concat(l.safety || []).map(k => safeNote(k, { how: l.kind, compact })).join("");
-const MODULE_LABS = ["account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "printroom", "bench", "showroom", "hands", "manner", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild", "helpdesk", "decoy", "supplier", "evidence"];  // labs with their own module in static/js/labs/<kind>.js
+const MODULE_LABS = ["parts", "raid", "cablerun", "shareperms", "cleanpc", "switchdef", "routes", "account", "sort", "bits", "mitm", "synflood", "api", "privesc", "peel", "finding", "attackpath", "pcpower", "pcfault", "printroom", "bench", "showroom", "hands", "manner", "osi", "terminal", "cmd", "topology", "ports", "subnet", "nettools", "handshake", "wiring", "wiretap", "vlan", "hashing", "netbuilder", "perms", "journey", "corridor", "firewall", "vishing", "sqli", "sysbuild", "secbuild", "helpdesk", "decoy", "supplier", "evidence"];  // labs with their own module in static/js/labs/<kind>.js
 const simplificationNote = l => l.simplification ? `<details class="tbl simplification"><summary>How this differs from real life</summary><p>${esc(l.simplification)}</p></details>` : "";
 function moduleLab(l, soft = "") {
   // Only a tool path (Linux, Windows, Python) owns its labs; a lab that is also a stop on an exam route stays a tool stop.

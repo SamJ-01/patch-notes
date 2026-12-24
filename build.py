@@ -160,13 +160,17 @@ LIGHT = {
     "missions": {"id", "title", "card", "category", "lesson", "also", "minutes", "summary", "topic"},
     "agency": {"id", "agency", "title", "client", "date", "startsAt", "lead", "leadPhoto", "briefing", "card", "summary",
                "minutes", "lessons", "xp", "clientImage", "next"},
+    "lessons": {"id", "title", "track", "level", "minutes", "hook"},  # 24 Dec: 62 KB gzipped off a first visit
 }
+LATE_TERM = ("short", "see", "more")  # the glossary's explanations; its names and aliases stay, to underline jargon
 
 
 def split_bodies(data):
     """Return (data with light copies, {path: body}) for the lazily loaded parts. Pure: the caller writes the files."""
     files, light = {}, dict(data)
     for kind, keep in LIGHT.items():
+        if kind not in data:
+            continue
         light[kind] = []
         for item in data[kind]:
             files[f"{kind}/{item['id']}.json"] = item
@@ -183,8 +187,13 @@ def split_bodies(data):
         tasks = set() if base is c else {q["id"] for q in base["pbqs"]}
         files[f"questions/{c['id']}.json"] = [q for q in c["questions"] if q["id"] not in theirs]
         qs = [{"id": q["id"], "objective": q["objective"], "single": sum(1 for o in q["options"] if o["correct"]) == 1} for q in c["questions"]]
-        pbqs = [{"id": q["id"], "objectives": q["objectives"], "_shared": 1} if q["id"] in tasks else q for q in c["pbqs"]]
+        files.update({f"pbqs/{q['id']}.json": q for q in c["pbqs"] if q["id"] not in tasks})
+        pbqs = [{"id": q["id"], "objectives": q["objectives"], "_shared": 1} if q["id"] in tasks
+                else {**{k: q[k] for k in ("id", "kind", "minutes", "title", "objectives", "lab") if k in q}, "_lazy": 1} for q in c["pbqs"]]
         light["certs"].append({**c, "questions": qs, "pbqs": pbqs, "_qlazy": 1})
+    if "glossary" in data:  # fetched just after the first page is drawn (loadLate in 01-core)
+        light["glossary"] = [{k: v for k, v in g.items() if k not in LATE_TERM} for g in data["glossary"]]
+        files["late.json"] = {"glossary": {g["id"]: {k: g[k] for k in LATE_TERM if k in g} for g in data["glossary"]}, "conceptMap": light.pop("conceptMap")}
     return light, files
 
 
@@ -307,19 +316,92 @@ def shared_css(template):
 
 def link_css(page, name, css):
     """The app page links the shared stylesheet instead of carrying it inline (5 Dec audit A3: 512 KB of every first
-    visit, now cached between visits and pages). Named by its hash, so a new build is never paired with an old copy."""
+    visit, now cached between visits and pages). Named by its hash, so a new build is never paired with an old copy.
+    The first screen's own rules stay inline and the link sits after <main>, so the header and home hero show without
+    waiting for the rest (24 Dec). The app's scripts come after the link, so they still start with every style in place."""
     inline = f"<style>{css}</style>"
     assert page.count(inline) == 1, "the app page carries the stylesheet once"
-    return page.replace(inline, f'<link rel="stylesheet" href="{name}">')
+    assert page.count("</main>") == 1, "the app page has one <main>"
+    shell = page[page.index("</style>"):page.index("</main>")]
+    return page.replace(inline, f"<style>{first_css(css, shell)}</style>").replace("</main>", f'</main>\n<link rel="stylesheet" href="{name}">', 1)
 
 
-def sw_with_css(sw, name):
-    """The service worker stores the stylesheet when it installs, so the page still has its styles offline after a
-    first visit (the worker isn't yet in control while that visit loads it). The name changes with the stylesheet, so
-    a new build also updates the worker."""
+def css_rules(css):
+    """Split a stylesheet into its top-level (prelude, body) rules. Strings and nested braces are respected."""
+    out, start, depth, body, quote = [], 0, 0, 0, None
+    for i, ch in enumerate(css):
+        if quote:
+            quote = None if ch == quote and css[i - 1] != "\\" else quote
+        elif ch in "\"'":
+            quote = ch
+        elif ch == "{":
+            depth += 1
+            if depth == 1:
+                body = i + 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                out.append((css[start:body - 1].strip(), css[body:i].strip())); start = i + 1
+        elif ch == ";" and depth == 0:
+            start = i + 1  # @charset, @import: none are used
+    return out
+
+
+def first_css(css, shell):
+    """The styles the page needs before the full stylesheet arrives: every rule whose classes, ids and elements are all
+    in `shell` (the page's own HTML: header and home hero). Taken from site.css at build time, in its order, so the
+    first screen can't drift from the finished page."""
+    names = {"." + c for v in re.findall(r'class="([^"]*)"', shell) for c in v.split()} | {"#" + i for i in re.findall(r'\bid="([^"]*)"', shell)}
+    tags = set(re.findall(r"<([a-z][a-z0-9]*)", shell)) | {"html", "body"}
+
+    def wanted(sel):
+        plain = re.sub(r"\[[^\]]*\]|::?[a-z-]+(\((?:[^()]|\([^()]*\))*\))?", " ", sel)
+        if re.search(r":(hover|focus|active|has|target)|::(selection|-webkit)", sel):
+            return False
+        used = re.findall(r"[.#]?-?[A-Za-z_][\w-]*", plain)
+        return all(u in names if u[0] in ".#" else u in tags for u in used)
+
+    def pick(rules):
+        out = []
+        for head, body in rules:
+            if head.startswith(("@media", "@supports")):
+                inner = pick(css_rules(body))
+                if inner and "print" not in head:
+                    out.append(f"{head}{{{inner}}}")
+            elif head.startswith("@"):
+                continue  # keyframes and the rest wait for the full stylesheet
+            else:
+                keep = [x.strip() for x in re.split(r",(?![^(]*\))", head) if wanted(x)]
+                if keep:
+                    out.append(f"{','.join(keep)}{{{re.sub(chr(10) + r'[ ]*', '', body)}}}")
+        return "".join(out)
+    return pick(css_rules(css))
+
+
+def link_app(page):
+    """The app page links its script and data instead of carrying them (24 Dec: on a slow phone nothing showed until
+    343 KB of script had arrived). The page itself is then a few KB with the home hero already in it. The data is its
+    own file because it changes every day and the code doesn't. Both are named by their hash, like the stylesheet.
+    Returns (page, {file name: text})."""
+    body = max(re.findall(r"<script>(.*?)</script>", page, re.S), key=len)
+    found = re.search(r"^const DATA = .*;$", body, re.M)
+    assert found, "the app script defines DATA on one line"
+    files = {}
+    for kind, text in (("data", found.group(0) + "\n"), ("app", body.replace(found.group(0), "", 1))):
+        files[f"{kind}.{hashlib.sha256(text.encode()).hexdigest()[:10]}.js"] = text
+    return page.replace(f"<script>{body}</script>", "\n".join(f'<script src="{name}" defer></script>' for name in files)), files
+
+
+def sw_with_files(sw, names, later=()):
+    """The service worker stores the stylesheet, data and script when it installs, so the page still works offline
+    after a first visit (the worker isn't yet in control while that visit loads them). The names change with the
+    contents, so a new build also updates the worker. `later` (lesson text, the glossary, PBQs) is stored too where it
+    can be, so every lesson still opens offline after one visit."""
     core = '"fonts/fonts.css"'
     assert sw.count(core) == 1, "sw.js lists fonts/fonts.css once in CORE"
-    return sw.replace(core, f'{core}, "{name}"', 1)
+    assert sw.count("const LATER = [];") == 1, "sw.js has an empty LATER list for the build to fill"
+    return (sw.replace(core, ", ".join([core, *(f'"{n}"' for n in names)]), 1)
+            .replace("const LATER = [];", f"const LATER = {json.dumps(sorted(later))};"))
 
 
 def lesson_page(lesson, nxt, fonts, css, site):
@@ -648,7 +730,9 @@ def main():
             .replace("/*__MAIL__*/", mail_js).replace("/*__DESK__*/", desk_js).replace("/*__PATCH__*/", patch_js))
     css_name, css_text, fonts = shared_css(template)
     # PN_NO_CSP=1 is only for local testing tools that inject scripts (e.g. an accessibility checker).
-    linked = link_css(page, css_name, css_text)
+    linked, app_files = link_app(link_css(page, css_name, css_text))
+    for name, text in app_files.items():
+        (SITE_DIR / name).write_text(text)
     csp = "" if os.environ.get("PN_NO_CSP") else csp_meta(linked)
     out.write_text('<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n' + csp + linked)
     # Same page without the document skeleton, for publishing as a claude.ai artifact (which adds its own). It keeps
@@ -675,7 +759,8 @@ def main():
         shutil.copytree(STATIC, SITE_DIR, dirs_exist_ok=True, copy_function=shutil.copyfile)
     sw = SITE_DIR / "sw.js"
     if sw.exists():
-        sw.write_text(sw_with_css(sw.read_text(), css_name))
+        sw.write_text(sw_with_files(sw.read_text(), [css_name, *app_files],
+                                    [f"data/full/{rel}" for rel in bodies if rel.startswith(("lessons/", "pbqs/", "late"))]))
     (SITE_DIR / ".well-known").mkdir(exist_ok=True)
     (SITE_DIR / ".well-known" / "security.txt").write_text(security_txt(site))
     (SITE_DIR / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url'].rstrip('/')}/sitemap.xml\n")

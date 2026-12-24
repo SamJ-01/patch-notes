@@ -237,9 +237,13 @@
       {
        "type": "lab",
        "id": "cable-wiring"
+      },
+      {
+       "type": "lab",
+       "id": "run-the-cable"
       }
      ],
-     "gap": "Twisted pair and RJ45 are practised; fibre, coax, video, drive and peripheral cables are only in questions."
+     "gap": "Twisted pair, RJ45, shielding, direct attach and both kinds of fibre are practised; coax, video, drive and peripheral cables are only in questions."
     },
     {
      "id": "3.3",
@@ -253,14 +257,18 @@
       {
        "type": "lab",
        "id": "power-on"
+      },
+      {
+       "type": "lab",
+       "id": "parts-that-fit"
       }
      ],
-     "gap": "What RAM does and a missing stick are practised; DIMM vs SODIMM, DDR generations, ECC and channels are only in questions."
+     "gap": "DIMM vs SODIMM, DDR generations, registered ECC memory and dual channel are practised; virtual memory settings are only in questions."
     },
     {
      "id": "3.4",
      "title": "Storage devices",
-     "coverage": "partial",
+     "coverage": "strong",
      "activities": [
       {
        "type": "lesson",
@@ -269,9 +277,16 @@
       {
        "type": "lab",
        "id": "power-on"
+      },
+      {
+       "type": "lab",
+       "id": "parts-that-fit"
+      },
+      {
+       "type": "lab",
+       "id": "pull-a-drive"
       }
-     ],
-     "gap": "RAM vs storage and a missing boot drive are practised; NVMe, M.2, SATA, spindle speeds and RAID levels are only in questions."
+     ]
     },
     {
      "id": "3.5",
@@ -285,9 +300,13 @@
       {
        "type": "lab",
        "id": "power-on"
+      },
+      {
+       "type": "lab",
+       "id": "parts-that-fit"
       }
      ],
-     "gap": "The board, CPU, cooling and expansion cards are explored on a real photograph; firmware settings (UEFI, Secure Boot, TPM) and socket types are only in questions."
+     "gap": "Sockets, slots, UEFI, Secure Boot and TPM 2.0 are practised; boot passwords, fan settings, multi-socket boards and capture cards are only in questions."
     },
     {
      "id": "3.6",
@@ -301,9 +320,13 @@
       {
        "type": "lab",
        "id": "power-on"
+      },
+      {
+       "type": "lab",
+       "id": "parts-that-fit"
       }
      ],
-     "gap": "The PSU's main and CPU power cables are practised; input voltage, wattage, modular and redundant supplies are only in questions."
+     "gap": "Main and CPU cables, wattage, headroom and the 115/230 V switch are practised; redundant supplies are only in questions."
     },
     {
      "id": "3.7",
@@ -391,9 +414,13 @@
       {
        "type": "lab",
        "id": "power-on"
+      },
+      {
+       "type": "lab",
+       "id": "pull-a-drive"
       }
      ],
-     "gap": "A missing boot drive is practised; S.M.A.R.T. warnings, clicking drives and failed arrays are only in questions."
+     "gap": "A missing boot drive, a clicking drive and failed arrays are practised; slow reads and reading a full S.M.A.R.T. report are only in questions."
     },
     {
      "id": "5.3",

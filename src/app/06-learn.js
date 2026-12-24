@@ -310,7 +310,7 @@ function pbqView(id) {
     <div id="pbq-root"><div class="empty">Loading…</div></div>
     ${pbqNext(q, c)}
     ${toTopButton()}</article></div>`;
-  Promise.all([import("./js/pbq.js"), q.lab ? loadFull("labs", LAB[q.lab]) : null]).then(([m]) => {
+  Promise.all([import("./js/pbq.js"), q.lab ? loadFull("labs", LAB[q.lab]) : null, loadFull("pbqs", q)]).then(([m]) => {
     if (parseRoute().path !== "exams/pbq/" + id) return;
     m.mount($("pbq-root"), q, { lab: q.lab ? DATA.labs.find(l => l.id === q.lab) : null, best: P.pbq[id] ?? null, onScore: pct => {
       const before = P.pbq[id];
@@ -388,7 +388,7 @@ function startPractice(c, mode, questions, title, lesson = null, prefs = P.mockP
     if (lesson) { topicTop(main.querySelector(".lesson"), lesson, "prove"); drawTrail(); }
     const pace = ex.examPace(c.format), set = ex.mockSettings(prefs, ex.mockLengths(c.questions, c.domains), pace);  // {} = exam conditions
     const pbqs = pb ? ex.pickMockPbqs(c.pbqs, ex.mockPbqCount(set.n)) : [];
-    await Promise.all(pbqs.filter(q => q.lab).map(q => loadFull("labs", LAB[q.lab])));  // a command-line PBQ needs its lab's network
+    await Promise.all([...pbqs.map(q => loadFull("pbqs", q)), ...pbqs.filter(q => q.lab).map(q => loadFull("labs", LAB[q.lab]))]);  // a command-line PBQ needs its lab's network
     if (parseRoute().path !== "exams/" + c.id) return;
     ex.mount($("ex-root"), { title, mode, questions: mode === "mock" ? ex.buildMock(c.questions, c.domains, set.n) : questions,
       minutes: ex.mockMinutes(set.minutes, pbqs, pace), instant: set.feedback === "each", pbqs,
@@ -856,6 +856,12 @@ function startHere(l, seen) {
 
 function lessonView(id) {
   const l = LESSON[id]; if (!l) return notFound(VIEWS.learn);
+  if (l._lazy) {  // its text loads on first open
+    main.innerHTML = `<div class="view" id="lesson-wait"><div class="empty">Loading lesson…</div></div>`;
+    loadFull("lessons", l).then(() => { if ($("lesson-wait") && parseRoute().path === "learn/" + id) { lessonView(id); drawTrail(); } })
+      .catch(() => { if ($("lesson-wait")) $("lesson-wait").innerHTML = lazyFailHtml("this lesson"); });
+    return;
+  }
   const internal = l.practice.url.startsWith("#");
   const ours = x => x.lesson === id || (x.also || []).includes(id);
   const practice = [...DATA.missions.filter(ours).map(m => ({ kind: "Mission", href: "#mission-" + m.id, title: m.title, sub: m.card || m.summary, min: m.minutes, done: count((P.missions || {})[m.id]) > 0 })),
@@ -990,6 +996,11 @@ const GL_ALL = [
   ...Object.entries(DATA.cwe).filter(([, c]) => !GL_BY_NAME.has(c.name.toLowerCase())).map(([id, c]) => ({ key: id, id: null, term: c.name, kind: "Bug type", aliases: [id], short: c.plain, more: "How it's prevented: " + c.defend })),
 ].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
 VIEWS.glossary = () => {
+  if (!LATE_READY) {
+    main.innerHTML = `<div class="view" id="gl-wait"><div class="empty">Loading the glossary…</div></div>`;
+    loadLate().then(() => { if ($("gl-wait")) VIEWS.glossary(); }).catch(() => { if ($("gl-wait")) $("gl-wait").innerHTML = lazyFailHtml("the glossary"); });
+    return;
+  }
   const kinds = ["All", ...new Set(GL_ALL.map(g => g.kind))];
   main.innerHTML = `<div class="view">
     <div class="view-head"><a class="link-btn" href="#learn">← Learn</a><div class="eyebrow">Glossary</div><h1>Cyber security, decoded</h1>

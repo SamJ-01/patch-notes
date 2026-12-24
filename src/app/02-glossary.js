@@ -72,9 +72,11 @@ let popAnchor = null, popPinned = false, popTimer = null;
 function learnTerm(id) { if (!P.terms[id]) { P.terms[id] = 1; award(2, "New term", { quiet: true }); } }
 function popHtml(id) {
   const g = GLOSS[id];
+  // Opened before the explanations arrived (loadLate): fill it in when they do, if it's still showing this term.
+  if (!g.short) loadLate().then(() => popHtml(id), () => `<p>Couldn't load this explanation. Check your connection.</p>`).then(html => { if (!pop.hidden && pop.querySelector(`[data-gl-focus="${CSS.escape(id)}"]`)) { pop.innerHTML = html; placePop(); } });
   const see = (g.see || []).filter(x => GLOSS[x]);
   return `<button class="x" aria-label="Close">×</button>
-    <div class="pk">${esc(g.kind)}</div><h4>${esc(g.term)}</h4><p>${esc(g.short)}</p>${g.more ? `<p class="more-t">${esc(g.more)}</p>` : ""}
+    <div class="pk">${esc(g.kind)}</div><h4>${esc(g.term)}</h4><p>${esc(g.short || "Loading…")}</p>${g.more ? `<p class="more-t">${esc(g.more)}</p>` : ""}
     ${see.length ? `<div class="see">Related: ${see.map(x => `<button data-gsee="${x}">${esc(GLOSS[x].term)}</button>`).join("")}</div>` : ""}
     <div class="acts">${g.lesson && LESSON[g.lesson] ? `<a href="#lesson-${esc(g.lesson)}">Lesson: ${esc(LESSON[g.lesson].title)} →</a>` : ""}<a href="#glossary" data-gl-focus="${esc(id)}">Full glossary</a></div>`;
 }

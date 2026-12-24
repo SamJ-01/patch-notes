@@ -41,6 +41,7 @@ const todayStr = () => dateStr(new Date());
 // Contextual concept links: keep the full relationship model in data, but show only the few links relevant to this page.
 function connectionPanel(entityId, kind) {
   const map = DATA.conceptMap;
+  if (!LATE_READY) return `<div class="concept-slot" data-id="${esc(entityId)}" data-kind="${esc(kind)}" hidden></div>`;  // loadLate fills it in
   if (!map || !Array.isArray(map.concepts)) return "";
   const field = kind === "lesson" ? "lessonIds" : "labIds";
   const relevant = map.concepts.filter(c => (c[field] || []).includes(entityId))
@@ -80,22 +81,37 @@ function ago(iso) {
   return h < 36 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 }
 
-// Heavy bodies load when first opened (build.py split_bodies): a lab's evidence or simulator, a mission's script, a
-// shift's alerts and logs (data/full/<kind>/<id>.json), and an exam's question text (data/full/questions/<cert>.json).
+// Heavy bodies load when first opened (build.py split_bodies): a lesson's text, a lab's evidence or simulator, a mission's
+// script, a shift's alerts and logs, a PBQ (data/full/<kind>/<id>.json), and an exam's question text (data/full/questions/<cert>.json).
 // They're merged into the light copies already in DATA, so every map and reference to them stays valid. Offline,
 // anything opened before comes from the service worker's copy.
 const FULL = {};
 const ALL_CERTS = DATA.certs || [], ALL_PATHS = DATA.paths || [];  // every version; DATA.certs and DATA.paths hold the chosen ones (03-progress)
 const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); });
+// Each file is fetched once; one that failed (no connection) is tried again next time it's needed.
+const once = (name, load) => (FULL[name] ||= load().catch(e => { delete FULL[name]; throw e; }));
+const fetchFull = name => once(name, () => getJson(`data/full/${name}.json`));
 function loadFull(kind, obj) {
   if (!obj || !obj._lazy) return Promise.resolve(obj);
-  return (FULL[kind + "/" + obj.id] ||= getJson(`data/full/${kind}/${obj.id}.json`).then(full => { Object.assign(obj, full); delete obj._lazy; return obj; }));
+  return fetchFull(kind + "/" + obj.id).then(full => {
+    // A PBQ shared by two versions of an exam keeps each version's own objectives.
+    if (obj._lazy) { Object.assign(obj, full, obj.objectives ? { objectives: obj.objectives } : {}); delete obj._lazy; }
+    return obj;
+  });
 }
+// The glossary's explanations and the concept map, fetched just after the first page is drawn (09-shell) and merged in.
+let LATE_READY = false;
+const loadLate = () => LATE_READY ? Promise.resolve() : fetchFull("late").then(late => {
+  if (LATE_READY) return;
+  DATA.glossary.concat(GL_TERMS).forEach(g => Object.assign(g, late.glossary[g.id]));
+  DATA.conceptMap = late.conceptMap; LATE_READY = true;
+  document.querySelectorAll(".concept-slot").forEach(el => { el.outerHTML = connectionPanel(el.dataset.id, el.dataset.kind); });
+});
 function loadQuestions(c) {
   if (!c || !c._qlazy) return Promise.resolve(c);
   // A newer version of an exam uses the older one's questions too, under its own objectives (build.load_certs).
   const base = c.version && c.version.of !== c.id ? ALL_CERTS.find(x => x.id === c.version.of) : null;
-  return (FULL["questions/" + c.id] ||= Promise.all([getJson(`data/full/questions/${c.id}.json`), loadQuestions(base)]).then(([full]) => {
+  return once("bank/" + c.id, () => Promise.all([fetchFull("questions/" + c.id), loadQuestions(base)]).then(([full]) => {
     const byId = Object.fromEntries(c.questions.map(q => [q.id, q]));
     for (const q of [...(base ? base.questions : []), ...full]) if (byId[q.id]) Object.assign(byId[q.id], q, { objective: byId[q.id].objective });
     delete c._qlazy; return c;

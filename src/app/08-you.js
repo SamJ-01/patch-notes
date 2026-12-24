@@ -321,7 +321,7 @@ VIEWS.review = () => {
   main.innerHTML = `<div class="view"><div class="view-head"><a class="link-btn" href="#progress">← You</a><div class="eyebrow">Spaced repetition</div><h1>Review</h1>
     <p>A short daily recall of the terms you've met and the exam questions you got wrong, so they actually stick. The ones you find hard come back sooner, the easy ones later.</p></div>
     <div id="rev-root"><div class="empty">Loading your deck…</div></div></div>`;
-  Promise.all([import("./js/review.js"), ...ALL_CERTS.map(loadQuestions)]).then(([R]) => { if (parseRoute().path === "review" && $("rev-root")) mountReview(R); })
+  Promise.all([import("./js/review.js"), loadLate(), ...ALL_CERTS.map(loadQuestions)]).then(([R]) => { if (parseRoute().path === "review" && $("rev-root")) mountReview(R); })
     .catch(() => { const e = $("rev-root"); if (e) e.innerHTML = `<div class="empty">Couldn't load the review deck.</div>`; });
 };
 function revStats(R) { const ids = reviewDeckIds(), s = R.deckStats(ids, P.review, R.dayNum());

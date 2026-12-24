@@ -119,6 +119,8 @@ Every lab is brought up to this, one at a time, and `tests/test_core.py` `LabDep
   asset register called Halstead & Rowe solicitors (the shift has them as accountants, about 80 staff). The finish is
   shared by every lab (`showDoneCard`: the skill, "Where this leaves the topic", a computed next step), so labs need no
   `next` of their own; the three drills end on "All missions and labs", as they are side tasks.
+- `parts-that-fit`, `pull-a-drive`, `run-the-cable`, `share-and-folder`, `clean-the-pc`, `lock-the-switch`, `which-way-out` (24 Dec): also on
+  labkit.js. Every wrong choice gets its own reason, no move is a dead end, and each has three hints per objective.
 - `decoy-file`, `choose-a-supplier`, `save-the-evidence` (23 Dec): built on `static/js/labs/labkit.js`, which gives a lab its
   heading, objectives with the three-step hint ladder on the current one, a `why` once each is done, and the finish. Every
   choice, wrong ones included, says what happened and why, and nothing dead-ends: change the choice and run it again.

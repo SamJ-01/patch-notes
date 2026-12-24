@@ -119,9 +119,13 @@
       {
        "type": "lab",
        "id": "cable-wiring"
+      },
+      {
+       "type": "lab",
+       "id": "run-the-cable"
       }
      ],
-     "gap": "Copper connector wiring (T568A/B, straight-through vs crossover) is hands-on; fibre types, transceivers (SFP/QSFP) and media distances aren't covered yet."
+     "gap": "Copper wiring, shielding, direct attach, single-mode and multimode fibre, and SFP+ modules are hands-on; coax, QSFP, other connector types and plenum ratings are only in questions."
     },
     {
      "id": "1.6",
@@ -208,9 +212,13 @@
       {
        "type": "lab",
        "id": "finding-the-server"
+      },
+      {
+       "type": "lab",
+       "id": "which-way-out"
       }
      ],
-     "gap": "Connected routes, router-on-a-stick and NAT basics are hands-on; static vs dynamic routing, OSPF/BGP/EIGRP and route selection aren't covered yet."
+     "gap": "Connected, static, default and floating routes, route selection by prefix, distance and metric, router-on-a-stick and NAT basics are hands-on; setting up OSPF, EIGRP or BGP, and first hop redundancy, are only in questions."
     },
     {
      "id": "2.2",
@@ -230,7 +238,7 @@
        "id": "network-builder"
       }
      ],
-     "gap": "VLANs, 802.1Q trunks, native and voice VLANs are covered hands-on; spanning tree and MTU aren't yet."
+     "gap": "VLANs, 802.1Q trunks, native and voice VLANs are covered hands-on, and the network builder shows spanning tree blocking a loop; link aggregation, port speeds and jumbo frames are only in questions."
     },
     {
      "id": "2.3",
@@ -441,7 +449,7 @@
     {
      "id": "4.2",
      "title": "Attack types and their impact",
-     "coverage": "partial",
+     "coverage": "strong",
      "activities": [
       {
        "type": "lab",
@@ -486,9 +494,13 @@
       {
        "type": "lab",
        "id": "syn-flood"
+      },
+      {
+       "type": "lab",
+       "id": "lock-the-switch"
       }
      ],
-     "gap": "SYN floods, phishing triage, an evil twin in a Wi-Fi scan, a reflection DDoS and a malware process tree are hands-on; VLAN hopping, MAC flooding, ARP and DNS poisoning are explained only in the glossary and practice questions."
+     "gap": "DNS poisoning is only in questions; the other attacks are hands-on."
     },
     {
      "id": "4.3",
@@ -518,9 +530,13 @@
       {
        "type": "lab",
        "id": "firewall-packet"
+      },
+      {
+       "type": "lab",
+       "id": "lock-the-switch"
       }
      ],
-     "gap": "Extended ACLs are hands-on (the inter-VLAN routing lab), and a factory scan shows why OT needs its own zone; port security, NAC and screened subnets aren't covered yet."
+     "gap": "Port security, 802.1X, DHCP snooping, ARP inspection and extended ACLs are hands-on, and a factory scan shows why OT needs its own zone; MAC filtering, key management, content filtering and screened subnets are only in questions."
     }
    ]
   },
@@ -565,9 +581,13 @@
       {
        "type": "lab",
        "id": "cable-wiring"
+      },
+      {
+       "type": "lab",
+       "id": "run-the-cable"
       }
      ],
-     "gap": "Wiring faults (T568A/B pinouts, straight-through vs crossover) are hands-on in the wiring lab; cable testers, interface errors and PoE issues aren't covered yet."
+     "gap": "Wiring faults, the wrong fibre or module, distance and CRC errors from interference are hands-on; PoE budgets, port channel faults and signal strength are only in questions."
     },
     {
      "id": "5.3",
@@ -605,9 +625,13 @@
       {
        "type": "lab",
        "id": "service-desk-2"
+      },
+      {
+       "type": "lab",
+       "id": "which-way-out"
       }
      ],
-     "gap": "DHCP and DNS failures, VLAN faults (links that don't trunk) and a missing default gateway are covered; deeper routing faults aren't yet."
+     "gap": "DHCP and DNS failures, VLAN faults, a missing default gateway, a routing loop, a missing return route and route selection are covered; spanning tree faults and address pool exhaustion are less so."
     },
     {
      "id": "5.4",

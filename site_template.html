@@ -10,7 +10,17 @@
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script>try { if (localStorage.getItem("pn-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
+<script>
+/* Before the app arrives: the saved theme; whether this address shows the home hero that is already in the page (any
+   other page waits for the app); and one reload if an app file is missing, as when a release lands mid-visit. */
+try { if (localStorage.getItem("pn-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+if (!/^#?(today)?$/.test(location.hash) || /[?&]hero=photo/.test(location.search)) document.documentElement.dataset.boot = "page";
+else try { if (localStorage.getItem("patch-notes-progress")) document.documentElement.dataset.boot = "back"; } catch (e) {}
+addEventListener("error", e => {
+  if (!/\/(app|data)\.[0-9a-f]{10}\.js$/.test(e.target.src || "")) return;
+  try { if (sessionStorage.getItem("pn-reload")) return; sessionStorage.setItem("pn-reload", "1"); location.reload(); } catch (x) {}
+}, true);
+</script>
 <style>/*__CSS__*/</style>
 
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -42,7 +52,16 @@
   <linearGradient id="hw-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
 </defs></svg>
 <nav class="trail" id="trail" aria-label="Your route" hidden></nav>
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1"><div class="view home" id="boot-hero"><section class="home-hero hh-monitor"><div class="hm-frame"><div class="hm-glass">
+    <div class="hh-inner">
+      <p class="hh-eyebrow">Hands-on cyber security &amp; IT</p>
+      <h1 class="hh-title">Learn it. Break it. <em class="accent">Understand it.</em></h1>
+      <p class="hh-sub">See how real attacks work, learn to defend against them, and understand the news behind every headline. Free, visual, and built for real exams.</p>
+      <div class="hh-cta"><a class="btn brand lg" href="#path-awareness" data-trail="awareness">Start with the basics&nbsp;→</a><a class="btn ghost lg" href="#learn">Browse every topic</a></div>
+      <p class="hh-trust">No account needed · progress stays in your browser</p>
+    </div>
+      <div class="hm-term" aria-hidden="true"></div></div>
+      <div class="hm-chin" aria-hidden="true"><span class="hm-brand">PATCH<i>//</i>NOTES</span><span class="hm-led"></span></div></div></section></div><p class="boot-wait" id="boot-wait">Loading…</p></main>
 <div class="pop" id="pop" role="dialog" aria-label="Explanation" hidden></div>
 <div class="cmdk" id="cmdk" hidden>
   <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Command palette">
