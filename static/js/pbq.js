@@ -116,7 +116,7 @@ export function mount(el, pbq, { lab = null, best = null, onScore = () => {}, ex
   function draw() {
     const box = $("pbq-task");
     if (pbq.kind === "match") {
-      box.innerHTML = `<p class="muted pbq-how">${esc(pbq.prompt || "Choose the right answer for each item.")}</p><ol class="pbq-match">${pbq.items.map((it, i) => `<li data-id="${esc(it.id)}">
+      box.innerHTML = `<p class="muted pbq-how">${esc(pbq.prompt || "Choose the right answer for each item.")}</p><ol class="pbq-match${pbq.choices.some(c => c.length > 22) ? " long" : ""}">${pbq.items.map((it, i) => `<li data-id="${esc(it.id)}">
         <div class="pbq-item${pbq.mono ? " mono" : ""}" id="pbq-i${i}">${pbq.mono ? esc(it.text) : gl(it.text, 1)}</div>
         <select data-id="${esc(it.id)}" aria-labelledby="pbq-i${i}">${opts(pbq.choices, "")}</select><p class="pbq-why" hidden></p></li>`).join("")}</ol>`;
     } else if (pbq.kind === "order") drawOrder();

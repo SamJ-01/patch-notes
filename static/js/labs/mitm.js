@@ -124,7 +124,7 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
           <g id="mm-fly"></g>
         </svg>
         <div class="mm-side">
-          <div class="mm-ctl"><h3>Office PC</h3><div class="row"><button type="button" class="btn brand" data-act="browse">Visit a website</button><button type="button" class="btn ghost" data-act="arp">arp -a</button></div></div>
+          <div class="mm-ctl"><h3>Office PC</h3><div class="row"><button type="button" class="btn brand" data-act="browse">Visit a website</button><button type="button" class="btn ghost cmd" data-act="arp">arp -a</button></div></div>
           <div class="mm-ctl mm-bad"><h3>The other laptop</h3><div class="row"><button type="button" class="btn ghost" data-act="spoof">Send forged ARP replies</button>
             <button type="button" class="mm-tog" data-act="forward" aria-pressed="true">Forward traffic <em>On</em></button></div></div>
           <div class="mm-ctl mm-good"><h3>Switch and router</h3><div class="row"><button type="button" class="mm-tog" data-act="dai" aria-pressed="false">Dynamic ARP Inspection <em>Off</em></button>

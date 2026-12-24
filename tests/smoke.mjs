@@ -10,6 +10,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
+import { measureSpacing } from "./layout_probe.mjs";
 
 const require = createRequire(import.meta.url);
 const ROOT = new URL("../site/", import.meta.url).pathname;
@@ -74,6 +75,23 @@ for (const route of ROUTES) for (const [width, theme] of [[1280, "dark"], [390, 
 
 // The Hopper request journey follows the office build, makes its extra prerequisites explicit,
 // and orders the network steps before server/service details. Part 2 explains that it builds on part 1.
+// Boxes keep a gap between them, words stay whole, menus show their choice (23 Dec, the owner's screenshot of the ports stop).
+await journey("spacing where parts are drawn in later", async () => {
+  for (const [hash, width, press] of [["#lab-finding-the-server", 820, ["#jr-stops li:nth-child(5) button", '[data-from="remote"]']], ["#lab-sqli-log", 390, []], ["#lab-cia-incidents", 820, []],
+    ["#lab-risk-gone-wrong", 820, []], ["#pbq-pt-pbq-report", 390, ['[data-act="answer"]']], ["#lesson-attack-models", 390, []]]) {
+    const page = await open(hash, width);
+    for (const sel of press) { await page.waitForSelector(sel); await page.click(sel); }
+    await page.waitForTimeout(700);
+    for (const f of await page.evaluate(measureSpacing)) problems.push(`spacing: ${hash} at ${width}: ${f}`);
+    if (hash.includes("report") && !(await page.locator(".sel-full").count())) problems.push("spacing: a cut-off choice isn't written in full under its menu");
+    if (hash === "#lab-finding-the-server") {  // the check itself works: take the gap away and it must notice
+      await page.addStyleTag({ content: "#jr-body > *:not(#x):not(#y) { margin-top: 0 !important; }" });
+      if (!(await page.evaluate(measureSpacing)).some(f => f.startsWith("boxes touch"))) problems.push("spacing: the check missed touching boxes");
+    }
+    await page.close();
+  }
+});
+
 await journey("Hopper journey connects the foundations and orders the request path", async () => {
   const first = await open("#lab-finding-the-server", 390, "light");
   const primer = first.locator(".jr-foundations");

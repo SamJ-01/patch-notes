@@ -76,3 +76,56 @@ export function measureText() {
     if (re.test(t)) { const i = t.search(re); out.push(`shows "${name}": …${t.slice(Math.max(0, i - 40), i + 30).replace(/\s+/g, " ")}…`); }
   return out;
 }
+
+// measureSpacing (23 Dec): what the owner saw on the ports stop, and the other checks can't: two boxes with no gap between them
+// (or text hard against a box), a dropdown whose chosen words are cut off, a command's columns wrapped into a jumble, and a
+// command shown in capitals (Linux commands are case-sensitive, so SS -TLNP is wrong to copy).
+export function measureSpacing() {
+  const out = [], main = document.querySelector("main"); if (!main) return out;
+  const sel = el => { let s = el.tagName.toLowerCase(); if (el.id) return s + "#" + el.id; const c = [...el.classList].slice(0, 2).join("."); return s + (c ? "." + c : ""); };
+  const path = el => { const a = []; for (let e = el; e && e !== document.body && a.length < 3; e = e.parentElement) a.unshift(sel(e)); return a.join(" > "); };
+  const css = new Map(), cs = e => { let c = css.get(e); if (!c) css.set(e, c = getComputedStyle(e)); return c; };
+  const clear = c => c === "transparent" || /,\s*0\)$/.test(c);
+  const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  // Floating things (tooltips, Patch, sticky bars) sit over the page by design; scrolled-away things aren't on show.
+  const placed = el => { const r = el.getBoundingClientRect(); for (let e = el; e && e !== main; e = e.parentElement) { const c = cs(e); if (/absolute|fixed|sticky/.test(c.position) || c.transform !== "none") return false;
+    if (e !== el && /(auto|scroll|hidden|clip)/.test(c.overflowX + c.overflowY)) { const b = e.getBoundingClientRect(); if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) return false; } } return true; };
+  const all = [...main.querySelectorAll("*")].filter(e => !(e.closest("svg") && e.tagName !== "svg") && !e.closest(".sr, .sr-only, [hidden]") && shown(e));
+  const edge = (el, s) => { const c = cs(el); return (parseFloat(c[`border${s}Width`]) > 0 && c[`border${s}Style`] !== "none" && !clear(c[`border${s}Color`])) || !clear(c.backgroundColor) || c.backgroundImage !== "none"; };
+  const round = (el, a, b) => { const c = cs(el); return Math.max(parseFloat(c[`border${a}Radius`]) || 0, parseFloat(c[`border${b}Radius`]) || 0) >= 3; };
+  // Not boxes: a word underlined or marked in a sentence, and rows of one log or list, which join by design.
+  const boxes = all.filter(e => !/^(TR|TD|TH|THEAD|TBODY|TABLE|MARK|CODE|KBD|OPTION|I|EM)$/.test(e.tagName) && !e.matches(".term, .lr-row, .pt-evbtn") && !/^inline$/.test(cs(e).display) && ["Top", "Bottom", "Left", "Right"].filter(s => edge(e, s)).length >= 3).map(e => ({ e, r: e.getBoundingClientRect() })).filter(x => x.r.width > 14 && x.r.height > 14 && placed(x.e));
+  const far = (a, b) => a.e.contains(b.e) || b.e.contains(a.e);
+  for (const a of boxes) for (const b of boxes) {
+    if (a === b || far(a, b)) continue;
+    const dy = b.r.top - a.r.bottom, dx = b.r.left - a.r.right, wide = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), tall = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    // Rows that are meant to join have square corners where they meet.
+    if (dy > -2 && dy < 4 && wide > 20 && round(a.e, "BottomLeft", "BottomRight") && round(b.e, "TopLeft", "TopRight")) out.push(`boxes touch: ${path(a.e)} / ${path(b.e)} (${dy.toFixed(1)}px)`);
+    if (dx > -2 && dx < 4 && tall > 12 && round(a.e, "TopRight", "BottomRight") && round(b.e, "TopLeft", "BottomLeft")) out.push(`boxes touch sideways: ${path(a.e)} / ${path(b.e)} (${dx.toFixed(1)}px)`);
+  }
+  const texts = all.filter(e => e.tagName !== "OPTION" && !e.closest("svg, select, textarea") && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()));
+  for (const e of texts) {
+    if (!placed(e)) continue; if (e.closest("legend")) continue; const rs = []; for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(); g.selectNodeContents(n); rs.push(...g.getClientRects()); }
+    const label = !!e.closest("label, legend, dt, .eyebrow"), own = cs(e).overflowY !== "visible" ? e.getBoundingClientRect() : null;  // a label may sit close above its own box
+    for (const b of boxes) { if (b.e.contains(e) || e.contains(b.e) || !round(b.e, "TopLeft", "BottomLeft")) continue;
+      for (const r of rs) { if (own && (r.top < own.top || r.bottom > own.bottom)) continue; if (Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left) < 12) continue; const up = r.top - b.r.bottom, dn = b.r.top - r.bottom;
+        if ((up > -3 && up < 4.5) || (dn > -3 && dn < 3 && !label)) { out.push(`text against a box: ${path(e)} "${e.textContent.trim().slice(0, 24)}" / ${path(b.e)}`); break; } } }
+    if (cs(e).textTransform === "uppercase") { const t = e.textContent.trim().replace(/\s+/g, " "); if (/(^|[\s(])--?[a-z]/.test(t) || /\w\.(conf|log|sh|py|json|html|js|txt|csv)\b/.test(t) || /^(ss|nc|ls|grep|awk|chmod|ipconfig|nslookup|tracert|ping|dig|curl|netstat|nmap|openssl|traceroute) \S+$/.test(t)) out.push(`command in capitals: ${path(e)} "${t.slice(0, 50)}"`); }
+  }
+  // A word split between letters because its box is too narrow ("Reconnaissanc / e"). Addresses and code may break anywhere.
+  for (const e of texts) {
+    if (e.getBoundingClientRect().width > 260 || /mono/i.test(cs(e).fontFamily) || e.closest("pre, code, .mono")) continue;
+    for (const n of e.childNodes) { if (n.nodeType !== 3) continue; for (const m of n.data.matchAll(/(?<![\w./@-])[A-Za-z]{5,}(?![\w/@-]|\.\w)/g)) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length);
+      const tops = [...g.getClientRects()].filter(r => r.width > 0).map(r => r.top); if (tops.length && Math.max(...tops) - Math.min(...tops) > 6) out.push(`word broken: ${path(e)} "${m[0]}"`); } }
+  }
+  const pen = document.createElement("canvas").getContext("2d");
+  for (const s of all.filter(e => e.tagName === "SELECT" && !e.multiple && e.selectedOptions[0])) {
+    const c = cs(s); pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const need = pen.measureText(s.selectedOptions[0].text).width, room = s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - (c.appearance === "none" ? 0 : 18);
+    if (need > room + 1 && !s.nextElementSibling?.classList.contains("sel-full")) out.push(`dropdown cut off: ${path(s)} "${s.selectedOptions[0].text.slice(0, 40)}" needs ${Math.round(need)}px, has ${Math.round(room)}px`);
+  }
+  for (const e of all.filter(e => /^pre/.test(cs(e).whiteSpace) && cs(e).whiteSpace !== "pre" && /mono/i.test(cs(e).fontFamily) && /\S {2,}\S.*\n[^]*\S {2,}\S/.test(e.textContent) && ![...e.children].some(c => cs(c).display !== "inline"))) {
+    const lh = parseFloat(cs(e).lineHeight) || parseFloat(cs(e).fontSize) * 1.5, rows = (e.scrollHeight - parseFloat(cs(e).paddingTop) - parseFloat(cs(e).paddingBottom)) / lh, lines = e.textContent.replace(/\n$/, "").split("\n").length;
+    if (rows > lines + 0.6) out.push(`columns wrap: ${path(e)} ${lines} lines drawn as ${Math.round(rows)}`);
+  }
+  return [...new Set(out)];
+}

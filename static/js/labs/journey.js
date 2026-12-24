@@ -392,14 +392,14 @@ export function mount(root, lab, { solved = [], onPart = () => {}, onComplete = 
       const sv = structuredClone(c.services);
       el.innerHTML = `<div class="jr-ports" id="jr-ports"></div>
         <div class="row"><span class="jr-small muted">Test with <span class="mono">nc -zv</span> from:</span><button class="btn" type="button" data-from="local">The server itself</button><button class="btn brand" type="button" data-from="remote">Another machine</button></div>
-        <div class="jr-pair"><div id="jr-ss"></div><div id="jr-nc" aria-live="polite"></div></div>`;
+        <div id="jr-ss"></div><div id="jr-nc" aria-live="polite"></div>`;
       const ok = () => sv.every(x => (x.bind === "0.0.0.0") === x.public);
       const draw = () => {
         el.querySelector("#jr-ports").innerHTML = `<div class="jr-box-host"><div class="jr-host-t"><b>One server</b><span class="mono">${esc(c.host)}</span></div>
           <ul class="jr-svcs">${sv.map((x, i) => `<li class="${x.bind === "0.0.0.0" ? "open" : "local"}"><span class="jr-port mono">:${x.port}</span><b>${esc(x.name)}</b>
-            <label>Listens on <select data-bind="${i}"><option value="0.0.0.0"${x.bind === "0.0.0.0" ? " selected" : ""}>0.0.0.0 (every address)</option><option value="127.0.0.1"${x.bind === "127.0.0.1" ? " selected" : ""}>127.0.0.1 (localhost only)</option></select></label>
+            <label>Listens on <select data-bind="${i}"><option value="0.0.0.0"${x.bind === "0.0.0.0" ? " selected" : ""}>0.0.0.0 (all)</option><option value="127.0.0.1"${x.bind === "127.0.0.1" ? " selected" : ""}>127.0.0.1 (local)</option></select></label>
             <span class="jr-reach">${x.bind === "0.0.0.0" ? "Up, reachable from other machines" : "Up, reachable only from this server"}</span></li>`).join("")}</ul></div>`;
-        el.querySelector("#jr-ss").innerHTML = code("ss -tlnp (what's listening, and where)", ssLines(sv));
+        el.querySelector("#jr-ss").innerHTML = code("ss -tlnp (what's listening, and where)", ssLines(sv), "cols");
         el.querySelectorAll("[data-bind]").forEach(k => k.addEventListener("change", () => { sv[Number(k.dataset.bind)].bind = k.value; draw(); el.querySelector(`[data-bind="${k.dataset.bind}"]`).focus(); }));
       };
       // What the outside test shows when it isn't locked down: private services exposed, the public one hidden, or both.

@@ -287,7 +287,25 @@ function relabelBack() {
     a.dataset.back = "1"; a.setAttribute("href", prev); a.textContent = "← " + name;
   });
 }
-new MutationObserver(() => { relabelBack(); armListening(); ensureStuck(); }).observe(main, { childList: true, subtree: true });
+// A closed menu can't wrap, so a long choice is cut off. When the chosen one doesn't fit, it's written in full underneath.
+const selectPen = document.createElement("canvas").getContext("2d");
+function fullChoices() {
+  main.querySelectorAll("select").forEach(s => {
+    const o = s.selectedOptions[0], note = s.nextElementSibling?.classList.contains("sel-full") ? s.nextElementSibling : null;
+    let cut = false;
+    if (o && s.value && s.clientWidth) {
+      const c = getComputedStyle(s); selectPen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+      cut = selectPen.measureText(o.text).width > s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - 18;
+    }
+    if (!cut) { note?.remove(); return; }
+    if (note) { if (note.textContent !== o.text) note.textContent = o.text; return; }
+    s.insertAdjacentHTML("afterend", `<span class="sel-full" aria-hidden="true">${esc(o.text)}</span>`);  // the menu itself reads it out
+  });
+}
+main.addEventListener("change", e => { if (e.target.matches?.("select")) fullChoices(); });
+addEventListener("resize", fullChoices);
+main.addEventListener("click", () => requestAnimationFrame(fullChoices));  // a tab that shows a form changes no elements
+new MutationObserver(() => { relabelBack(); armListening(); ensureStuck(); fullChoices(); }).observe(main, { childList: true, subtree: true });
 // A quiet "listening…" under a lab prompt once the learner has stopped typing. It clears as soon as they type.
 function armListening() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
